@@ -45,6 +45,7 @@ extern int gSelected_drone_path_node_index;
 extern int gSelected_drone_form_index;
 extern char gDrone_edit_message[256];
 extern int gSelected_drone_path_index;
+extern tU32 gNext_drone_edit_path_munge;
 extern int gShow_drone_paths;
 extern tU32 gNext_drone_edit_path_munge;
 extern int gCount_drones;
@@ -278,9 +279,9 @@ extern void C2_HOOK_FASTCALL FUN_00453f40(void);
 
 extern int C2_HOOK_FASTCALL FUN_00454360(int pNode);
 
-// FUN_004543d0
+extern void C2_HOOK_FASTCALL FUN_004543d0(void);
 
-// FUN_00454470
+extern void C2_HOOK_FASTCALL FUN_00454470(int pNode);
 
 extern void C2_HOOK_FASTCALL FUN_00454640(void);
 
@@ -292,9 +293,9 @@ extern void C2_HOOK_FASTCALL FUN_00454670(void);
 
 extern void C2_HOOK_FASTCALL FUN_00454680(void);
 
-// FUN_00454690
+extern void C2_HOOK_FASTCALL FUN_00454690(void);
 
-// FUN_00454710
+extern void C2_HOOK_FASTCALL FUN_00454710(void);
 
 // DeleteNodeSectionsAndOrphan
 
