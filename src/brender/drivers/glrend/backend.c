@@ -8,9 +8,48 @@
 
 #include "backend.h"
 
+#include "device.h"
+
 #include <SDL3/SDL_opengl.h>
 
+#define GLREND_WIDTH 640
+#define GLREND_HEIGHT 480
+
 struct tGLRendBackend {
+    unsigned int context_id;
+    GLuint framebuffer;
+    GLuint colour_buffer;
+    GLuint depth_buffer;
+    const br_device_pixelmap *target;
+    br_uint_16 *readback;
+    bool clear_depth;
+    void (APIENTRY *gen_framebuffers)(GLsizei count, GLuint *names);
+    void (APIENTRY *bind_framebuffer)(GLenum target, GLuint name);
+    GLenum (APIENTRY *check_framebuffer)(GLenum target);
+    void (APIENTRY *gen_renderbuffers)(GLsizei count, GLuint *names);
+    void (APIENTRY *bind_renderbuffer)(GLenum target, GLuint name);
+    void (APIENTRY *renderbuffer_storage)(GLenum target, GLenum format, GLsizei width, GLsizei height);
+    void (APIENTRY *attach_renderbuffer)(GLenum target, GLenum attachment, GLenum type, GLuint name);
+    void (APIENTRY *read_pixels)(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void *pixels);
+    void (APIENTRY *enable)(GLenum cap);
+    void (APIENTRY *depth_mask)(GLboolean enabled);
+    void (APIENTRY *depth_func)(GLenum func);
+    void (APIENTRY *clear_depth_value)(GLdouble value);
+    void (APIENTRY *clear)(GLbitfield mask);
+    void (APIENTRY *colour_mask)(GLboolean r, GLboolean g, GLboolean b, GLboolean a);
+    void (APIENTRY *blend_func)(GLenum src, GLenum dst);
+    void (APIENTRY *alpha_func)(GLenum func, GLfloat ref);
+    void (APIENTRY *begin)(GLenum mode);
+    void (APIENTRY *end)(void);
+    void (APIENTRY *colour)(GLfloat r, GLfloat g, GLfloat b, GLfloat a);
+    void (APIENTRY *texcoord)(GLfloat u, GLfloat v);
+    void (APIENTRY *vertex)(GLfloat x, GLfloat y, GLfloat z, GLfloat w);
+    void (APIENTRY *gen_textures)(GLsizei count, GLuint *names);
+    void (APIENTRY *delete_textures)(GLsizei count, const GLuint *names);
+    void (APIENTRY *bind_texture)(GLenum target, GLuint name);
+    void (APIENTRY *texture_parameter)(GLenum target, GLenum param, GLint value);
+    void (APIENTRY *texture_image)(GLenum target, GLint level, GLint internal_format, GLsizei width, GLsizei height,
+        GLint border, GLenum format, GLenum type, const void *pixels);
     SDL_Window *window;
     SDL_GLContext context;
     void (APIENTRY *disable)(GLenum cap);
@@ -21,9 +60,13 @@ struct tGLRendBackend {
     void (APIENTRY *draw_pixels)(GLsizei width, GLsizei height, GLenum format, GLenum type, const void *pixels);
 };
 
+static tGLRendBackend *gBackend;
+static unsigned int gContextId;
+
 #define LOAD_GL(member, symbol) do {                         \
     backend->member = (void *)SDL_GL_GetProcAddress(#symbol); \
     if (backend->member == NULL) {                           \
+        SDL_SetError("Missing OpenGL entry point %s", #symbol); \
         GLRendClose(backend);                                \
         return NULL;                                         \
     }                                                        \
@@ -47,6 +90,70 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
     LOAD_GL(pixel_store, glPixelStorei);
     LOAD_GL(pixel_zoom, glPixelZoom);
     LOAD_GL(draw_pixels, glDrawPixels);
+    LOAD_GL(read_pixels, glReadPixels);
+    LOAD_GL(enable, glEnable);
+    LOAD_GL(depth_mask, glDepthMask);
+    LOAD_GL(depth_func, glDepthFunc);
+    LOAD_GL(clear_depth_value, glClearDepth);
+    LOAD_GL(clear, glClear);
+    LOAD_GL(colour_mask, glColorMask);
+    LOAD_GL(blend_func, glBlendFunc);
+    LOAD_GL(alpha_func, glAlphaFunc);
+    LOAD_GL(begin, glBegin);
+    LOAD_GL(end, glEnd);
+    LOAD_GL(colour, glColor4f);
+    LOAD_GL(texcoord, glTexCoord2f);
+    LOAD_GL(vertex, glVertex4f);
+    LOAD_GL(gen_textures, glGenTextures);
+    LOAD_GL(delete_textures, glDeleteTextures);
+    LOAD_GL(bind_texture, glBindTexture);
+    LOAD_GL(texture_parameter, glTexParameteri);
+    LOAD_GL(texture_image, glTexImage2D);
+    if (SDL_GL_ExtensionSupported("GL_ARB_framebuffer_object")) {
+        LOAD_GL(gen_framebuffers, glGenFramebuffers);
+        LOAD_GL(bind_framebuffer, glBindFramebuffer);
+        LOAD_GL(check_framebuffer, glCheckFramebufferStatus);
+        LOAD_GL(gen_renderbuffers, glGenRenderbuffers);
+        LOAD_GL(bind_renderbuffer, glBindRenderbuffer);
+        LOAD_GL(renderbuffer_storage, glRenderbufferStorage);
+        LOAD_GL(attach_renderbuffer, glFramebufferRenderbuffer);
+    } else if (SDL_GL_ExtensionSupported("GL_EXT_framebuffer_object")) {
+        LOAD_GL(gen_framebuffers, glGenFramebuffersEXT);
+        LOAD_GL(bind_framebuffer, glBindFramebufferEXT);
+        LOAD_GL(check_framebuffer, glCheckFramebufferStatusEXT);
+        LOAD_GL(gen_renderbuffers, glGenRenderbuffersEXT);
+        LOAD_GL(bind_renderbuffer, glBindRenderbufferEXT);
+        LOAD_GL(renderbuffer_storage, glRenderbufferStorageEXT);
+        LOAD_GL(attach_renderbuffer, glFramebufferRenderbufferEXT);
+    } else {
+        SDL_SetError("glrend requires OpenGL framebuffer objects");
+        GLRendClose(backend);
+        return NULL;
+    }
+
+    backend->gen_framebuffers(1, &backend->framebuffer);
+    backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
+    backend->gen_renderbuffers(1, &backend->colour_buffer);
+    backend->bind_renderbuffer(GL_RENDERBUFFER, backend->colour_buffer);
+    backend->renderbuffer_storage(GL_RENDERBUFFER, GL_RGB8, GLREND_WIDTH, GLREND_HEIGHT);
+    backend->attach_renderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, backend->colour_buffer);
+    backend->gen_renderbuffers(1, &backend->depth_buffer);
+    backend->bind_renderbuffer(GL_RENDERBUFFER, backend->depth_buffer);
+    backend->renderbuffer_storage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT16, GLREND_WIDTH, GLREND_HEIGHT);
+    backend->attach_renderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, backend->depth_buffer);
+    if (backend->check_framebuffer(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        SDL_SetError("glrend could not allocate its colour and depth buffers");
+        GLRendClose(backend);
+        return NULL;
+    }
+    backend->readback = SDL_malloc(GLREND_WIDTH * GLREND_HEIGHT * sizeof(*backend->readback));
+    if (backend->readback == NULL) {
+        GLRendClose(backend);
+        return NULL;
+    }
+    backend->clear_depth = true;
+    backend->context_id = ++gContextId;
+    gBackend = backend;
     return backend;
 }
 
@@ -54,13 +161,61 @@ void GLRendClose(tGLRendBackend *backend) {
     if (backend->context != NULL) {
         SDL_GL_DestroyContext(backend->context);
     }
+    if (gBackend == backend) {
+        gBackend = NULL;
+    }
+    SDL_free(backend->readback);
     SDL_free(backend);
+}
+
+static void UploadPixels(tGLRendBackend *backend, const br_device_pixelmap *source, int width, int height) {
+    const br_uint_8 *pixels;
+
+    pixels = (const br_uint_8 *)source->pm_pixels
+        + source->pm_base_y * source->pm_row_bytes + source->pm_base_x * 2;
+
+    backend->viewport(0, 0, width, height);
+    backend->disable(GL_DEPTH_TEST);
+    backend->disable(GL_BLEND);
+    backend->disable(GL_ALPHA_TEST);
+    backend->disable(GL_TEXTURE_2D);
+    backend->colour_mask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
+    backend->pixel_store(GL_UNPACK_ROW_LENGTH, source->pm_row_bytes / 2);
+    backend->raster_pos(-1.0f, 1.0f);
+    backend->pixel_zoom((float)width / source->pm_width, -(float)height / source->pm_height);
+    backend->draw_pixels(source->pm_width, source->pm_height, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, pixels);
+    backend->pixel_zoom(1.0f, 1.0f);
+    backend->pixel_store(GL_UNPACK_ROW_LENGTH, 0);
+}
+
+br_error GLRendFlush(void) {
+    tGLRendBackend *backend = gBackend;
+    const br_device_pixelmap *target;
+    br_uint_8 *pixels;
+    int y;
+
+    if (backend == NULL || backend->target == NULL) {
+        return 0;
+    }
+    target = backend->target;
+    backend->pixel_store(GL_PACK_ALIGNMENT, 1);
+    backend->read_pixels(0, 0, target->pm_width, target->pm_height,
+        GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
+    pixels = (br_uint_8 *)target->pm_pixels
+        + target->pm_base_y * target->pm_row_bytes + target->pm_base_x * 2;
+    for (y = 0; y < target->pm_height; y++) {
+        SDL_memcpy(pixels + y * target->pm_row_bytes,
+            backend->readback + (target->pm_height - 1 - y) * target->pm_width,
+            target->pm_width * sizeof(*backend->readback));
+    }
+    backend->target = NULL;
+    return 0;
 }
 
 br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source) {
     int width;
     int height;
-    const br_uint_8 *pixels;
 
     if (source->pm_type != BR_PMT_RGB_565 || source->pm_pixels == NULL
         || source->pm_width == 0 || source->pm_height == 0 || source->pm_row_bytes <= 0) {
@@ -70,18 +225,197 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
         || !SDL_GetWindowSizeInPixels(backend->window, &width, &height)) {
         return 0x1002;
     }
-    pixels = (const br_uint_8 *)source->pm_pixels
-        + source->pm_base_y * source->pm_row_bytes + source->pm_base_x * 2;
-
-    backend->viewport(0, 0, width, height);
-    backend->disable(GL_DEPTH_TEST);
-    backend->disable(GL_BLEND);
-    backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
-    backend->pixel_store(GL_UNPACK_ROW_LENGTH, source->pm_row_bytes / 2);
-    backend->raster_pos(-1.0f, 1.0f);
-    backend->pixel_zoom((float)width / source->pm_width, -(float)height / source->pm_height);
-    backend->draw_pixels(source->pm_width, source->pm_height, GL_RGB, GL_UNSIGNED_SHORT_5_6_5, pixels);
-    backend->pixel_zoom(1.0f, 1.0f);
-    backend->pixel_store(GL_UNPACK_ROW_LENGTH, 0);
+    GLRendFlush();
+    backend->bind_framebuffer(GL_FRAMEBUFFER, 0);
+    UploadPixels(backend, source, width, height);
     return SDL_GL_SwapWindow(backend->window) ? 0 : 0x1002;
+}
+
+void GLRendClearDepth(void) {
+    if (gBackend != NULL) {
+        gBackend->clear_depth = true;
+    }
+}
+
+void GLRendReleaseTexture(br_buffer_stored_glrend *buffer) {
+    if (gBackend != NULL && buffer->texture != 0 && buffer->context_id == gBackend->context_id) {
+        gBackend->delete_textures(1, &buffer->texture);
+    }
+    buffer->texture = 0;
+}
+
+static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer) {
+    const br_device_pixelmap *source = buffer->source;
+    const br_uint_8 *pixels;
+    const br_colour *palette;
+    br_uint_8 *converted;
+    int bytes_per_pixel;
+    int x;
+    int y;
+
+    if (buffer->context_id != backend->context_id) {
+        buffer->texture = 0;
+        buffer->dirty = 1;
+        buffer->context_id = backend->context_id;
+    }
+    if (buffer->texture != 0 && !buffer->dirty) {
+        backend->bind_texture(GL_TEXTURE_2D, buffer->texture);
+        return true;
+    }
+
+    if (source == NULL || source->pm_pixels == NULL || source->pm_width == 0 || source->pm_height == 0) {
+        return false;
+    }
+    switch (source->pm_type) {
+    case BR_PMT_INDEX_8:
+        bytes_per_pixel = 1;
+        break;
+    case BR_PMT_RGB_565:
+    case BR_PMT_RGB_555:
+    case BR_PMT_ARGB_1555:
+    case BR_PMT_RGBA_4444:
+        bytes_per_pixel = 2;
+        break;
+    default:
+        return false;
+    }
+    converted = SDL_malloc((size_t)source->pm_width * source->pm_height * 4);
+    if (converted == NULL) {
+        return false;
+    }
+    palette = source->pm_map != NULL && source->pm_map->pixels != NULL ? source->pm_map->pixels : DriverDeviceGL.clut->entries;
+    pixels = (const br_uint_8 *)source->pm_pixels
+        + source->pm_base_y * source->pm_row_bytes + source->pm_base_x * bytes_per_pixel;
+    for (y = 0; y < source->pm_height; y++) {
+        const br_uint_8 *row = pixels + y * source->pm_row_bytes;
+        br_uint_8 *rgba = converted + y * source->pm_width * 4;
+
+        for (x = 0; x < source->pm_width; x++, rgba += 4) {
+            br_uint_16 value;
+            if (source->pm_type == BR_PMT_INDEX_8) {
+                br_colour colour = palette[row[x]];
+
+                rgba[0] = colour >> 16;
+                rgba[1] = colour >> 8;
+                rgba[2] = colour;
+                rgba[3] = 255;
+                continue;
+            }
+            SDL_memcpy(&value, row + x * 2, sizeof(value));
+            if (source->pm_type == BR_PMT_RGB_565) {
+                rgba[0] = ((value >> 11) & 31) * 255 / 31;
+                rgba[1] = ((value >> 5) & 63) * 255 / 63;
+                rgba[2] = (value & 31) * 255 / 31;
+                rgba[3] = 255;
+            } else if (source->pm_type == BR_PMT_RGBA_4444) {
+                rgba[0] = ((value >> 8) & 15) * 17;
+                rgba[1] = ((value >> 4) & 15) * 17;
+                rgba[2] = (value & 15) * 17;
+                rgba[3] = (value >> 12) * 17;
+            } else {
+                rgba[0] = ((value >> 10) & 31) * 255 / 31;
+                rgba[1] = ((value >> 5) & 31) * 255 / 31;
+                rgba[2] = (value & 31) * 255 / 31;
+                rgba[3] = source->pm_type == BR_PMT_RGB_555 || (value & 0x8000) ? 255 : 0;
+            }
+        }
+    }
+    if (buffer->texture == 0) {
+        backend->gen_textures(1, &buffer->texture);
+    }
+    backend->bind_texture(GL_TEXTURE_2D, buffer->texture);
+    backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
+    backend->texture_image(GL_TEXTURE_2D, 0, GL_RGBA, source->pm_width, source->pm_height,
+        0, GL_RGBA, GL_UNSIGNED_BYTE, converted);
+    SDL_free(converted);
+    buffer->dirty = 0;
+    return true;
+}
+
+br_error GLRendRenderBegin(br_primitive_state_glrend *state) {
+    tGLRendBackend *backend = gBackend;
+    const br_device_pixelmap *target = state->out.pixelmap;
+    br_buffer_stored_glrend *texture = state->prim.colour_map;
+    br_uint_32 flags = state->prim.flags;
+    bool blended = (state->block.flags & 0x8) != 0;
+    bool colour_write = (flags & PRIMF_COLOUR_WRITE) != 0;
+
+    if (backend == NULL || target->pm_pixels == NULL || target->pm_type != BR_PMT_RGB_565
+        || target->pm_width > GLREND_WIDTH || target->pm_height > GLREND_HEIGHT
+        || target->pm_width == 0 || target->pm_height == 0 || target->pm_row_bytes <= 0) {
+        return 0x1002;
+    }
+    if (backend->target != target) {
+        GLRendFlush();
+        backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
+        UploadPixels(backend, target, target->pm_width, target->pm_height);
+        backend->target = target;
+    }
+    if (backend->clear_depth) {
+        backend->depth_mask(GL_TRUE);
+        backend->clear_depth_value(1.0);
+        backend->clear(GL_DEPTH_BUFFER_BIT);
+        backend->clear_depth = false;
+    }
+    if (state->out.depth != NULL && !(flags & PRIMF_DECAL)) {
+        backend->enable(GL_DEPTH_TEST);
+        backend->depth_func(GL_LEQUAL);
+    } else {
+        backend->disable(GL_DEPTH_TEST);
+    }
+    backend->depth_mask(!blended && (flags & PRIMF_DEPTH_WRITE) != 0);
+    backend->colour_mask(colour_write, colour_write, colour_write, colour_write);
+    if (blended) {
+        backend->enable(GL_BLEND);
+        backend->blend_func(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        backend->enable(GL_ALPHA_TEST);
+        backend->alpha_func(GL_GREATER, 0.0f);
+    } else {
+        backend->disable(GL_BLEND);
+        backend->disable(GL_ALPHA_TEST);
+    }
+    if (texture != NULL && BindTexture(backend, texture)) {
+        GLint filter = state->prim.map_interpolation == BRT_LINEAR ? GL_LINEAR : GL_NEAREST;
+
+        backend->enable(GL_TEXTURE_2D);
+        backend->texture_parameter(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+        backend->texture_parameter(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    } else {
+        backend->disable(GL_TEXTURE_2D);
+    }
+    return 0;
+}
+
+void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, int count, bool constant_colour) {
+    tGLRendBackend *backend = gBackend;
+    const br_device_pixelmap *target = state->out.pixelmap;
+    GLenum mode = count == 3 ? GL_TRIANGLES : count == 2 ? GL_LINES : GL_POINTS;
+    bool textured = state->prim.colour_map != NULL;
+    bool use_colour = !textured || (state->prim.flags & PRIMF_MODULATE);
+    float alpha = state->prim.flags & PRIMF_BLEND ? SDL_clamp(state->prim.alpha_val / 255.0f, 0.0f, 1.0f) : 1.0f;
+    int i;
+
+    backend->begin(mode);
+    for (i = 0; i < count; i++) {
+        const float *v = vertices[i]->comp_f;
+        const float *colour = vertices[constant_colour ? 0 : i]->comp_f;
+        float x = (v[C_SX] - target->pm_base_x) * 2.0f / target->pm_width - 1.0f;
+        float y = 1.0f - (v[C_SY] - target->pm_base_y) * 2.0f / target->pm_height;
+        float z = v[C_SZ] / 32768.0f - 1.0f;
+        float w = 1.0f;
+
+        if (textured) {
+            backend->texcoord(v[C_U], v[C_V]);
+            if ((state->prim.flags & PRIMF_PERSPECTIVE) && v[C_W] > 0.0f) {
+                w = v[C_W];
+            }
+        }
+        if (use_colour) {
+            backend->colour(colour[C_R] / 255.0f, colour[C_G] / 255.0f, colour[C_B] / 255.0f, alpha);
+        } else {
+            backend->colour(1.0f, 1.0f, 1.0f, alpha);
+        }
+        backend->vertex(x * w, y * w, z * w, w);
+    }
+    backend->end();
 }

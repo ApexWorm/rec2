@@ -9,6 +9,7 @@
 #include "devpixmp.h"
 
 #include "backend.h"
+#include "plib.h"
 #include "core/fw/diag.h"
 #include "core/fw/object.h"
 #include "core/fw/resource.h"
@@ -23,6 +24,42 @@ typedef struct br_front_pixelmap_glrend {
 } br_front_pixelmap_glrend;
 
 static br_device_pixelmap_dispatch frontDispatch;
+static br_device_pixelmap_dispatch backDispatch;
+static br_device_pixelmap_dispatch depthDispatch;
+
+static br_error C2_HOOK_CDECL DepthFill(br_device_pixelmap *self, br_uint_32 colour) {
+    GLRendClearDepth();
+    return _M_br_device_pixelmap_mem_fill(self, colour);
+}
+
+static br_error C2_HOOK_CDECL DepthRectangleFill(br_device_pixelmap *self, br_rectangle *rect, br_uint_32 colour) {
+    GLRendClearDepth();
+    return _M_br_device_pixelmap_mem_rectangleFill(self, rect, colour);
+}
+
+static br_error C2_HOOK_CDECL BackLock(br_device_pixelmap *self, br_boolean block) {
+    return GLRendFlush();
+}
+
+static br_error C2_HOOK_CDECL GLMatch(br_device_pixelmap *self, br_device_pixelmap **matched, br_token_value *tv) {
+    br_error result = _M_br_device_pixelmap_mem_match(self, matched, tv);
+
+    if (result != 0) {
+        return result;
+    }
+    if ((*matched)->pm_type == BR_PMT_DEPTH_16) {
+        depthDispatch = *(*matched)->dispatch;
+        depthDispatch._fill = DepthFill;
+        depthDispatch._rectangleFill = DepthRectangleFill;
+        (*matched)->dispatch = &depthDispatch;
+    } else if ((*matched)->pm_type == BR_PMT_RGB_565) {
+        backDispatch = *(*matched)->dispatch;
+        backDispatch._match = GLMatch;
+        backDispatch._directLock = BackLock;
+        (*matched)->dispatch = &backDispatch;
+    }
+    return 0;
+}
 static br_tv_template_entry frontTemplateEntries[] = {
     { BRT_IDENTIFIER_CSTR,  0, offsetof(br_front_pixelmap_glrend, pm.pm_identifier), 0x5, 0x3 },
     { BRT_WIDTH_I32,        0, offsetof(br_front_pixelmap_glrend, pm.pm_width),      0x5, 0xd },
@@ -30,6 +67,7 @@ static br_tv_template_entry frontTemplateEntries[] = {
     { BRT_PIXEL_TYPE_U8,    0, offsetof(br_front_pixelmap_glrend, pm.pm_type),       0x5, 0xc },
     { BRT_OUTPUT_FACILITY_O,0, offsetof(br_front_pixelmap_glrend, facility),        0x5, 0x3 },
     { BRT_FACILITY_O,       0, offsetof(br_front_pixelmap_glrend, facility),        0x5, 0x3 },
+    { BRT_PRIMITIVE_LIBRARY_O, 0, 0, 0x5, 0x1, (uintptr_t)&PrimitiveLibraryGL },
     { BRT_CLUT_O,           0, offsetof(br_front_pixelmap_glrend, clut),            0x5, 0x3 },
 };
 static br_tv_template frontTemplate = {
@@ -95,6 +133,7 @@ br_error C2_HOOK_CDECL DevicePixelmapGLAllocateMode(br_device_glrend *dev,
     frontDispatch._device = FrontDevice;
     frontDispatch._templateQuery = FrontQueryTemplate;
     frontDispatch._doubleBuffer = FrontDoubleBuffer;
+    frontDispatch._match = GLMatch;
 
     front = BrResAllocate(facility, sizeof(*front), BR_MEMORY_OBJECT);
     front->pm = *memory;

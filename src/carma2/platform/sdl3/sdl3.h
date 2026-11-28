@@ -23,7 +23,6 @@ typedef struct {
     Sint16 axis_motions[SDL_GAMEPAD_AXIS_COUNT];
 } tJoystick_info;
 
-extern Uint64 g_PerformanceFrequency;
 extern SDL_Window *g_SDL_Window;
 extern char gPathNetworkIni[256];
 extern int gScale_mouse;

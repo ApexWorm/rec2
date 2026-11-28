@@ -217,7 +217,12 @@ foreach(edition ${REC2_EDITIONS})
             drivers/glrend/devpixmp.c
             drivers/glrend/driver.c
             drivers/glrend/object.c
+            drivers/glrend/match.c
             drivers/glrend/outfcty.c
+            drivers/glrend/plib.c
+            drivers/glrend/pstate.c
+            drivers/glrend/sbuffer.c
+            drivers/glrend/timestmp.c
         )
         target_compile_definitions(brender-static${edition} PRIVATE BRENDER_GLREND)
         target_link_libraries(brender-static${edition} PRIVATE SDL3::SDL3)

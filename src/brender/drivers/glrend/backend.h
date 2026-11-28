@@ -10,12 +10,18 @@
 #define GLREND_BACKEND_H
 
 #include <SDL3/SDL.h>
-#include <brender/brender.h>
+#include "types.h"
 
 typedef struct tGLRendBackend tGLRendBackend;
 
 tGLRendBackend *GLRendOpen(SDL_Window *window);
 void GLRendClose(tGLRendBackend *backend);
 br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source);
+
+br_error GLRendFlush(void);
+void GLRendClearDepth(void);
+br_error GLRendRenderBegin(br_primitive_state_glrend *state);
+void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, int count, bool constant_colour);
+void GLRendReleaseTexture(br_buffer_stored_glrend *buffer);
 
 #endif

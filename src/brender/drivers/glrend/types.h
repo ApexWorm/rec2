@@ -50,4 +50,61 @@ typedef struct br_output_facility_glrend {
     br_int_32 num_instances;
 } br_output_facility_glrend;
 
+#define PRIMF_SMOOTH       0x001
+#define PRIMF_PERSPECTIVE  0x002
+#define PRIMF_DECAL        0x004
+#define PRIMF_DEPTH_WRITE  0x010
+#define PRIMF_COLOUR_WRITE 0x020
+#define PRIMF_BLEND        0x080
+#define PRIMF_MODULATE     0x200
+
+typedef struct br_primitive_library_glrend {
+    br_primitive_library_dispatch *dispatch;
+    const char *identifier;
+    void *object_list;
+} br_primitive_library_glrend;
+
+typedef struct br_buffer_stored_glrend {
+    br_buffer_stored_dispatch *dispatch;
+    const char *identifier;
+    br_primitive_library_glrend *plib;
+    const br_device_pixelmap *source;
+    unsigned int texture;
+    unsigned int context_id;
+    br_boolean dirty;
+} br_buffer_stored_glrend;
+
+typedef struct br_primitive_state_glrend {
+    br_primitive_state_dispatch *dispatch;
+    const char *identifier;
+    br_primitive_library_glrend *plib;
+    struct {
+        br_uint_32 timestamp;
+        br_uint_32 timestamp_major;
+        br_uint_32 flags;
+        br_token colour_type;
+        br_buffer_stored_glrend *colour_map;
+        br_token map_antialiasing;
+        br_token map_interpolation;
+        br_token mip_interpolation;
+        br_token fog_type;
+        br_colour fog_colour;
+        float fog_min;
+        float fog_max;
+        float alpha_val;
+    } prim;
+    struct {
+        br_uint_32 timestamp;
+        br_uint_32 timestamp_major;
+        br_device_pixelmap *pixelmap;
+        br_device_pixelmap *depth;
+    } out;
+    struct {
+        br_token last_type;
+        br_uint_32 timestamp_prim;
+        br_uint_32 timestamp_out;
+    } cache;
+    brp_block block;
+} br_primitive_state_glrend;
+
 #endif

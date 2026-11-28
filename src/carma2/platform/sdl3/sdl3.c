@@ -47,7 +47,6 @@ tGraf_spec gGraf_specs[2] = {
 };
 int gNbPixelBits;
 char gPathNetworkIni[256];
-Uint64 g_PerformanceFrequency;
 SDL_Window *g_SDL_Window;
 SDL_Palette *g_SDL_Palette;
 void *gPDActionReplayBuffer;
@@ -93,11 +92,10 @@ void SDL3ServiceMessages(void) {
             gPD_mouse_position_x = event.motion.x;
             gPD_mouse_position_y = event.motion.y;
         } else if (event.type == SDL_EVENT_QUIT) {
-            SDL_DestroyWindow(g_SDL_Window);
-            g_SDL_Window = NULL;
-            gHWnd = NULL;
+            if (gBr_initialized) {
+                DRBrEnd();
+            }
             PDShutdownSystem();
-            abort();
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
             bool pressed = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
 
@@ -242,10 +240,6 @@ C2_NORETURN void PDShutdownSystem(void) {
             dr_dprintf("Resizing main window...");
             SDL_SetWindowFullscreen(g_SDL_Window, false);
         }
-        dr_dprintf("Servicing messages...");
-        SDL3ServiceMessages();
-        dr_dprintf("Sending WM_SHOWWINDOW broadcast message...");
-        SDL_ShowWindow(g_SDL_Window);
         if (gIsFatalError) {
             dr_dprintf("Displaying fatal error...");
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Carmageddon Fatal error", gFatalErrorMessage, g_SDL_Window);
@@ -265,9 +259,15 @@ C2_NORETURN void PDShutdownSystem(void) {
 }
 
 void PDLockRealBackScreen(void) {
+    if (gBack_screen != NULL) {
+        BrPixelmapDirectLock(gBack_screen, 1);
+    }
 }
 
 void PDUnlockRealBackScreen(void) {
+    if (gBack_screen != NULL) {
+        BrPixelmapDirectUnlock(gBack_screen);
+    }
 }
 
 int PDGetASCIIFromKey(int pKey) {
