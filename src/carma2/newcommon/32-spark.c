@@ -1117,6 +1117,14 @@ int C2_HOOK_FASTCALL ResetFoxLighting(br_material* pMaterial) {
     }
 }
 
+// FUNCTION: CARMA2_HW 0x004f92d0
+// FUNCTION: CARMA2_CHEAT 0x004fef70
+inline void C2_HOOK_FASTCALL CancelAlternateFoxEffect(tCar_spec* pCar_spec) {
+
+    ForEveryCarModel(pCar_spec, ResetFoxModelCallback, 1);
+    ForEveryCarMaterial(pCar_spec, ResetFoxLighting, 1);
+}
+
 #ifdef REC2_HW
 inline void C2_HOOK_FASTCALL CancelAlternateFoxEffect(tCar_spec* pCar_spec) {
 
@@ -1138,6 +1146,22 @@ int C2_HOOK_FASTCALL SetFoxLighting(br_material* pMaterial) {
         return 0;
     }
 }
+
+// FUNCTION: CARMA2_HW 0x004f93d0
+// FUNCTION: CARMA2_CHEAT 0x004ff070
+inline void C2_HOOK_FASTCALL SetupAlternateFoxEffect(tCar_spec* pCar_spec) {
+    br_material* material;
+
+    MasterDisableCarFunks(pCar_spec);
+    material = BrMaterialFind("solidgrn");
+    if (material != NULL && material->colour_map != NULL) {
+        gCar_of_material = pCar_spec;
+        pCar_spec->field_0x1960 = material->colour_map;
+        ForEveryCarMaterial(pCar_spec, SetFoxLighting, 1);
+        ForEveryCarModel(pCar_spec, SetFoxModelCallback, 1);
+    }
+}
+#endif
 
 #ifdef REC2_HW
 inline void C2_HOOK_FASTCALL SetupAlternateFoxEffect(tCar_spec* pCar_spec) {
