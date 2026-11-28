@@ -343,9 +343,9 @@ extern void C2_HOOK_FASTCALL RQSingleExpand(br_scalar* pMatrix, const br_scalar*
 
 extern int C2_HOOK_FASTCALL RQDcmpV(br_scalar* pMatrix, int pDim, br_scalar* pQ);
 
-// MakeIdentity
+extern void C2_HOOK_FASTCALL MakeIdentity(int pDim, br_scalar* pMatrix);
 
-// SparseRQDcmpV
+extern int C2_HOOK_FASTCALL SparseRQDcmpV(br_scalar* pMatrix, int pDim, br_scalar* pQ);
 
 extern void C2_HOOK_FASTCALL MakeMatrixFromIndices(br_scalar* pMatrix, br_scalar* pOrthogonal, const br_scalar* pOriginal, br_scalar* pResult, const br_scalar* pRhs, const tU8* pIndices, int pSize, tForce_group** pGroups, int pCount_groups);
 
