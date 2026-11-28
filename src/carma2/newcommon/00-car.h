@@ -142,7 +142,7 @@ extern int C2_HOOK_FASTCALL NonCarSnapOff(tPhysics_object* pObject);
 
 extern int C2_HOOK_FASTCALL TestNonCarSnapOff(tPhysics_object* pObject);
 
-// TumbleObjectWithV
+extern void C2_HOOK_FASTCALL TumbleObjectWithV(tPhysics_object* pObject, br_vector3* pV, float pArg3, float pArg4);
 
 // TumbleObject
 

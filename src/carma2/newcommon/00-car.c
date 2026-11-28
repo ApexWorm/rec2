@@ -1323,7 +1323,12 @@ int C2_HOOK_FASTCALL TestNonCarSnapOff(tPhysics_object* pObject) {
     return 0;
 }
 
-// TumbleObjectWithV
+// STUB: CARMA2_HW 0x00417fb0
+// STUB: CARMA2_SW 0x00417fe0
+// STUB: CARMA2_CHEAT 0x00418210
+void C2_HOOK_FASTCALL TumbleObjectWithV(tPhysics_object* pObject, br_vector3* pV, float pArg3, float pArg4) {
+    NOT_IMPLEMENTED();
+}
 
 // TumbleObject
 
