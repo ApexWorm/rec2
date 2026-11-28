@@ -201,9 +201,9 @@ extern void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_ob
 
 extern void C2_HOOK_FASTCALL PrepareForCollisions(tPhysics_object* pObject);
 
-// CheckPointVelocities
+extern int CheckPointVelocities(tPhysics_object* pObject, br_scalar pMax_velocity_squared);
 
-// WriteNewPositions
+extern int C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
