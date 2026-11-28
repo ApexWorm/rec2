@@ -196,12 +196,6 @@ static void Diag3dTextBegin(const char* pText, int pFont, double pOpacity) {
     gDiag3d_text_calls++;
     gDiag3d_phase = 2;
     gDiag3d_budget = 1;
-    {
-        char diag_mark[96];
-
-        sprintf(diag_mark, "P2 text '%.40s' op=%.3f", Diag3dStr(pText), pOpacity);
-        DiagGlideMark(diag_mark);
-    }
     a = gPolyfont_glyph_actors[0];
     if (!Diag3dReadable(a, sizeof(*a))) {
         Diag3dPrintf(" P2 text '%.40s' actor=%p (unreadable)", Diag3dStr(pText), (void*)a);

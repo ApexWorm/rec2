@@ -4407,7 +4407,6 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             gDiag3d_budget = 3;
             gDiag3d_bucket_budget = 4;
             Diag3dPrintf(" P1 frontend zbs");
-            DiagGlideMark("P1 frontend zbs");
         }
 #endif
         BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
@@ -4467,19 +4466,12 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             int diag_hud_children;
 
             diag_frame++;
-            DiagGlideFrame(0, "");
             gDiag3d_trace = 0;
-            if ((gCurrent_frontend_spec != &gFrontend_MAIN && diag_frame % 15 == 0) || diag_frame % 60 == 0 || gMouse_in_use != diag_last_mouse) {
+            if (gCurrent_frontend_spec != &gFrontend_MAIN && (diag_frame % 15 == 0 || gMouse_in_use != diag_last_mouse)) {
                 int diag_i;
 
                 gDiag3d_trace = 1;
                 gDiag3d_text_calls = 0;
-                {
-                    char diag_mark[128];
-
-                    sprintf(diag_mark, "frame after %d menu '%s' mouse=%d sel=%d", diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index);
-                    DiagGlideFrame(1, diag_mark);
-                }
                 Diag3dPrintf("=== after frame %d menu '%s' mouse=%d sel=%d count=%d brender_items=%d (next frame traced)", diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index,
                     gCurrent_frontend_spec->count_items, gFrontend_count_brender_items);
                 for (diag_i = 0; diag_i < gCurrent_frontend_spec->count_items && diag_i < 30; diag_i++) {
