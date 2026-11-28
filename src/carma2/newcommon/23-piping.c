@@ -1890,20 +1890,6 @@ void C2_HOOK_FASTCALL AddFrameFinishToPipingSession(void) {
         SIZE_OFFSET_PIPING(tPipe_chunk_frame_boundary, time), GetTotalTime());
 }
 
-// AddCarToPipingSession
-
-// AddDamageToPipingSession
-
-inline void C2_HOOK_FASTCALL AddCarToPipingSession(int pCar_ID, br_matrix34* pCar_mat, br_vector3* pCar_velocity, float pSpeedo_speed, float pRevs, int pGear, int pFrame_coll_flag, int pField_0x18cc) {
-
-    ARAddVariedDataToSession(ePipe_chunk_car, pCar_ID, 5,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, mat), pCar_mat,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, v), pCar_velocity,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, speedo_speed), (int)(pSpeedo_speed * (32767.0 / 0.07)),
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, flags), (((int)pRevs / 10) & 0x7ff) + ((pGear + 1) << 12) + (pFrame_coll_flag ? 0x800 : 0),
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, field_0x40), pField_0x18cc);
-}
-
 // FUNCTION: CARMA2_HW 0x004c72f0
 // FUNCTION: CARMA2_SW 0x004c3a20
 // FUNCTION: CARMA2_CHEAT 0x004cce10
@@ -1939,13 +1925,6 @@ void C2_HOOK_FASTCALL AddSoundToPipingSession(tS3_outlet* pOutlet, int pSound, t
             SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, outlet), GetIndexFromOutlet(pOutlet),
             SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, volume), (pR_volume << 8) + pL_volume);
     }
-}
-
-inline void C2_HOOK_FASTCALL AddDamageToPipingSession(int pCar_ID, tS8* pDamage_deltas) {
-    tS8 damage_deltas[12];
-
-    memcpy(damage_deltas, pDamage_deltas, sizeof(damage_deltas));
-    ARAddDataToSession(ePipe_chunk_damage, pCar_ID, damage_deltas, sizeof(damage_deltas));
 }
 
 // FUNCTION: CARMA2_HW 0x004c7430
@@ -2285,11 +2264,11 @@ void C2_HOOK_FASTCALL AddShrapnelShowerToPipingSession(uintptr_t pId, undefined4
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x9c), (int)pArg7,
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x1c), pArg8,
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x28), pArg9,
-        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x44), pArg2,
-        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x50), pArg13,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, time), pArg2,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, mat), pArg13,
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x4c), pArg12,
-        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x80), pArg10,
-        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x84), pArg11,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, shrapnel), pArg10,
+        SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, bounds), pArg11,
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0x34), pArg14,
         SIZE_OFFSET_PIPING(tPipe_chunk_shrapnel_shower, field_0xa0), pArg15);
 }

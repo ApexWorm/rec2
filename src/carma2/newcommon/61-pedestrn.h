@@ -69,7 +69,7 @@ extern int gSelected_ped;
 extern float gPed_buoyancy_factor;
 extern float gPed_damage_per_force;
 extern tExplosion_animation gNapalmed_ped_animation;
-extern int gDAT_00694230;
+extern int gPed_animal_count;
 extern char gPed_animal_names[50][32];
 extern int gCount_active_peds;
 extern int gPeds_suicidal;

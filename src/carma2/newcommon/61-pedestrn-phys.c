@@ -956,8 +956,8 @@ inline void C2_HOOK_FASTCALL ReadSettingsFile(void) {
         }
     }
 
-    gDAT_00694230 = GetAnInt(file);
-    for (i = 0; i < gDAT_00694230; i++) {
+    gPed_animal_count = GetAnInt(file);
+    for (i = 0; i < gPed_animal_count; i++) {
         GetAString(file, gPed_animal_names[i]);
     }
     PFfclose(file);
@@ -3768,7 +3768,7 @@ void C2_HOOK_FASTCALL SpawnPedsOnFace(br_face* pFace, br_model* pModel) {
                 strcpy(group_name, spec->group->members[IRandomBetween(0, spec->group->count - 1)].name);
                 is_animal = 0;
                 if (!gAnimalsOn) {
-                    for (k = 0; k < gDAT_00694230; k++) {
+                    for (k = 0; k < gPed_animal_count; k++) {
                         if (DRStricmp(group_name, gPed_animal_names[k]) == 0) {
                             is_animal = 1;
                             break;
