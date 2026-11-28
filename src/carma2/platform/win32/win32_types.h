@@ -93,7 +93,7 @@ typedef struct {
 
 typedef struct {
     DIEFFECT di_effect;
-    undefined type_specific_params[24];
+    tJoystick_effect_type_params type_specific_params;
     DIENVELOPE envelope;
     undefined field_0x4c[20];
     LONG field_0x60;

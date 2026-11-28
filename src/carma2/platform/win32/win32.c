@@ -513,19 +513,6 @@ void C2_HOOK_FASTCALL PDClearKeyboardBuffer(void) {
     gKeyboardBufferLength = 0;
 }
 
-void C2_HOOK_FASTCALL CloseDirectInput(void) {
-
-    if (gDirectInputDevice != NULL) {
-        IDirectInputDevice_Unacquire(gDirectInputDevice);
-        IDirectInputDevice_Release(gDirectInputDevice);
-        gDirectInputDevice = NULL;
-    }
-    if (gDirectInput != NULL) {
-        IDirectInput_Release(gDirectInput);
-        gDirectInput = NULL;
-    }
-}
-
 // FUNCTION: CARMA2_HW 0x0051c110
 // FUNCTION: CARMA2_SW 0x00515ee0
 // FUNCTION: CARMA2_CHEAT 0x005219c0
