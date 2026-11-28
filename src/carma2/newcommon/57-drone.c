@@ -75,6 +75,8 @@ tDrone_path_node* gDrone_path_nodes;
 // GLOBAL: CARMA2_CHEAT 0x0068bdc0
 int gTraffic_disabled;
 
+extern float gDrone_delta_time;
+
 // GLOBAL: CARMA2_HW 0x00681fb0
 // GLOBAL: CARMA2_SW 0x0067c6f0
 // GLOBAL: CARMA2_CHEAT 0x00689858
@@ -545,7 +547,18 @@ int C2_HOOK_FASTCALL DroneTrainWithinRenderingDistance(const br_vector3* pPos) {
 
 // ChooseNextNode
 
-// DroneOrientationChanged
+inline int C2_HOOK_FASTCALL DroneOrientationChanged(tDrone_spec* pDrone, float pDot) {
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[0], (br_vector3*)pDrone->actor->t.t.mat.m[0]) < pDot) {
+        return 1;
+    }
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[1], (br_vector3*)pDrone->actor->t.t.mat.m[1]) < pDot) {
+        return 1;
+    }
+    if (BrVector3Dot((br_vector3*)pDrone->collision_info.transform_matrix.m[2], (br_vector3*)pDrone->actor->t.t.mat.m[2]) < pDot) {
+        return 1;
+    }
+    return 0;
+}
 
 // DroneyObjectInSensiblePlace
 
@@ -660,7 +673,31 @@ void C2_HOOK_FASTCALL CalcRenderBoundsCentre(void) {
 
 // DoDroneFunkyGroovyThings
 
-// ProcessThisDrone
+// FUNCTION: CARMA2_HW 0x00451ca0
+// FUNCTION: CARMA2_SW 0x00451a30
+// FUNCTION: CARMA2_CHEAT 0x004521f0
+void C2_HOOK_FASTCALL ProcessThisDrone(int pIndex) {
+    tDrone_spec* drone;
+    br_scalar length;
+
+    drone = &gDrone_specs[pIndex];
+    BrVector3Copy(&drone->pos, &drone->actor->t.t.translate.t);
+    if (gDrone_state_functions[drone->current_state] != NULL) {
+        gDrone_state_functions[drone->current_state](drone, eDrone_state_RUN);
+    }
+    if (drone->field_0x45) {
+        DoDroneFunkyGroovyThings(drone);
+    }
+    BrVector3Sub(&drone->field_0x18, &drone->actor->t.t.translate.t, &drone->pos);
+    if ((drone->field_0x44 && DroneOrientationChanged(drone, 0.92f)) || (length = BrVector3Length(&drone->field_0x18)) > 1.) {
+        BrMatrix34Copy(&drone->collision_info.transform_matrix, &drone->actor->t.t.mat);
+        DoNotDprintf_drone("REASSERTING OBJECT MATRIX: v length %f, Frame %d, Drone %d, state %d: ",
+            length, gFrame, drone->id, drone->current_state);
+    }
+    drone->field_0x18.v[0] /= gDrone_delta_time;
+    drone->field_0x18.v[1] /= gDrone_delta_time;
+    drone->field_0x18.v[2] /= gDrone_delta_time;
+}
 
 // STUB: CARMA2_HW 0x0044cc70
 // STUB: CARMA2_SW 0x0044ca20

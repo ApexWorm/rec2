@@ -107,7 +107,7 @@ extern int C2_HOOK_FASTCALL DroneTrainWithinRenderingDistance(const br_vector3* 
 
 // ChooseNextNode
 
-// DroneOrientationChanged
+extern int C2_HOOK_FASTCALL DroneOrientationChanged(tDrone_spec* pDrone, float pDot);
 
 // DroneyObjectInSensiblePlace
 
@@ -133,7 +133,7 @@ extern void C2_HOOK_FASTCALL CalcRenderBoundsCentre(void);
 
 // DoDroneFunkyGroovyThings
 
-// ProcessThisDrone
+extern void C2_HOOK_FASTCALL ProcessThisDrone(int pIndex);
 
 extern void C2_HOOK_FASTCALL DroneStateFuncReset(tDrone_spec* pDrone, tDroneStateFuncState pState);
 
