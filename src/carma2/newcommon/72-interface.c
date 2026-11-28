@@ -1994,6 +1994,22 @@ int C2_HOOK_FASTCALL NetworkJoinMenuOutfunc(tFrontend_spec* pFrontend) {
     return 0;
 }
 
+#ifdef REC2_MATCHING
+// FUNCTION: CARMA2_HW 0x004682a0
+// FUNCTION: CARMA2_SW 0x00468020
+// FUNCTION: CARMA2_CHEAT 0x004686c0
+int C2_HOOK_FASTCALL FUN_004682a0(tFrontend_spec* pFrontend) {
+    /* Unused */
+    if (gFrontend_net_mode == eNet_mode_thinking_about_it) {
+        gFrontend_net_mode = eNet_mode_host;
+    } else {
+        gFrontend_net_mode = eNet_mode_thinking_about_it;
+    }
+    WaitFor(6000);
+    return 0;
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x004682c0
 // FUNCTION: CARMA2_SW 0x00468040
 // FUNCTION: CARMA2_CHEAT 0x004686e0
@@ -2048,11 +2064,13 @@ inline void C2_HOOK_FASTCALL DisposeNetStorageSpace(void) {
     }
     gNet_storage_space_initialized = 0;
 }
+
 inline void C2_HOOK_FASTCALL SetUpOtherNetThings(tNet_game_details* pNet_game) {
 
     gProgram_state.skill_level = 1;
     InitGame(pNet_game->start_race);
 }
+
 inline int C2_HOOK_FASTCALL DoMultiplayerStartStuff(tNet_mode pNet_mode) {
 
     if (pNet_mode == eNet_mode_thinking_about_it) {
@@ -2103,6 +2121,7 @@ inline int C2_HOOK_FASTCALL DoMultiplayerStartStuff(tNet_mode pNet_mode) {
         return 0;
     }
 }
+
 // FUNCTION: CARMA2_HW 0x00468460
 // FUNCTION: CARMA2_SW 0x004681e0
 // FUNCTION: CARMA2_CHEAT 0x00468880
@@ -2123,6 +2142,7 @@ int C2_HOOK_FASTCALL NetworkJoinGoAhead(tFrontend_spec* pFrontend) {
     NetStartProducingJoinList(AddToJoinList);
     return 0;
 }
+
 // FUNCTION: CARMA2_HW 0x00468790
 // FUNCTION: CARMA2_SW 0x00468510
 // FUNCTION: CARMA2_CHEAT 0x00468bb0
