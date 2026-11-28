@@ -4027,6 +4027,19 @@ void C2_HOOK_FASTCALL FreezeMechanics(void) {
 #pragma auto_inline(off)
 #endif
 
+// FUNCTION: CARMA2_HW 0x0041f4a0
+// FUNCTION: CARMA2_SW 0x0041f520
+// FUNCTION: CARMA2_CHEAT 0x0041f700
+void C2_HOOK_FASTCALL PutOpponentsInNeutral(void) {
+
+    gStop_opponents_moving = !gStop_opponents_moving;
+    if (gStop_opponents_moving) {
+        NewTextHeadupSlot(4, 0, 3000, -4, "Opponents in neutral");
+    } else {
+        NewTextHeadupSlot(4, 0, 3000, -4, "Back in gear");
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x0041f4f0
 // FUNCTION: CARMA2_SW 0x0041f570
 // FUNCTION: CARMA2_CHEAT 0x0041f750
