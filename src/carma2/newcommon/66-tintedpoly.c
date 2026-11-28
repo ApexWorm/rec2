@@ -20,8 +20,6 @@
 #include "platform.h"
 #include "rec2_macros.h"
 #include "c2_string.h"
-#include "19-font.h"
-#include <stdio.h>
 
 // GLOBAL: CARMA2_HW 0x00705c80
 // GLOBAL: CARMA2_SW 0x006fc740
@@ -663,28 +661,7 @@ void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
 // FUNCTION: CARMA2_CHEAT 0x004dde50
 void C2_HOOK_FASTCALL RenderTintedPolys(void) {
 #ifdef REC2_HW
-#ifndef REC2_MATCHING
-    if (gDiag3d_trace) {
-        int diag_i;
-        char diag_tag[32];
-
-        gDiag3d_phase = 3;
-        gDiag3d_budget = 5;
-        gDiag3d_bucket_budget = 5;
-        Diag3dPrintf(" P3 tinted polys");
-        for (diag_i = 0; diag_i < (int)REC2_ASIZE(gTintedPolys); diag_i++) {
-            if (gTintedPolys[diag_i].used && gTintedPolys[diag_i].visible) {
-                sprintf(diag_tag, "tint%d cls=%d", diag_i, gTintedPolys[diag_i].class);
-                Diag3dLogMaterial(diag_tag, gTintedPolys[diag_i].material);
-            }
-        }
-    }
-#endif
     BrZbsSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
-#ifndef REC2_MATCHING
-    gDiag3d_budget = 0;
-    gDiag3d_bucket_budget = 0;
-#endif
 #endif
 }
 

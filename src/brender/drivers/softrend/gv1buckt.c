@@ -11,15 +11,6 @@
 #include "object.h"
 #include "setup.h"
 
-#ifndef REC2_MATCHING
-/* LOCAL DIAGNOSTIC (integ tree only), defined in v1model.c */
-extern int gDiag3d_phase;
-extern int gDiag3d_bucket_budget;
-extern void Diag3dPrintf(const char* fmt, ...);
-extern void Diag3dLogVertex(const char* tag, brp_vertex* v);
-extern void Diag3dLogBlock(const char* tag, brp_block* b);
-#endif
-
 #include "core/fw/object.h"
 #include "core/fw/resource.h"
 #include "core/fw/tokenval.h"
@@ -164,16 +155,6 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_buckets_soft_render(br_renderer_state_s
 
 				last_type = p->type;
 				last_state = p->stored;
-#ifndef REC2_MATCHING
-				if (gDiag3d_bucket_budget > 0) {
-					gDiag3d_bucket_budget--;
-					Diag3dPrintf("  P%d bucket prim type=%d stored=%p r=%d bc=%d rc=%d pstate=%p", gDiag3d_phase, p->type, (void*)p->stored, r, rend.block_changed, rend.range_changed, (void*)renderer->state.pstate);
-					Diag3dLogBlock("blk", r == 0 ? rend.block : NULL);
-					Diag3dLogVertex("v0", (brp_vertex*)p->v[0]);
-					Diag3dLogVertex("v1", (brp_vertex*)p->v[1]);
-					Diag3dLogVertex("v2", (brp_vertex*)p->v[2]);
-				}
-#endif
 
 				if (r != 0) {
                     continue;

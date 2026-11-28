@@ -127,78 +127,6 @@ int gCount_polyfont_glyph_actors;
 #ifndef REC2_MATCHING
 /* LOCAL DIAGNOSTIC (integ tree only): menu text vanishing on mouse move */
 tDiag_polytext gDiag_polytext;
-
-void Diag3dLogPixelmap(const char* tag, br_pixelmap* pm) {
-
-    if (pm == NULL) {
-        Diag3dPrintf("    %s pm=NULL", tag);
-        return;
-    }
-    Diag3dPrintf("    %s pm=%p '%s' type=%d %dx%d rb=%d flags=%#x pix=%p map=%p stored=%p org=%d,%d base=%d,%d",
-        tag, (void*)pm, pm->identifier != NULL ? pm->identifier : "", pm->type, pm->width, pm->height, pm->row_bytes, pm->flags,
-        pm->pixels, (void*)pm->map, pm->stored, pm->origin_x, pm->origin_y, pm->base_x, pm->base_y);
-    if (pm->stored != NULL) {
-        const unsigned int* w = (const unsigned int*)pm->stored;
-        int k;
-
-        for (k = 0; k < 32; k += 8) {
-            Diag3dPrintf("      stored+%02x: %08x %08x %08x %08x %08x %08x %08x %08x", k * 4,
-                w[k], w[k + 1], w[k + 2], w[k + 3], w[k + 4], w[k + 5], w[k + 6], w[k + 7]);
-        }
-    }
-}
-
-void Diag3dLogMaterial(const char* tag, br_material* mat) {
-    br_token_value* tv;
-    char buf[256];
-    int n;
-    int i;
-
-    if (mat == NULL) {
-        Diag3dPrintf("    %s mat=NULL", tag);
-        return;
-    }
-    buf[0] = '\0';
-    n = 0;
-    tv = mat->extra_prim;
-    for (i = 0; tv != NULL && tv[i].t != BR_NULL_TOKEN && i < 8; i++) {
-        n += sprintf(buf + n, " %d=%#x", tv[i].t, tv[i].v.u32);
-    }
-    Diag3dPrintf("    %s mat=%p '%s' flags=%#x mode=%#x colour=%#x opac=%d ka=%.2f stored=%p user=%p extra=[%s] mt=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
-        tag, (void*)mat, mat->identifier != NULL ? mat->identifier : "", (unsigned)mat->flags, mat->mode, (unsigned)mat->colour, mat->opacity, mat->ka,
-        mat->stored, mat->user, buf,
-        mat->map_transform.m[0][0], mat->map_transform.m[0][1], mat->map_transform.m[1][0], mat->map_transform.m[1][1], mat->map_transform.m[2][0], mat->map_transform.m[2][1]);
-    Diag3dLogPixelmap("  cmap", mat->colour_map);
-}
-
-static void Diag3dTextBegin(const char* pText, int pFont, double pOpacity) {
-    br_actor* a;
-    br_model* m;
-
-    if (!gDiag3d_trace || gDiag3d_text_calls >= 2 || gCount_polyfont_glyph_actors <= 0) {
-        return;
-    }
-    gDiag3d_text_calls++;
-    gDiag3d_phase = 2;
-    gDiag3d_budget = 2;
-    a = gPolyfont_glyph_actors[0];
-    m = a->model;
-    Diag3dPrintf(" P2 text '%s' font=%d op=%.3f glyphs=%d actor=%p rs=%d t=%.2f,%.2f,%.2f", pText, pFont, pOpacity, gCount_polyfont_glyph_actors,
-        (void*)a, a->render_style, a->t.t.translate.t.v[0], a->t.t.translate.t.v[1], a->t.t.translate.t.v[2]);
-    if (m != NULL) {
-        Diag3dPrintf("    model=%p nv=%d nf=%d flags=%#x prepared=%p stored=%p v0=%.2f,%.2f,%.2f uv=%.3f,%.3f rgb=%d,%d,%d v3=%.2f,%.2f uv=%.3f,%.3f",
-            (void*)m, m->nvertices, m->nfaces, m->flags, m->prepared, m->stored,
-            m->vertices[0].p.v[0], m->vertices[0].p.v[1], m->vertices[0].p.v[2], m->vertices[0].map.v[0], m->vertices[0].map.v[1],
-            m->vertices[0].red, m->vertices[0].grn, m->vertices[0].blu,
-            m->vertices[3].p.v[0], m->vertices[3].p.v[1], m->vertices[3].map.v[0], m->vertices[3].map.v[1]);
-    }
-    Diag3dLogMaterial("glyph0", a->material);
-}
-
-static void Diag3dTextEnd(void) {
-
-    gDiag3d_budget = 0;
-}
 #endif
 
 // GLOBAL: CARMA2_HW 0x0059ada0
@@ -1238,13 +1166,7 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
             gBack_screen->origin_y = 0;
             gBack_screen->base_x = 0;
             gBack_screen->base_y = 0;
-#ifndef REC2_MATCHING
-            Diag3dTextBegin(pText, pFont, pOpacity_factor);
-#endif
             BrZbSceneRender(gHUD_root, gHUD_camera, gBack_screen, gDepth_buffer);
-#ifndef REC2_MATCHING
-            Diag3dTextEnd();
-#endif
             gBack_screen->origin_x = original_origin_x;
             gBack_screen->origin_y = original_origin_y;
             gBack_screen->base_x = original_base_x;

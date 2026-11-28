@@ -19,86 +19,6 @@
 
 #include "c2_string.h"
 
-#ifndef REC2_MATCHING
-/* LOCAL DIAGNOSTIC (integ tree only): menu text vanishing with the 3DFX_WIN renderer */
-#include <stdarg.h>
-#include <stdio.h>
-
-int gDiag3d_trace;
-int gDiag3d_phase;
-int gDiag3d_budget;
-int gDiag3d_bucket_budget;
-int gDiag3d_text_calls;
-static FILE* gDiag3d_file;
-
-void Diag3dPrintf(const char* fmt, ...) {
-    va_list ap;
-
-    if (gDiag3d_file == NULL) {
-        gDiag3d_file = fopen("DIAG3D.TXT", "w");
-        if (gDiag3d_file == NULL) {
-            return;
-        }
-    }
-    va_start(ap, fmt);
-    vfprintf(gDiag3d_file, fmt, ap);
-    va_end(ap);
-    fputc('\n', gDiag3d_file);
-    fflush(gDiag3d_file);
-}
-
-void Diag3dLogVertex(const char* tag, brp_vertex* v) {
-
-    if (v == NULL) {
-        Diag3dPrintf("    %s NULL", tag);
-        return;
-    }
-    Diag3dPrintf("    %s fl=%#x xyzw=%.3f,%.3f,%.4f,%.4f s=%.2f,%.2f,%.4f uv=%.4f,%.4f i/a=%.3f rgb=%.3f,%.3f,%.3f c14=%.4f c15=%.4f",
-        tag, (unsigned)v->flags, v->comp[C_X], v->comp[C_Y], v->comp[C_Z], v->comp[C_W],
-        v->comp[C_SX], v->comp[C_SY], v->comp[C_SZ], v->comp[C_U], v->comp[C_V],
-        v->comp[C_A], v->comp[C_R], v->comp[C_G], v->comp[C_B], v->comp[14], v->comp[15]);
-}
-
-void Diag3dLogBlock(const char* tag, brp_block* b) {
-
-    if (b == NULL) {
-        Diag3dPrintf("    %s block=NULL", tag);
-        return;
-    }
-    Diag3dPrintf("    %s block=%p render=%p type=%d flags=%#x cc=%#x vc=%#x cmf=%#x cmx=%#x cmi=%#x cm=%#x subdiv=%d",
-        tag, (void*)b, (void*)b->render, b->type, b->flags, b->constant_components, b->vertex_components,
-        b->convert_mask_f, b->convert_mask_x, b->convert_mask_i, b->constant_mask, b->subdivide_tolerance);
-}
-
-static void Diag3dLogModelRender(br_soft_renderer* renderer, int g, int on_screen, int z_sort, int z_sort_blended, int bc, int rc, int cv) {
-    soft_state_cache* c;
-    soft_state_surface* s;
-    int i;
-    int n;
-    char tag[32];
-
-    c = &renderer->state.cache;
-    s = &renderer->state.surface;
-    Diag3dPrintf("  P%d V1Model g=%d nv=%d nf=%d onscr=%d zs=%d zsb=%d bc=%d rc=%d cv=%d hidden=%d pstate=%p nvis=%d clipped=%d",
-        gDiag3d_phase, g, rend.nvertices, rend.nfaces, on_screen, z_sort, z_sort_blended, bc, rc, cv,
-        renderer->state.hidden.type, (void*)renderer->state.pstate, rend.nvisible_faces, rend.faces_clipped);
-    Diag3dLogBlock("blk", rend.block);
-    Diag3dPrintf("    off SX=%.2f SY=%.2f SZ=%.2f U=%.3f V=%.3f I/A=%.2f R=%.2f | scl SX=%.2f SY=%.2f SZ=%.2f U=%.3f V=%.3f I/A=%.2f R=%.2f G=%.2f B=%.2f | nvfn=%d ncfn=%d ngfn=%d/%d clip_slots=%#x",
-        c->comp_offsets[C_SX], c->comp_offsets[C_SY], c->comp_offsets[C_SZ], c->comp_offsets[C_U], c->comp_offsets[C_V], c->comp_offsets[C_A], c->comp_offsets[C_R],
-        c->comp_scales[C_SX], c->comp_scales[C_SY], c->comp_scales[C_SZ], c->comp_scales[C_U], c->comp_scales[C_V], c->comp_scales[C_A], c->comp_scales[C_R], c->comp_scales[C_G], c->comp_scales[C_B],
-        c->nvertex_fns, c->nconstant_fns, c->ngeometry_fns, c->ngeometry_fns_onscreen, c->clip_slots);
-    Diag3dPrintf("    surf colour=%#x opac=%.3f ka=%.2f kd=%.2f light=%d ff=%d csrc=%d msrc=%d mt=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f cmt=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
-        (unsigned)s->colour, s->opacity, s->ka, s->kd, s->lighting, s->force_front, s->colour_source, s->mapping_source,
-        s->map_transform.m[0][0], s->map_transform.m[0][1], s->map_transform.m[1][0], s->map_transform.m[1][1], s->map_transform.m[2][0], s->map_transform.m[2][1],
-        c->map_transform.m[0][0], c->map_transform.m[0][1], c->map_transform.m[1][0], c->map_transform.m[1][1], c->map_transform.m[2][0], c->map_transform.m[2][1]);
-    n = rend.nvertices < 4 ? rend.nvertices : 4;
-    for (i = 0; i < n && rend.temp_vertices != NULL; i++) {
-        sprintf(tag, "v%d cnt=%d", i, rend.vertex_counts != NULL ? rend.vertex_counts[i] : -1);
-        Diag3dLogVertex(tag, &rend.temp_vertices[i]);
-    }
-}
-#endif
-
 // FUNCTION: CARMA2_HW 0x00542f90
 // FUNCTION: CARMA2_SW 0x0053e630
 void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* renderer) {
@@ -693,9 +613,6 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
     br_renderer_state_stored_soft* state;
     br_error r;
     br_boolean z_sort, z_sort_blended, divert;
-#ifndef REC2_MATCHING
-    int diag_bc, diag_rc, diag_cv;
-#endif
 
     CheckPrimitiveState(renderer);
 
@@ -748,11 +665,6 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
             renderer->state.hidden.heap != NULL;
 
         divert = z_sort || z_sort_blended;
-#ifndef REC2_MATCHING
-        diag_bc = rend.block_changed;
-        diag_rc = rend.range_changed;
-        diag_cv = renderer->state.cache.valid;
-#endif
 
         scache.colour = renderer->state.surface.colour & 0xffffff;
         scache.colour |= ((int)(renderer->state.surface.opacity * 256.f)) << 24;
@@ -778,12 +690,6 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
             }
         }
 
-#ifndef REC2_MATCHING
-        if (gDiag3d_budget > 0) {
-            gDiag3d_budget--;
-            Diag3dLogModelRender(renderer, g, on_screen, z_sort, z_sort_blended, diag_bc, diag_rc, diag_cv);
-        }
-#endif
         if (state != NULL) {
             renderer->dispatch->_stateSave((br_renderer*)renderer, (br_renderer_state_stored*)state, BR_STATE_CACHE);
             state->cache.valid = 1;
