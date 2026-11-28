@@ -4856,7 +4856,7 @@ typedef struct tPhysics_object {
     undefined field_0x1e1[3];
     tPhysics_quick_hinge* field_0x1e4;
     br_matrix34 field_0x1e8;
-    struct tPhysics_workspace* field_0x218;
+    tForce_group* field_0x218;
     float field_0x21c;
     tPhysics_object* next;
     tPhysics_object* child;
@@ -6628,6 +6628,7 @@ typedef enum {
     ePhysicsError_UnknownHingeType = 5,
     ePhysicsError_OutOfMemory = 6,
     ePhysicsError_error9 = 9,
+    ePhysicsError_CorruptGroup = 10,
     ePhysicsError_InsufficientSizedBuffer = 12
 } tPhysicsError;
 
