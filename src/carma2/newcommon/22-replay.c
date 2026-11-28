@@ -20,7 +20,6 @@
 #include "18b-graphics2.h"
 #include "19-font.h"
 #include "23-piping.h"
-#include "23-piping-ar.h"
 #include "27-powerup.h"
 #include "25-grafdata.h"
 #include "30-opponent.h"
