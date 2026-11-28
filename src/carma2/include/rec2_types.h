@@ -757,6 +757,8 @@ typedef struct {
     tCompressed_vector3 direction;
     tU16 values[];
 } tPipe_chunk_crush;
+
+typedef struct {
     int field_0x0;
     br_vector3 field_0x4;
     br_vector3 field_0x10;
