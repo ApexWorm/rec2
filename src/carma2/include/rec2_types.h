@@ -460,8 +460,8 @@ typedef struct {
     tS16 original_move_id;
     tS16 field_0x4;
     tS16 field_0x6;
-    undefined4 field_0x8;
-    undefined4 field_0xc;
+    float field_0x8;
+    float field_0xc;
     undefined4 field_0x10;
     br_vector3 original_pos;
     br_vector3 pos;
