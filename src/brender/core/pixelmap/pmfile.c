@@ -51,6 +51,7 @@ br_file_enum pixelmap_type_F ={ BR_ASIZE(pixelmap_type_FM), pixelmap_type_FM };
 
 // GLOBAL: CARMA2_HW 0x0066d848
 // GLOBAL: CARMA2_SW 0x00667fd8
+// GLOBAL: CARMA2_CHEAT 0x006750f8
 br_file_struct_member br_old_pixelmap_FM[] = {
     { DF_TYPE_ENUM_8, offsetof(br_pixelmap, type), "type", &pixelmap_type_F },
     { DF_TYPE_BR_UINT_16, offsetof(br_pixelmap, row_bytes), "row_bytes", NULL },
@@ -63,7 +64,7 @@ br_file_struct_member br_old_pixelmap_FM[] = {
 
 // GLOBAL: CARMA2_HW 0x0066d8b8
 // GLOBAL: CARMA2_SW 0x00668048
-// GLOBAL: CARMA2_CHEAT 0x006750f8
+// GLOBAL: CARMA2_CHEAT 0x00675168
 br_file_struct_member br_pixelmap_FM[] = {
     { DF_TYPE_ENUM_8, offsetof(br_pixelmap, type), "type", &pixelmap_type_F },
     { DF_TYPE_BR_UINT_16, offsetof(br_pixelmap, row_bytes), "row_bytes", NULL },

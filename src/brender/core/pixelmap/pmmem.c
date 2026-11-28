@@ -82,8 +82,8 @@ br_device_pixelmap_dispatch devicePixelmapDispatch = {
     (void*)_M_br_device_pixelmap_gen_text,
     (void*)_M_br_device_pixelmap_gen_textBounds,
     _M_br_device_pixelmap_mem_rowSize,
-    (void*)_M_br_device_pixelmap_mem_rowSet,
-    (void*)_M_br_device_pixelmap_mem_rowQuery,
+    _M_br_device_pixelmap_mem_rowQuery,
+    _M_br_device_pixelmap_mem_rowSet,
     _M_br_device_pixelmap_mem_pixelQuery,
     _M_br_device_pixelmap_mem_pixelAddressQuery,
     _M_br_device_pixelmap_mem_pixelAddressSet,
@@ -862,7 +862,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_line(br_device_pixelmap* self, 
     sx = as.x < ae.x ? 1 : -1;
     dx = (ae.x - as.x) * sx;
     sy = as.y < ae.y ? 1 : -1;
-    dy = (ae.y - as.y) * sy;
+    dy = (as.y - ae.y) * sy;
     err = dx + dy;
 
     p.x = as.x;
@@ -998,7 +998,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowSize(br_device_pixelmap* sel
 }
 
 // FUNCTION: CARMA2_HW 0x0053c060
-// FUNCTION: CARMA2_SW 0x00537710
+// FUNCTION: CARMA2_SW 0x00537700
 // FUNCTION: CARMA2_CHEAT 0x00541c50
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowQuery(br_device_pixelmap* self, void* buffer, br_size_t buffer_size, br_int_32 row) {
 
@@ -1006,7 +1006,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowQuery(br_device_pixelmap* se
 }
 
 // FUNCTION: CARMA2_HW 0x0053c070
-// FUNCTION: CARMA2_SW 0x00537700
+// FUNCTION: CARMA2_SW 0x00537710
 // FUNCTION: CARMA2_CHEAT 0x00541c60
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rowSet(br_device_pixelmap* self, void* buffer, br_size_t buffer_size, br_int_32 row) {
 
