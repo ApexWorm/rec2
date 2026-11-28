@@ -25,12 +25,6 @@ int gDiagGlide_trace;
 static int gDiagGlide_lines;
 static int gDiagGlide_tris;
 static int gDiagGlide_dirty = 1;
-static int gDiagGlide_quiet;
-static int gDiagGlide_frame;
-static int gDiagGlide_downloads;
-static char gDiagGlide_last_mark[96];
-typedef unsigned int (__stdcall *tDiagGlide_memreq)(unsigned int, const void*);
-static tDiagGlide_memreq gDiagGlide_real_grTexTextureMemRequired;
 static FILE* gDiagGlide_file;
 
 void DiagGlidePrintf(const char* fmt, ...) {
@@ -59,8 +53,6 @@ void DiagGlideMark(const char* what) {
         DiagGlidePrintf("-- %s", what);
         gDiagGlide_dirty = 1;
     }
-    gDiagGlide_quiet = strncmp(what, "P1", 2) == 0;
-    strncpy(gDiagGlide_last_mark, what, sizeof(gDiagGlide_last_mark) - 1);
 }
 
 void DiagGlideFrame(int pTrace, const char* what) {
@@ -69,9 +61,6 @@ void DiagGlideFrame(int pTrace, const char* what) {
         DiagGlidePrintf("    (%d triangles)", gDiagGlide_tris);
     }
     gDiagGlide_tris = 0;
-    gDiagGlide_frame++;
-    gDiagGlide_quiet = 0;
-    strncpy(gDiagGlide_last_mark, "frame start", sizeof(gDiagGlide_last_mark) - 1);
     gDiagGlide_trace = pTrace;
     gDiagGlide_lines = 0;
     gDiagGlide_dirty = 1;
@@ -82,7 +71,7 @@ void DiagGlideFrame(int pTrace, const char* what) {
 
 static int DiagGlideOn(void) {
 
-    if (!gDiagGlide_trace || gDiagGlide_quiet || gDiagGlide_lines > 4000) {
+    if (!gDiagGlide_trace || gDiagGlide_lines > 1500) {
         return 0;
     }
     gDiagGlide_lines++;
@@ -115,7 +104,7 @@ static tDiagGlide_drawTriangle gDiagGlide_real_grDrawTriangle;
 static void __stdcall DiagGlide_grDrawTriangle(const void* a, const void* b, const void* c) {
 
     if (gDiagGlide_trace) {
-        if (gDiagGlide_dirty && !gDiagGlide_quiet && gDiagGlide_lines <= 4000) {
+        if (gDiagGlide_dirty && gDiagGlide_lines <= 1500) {
             gDiagGlide_lines += 4;
             DiagGlidePrintf("    grDrawTriangle (first after state change)");
             DiagGlideVertex("a", a);
@@ -271,21 +260,6 @@ static unsigned int __stdcall DiagGlide_grChromakeyValue(unsigned int a0) {
     }
     return r;
 }
-static void DiagGlideTexInfo(const char* what, unsigned int tmu, unsigned int start, unsigned int evenodd, unsigned int info, int always) {
-    const int* ti = (const int*)(uintptr_t)info;
-    unsigned int req = 0;
-
-    if (!always && !DiagGlideOn()) {
-        return;
-    }
-    if (ti != NULL && gDiagGlide_real_grTexTextureMemRequired != NULL) {
-        req = gDiagGlide_real_grTexTextureMemRequired(evenodd, ti);
-    }
-    DiagGlidePrintf("    %s tmu=%u start=%#x..%#x eo=%u lod=%d..%d aspect=%d fmt=%d data=%#x  [glide frame %d, %s]", what, tmu, start, start + req, evenodd,
-        ti != NULL ? ti[0] : -1, ti != NULL ? ti[1] : -1, ti != NULL ? ti[2] : -1, ti != NULL ? ti[3] : -1, ti != NULL ? (unsigned int)ti[4] : 0,
-        gDiagGlide_frame, gDiagGlide_last_mark);
-}
-
 typedef unsigned int (__stdcall *tDiagGlide_grTexSource)(unsigned int, unsigned int, unsigned int, unsigned int);
 static tDiagGlide_grTexSource gDiagGlide_real_grTexSource;
 
@@ -293,7 +267,9 @@ static unsigned int __stdcall DiagGlide_grTexSource(unsigned int a0, unsigned in
     unsigned int r;
 
     r = gDiagGlide_real_grTexSource(a0, a1, a2, a3);
-    DiagGlideTexInfo("grTexSource", a0, a1, a2, a3, 0);
+    if (DiagGlideOn()) {
+        DiagGlidePrintf("    grTexSource(%#x %#x %#x %#x) = %#x", a0, a1, a2, a3, r);
+    }
     return r;
 }
 typedef unsigned int (__stdcall *tDiagGlide_guTexSource)(unsigned int);
@@ -375,9 +351,8 @@ static unsigned int __stdcall DiagGlide_grTexDownloadMipMap(unsigned int a0, uns
     unsigned int r;
 
     r = gDiagGlide_real_grTexDownloadMipMap(a0, a1, a2, a3);
-    if (gDiagGlide_downloads < 5000) {
-        gDiagGlide_downloads++;
-        DiagGlideTexInfo("DOWNLOAD", a0, a1, a2, a3, 1);
+    if (DiagGlideOn()) {
+        DiagGlidePrintf("    grTexDownloadMipMap(%#x %#x %#x %#x) = %#x", a0, a1, a2, a3, r);
     }
     return r;
 }
@@ -531,10 +506,6 @@ static void* DiagGlideWrap(const char* dll, const char* sym, void* real) {
     }
     memcpy(name, sym, len);
     name[len] = '\0';
-    if (strcmp(name, "grTexTextureMemRequired") == 0) {
-        gDiagGlide_real_grTexTextureMemRequired = (tDiagGlide_memreq)real;
-        return real;
-    }
     if (strcmp(name, "grDrawTriangle") == 0) {
         gDiagGlide_real_grDrawTriangle = (tDiagGlide_drawTriangle)real;
         return (void*)DiagGlide_grDrawTriangle;
