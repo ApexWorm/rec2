@@ -7,6 +7,8 @@
 foreach(edition ${REC2_EDITIONS})
     add_library(c2_platform${edition} STATIC
         platform.h
+        platform_matching.h
+        platform_net.h
         rec2_logging.c
     )
 
@@ -46,14 +48,13 @@ foreach(edition ${REC2_EDITIONS})
         )
         find_library(DSOUND_LIBRARY NAMES dsound)
         find_library(WINMM_LIBRARY NAMES winmm)
-        find_library(WS2_32_LIBRARY NAMES ws2_32)
         option(SOUND_ENABLED "Enable sound with DirectSound" ON)
         target_link_libraries(c2_platform${edition}
             PRIVATE
                 DirectX::dinput
                 DirectX::dxguid
                 winmm
-                ws2_32
+                "$<$<BOOL:${WIN32}>:ws2_32>"
                 IForce2::IForce2
         )
         if(SOUND_ENABLED)
@@ -78,7 +79,6 @@ foreach(edition ${REC2_EDITIONS})
             sdl3/sdl3_input.c
             sdl3/sdl3_input.h
             sdl3/sdl3_net.c
-            sdl3/sdl3_net.h
             sdl3/sdl3_ssdx.c
             sdl3/sdl3_ssdx.h
         )

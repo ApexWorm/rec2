@@ -17,6 +17,10 @@
 
 #include <string.h>
 
+#ifndef REC2_MATCHING
+typedef char tVirtualPositionFits[sizeof(size_t) <= sizeof(fpos_t) ? 1 : -1];
+#endif
+
 // GLOBAL: CARMA2_HW 0x00691b40
 // GLOBAL: CARMA2_SW 0x0068bb98
 // GLOBAL: CARMA2_CHEAT 0x00699528
@@ -318,7 +322,12 @@ int C2_HOOK_FASTCALL PFfgetpos(FILE* pF, fpos_t* pPos) {
 #ifdef REC2_MATCHING
     *(br_uint_64*)pPos = (br_uint_64)gTwatVfsFiles[(uintptr_t)pF].pos;
 #else
-    *pPos = (fpos_t)(uintptr_t)gTwatVfsFiles[(uintptr_t)pF].pos;
+    /* Virtual positions are byte offsets encoded in an opaque fpos_t token. */
+    tTwatVfsFile* file = &gTwatVfsFiles[(uintptr_t)pF];
+    size_t offset = file->pos - file->start;
+
+    memset(pPos, 0, sizeof(*pPos));
+    memcpy(pPos, &offset, sizeof(offset));
 #endif
     gTwatVfsFiles[(uintptr_t)pF].error = 0;
     return 0;
@@ -347,6 +356,9 @@ int C2_HOOK_FASTCALL PFfsetpos(FILE* pFile, fpos_t* pPos) {
     tTwatVfsFile* twtFile;
     tU8* newpos;
     tU8* start;
+#ifndef REC2_MATCHING
+    size_t offset;
+#endif
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gTwatVfsFiles) != 51);
 
@@ -355,8 +367,14 @@ int C2_HOOK_FASTCALL PFfsetpos(FILE* pFile, fpos_t* pPos) {
     }
     start = gTwatVfsFiles[(uintptr_t)pFile].start;
     twtFile = &gTwatVfsFiles[(uintptr_t)pFile];
+#ifdef REC2_MATCHING
     newpos = (tU8*)pPos;
     if (newpos >= start && newpos <= twtFile->end) {
+#else
+    memcpy(&offset, pPos, sizeof(offset));
+    if (offset <= (size_t)(twtFile->end - start)) {
+        newpos = start + offset;
+#endif
         twtFile->pos = newpos;
         twtFile->error = 0;
         return 0;

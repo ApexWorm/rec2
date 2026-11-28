@@ -6,14 +6,16 @@
  * Copyright 2022-2026 rec2 developers
  */
 
-#include "47-win95net.h"
+#include "platform_net.h"
 
+#ifdef REC2_MATCHING
 #include "52-errors.h"
-#include "win32/win32net.h"
-
+#include "platform.h"
 #include "c2_string.h"
 
-#include <wsipx.h>
+/* Keep the original direct global references in the matching object. */
+extern struct sockaddr gLocal_address;
+extern struct sockaddr* gPtr_local_address;
 
 // PDNetShutdown
 
@@ -87,11 +89,11 @@ tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void) {
 // FUNCTION: CARMA2_SW 0x005140d0
 // FUNCTION: CARMA2_CHEAT 0x0051fd10
 void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
-    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != 14);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPD_net_player_info, addr, 14);
 
     dr_dprintf("PDNetSetPlayerSystemInfo()");
-    memcpy(pPlayer->pd_net_info.addr, pSender_address, sizeof(SOCKADDR_IPX));
+    memcpy(pPlayer->pd_net_info.addr, pSender_address, sizeof(pPlayer->pd_net_info.addr));
 }
 
 // PDNetGetHeaderSize
-
+#endif

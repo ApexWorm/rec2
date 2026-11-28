@@ -24,7 +24,9 @@ extern FILE *PDFileOpen(const char *path, const char *mode);
 extern int gGraf_spec_index;
 extern int gNbPixelBits;
 extern tGraf_spec gGraf_specs[2];
+#ifdef REC2_MATCHING
 extern int gMsg_header_strlen;
+#endif
 extern tPD_S3_config gPD_S3_config;
 extern int gJoystick_deadzone;
 extern int gINT_00595f9c;

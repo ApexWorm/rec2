@@ -21,7 +21,7 @@
 #include "28-world3.h"
 #include "32-spark.h"
 #include "39-oil.h"
-#include "47-win95net.h"
+#include "platform_net.h"
 #include "51-smash.h"
 #include "52-errors.h"
 #include "53-controls.h"
@@ -50,8 +50,10 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <winsock.h>
-#include <wsipx.h>
+
+#ifdef REC2_MATCHING
+#include "platform_matching.h"
+#endif
 
 #ifdef REC2_V101A
 #define NET_MESSAGE_MAGIC 0x763a505a
@@ -2825,7 +2827,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gGuarantee_list) != 200);
     C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
-    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != 14);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPD_net_player_info, addr, 14);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_raw, data, 2);
 
     if (pMessage->header.field_0x14 != 0xff) {
@@ -2853,7 +2855,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         gGuarantee_list[gNext_guarantee].next_resend_time = gGuarantee_list[gNext_guarantee].send_time + 100;
         gGuarantee_list[gNext_guarantee].resend_period = 100;
         if (pAddress != NULL) {
-            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, sizeof(SOCKADDR_IPX));
+            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, sizeof(((tPD_net_player_info*)0)->addr));
             gGuarantee_list[gNext_guarantee].field_0x30 = 1;
         } else {
             gGuarantee_list[gNext_guarantee].field_0x30 = 0;

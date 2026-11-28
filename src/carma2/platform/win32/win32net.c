@@ -14,6 +14,9 @@
 #include "globvrpb.h"
 #include "01-network.h"
 #include "platform.h"
+#ifndef REC2_MATCHING
+#include "platform_net.h"
+#endif
 
 #include "c2_string.h"
 
@@ -674,3 +677,38 @@ int C2_HOOK_FASTCALL PDNetInitClient(void) {
     dr_dprintf("PDNetInitClient()");
     return 0;
 }
+
+#ifndef REC2_MATCHING
+/* Preserve the 14-byte address prefix used by the common network records. */
+typedef char tIpxAddressSize[sizeof(SOCKADDR_IPX) == sizeof(((tPD_net_player_info*)0)->addr) ? 1 : -1];
+
+int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address) {
+    dr_dprintf("PDNetHostGame()");
+    *pHost_address = &gLocal_address;
+    return 1;
+}
+
+tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails) {
+    tU8 *addr = (tU8*)pDetails->pd_net_info.addr;
+
+    dr_dprintf("PDNetExtractGameID()");
+    dr_dprintf("...returning %8.8x",
+        (tU32)addr[8] << 24 | (tU32)addr[9] << 16 | (tU32)addr[10] << 8 | addr[11]);
+    return (tU32)addr[8] << 24 | (tU32)addr[9] << 16 | (tU32)addr[10] << 8 | addr[11];
+}
+
+tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void) {
+    tU8* addr;
+
+    dr_dprintf("PDNetExtractPlayerID()");
+    addr = (tU8*)gPtr_local_address;
+    dr_dprintf("...returning %8.8x", (tU32)addr[8] << 24 | (tU32)addr[9] << 16 | (tU32)addr[10] << 8 | addr[11]);
+    addr = (tU8*)gPtr_local_address;
+    return (tU32)addr[8] << 24 | (tU32)addr[9] << 16 | (tU32)addr[10] << 8 | addr[11];
+}
+
+void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
+    dr_dprintf("PDNetSetPlayerSystemInfo()");
+    memcpy(pPlayer->pd_net_info.addr, pSender_address, sizeof(SOCKADDR_IPX));
+}
+#endif

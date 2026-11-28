@@ -6,46 +6,15 @@
  * Copyright 2022-2026 rec2 developers
  */
 
-#ifndef GUARD_47_WIN95NET_H
-#define GUARD_47_WIN95NET_H
+#ifndef C2_PLATFORM_NET_H
+#define C2_PLATFORM_NET_H
 
 #include "c2_hooks.h"
 #include "rec2_types.h"
 
-// PDNetShutdown
-
-// StartLookup
-
-// PDNetStartProducingJoinList
-
-// PDNetEndJoinList
-
-// PDNetGetNextJoinGame
-
-// CreateNBPAddress
-
 extern int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address);
-
-// PDNetJoinGame
-
-// PDNetLeaveGame
-
-// PDNetHostFinishGame
-
 extern tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails);
-
 extern tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void);
-
-// PDNetObtainSystemUserName
-
-// PDNetSendMessageToAddress
-
-// PDNetGetNextMessage
-
-// SetForRecieve
-
 extern void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address);
 
-// PDNetGetHeaderSize
-
-#endif // GUARD_47_WIN95NET_H
+#endif
