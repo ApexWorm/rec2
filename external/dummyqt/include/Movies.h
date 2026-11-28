@@ -9,6 +9,8 @@
 #ifndef __MOVIES__
 #define __MOVIES__
 
+#include "c2_hooks.h"
+
 #include "Files.h"
 #include "MacTypes.h"
 

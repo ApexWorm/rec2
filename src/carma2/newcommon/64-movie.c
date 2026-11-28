@@ -30,6 +30,61 @@
 // GLOBAL: CARMA2_CHEAT 0x006a879c
 int gQuickTime_initialized;
 
+// GLOBAL: CARMA2_HW 0x006a0af0
+// GLOBAL: CARMA2_SW 0x0069ab48
+// GLOBAL: CARMA2_CHEAT 0x006a8668
+short gQuicktime_movie_file;
+
+// GLOBAL: CARMA2_HW 0x006a0af4
+// GLOBAL: CARMA2_SW 0x0069ab4c
+// GLOBAL: CARMA2_CHEAT 0x006a866c
+ImageSequence gQuicktime_image_sequence;
+
+// GLOBAL: CARMA2_HW 0x006a0afc
+// GLOBAL: CARMA2_SW 0x0069ab54
+// GLOBAL: CARMA2_CHEAT 0x006a8674
+Media gQuicktime_media;
+
+// GLOBAL: CARMA2_HW 0x006a0c10
+// GLOBAL: CARMA2_SW 0x0069ac68
+// GLOBAL: CARMA2_CHEAT 0x006a8788
+Track gQuicktime_track;
+
+// GLOBAL: CARMA2_HW 0x006a0c2c
+// GLOBAL: CARMA2_SW 0x0069ac84
+// GLOBAL: CARMA2_CHEAT 0x006a87a4
+int gQuicktime_movie_counter;
+
+// GLOBAL: CARMA2_HW 0x006a0b08
+// GLOBAL: CARMA2_SW 0x0069ab60
+// GLOBAL: CARMA2_CHEAT 0x006a8680
+FSSpec gQt_file_spec;
+
+// GLOBAL: CARMA2_HW 0x006a0c18
+// GLOBAL: CARMA2_SW 0x0069ac70
+// GLOBAL: CARMA2_CHEAT 0x006a8790
+struct Rect gQuicktime_rect;
+
+// GLOBAL: CARMA2_HW 0x006a0c30
+// GLOBAL: CARMA2_SW 0x0069ac88
+// GLOBAL: CARMA2_CHEAT 0x006a87a8
+Movie gQuicktime_movie;
+
+// GLOBAL: CARMA2_HW 0x006a0c34
+// GLOBAL: CARMA2_SW 0x0069ac8c
+// GLOBAL: CARMA2_CHEAT 0x006a87ac
+Handle gQuicktime_frame_pixmap_handle;
+
+// GLOBAL: CARMA2_HW 0x006a0c3c
+// GLOBAL: CARMA2_SW 0x0069ac94
+// GLOBAL: CARMA2_CHEAT 0x006a87b4
+Handle gQuicktime_compressed_frame_handle;
+
+// GLOBAL: CARMA2_HW 0x006a0c40
+// GLOBAL: CARMA2_SW 0x0069ac98
+// GLOBAL: CARMA2_CHEAT 0x006a87b8
+Handle gQuicktime_image_description_handle;
+
 // GLOBAL: CARMA2_HW 0x006a0c50
 // GLOBAL: CARMA2_SW 0x0069aca8
 // GLOBAL: CARMA2_CHEAT 0x006a87c8
@@ -74,51 +129,6 @@ char gDefault_quick_time_quality[32] = "normal";
 // GLOBAL: CARMA2_CHEAT 0x00666508
 char gDefault_quick_time_compressor[32] = "animation";
 
-// GLOBAL: CARMA2_HW 0x006a0af0
-// GLOBAL: CARMA2_SW 0x0069ab48
-// GLOBAL: CARMA2_CHEAT 0x006a8668
-short gQuicktime_movie_file;
-
-// GLOBAL: CARMA2_HW 0x006a0af4
-// GLOBAL: CARMA2_SW 0x0069ab4c
-// GLOBAL: CARMA2_CHEAT 0x006a866c
-ImageSequence gQuicktime_image_sequence;
-
-// GLOBAL: CARMA2_HW 0x006a0afc
-// GLOBAL: CARMA2_SW 0x0069ab54
-// GLOBAL: CARMA2_CHEAT 0x006a8674
-Media gQuicktime_media;
-
-// GLOBAL: CARMA2_HW 0x006a0c10
-// GLOBAL: CARMA2_SW 0x0069ac68
-// GLOBAL: CARMA2_CHEAT 0x006a8788
-Track gQuicktime_track;
-
-// GLOBAL: CARMA2_HW 0x006a0c2c
-// GLOBAL: CARMA2_SW 0x0069ac84
-// GLOBAL: CARMA2_CHEAT 0x006a87a4
-int gQuicktime_movie_counter;
-
-// GLOBAL: CARMA2_HW 0x006a0c30
-// GLOBAL: CARMA2_SW 0x0069ac88
-// GLOBAL: CARMA2_CHEAT 0x006a87a8
-Movie gQuicktime_movie;
-
-// GLOBAL: CARMA2_HW 0x006a0c34
-// GLOBAL: CARMA2_SW 0x0069ac8c
-// GLOBAL: CARMA2_CHEAT 0x006a87ac
-Handle gQuicktime_frame_pixmap_handle;
-
-// GLOBAL: CARMA2_HW 0x006a0c3c
-// GLOBAL: CARMA2_SW 0x0069ac94
-// GLOBAL: CARMA2_CHEAT 0x006a87b4
-Handle gQuicktime_compressed_frame_handle;
-
-// GLOBAL: CARMA2_HW 0x006a0c40
-// GLOBAL: CARMA2_SW 0x0069ac98
-// GLOBAL: CARMA2_CHEAT 0x006a87b8
-Handle gQuicktime_image_description_handle;
-
 // Create555BELookupTable
 
 // Convert565BrPixelmapTo555BigEndianPixmap
@@ -146,7 +156,24 @@ void C2_HOOK_FASTCALL WriteBannerFrame(void) {
 
 // GetCompressorTypeFromOptions
 
-// InitMovie
+// FUNCTION: CARMA2_HW 0x004e0f20
+// FUNCTION: CARMA2_SW 0x004dd240
+// FUNCTION: CARMA2_CHEAT 0x004e6ae0
+OSErr C2_HOOK_FASTCALL InitMovie(void) {
+    OSErr err;
+
+    gQuicktime_rect.top = 0;
+    gQuicktime_rect.left = 0;
+    gQuicktime_rect.right = GetMovieWidth();
+    gQuicktime_rect.bottom = GetMovieHeight();
+    err = CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
+    if (err != noErr) {
+        PathCat(gQuick_time_temp_path, gApplication_path, "QTTMP");
+        PathCat(gQuick_time_movie_path_stub, gApplication_path, "MOVIE");
+        err = CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
+    }
+    return err;
+}
 
 // CreateMovie
 
