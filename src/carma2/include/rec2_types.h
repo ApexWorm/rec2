@@ -5602,6 +5602,7 @@ typedef enum {
     eNet_message_chunk_type_oil_spill = 0x1f,
     eNet_message_chunk_type_car_crush = 0x20,
     eNet_message_chunk_type_repulse = 0x23,
+    eNet_message_chunk_type_smash = 0x21,
     eNet_message_chunk_type_semi_detach_bit = 0x24,
     eNet_message_chunk_type_fully_detach_bit = 0x25,
     eNet_message_chunk_type_reattach_bit = 0x26,
@@ -5919,6 +5920,18 @@ typedef struct {
 typedef struct {
     tNet_message_chunk_header header;
     undefined field_0x2[2];
+    tU32 seed;
+    tU16 index;
+    char shrapnel_id[2];
+    br_vector3 v;
+    br_vector3 omega;
+    br_matrix34 mat;
+    tSmoke_fire_chance smoke_fire_chance;
+} tNet_message_chunk_smash_shraps;
+
+typedef struct {
+    tNet_message_chunk_header header;
+    undefined field_0x2[2];
     int number_of_players;
     int this_index;
     int batch_number;
@@ -5965,6 +5978,8 @@ typedef union {
     tNet_message_chunk_oil_spill oil_spill; /* type = 0x1f*/
     tNet_message_car_crush car_crush; /* type = 0x20 */
     tNet_message_chunk_repulse repulse; /* type = 0x23 */
+    tQueued_net_smash smash; /* type = 0x21 */
+    tNet_message_chunk_smash_shraps smash_shraps;
     tNet_message_chunk_semi_detach_bit semi_detach_bit; /* type = 0x24 */
     tNet_message_chunk_semi_detach_bit fully_detach_bit; /* type = 0x25, value unused */
     tNet_message_chunk_reattach_bit reattach_bit; /* type = 0x26 */
