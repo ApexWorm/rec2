@@ -3519,18 +3519,105 @@ int C2_HOOK_FASTCALL SplitCheck(tCar_spec* pCar, int pArg2, const br_vector3* pP
 #pragma auto_inline(on)
 #endif
 
-// FindForceEdge
+inline int C2_HOOK_FASTCALL FindForceEdge(const br_vector3* pPoint, const tPhysics_object* pObject, br_vector3* pEdge, br_scalar* pDot) {
+    int i;
+    int j;
+    int count;
+    int faces[2];
+    tFace_ref* face;
+
+    count = 0;
+    for (i = pObject->box_face_start; i < pObject->box_face_end && count < 2; i++) {
+        face = &gFace_list__car[i];
+        for (j = 0; j < 3; j++) {
+            if (PointEdgeDistSq(pPoint, &face->v[j], &face->v[(j + 1) % 3]) < 1.1920929e-7f) {
+                faces[count] = i;
+                count++;
+                BrVector3Sub(pEdge, &face->v[j], &face->v[(j + 1) % 3]);
+                break;
+            }
+        }
+    }
+    if (count < 2) {
+        return 0;
+    }
+    *pDot = BrVector3Dot(&gFace_list__car[faces[0]].normal, &gFace_list__car[faces[1]].normal);
+    return 1;
+}
+
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00430e30
-// STUB: CARMA2_SW 0x00430e60
-// STUB: CARMA2_CHEAT 0x00431000
+// FUNCTION: CARMA2_HW 0x00430e30
+// FUNCTION: CARMA2_SW 0x00430e60
+// FUNCTION: CARMA2_CHEAT 0x00431000
 int C2_HOOK_FASTCALL DoXZSplitting(tPhysics_joint_force* pForces, br_scalar* pImpulses, int pCount) {
-    NOT_IMPLEMENTED();
+    int i;
+    tCar_spec* car;
+    br_scalar threshold;
+    br_scalar dot;
+    br_scalar length;
+    br_vector3 edge;
+    br_vector3 edge_car;
+    br_vector3 point;
+    br_vector3 line;
+    tSplit_info split_info;
+    int index;
+
+    if (pCount > 40) {
+        pCount = 40;
+    }
+    for (i = 0; i < pCount; i++) {
+        if (pImpulses[i] < 0.01f || pForces[i].object_b != NULL || pForces[i].type != 0 || pForces[i].object_a == NULL) {
+            continue;
+        }
+        car = pForces[i].object_a->owner;
+        if (car == NULL || pForces[i].object_a->flags_0x238 != 1 || car == NULL || car->driver <= eDriver_5
+                || car->car_crush_spec == NULL || car->car_crush_spec->field_0x4b8 || car->invulnerable_no_crushage) {
+            continue;
+        }
+        threshold = car->collision_info->M * gMin_force_to_split_XZ_per_tonne / (car->softness_factor * car->car_crush_spec->snappability_factor);
+        if (pImpulses[i] < threshold) {
+            continue;
+        }
+        if (!FindForceEdge(&pForces[i].point_b, car->collision_info, &edge, &dot)) {
+            continue;
+        }
+        if (!(dot <= (br_scalar)cos(0.1744903177022934))) {
+            continue;
+        }
+        BrMatrix34TApplyV(&edge_car, &edge, &car->collision_info->actor->t.t.mat);
+        BrVector3Cross(&split_info.normal, &edge_car, &pForces[i].direction_a);
+        BrVector3Normalise(&split_info.normal, &split_info.normal);
+        if (fabs(split_info.normal.v[0]) <= 0.707107f && fabs(split_info.normal.v[2]) <= 0.707107f) {
+            continue;
+        }
+        BrVector3Add(&point, &pForces[i].point_a, &car->collision_info->cmpos);
+        split_info.d = BrVector3Dot(&split_info.normal, &point);
+        line.v[0] = split_info.normal.v[0];
+        line.v[1] = split_info.normal.v[2];
+        length = BR_LENGTH2(line.v[0], line.v[1]);
+        if (length > BR_SCALAR_EPSILON * 2) {
+            length = (br_scalar)(1.0 / length);
+            line.v[0] *= length;
+            line.v[1] *= length;
+        } else {
+            line.v[0] = 1.0f;
+            line.v[1] = 0.0f;
+        }
+        line.v[2] = line.v[0] * point.v[0] + line.v[1] * point.v[2];
+        if (SplitCheck(car, 0, &line, 0.0f, &split_info)) {
+            index = i;
+            ReduceEffectOfForces(pForces, pImpulses, pCount, &index, 1, threshold);
+            SplitCar(car, &split_info, 1);
+            return 1;
+        }
+    }
+    return 0;
 }
+
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
