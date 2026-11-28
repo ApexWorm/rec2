@@ -327,7 +327,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_line(br_device_pixelmap* self, 
     sx = as.x < ae.x ? 1 : -1;
     dx = (ae.x - as.x) * sx;
     sy = as.y < ae.y ? 1 : -1;
-    dy = (ae.y - as.y) * sy;
+    dy = (as.y - ae.y) * sy;
     err = dx + dy;
 
     p.x = as.x;
