@@ -851,6 +851,7 @@ void C2_HOOK_FASTCALL ScanAndPlaySoundsToBe(tU8* pPtr, tU32 pOldest_time, tU32 p
 
 // FUNCTION: CARMA2_HW 0x00403020
 // FUNCTION: CARMA2_SW 0x00403020
+// FUNCTION: CARMA2_CHEAT 0x00403020
 tU32 C2_HOOK_FASTCALL ARGetStartTime(void) {
     tPipe_session* session;
 
@@ -1155,6 +1156,7 @@ void C2_HOOK_FASTCALL InitLastDamageArrayEtc(void) {
 
 // FUNCTION: CARMA2_HW 0x004c65f0
 // FUNCTION: CARMA2_SW 0x004c2d20
+// FUNCTION: CARMA2_CHEAT 0x004cc110
 void C2_HOOK_FASTCALL ResetCars(void) {
     tCar_spec* car;
     int cat;
@@ -1180,6 +1182,7 @@ void C2_HOOK_FASTCALL ResetCars(void) {
 
 // FUNCTION: CARMA2_HW 0x004c68a0
 // FUNCTION: CARMA2_SW 0x004c2fd0
+// FUNCTION: CARMA2_CHEAT 0x004cc3c0
 int C2_HOOK_FASTCALL PipeObjectPosition(tPhysics_object* pObject, void* pContext) {
     br_actor* actor;
     tNon_car_spec* non_car;
@@ -3631,6 +3634,7 @@ void C2_HOOK_FASTCALL UndoNonCarCreation(tPipe_chunk** pChunk, tPipe_chunk* pPre
 }
 
 // FUNCTION: CARMA2_HW 0x004ca110
+// FUNCTION: CARMA2_SW 0x004c6840
 // FUNCTION: CARMA2_CHEAT 0x004cfc50
 void C2_HOOK_FASTCALL UndoSmashModelChange(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
     tPipe_chunk* chunk;
