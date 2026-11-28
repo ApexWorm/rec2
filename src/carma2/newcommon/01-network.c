@@ -2399,7 +2399,7 @@ void C2_HOOK_FASTCALL ReceivedMessage(tNet_message* pMessage, void* pSender_addr
                 break;
             case eNet_message_chunk_type_non_car:
                 Timers_Push(TIMER_PRC);
-                ReceivedNonCar(contents);
+                ReceivedNonCar(&contents->non_car);
                 Timers_Pop(TIMER_PRC);
                 break;
             case eNet_message_chunk_type_time_sync:
@@ -2479,7 +2479,7 @@ void C2_HOOK_FASTCALL ReceivedMessage(tNet_message* pMessage, void* pSender_addr
                 break;
             case eNet_message_chunk_type_smash_shraps:
                 Timers_Push(TIMER_SRC);
-                ReceivedSmashShraps(contents);
+                ReceivedSmashShraps(&contents->smash_shraps);
                 Timers_Pop(TIMER_SRC);
                 break;
             case eNet_message_chunk_type_repulse:

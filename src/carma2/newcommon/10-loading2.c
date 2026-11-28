@@ -1588,7 +1588,7 @@ br_material* C2_HOOK_FASTCALL GetSimpleMaterial(char* pName, tRendererShadingTyp
 // FUNCTION: CARMA2_HW 0x00488f00
 // FUNCTION: CARMA2_SW 0x00486120
 // FUNCTION: CARMA2_CHEAT 0x004892e0
-inline void C2_HOOK_FASTCALL LoadCarShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec) {
+inline void C2_HOOK_FASTCALL ReadShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec) {
     int i;
     char s[256];
 
@@ -2271,7 +2271,7 @@ void C2_HOOK_FASTCALL LoadCar(const char* pCar_name, tDriver pDriver, tCar_spec*
     NewReadMechanicsData(f, pCar_spec, s);
     PossibleService();
     /* Materials for shrapnel */
-    LoadCarShrapnelMaterials(f, pCar_spec);
+    ReadShrapnelMaterials(f, pCar_spec);
 
     model = pCar_spec->car_actor->model;
     count_vertices = 0;

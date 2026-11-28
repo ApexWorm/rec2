@@ -202,7 +202,7 @@ const char* gGroove_funk_type_names[3] = {
 // GLOBAL: CARMA2_HW 0x00594790
 // GLOBAL: CARMA2_SW 0x0058f6f0
 // GLOBAL: CARMA2_CHEAT 0x0059b0e8
-const char* gAxis_names[3] = {
+const char* gAxis_names__drone[3] = {
     "x",
     "y",
     "z",
@@ -762,8 +762,8 @@ inline int C2_HOOK_FASTCALL MatchFGType(const char* pName) {
 inline int C2_HOOK_FASTCALL GetAxisFromString(const char* pName) {
     int i;
 
-    for (i = 0; i < REC2_ASIZE(gAxis_names); i++) {
-        if (strcmp(pName, gAxis_names[i]) == 0) {
+    for (i = 0; i < REC2_ASIZE(gAxis_names__drone); i++) {
+        if (strcmp(pName, gAxis_names__drone[i]) == 0) {
             return i;
         }
     }

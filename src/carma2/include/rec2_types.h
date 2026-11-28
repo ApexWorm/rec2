@@ -4418,9 +4418,8 @@ typedef struct tCar_crush_spec {
     br_model* field_0x4c4[2];
     br_actor* actor; /* ->user is tCar_spec pointer */
     br_actor* model_actor;
-    undefined field_0x4d4[0x548 - 0x4d4];
-    br_vector4 field_0x548;
     tCar_vital_bits field_0x4d4;
+    br_vector4 field_0x548;
     br_vector3 driver_position;
     tCollision_shape_wireframe* field_0x564[4];
     tU32 field_0x574;
@@ -4764,7 +4763,6 @@ typedef struct tPhysics_object {
     br_vector3 field_0x1cc;
     tPhysics_object* field183_0x1d8;
     tS8 field_0x1dc;
-    undefined field_0x1dc;
     undefined collision_flag;
     undefined field_0x1de;
     undefined field_0x1df;
@@ -5123,7 +5121,6 @@ typedef struct tNon_car_spec {
     undefined field_0x90[0xc4 - 0x90];
     float field_0xc4;
     tCar_spec* field_0xc8;
-    undefined* field_0xc8;
     float free_mass;
     float attached_mass;
     float min_torque_squared;
@@ -5636,7 +5633,6 @@ typedef enum {
     eNet_message_chunk_type_non_car_position = 0x1c,
     eNet_message_chunk_type_cop_info = 0x1d,
     eNet_message_chunk_type_game_scores = 0x1e,
-    eNet_message_chunk_type_non_car_position = 0x1c,
     eNet_message_chunk_type_oil_spill = 0x1f,
     eNet_message_chunk_type_car_crush = 0x20,
     eNet_message_chunk_type_repulse = 0x23,
@@ -5653,7 +5649,6 @@ typedef enum {
     eNet_message_chunk_type_toggle_doors = 0x2c,
     eNet_message_chunk_type_simple_car_pos = 0x2d,
     eNet_message_chunk_type_group_status = 0x2e,
-    eNet_message_chunk_type_simple_car_pos = 0x2d,
     eNet_message_chunk_type_view_car = 0x2f,
     eNet_message_chunk_type_activate_lift = 0x30,
     eNet_message_chunk_type_mine_explosion = 0x31,
@@ -6152,11 +6147,9 @@ typedef union {
     tNet_message_chunk_mine_explode mine_explode; /* type = 0x31 */
     tNet_message_chunk_shape_numbers shape_numbers;
     tNet_message_chunk_simple_car_pos simple_car_pos;
-    tNet_message_chunk_shape_numbers shape_numbers;
     tNet_message_chunk_reposition reposition; /* type = 0x32 */
     tNet_message_chunk_recover recover;
     tNet_message_chunk_reposition_car reposition_car; /* type = 0x32 */
-    tNet_message_chunk_recover recover; /* type = 0x17 */
     tNet_message_chunk_detach_bit detach_bit; /* type = 0x33 */
     tNet_message_chunk_db_non_car_position db_non_car_position; /* FIXME: type unknown */
 } tNet_message_chunk;
@@ -6218,6 +6211,7 @@ enum {
     eMiscString_wrong_checkpoint = 43,
     eMiscString_bad_boy = 44,
     eMiscString_credit_fine = 45,
+    eMiscString_wasted_46 = 46,
     eMiscString_credits_abbrev = 47,
     eMiscString_recovering_for_free = 48,
     eMiscString_has_joined_the_game = 58,
@@ -6248,6 +6242,8 @@ enum {
     eMiscString_status_in_action_replay = 86,
     eMiscString_host_abandoned_race = 87,
     eMiscString_host = 88,
+    eMiscString_is_no_longer_responding = 90,
+    eMiscString_host_has_disappeared = 91,
     eMiscString_sorry_youre_too_late = 89,
     eMiscString_cant_afford_to_recover = 96,
     eMiscString_recovery_in = 97,
@@ -6281,6 +6277,7 @@ enum {
     eMiscString_wasted_each_other = 127,
     eMiscString_race_changed_during_loading = 128,
     eMiscString_task_switched = 139,
+    eMiscString_car_added_to_change_car_list = 170,
     eMiscString_wasted_by = 171,
     eMiscString_you_re_already_at_max_you_need_more_slots = 174,
     eMiscString_armor_strengthened = 175,

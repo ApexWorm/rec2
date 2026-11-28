@@ -329,18 +329,18 @@ void C2_HOOK_FASTCALL ClientSendCarData(tU32 pNext_frame_time) {
     }
     if (flags & 0x2) {
         bend_flags = 0;
-        if (car->car_crush_spec->field_0x174 == car->car_crush_spec->bend_z_min) {
+        if (car->car_crush_spec->field_0x154.field_0x20 == car->car_crush_spec->bend_z_min) {
             bend_flags = 0x1;
         }
-        if (car->car_crush_spec->field_0x190[0] != 0) {
+        if (car->car_crush_spec->field_0x154.field_0x3c[0] != 0) {
             bend_flags |= 0x2;
-            bend_angle = car->car_crush_spec->field_0x190[0];
-        } else if (car->car_crush_spec->field_0x190[1] != 0) {
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[0];
+        } else if (car->car_crush_spec->field_0x154.field_0x3c[1] != 0) {
             bend_flags |= 0x4;
-            bend_angle = car->car_crush_spec->field_0x190[1];
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[1];
         } else {
             bend_flags |= 0x8;
-            bend_angle = car->car_crush_spec->field_0x190[2];
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[2];
         }
         *data = bend_flags;
         data++;
@@ -426,18 +426,18 @@ inline void C2_HOOK_FASTCALL AddShapeStuffToMechanicsMessage(tNet_message_chunk*
     }
     if (flags & 0x2) {
         bend_flags = 0;
-        if (car->car_crush_spec->field_0x174 == car->car_crush_spec->bend_z_min) {
+        if (car->car_crush_spec->field_0x154.field_0x20 == car->car_crush_spec->bend_z_min) {
             bend_flags = 0x1;
         }
-        if (car->car_crush_spec->field_0x190[0] != 0) {
+        if (car->car_crush_spec->field_0x154.field_0x3c[0] != 0) {
             bend_flags |= 0x2;
-            bend_angle = car->car_crush_spec->field_0x190[0];
-        } else if (car->car_crush_spec->field_0x190[1] != 0) {
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[0];
+        } else if (car->car_crush_spec->field_0x154.field_0x3c[1] != 0) {
             bend_flags |= 0x4;
-            bend_angle = car->car_crush_spec->field_0x190[1];
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[1];
         } else {
             bend_flags |= 0x8;
-            bend_angle = car->car_crush_spec->field_0x190[2];
+            bend_angle = car->car_crush_spec->field_0x154.field_0x3c[2];
         }
         *data = bend_flags;
         data++;

@@ -475,3 +475,6 @@ int S3ServiceChannel(tS3_channel *pChannel) {
 
 void PDS3ReleaseSound(tS3_descriptor *pSound_descriptor) {
 }
+
+void C2_HOOK_FASTCALL PDNetDisposePlayer(tNet_game_player_info* pPlayer) {
+}

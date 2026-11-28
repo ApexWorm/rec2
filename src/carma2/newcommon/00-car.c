@@ -7,6 +7,7 @@
  */
 
 #include "00-car.h"
+#include "61-pedestrn.h" /* local integration tree: merges keep dropping it below */
 
 #include "01-network.h"
 #include "02-init.h"
