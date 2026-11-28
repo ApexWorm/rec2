@@ -4299,11 +4299,11 @@ inline int C2_HOOK_FASTCALL FRONTEND_Redraw(void) {
 void C2_HOOK_FASTCALL MaybeDoMouseCursor(void) {
 
     if (!gFrontend_suppress_mouse) {
-#ifdef REC2_HW
+#if defined(REC2_HW) && !defined(REC2_DIAG_NOLOCK_CURSOR)
         PossibleLock(1);
 #endif
         DoMouseCursor();
-#ifdef REC2_HW
+#if defined(REC2_HW) && !defined(REC2_DIAG_NOLOCK_CURSOR)
         PossibleUnlock(1);
 #endif
     }

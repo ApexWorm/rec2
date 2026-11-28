@@ -82,7 +82,7 @@ void DiagGlideFrame(int pTrace, const char* what) {
 
 static int DiagGlideOn(void) {
 
-    if (!gDiagGlide_trace || gDiagGlide_quiet || gDiagGlide_lines > 4000) {
+    if (!gDiagGlide_trace || gDiagGlide_quiet || gDiagGlide_lines > 9000) {
         return 0;
     }
     gDiagGlide_lines++;
@@ -115,7 +115,7 @@ static tDiagGlide_drawTriangle gDiagGlide_real_grDrawTriangle;
 static void __stdcall DiagGlide_grDrawTriangle(const void* a, const void* b, const void* c) {
 
     if (gDiagGlide_trace) {
-        if (gDiagGlide_dirty && !gDiagGlide_quiet && gDiagGlide_lines <= 4000) {
+        if (gDiagGlide_dirty && !gDiagGlide_quiet && gDiagGlide_lines <= 9000) {
             gDiagGlide_lines += 4;
             DiagGlidePrintf("    grDrawTriangle (first after state change)");
             DiagGlideVertex("a", a);
