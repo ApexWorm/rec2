@@ -683,3 +683,7 @@ void C2_HOOK_FASTCALL PDSetKeysFromJoystick(int* keys) {
 void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
     PDPlayFFBEffect(pEffect_name);
 }
+
+int C2_HOOK_FASTCALL PDFindJoystickEffect(const char* effectName) {
+    return -1;
+}

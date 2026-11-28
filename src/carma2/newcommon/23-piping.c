@@ -27,6 +27,7 @@
 #include "51-smash.h"
 #include "52-errors.h"
 #include "57-drone.h"
+#include "61-pedestrn.h"
 #include "61-pedestrn-phys.h"
 #include "64-movie.h"
 #include "60-phil.h"
