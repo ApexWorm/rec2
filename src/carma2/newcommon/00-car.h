@@ -83,7 +83,7 @@ extern int C2_HOOK_FASTCALL IsCarInTheSea(void);
 
 extern void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference);
 
-// CalcEngineForce
+extern void C2_HOOK_FASTCALL CalcEngineForce(tCar_spec* pCar, br_scalar pDt);
 
 extern void C2_HOOK_FASTCALL PrepareCars(tU32 pFrame_start_time);
 
@@ -161,9 +161,9 @@ extern void C2_HOOK_FASTCALL NonCarCalcForce(tNon_car_spec* pNon_car, br_scalar 
 
 // NudgeObject
 
-// CalcForce
+extern void C2_HOOK_FASTCALL CalcForce(tCar_spec* pCar, br_scalar pDt);
 
-// DoRevs
+extern void C2_HOOK_FASTCALL DoRevs(tCar_spec* pCar, br_scalar pDt);
 
 // ScrapeNoise
 
