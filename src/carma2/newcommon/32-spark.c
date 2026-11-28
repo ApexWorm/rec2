@@ -193,6 +193,7 @@ tCar_spec* gCar_of_material;
 
 // GLOBAL: CARMA2_HW 0x00660118
 // GLOBAL: CARMA2_SW 0x0065aa60
+// GLOBAL: CARMA2_CHEAT 0x00667960
 static tU8 gFlame_frame_size[20][2] = {
     { 20, 25 }, { 24, 32 }, { 24, 34 }, { 28, 44 }, { 28, 49 },
     { 32, 53 }, { 28, 61 }, { 28, 69 }, { 24, 61 }, { 28, 64 },
@@ -1535,8 +1536,13 @@ void C2_HOOK_FASTCALL FlameAnimate(int pColumn, const br_vector3* pPos, tU32 pTi
             AddFlameToPipingSession(i + 16 * pColumn, col->frame_count[i] + 1, col->scale_x[i], col->scale_y[i], col->offset_x[i], col->offset_z[i]);
             AREndPipingSession();
             col->frame_count[i] = IRandomBetween(-5, -1);
+#ifdef REC2_SW
+            scale = (float)(2 * IRandomBetween(0, 1) - 1);
+            col->scale_x[i] = scale * (SRandomBetween(1.0f, 1.5f) * 0.003f);
+#else
             scale = SRandomBetween(1.0f, 1.5f) * 0.003f;
             col->scale_x[i] = (2 * IRandomBetween(0, 1) - 1) * scale;
+#endif
             col->scale_y[i] = SRandomBetween(0.5f, 1.0f) * 0.003f;
             col->offset_x[i] = SRandomPosNeg(0.03f);
             col->offset_z[i] = SRandomBetween(-0.03f, 0.0f);
