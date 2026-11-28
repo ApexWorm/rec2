@@ -39,8 +39,13 @@
 #define DR_DPRINTF(...)
 #endif
 
+#ifdef REC2_HW
+int gDefault_spec_index = 1;
+int gDefault_data_index = 1;
+#else
 int gDefault_spec_index;
 int gDefault_data_index;
+#endif
 tGraf_spec gGraf_specs[2] = {
     { 8, 1, 0, 320, 200, 0, 0, "32X20X8", "320x200 init string", 320, 320, 200, 0 },
     { 8, 1, 0, 640, 480, 0, 0, "64X48X8", "640x480 init string", 640, 640, 480, 0 },
@@ -231,9 +236,25 @@ void PDSetFileVariables(void) {
 }
 
 void PDBuildAppPath(char* pThe_path) {
+#ifdef SDL_PLATFORM_WINDOWS
+    DWORD length = GetCurrentDirectoryA(251, pThe_path);
+
+    if (length == 0 || length >= 251) {
+        PDFatalError("Unable to get the application directory");
+        return;
+    }
+    GetShortPathNameA(pThe_path, pThe_path, 251);
+    SDL_strlcat(pThe_path, gDir_separator, 256);
+#else
     char *curdir = SDL_GetCurrentDirectory();
-    SDL_snprintf(pThe_path, 256, "%s/", curdir);
+
+    if (curdir == NULL || SDL_snprintf(pThe_path, 256, "%s/", curdir) >= 252) {
+        SDL_free(curdir);
+        PDFatalError("Unable to get the application directory");
+        return;
+    }
     SDL_free(curdir);
+#endif
     dr_dprintf("Application path '%s'", pThe_path);
 }
 
@@ -385,14 +406,32 @@ int PDDoWeLeadAnAustereExistance(void) {
     return 0;
 }
 
+static void LogFirstPaletteSet(void) {
+    static bool logged;
+
+    if (!logged) {
+        logged = true;
+        dr_dprintf("SDL3: first palette set");
+    }
+}
+
 void PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colour, int pCount) {
-    br_colour *colours = pPalette->pixels;
+    br_colour *colours;
+
+    LogFirstPaletteSet();
+    if (gScreen == NULL || pPalette == NULL || pPalette->pixels == NULL) {
+        return;
+    }
+    colours = pPalette->pixels;
 
     BrPixelmapPaletteEntrySetMany(gScreen, pFirst_colour, pCount, colours + pFirst_colour);
 }
 
 void PDSetPalette(br_pixelmap *pixelmap) {
-    BrPixelmapPaletteSet(gScreen, pixelmap);
+    LogFirstPaletteSet();
+    if (gScreen != NULL && pixelmap != NULL && pixelmap->pixels != NULL) {
+        BrPixelmapPaletteSet(gScreen, pixelmap);
+    }
 }
 
 int PDServiceSystem(tU32 pTime_since_last_call) {
@@ -401,6 +440,12 @@ int PDServiceSystem(tU32 pTime_since_last_call) {
 }
 
 void PDScreenBufferSwap(int pRendering_area_only) {
+    static bool logged;
+
+    if (!logged) {
+        logged = true;
+        dr_dprintf("glrend: first game screen flip");
+    }
     BrPixelmapDoubleBuffer(gScreen, gBack_screen);
 }
 
@@ -694,10 +739,11 @@ void PDAllocateScreenAndBack(void) {
     gPixelFlags = kPixelFlags_unknown_0x4 | (gNbPixelBits == 16 ? kPixelFlags_16bbp : 0);
 
     gDouble_back_screen = BrPixelmapMatch(gBack_screen, BR_PMMATCH_OFFSCREEN);
-    gHas_double_back_screen = 1;
+    gHas_double_back_screen = gDouble_back_screen != NULL;
 
     SDL_memset(gBack_screen->pixels, 0, gBack_screen->height * gBack_screen->row_bytes);
 
+    dr_dprintf("glrend: first present (initial screen)");
     BrPixelmapDoubleBuffer(gScreen, gBack_screen);
 
     dr_dprintf("PDAllocateScreenAndBack() - END.");

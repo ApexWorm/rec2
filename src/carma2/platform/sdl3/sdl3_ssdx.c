@@ -13,6 +13,7 @@
 #include <s3/internal/sample.h>
 
 #include "platform.h"
+#include "52-errors.h"
 
 typedef struct tSDL3_sample {
     SDL_AudioSpec format;
@@ -26,7 +27,7 @@ tPD_S3_config gPD_S3_config;
 static SDL_AudioDeviceID gAudioDevice;
 
 static tSDL3_sample *ChannelSample(tS3_channel *pChannel) {
-    if (pChannel->type != 0 || pChannel->descriptor == NULL || pChannel->descriptor->type != 0) {
+    if (pChannel == NULL || pChannel->type != 0 || pChannel->descriptor == NULL || pChannel->descriptor->type != 0) {
         return NULL;
     }
     return pChannel->descriptor->pd_handle;
@@ -184,14 +185,18 @@ int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel *pChannel) {
 
 int C2_HOOK_FASTCALL S3PlaySample(tS3_channel *pChannel, tS3_descriptor *pDesc) {
     tSDL3_sample *sample = ChannelSample(pChannel);
+    static bool logged;
     bool queued;
 
-    if (sample == NULL) {
+    if (!logged) {
+        logged = true;
+        dr_dprintf("SDL3: first S3 sample play (sample %s)", sample != NULL ? "loaded" : "unavailable");
+    }
+    if (sample == NULL || sample->stream == NULL || !SDL_LockAudioStream(sample->stream)) {
         return 0;
     }
     PDS3UpdateChannelVolume(pChannel);
     PDS3UpdateChannelFrequency(pChannel);
-    SDL_LockAudioStream(sample->stream);
     SDL_ClearAudioStream(sample->stream);
     queued = SDL_PutAudioStreamData(sample->stream, sample->data, sample->length);
     sample->loop = queued && pChannel->repetitions == 0;

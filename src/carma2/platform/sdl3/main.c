@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include "crash.h"
 #include "sdl3.h"
 #include "sdl3_platform.h"
 
@@ -22,6 +23,9 @@ int main(int argc, char *argv[]) {
     int i;
     char *path;
 
+#if !defined(REC2_MATCHING) && (defined(_WIN32) || defined(__linux__))
+    SDL3InstallCrashCapture();
+#endif
     gAFE = 0;
     SetDefaultPedFolderNames();
     for (i = 1; i < argc; i++) {

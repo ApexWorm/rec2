@@ -70,6 +70,8 @@ foreach(edition ${REC2_EDITIONS})
         )
         target_link_libraries(c2_platform_brender${edition} PRIVATE SDL3::SDL3)
         target_sources(c2_platform${edition} PRIVATE
+            sdl3/crash.c
+            sdl3/crash.h
             sdl3/main.c
             sdl3/sdl3.c
             sdl3/sdl3.h

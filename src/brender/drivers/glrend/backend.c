@@ -198,7 +198,12 @@ br_error GLRendFlush(void) {
     if (backend == NULL || backend->target == NULL) {
         return 0;
     }
+    if (SDL_GL_GetCurrentContext() != backend->context
+        && !SDL_GL_MakeCurrent(backend->window, backend->context)) {
+        return 0x1002;
+    }
     target = backend->target;
+    backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
     backend->pixel_store(GL_PACK_ALIGNMENT, 1);
     backend->read_pixels(0, 0, target->pm_width, target->pm_height,
         GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
@@ -217,7 +222,8 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
     int width;
     int height;
 
-    if (source->pm_type != BR_PMT_RGB_565 || source->pm_pixels == NULL
+    if (backend == NULL || backend->context == NULL || source == NULL
+        || source->pm_type != BR_PMT_RGB_565 || source->pm_pixels == NULL
         || source->pm_width == 0 || source->pm_height == 0 || source->pm_row_bytes <= 0) {
         return 0x1002;
     }
@@ -225,7 +231,9 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
         || !SDL_GetWindowSizeInPixels(backend->window, &width, &height)) {
         return 0x1002;
     }
-    GLRendFlush();
+    if (GLRendFlush() != 0 || width <= 0 || height <= 0) {
+        return 0x1002;
+    }
     backend->bind_framebuffer(GL_FRAMEBUFFER, 0);
     UploadPixels(backend, source, width, height);
     return SDL_GL_SwapWindow(backend->window) ? 0 : 0x1002;
@@ -345,13 +353,19 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state) {
     bool blended = (state->block.flags & 0x8) != 0;
     bool colour_write = (flags & PRIMF_COLOUR_WRITE) != 0;
 
-    if (backend == NULL || target->pm_pixels == NULL || target->pm_type != BR_PMT_RGB_565
+    if (backend == NULL || backend->context == NULL || target == NULL || target->pm_pixels == NULL || target->pm_type != BR_PMT_RGB_565
         || target->pm_width > GLREND_WIDTH || target->pm_height > GLREND_HEIGHT
         || target->pm_width == 0 || target->pm_height == 0 || target->pm_row_bytes <= 0) {
         return 0x1002;
     }
+    if (SDL_GL_GetCurrentContext() != backend->context
+        && !SDL_GL_MakeCurrent(backend->window, backend->context)) {
+        return 0x1002;
+    }
     if (backend->target != target) {
-        GLRendFlush();
+        if (GLRendFlush() != 0) {
+            return 0x1002;
+        }
         backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
         UploadPixels(backend, target, target->pm_width, target->pm_height);
         backend->target = target;

@@ -8,6 +8,12 @@
 
 #include "02-init.h"
 
+#ifdef REC2_SDL3_STARTUP_DIAGNOSTICS
+#define STARTUP_DIAG(message) dr_dprintf(message);
+#else
+#define STARTUP_DIAG(message)
+#endif
+
 #include "00-car.h"
 #include "01-network.h"
 #include "04-netgame.h"
@@ -941,6 +947,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
         PrintMemoryDump(0, "AFTER INITING OTHER INTERFACE STUFF"); \
         InitSound(); \
         PrintMemoryDump(0, "AFTER INITING SOUND"); \
+        STARTUP_DIAG("Startup: sound initialized, loading HUD") \
         InitHeadups(); \
         PrintMemoryDump(0, "AFTER INITING HEADUPS"); \
         gDefault_track_material = BrMaterialAllocate("gDefault_track_material"); \
@@ -959,6 +966,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
         AllocateStandardLamp(); \
         InitPanGameAIWorld(); \
         PrintMemoryDump(0, "AFTER INITING AI WORLD"); \
+        STARTUP_DIAG("Startup: loading powerups") \
         LoadPowerups(); \
         PrintMemoryDump(0, "AFTER LOADING POWERUPS"); \
         LoadRaces(gRace_list, &gNumber_of_races, -1); \
@@ -992,6 +1000,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
                 break; \
             } \
         } \
+        STARTUP_DIAG("Startup: clearing screen after asset initialization") \
         ClearEntireScreen(); \
         InitSkids(); \
         PrintMemoryDump(0, "AFTER INITING SPILLS AND SKIDS"); \

@@ -704,10 +704,16 @@ inline void C2_HOOK_FASTCALL InitialiseProgramState(void) {
 // FUNCTION: CARMA2_CHEAT 0x005098f0
 void C2_HOOK_FASTCALL DoProgram(void) {
 
+#ifdef REC2_SDL3_STARTUP_DIAGNOSTICS
+    dr_dprintf("Startup: initializing program state");
+#endif
     InitialiseProgramState();
     do {
         switch (gProgram_state.prog_status) {
         case eProg_intro:
+#ifdef REC2_SDL3_STARTUP_DIAGNOSTICS
+            dr_dprintf("Startup: intro");
+#endif
             DisposeGameIfNecessary();
             DoLogos();
             break;
@@ -726,6 +732,9 @@ void C2_HOOK_FASTCALL DoProgram(void) {
                 DoLoadMostRecentGame();
                 gLoad_last_save_game = 0;
             }
+#ifdef REC2_SDL3_STARTUP_DIAGNOSTICS
+            dr_dprintf("Startup: entering main screen");
+#endif
             DoMainScreen();
             break;
         case eProg_demo:

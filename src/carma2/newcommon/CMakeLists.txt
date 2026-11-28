@@ -106,6 +106,10 @@ foreach(edition ${REC2_EDITIONS})
         joystick.c
     )
 
+    if(REC2_PLATFORM_SDL3 AND NOT REC2_MATCHING)
+        target_compile_definitions(c2_newcommon${edition} PRIVATE REC2_SDL3_STARTUP_DIAGNOSTICS)
+    endif()
+
     target_include_directories(c2_newcommon${edition}
         PUBLIC
             "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"

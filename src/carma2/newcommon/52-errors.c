@@ -292,7 +292,9 @@ void C2_HOOK_FASTCALL CloseDiagnostics(void) {
 void C2_HOOK_FASTCALL OpenDiagnostics(void) {
 #ifndef REC2_MATCHING
     // FIXME: use c2_stdio functions
-    //    gDiagnostic_file = fopen("DIAGNOST.TXT", "w");
+    if (gDiagnostic_file != NULL) {
+        return;
+    }
     gDiagnostic_file = fopen("DIAGNOST.TXT", "w");
     if (gDiagnostic_file == NULL) {
         return;
@@ -315,6 +317,9 @@ void C2_HOOK_CDECL dr_dprintf(const char* fmt_string, ...) {
 #ifndef REC2_MATCHING
     if (gDiagnostic_file == NULL) {
         OpenDiagnostics();
+        if (gDiagnostic_file == NULL) {
+            return;
+        }
     }
     the_time = PDGetTotalTime();
     fprintf(gDiagnostic_file, "%7d.%03d: ", the_time / 1000, the_time % 1000);

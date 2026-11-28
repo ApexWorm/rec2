@@ -141,6 +141,9 @@ void C2_HOOK_FASTCALL PlaySmackerFile(char* pSmack_name) {
     br_scalar u;
     tPath_name the_path;
 
+#ifdef REC2_SDL3_STARTUP_DIAGNOSTICS
+    dr_dprintf("Smacker cutscene requested: %s", pSmack_name);
+#endif
     smack_blit_handle = NULL;
     palette_change_count = 0;
     frame_count = 0;
