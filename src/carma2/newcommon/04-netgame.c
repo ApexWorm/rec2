@@ -167,7 +167,7 @@ void C2_HOOK_FASTCALL CopyMechanics(tCar_spec* pCar, tU8* pSrc) {
     pData += size;
     if (pCar->collision_info->field_0x292 & 0x8) {
         for (i = 0; i < (int)REC2_ASIZE(pCar->collision_info->field_0x48c); i++) {
-            pCar->collision_info->field_0x48c[i] = *(undefined4*)pData;
+            memcpy(&pCar->collision_info->field_0x48c[i], pData, sizeof(undefined4));
             pData += sizeof(undefined4);
         }
     } else {
