@@ -61,12 +61,22 @@ float gMap_render_y = 6.f;
 // GLOBAL: CARMA2_HW 0x00659b34
 // GLOBAL: CARMA2_SW 0x0065451c
 // GLOBAL: CARMA2_CHEAT 0x0066044c
-float gMap_render_width = 128.f;
+float gMap_render_width =
+#ifdef REC2_SW
+    64.f;
+#else
+    128.f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00659b38
 // GLOBAL: CARMA2_SW 0x00654520
 // GLOBAL: CARMA2_CHEAT 0x00660450
-float gMap_render_height = 80.f;
+float gMap_render_height =
+#ifdef REC2_SW
+    40.f;
+#else
+    80.f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068d8d4
 // GLOBAL: CARMA2_SW 0x0068792c
@@ -132,10 +142,14 @@ int gRecovery_voucher_count;
 // GLOBAL: CARMA2_CHEAT 0x00683d10
 int gHad_auto_recover;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00597888
+int gAllow_car_flying = 1;
+#else
 // GLOBAL: CARMA2_HW 0x0067c46c
 // GLOBAL: CARMA2_SW 0x00676be4
-// GLOBAL: CARMA2_CHEAT 0x00597888
 int gAllow_car_flying;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0067c470
 // GLOBAL: CARMA2_SW 0x00676be8
