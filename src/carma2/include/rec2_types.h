@@ -410,7 +410,8 @@ typedef struct tPed_cache_006944c0 {
     br_vector3 field_0xf0;
     br_vector3 field_0xfc;
     br_vector3 field_0x108;
-    undefined field_0x114[0x124-0x114];
+    br_vector3 field_0x114;
+    undefined field_0x120[0x124-0x120];
     float field_0x124;
     float field_0x128;
 } tPed_cache_006944c0;

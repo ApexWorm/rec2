@@ -72,6 +72,41 @@ tSmashable_initial_position_spec gGiblet_initial_position;
 // GLOBAL: CARMA2_CHEAT 0x0069bc94
 float gGiblet_scrape_start;
 
+// GLOBAL: CARMA2_HW 0x00694118
+// GLOBAL: CARMA2_SW 0x0068e170
+// GLOBAL: CARMA2_CHEAT 0x0069bc90
+float gPed_process_distance;
+
+// GLOBAL: CARMA2_HW 0x0069bc1c
+// GLOBAL: CARMA2_SW 0x00695c74
+// GLOBAL: CARMA2_CHEAT 0x006a3794
+float gPed_process_distance_inner;
+
+// GLOBAL: CARMA2_HW 0x006944bc
+// GLOBAL: CARMA2_SW 0x0068e514
+// GLOBAL: CARMA2_CHEAT 0x0069c034
+float gPed_popup_distance;
+
+// GLOBAL: CARMA2_HW 0x00694128
+// GLOBAL: CARMA2_SW 0x0068e180
+// GLOBAL: CARMA2_CHEAT 0x0069bca0
+float gPed_popup_distance_inner;
+
+// GLOBAL: CARMA2_HW 0x00694464
+// GLOBAL: CARMA2_SW 0x0068e4bc
+// GLOBAL: CARMA2_CHEAT 0x0069bfdc
+float gPed_cos_max_slope;
+
+// GLOBAL: CARMA2_HW 0x0069413c
+// GLOBAL: CARMA2_SW 0x0068e194
+// GLOBAL: CARMA2_CHEAT 0x0069bcb4
+float gPed_reach_squared;
+
+// GLOBAL: CARMA2_HW 0x00694300
+// GLOBAL: CARMA2_SW 0x0068e358
+// GLOBAL: CARMA2_CHEAT 0x0069be78
+float gPed_min_dist_avoid_collisions_squared;
+
 // GLOBAL: CARMA2_HW 0x00694140
 // GLOBAL: CARMA2_SW 0x0068e198
 // GLOBAL: CARMA2_CHEAT 0x0069bcb8
@@ -363,6 +398,21 @@ int gSelected_ped;
 // GLOBAL: CARMA2_CHEAT 0x0074be9c
 float gPed_buoyancy_factor;
 
+// GLOBAL: CARMA2_HW 0x0069bc20
+// GLOBAL: CARMA2_SW 0x00695c78
+// GLOBAL: CARMA2_CHEAT 0x006a3798
+float gPed_damage_per_force;
+
+// GLOBAL: CARMA2_HW 0x0069bc28
+// GLOBAL: CARMA2_SW 0x00695c80
+// GLOBAL: CARMA2_CHEAT 0x006a37a0
+tExplosion_animation gNapalmed_ped_animation;
+
+// GLOBAL: CARMA2_HW 0x0069fdb8
+// GLOBAL: CARMA2_SW 0x00699e10
+// GLOBAL: CARMA2_CHEAT 0x006a7930
+char gPed_animal_names[50][32];
+
 // GLOBAL: CARMA2_HW 0x007447ac
 // GLOBAL: CARMA2_SW 0x0073b26c
 // GLOBAL: CARMA2_CHEAT 0x0074be4c
@@ -534,6 +584,21 @@ int gDrunk_pedestrians;
 // GLOBAL: CARMA2_SW 0x00695d38
 // GLOBAL: CARMA2_CHEAT 0x006a3858
 int gPeds_already_munged;
+
+// GLOBAL: CARMA2_HW 0x0065d778
+// GLOBAL: CARMA2_SW 0x006580b0
+// GLOBAL: CARMA2_CHEAT 0x00664e30
+tPedForms_vtable gPed_forms_vtable = {
+    CBPassiveCollision,
+    CBActiveHalted,
+    CBMovedByPhysics,
+    CBMoveCompleted,
+    CBFillInObject,
+    CBLoadForm,
+    CBDisposeForm,
+    CBLoadPersonality,
+    CBDisposePersonality,
+};
 
 // GLOBAL: CARMA2_HW 0x0065d7a8
 // GLOBAL: CARMA2_SW 0x006580e0
