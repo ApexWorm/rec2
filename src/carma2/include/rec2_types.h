@@ -563,10 +563,10 @@ typedef struct {
 } tPipe_single_vanished_dismembered;
 
 typedef struct {
-    undefined2 field_0x0;
-    undefined2 field_0x2;
-    undefined2 field_0x4;
-    undefined2 field_0x6;
+    tS16 field_0x0;
+    tS16 field_0x2;
+    tS16 field_0x4;
+    tS16 field_0x6;
     br_model* model;
 } tPipe_single_ped_model_change;
 
