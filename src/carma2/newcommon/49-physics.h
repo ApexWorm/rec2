@@ -277,9 +277,9 @@ extern int C2_HOOK_FASTCALL MakeVelocitiesVector2(br_scalar* pOutput, tPhysics_j
 
 // MakeVelocitiesVector
 
-// NewAddFrictionObjectObject
+extern void C2_HOOK_FASTCALL NewAddFrictionObjectObject(tPhysics_joint_force* pForce);
 
-// NewAddFriction
+extern void C2_HOOK_FASTCALL NewAddFriction(tPhysics_joint_force* pForce, tWorld_callbacks* pCallbacks);
 
 // ApplyForces
 
