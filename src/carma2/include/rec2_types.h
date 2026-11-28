@@ -5570,10 +5570,11 @@ typedef struct {
 
 typedef struct {
     tNet_message_chunk_header header;
-    undefined field_0x2[0x8 - 0x2];
-    int ID;
+    undefined field_0x2[2];
+    undefined4 field_0x4;
+    int index;
     br_matrix34 mat;
-    tU16 flags;
+    tU16 field_0x3c;
 } tNet_message_chunk_non_car_position;
 
 typedef struct {
@@ -5840,6 +5841,7 @@ typedef union {
     tNet_message_chunk_view_car view_car; /* type = 0x2f */
     tNet_message_chunk_mine_explode mine_explode; /* type = 0x31 */
     tNet_message_chunk_shape_numbers shape_numbers;
+    tNet_message_chunk_non_car_position non_car_position;
     tNet_message_chunk_recover recover;
     tNet_message_chunk_detach_bit detach_bit; /* type = 0x33 */
     tNet_message_chunk_db_non_car_position db_non_car_position; /* FIXME: type unknown */
