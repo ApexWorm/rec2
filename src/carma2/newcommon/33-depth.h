@@ -14,6 +14,8 @@
 #include "rec2_types.h"
 
 extern int gHas_sky_texture;
+extern br_angle gSky_image_height;
+extern br_angle gSky_image_underground;
 extern br_pixelmap* gDepth_shade_table;
 extern int gDepth_shade_table_power;
 extern int gFog_shade_table_power;
@@ -53,13 +55,17 @@ extern void C2_HOOK_FASTCALL LoadDepthTable(char* pName, br_pixelmap** pTable, i
 
 extern void C2_HOOK_FASTCALL InitDepthEffects(void);
 
+extern void C2_HOOK_FASTCALL ExternalSky(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
+
 extern void C2_HOOK_FASTCALL DoHorizon(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
 // DoDepthCue
 
 // DoFog
 
-// DepthEffect
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL DepthEffect(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
+#endif
 
 extern void C2_HOOK_FASTCALL RenderLollipops(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
