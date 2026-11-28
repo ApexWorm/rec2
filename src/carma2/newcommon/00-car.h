@@ -71,7 +71,7 @@ extern void C2_HOOK_FASTCALL SetInitialPosition(tRace_info* pThe_race, int pCar_
 
 extern void C2_HOOK_FASTCALL SetInitialPositions(tRace_info* pThe_race);
 
-// InitialiseNonCar
+extern void C2_HOOK_FASTCALL InitialiseNonCar(tNon_car_spec* pNon_car);
 
 extern void C2_HOOK_FASTCALL NewFaceListCallBack(tPhysics_object* pObject, tFace_ref* pFace);
 
