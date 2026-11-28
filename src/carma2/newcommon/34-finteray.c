@@ -422,6 +422,7 @@ void C2_HOOK_FASTCALL DisablePlingMaterials(void) {
 
 // FUNCTION: CARMA2_HW 0x0045d860
 // FUNCTION: CARMA2_SW 0x0045d2a0
+// FUNCTION: CARMA2_CHEAT 0x0045dcd0
 void C2_HOOK_FASTCALL StationarySphereSphereCollide(const br_vector3* pPoint, const br_vector3* pSphere_center, br_scalar pRadius, br_vector3* pNormal, br_scalar* pCollision_t) {
     br_vector3 dp;
     br_scalar distance_squared;
@@ -1103,6 +1104,7 @@ int C2_HOOK_FASTCALL LineBoxColl(br_vector3* pStart, br_vector3* pEnd, br_bounds
 
 // FUNCTION: CARMA2_HW 0x00460da0
 // FUNCTION: CARMA2_SW 0x00460810
+// FUNCTION: CARMA2_CHEAT 0x00461210
 int C2_HOOK_FASTCALL SphereBoxIntersection(const br_bounds* pBounds, const br_vector3* pCenter, br_scalar pRadius_squared, br_vector3* pClosest) {
     int axis;
     br_scalar closest;
@@ -1389,6 +1391,7 @@ int C2_HOOK_FASTCALL LinePolyCollWithSphere(br_vector3* pStart, br_vector3* pEnd
 
 // FUNCTION: CARMA2_HW 0x00461740
 // FUNCTION: CARMA2_SW 0x004611e0
+// FUNCTION: CARMA2_CHEAT 0x00461bb0
 int C2_HOOK_FASTCALL ShapeRayCast(br_vector3* pStart, br_vector3* pEnd, tPhysics_shape* pShape, br_vector3* pPoint, br_scalar* pT, br_vector3* pNormal) {
     int result;
     int axis;
@@ -1423,6 +1426,7 @@ int C2_HOOK_FASTCALL ShapeRayCast(br_vector3* pStart, br_vector3* pEnd, tPhysics
 
 // FUNCTION: CARMA2_HW 0x00461850
 // FUNCTION: CARMA2_SW 0x004612f0
+// FUNCTION: CARMA2_CHEAT 0x00461cc0
 int C2_HOOK_FASTCALL ShapeRayCastWithSphere(br_vector3* pStart, br_vector3* pEnd, tPhysics_shape* pShape, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT) {
     switch (pShape->common.type) {
     case kCollisionShapeType_Box:
