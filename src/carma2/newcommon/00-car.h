@@ -27,7 +27,6 @@ extern tU32 gLast_cunning_stunt;
 extern int gNum_active_non_cars;
 extern int gCamera_has_collided;
 extern tNon_car_spec* gActive_non_car_list[99];
-extern char gNon_car_spec_list[100];
 extern tS8 gNon_car_spec_indices[100];
 extern int gEliminate_faces;
 extern int gIn_the_sea;

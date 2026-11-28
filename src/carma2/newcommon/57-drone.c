@@ -158,11 +158,6 @@ int gSelected_drone_path_node_index = -1;
 // GLOBAL: CARMA2_CHEAT 0x0059b10c
 int gSelected_edit_drone_path = -1;
 
-// GLOBAL: CARMA2_HW 0x005947b0
-// GLOBAL: CARMA2_SW 0x0058f710
-// GLOBAL: CARMA2_CHEAT 0x0059b108
-int gSelected_drone_path_node_index = -1;
-
 // GLOBAL: CARMA2_HW 0x005947bc
 // GLOBAL: CARMA2_SW 0x0058f71c
 // GLOBAL: CARMA2_CHEAT 0x0059b114
