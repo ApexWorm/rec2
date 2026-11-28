@@ -240,6 +240,18 @@ tWorld_callbacks gWorld_callbacks = {
     NULL,
 };
 
+// count
+
+// FUNCTION: CARMA2_HW 0x004225b0
+// FUNCTION: CARMA2_SW 0x00422630
+// FUNCTION: CARMA2_CHEAT 0x00422800
+void C2_HOOK_FASTCALL DrMatrix34ApplyLPInverse(br_vector3* dest, const br_vector3* source, const br_matrix34* matrix) {
+    br_vector3 relative;
+
+    BrVector3Sub(&relative, source, (br_vector3*)matrix->m[3]);
+    BrMatrix34TApplyV(dest, &relative, matrix);
+}
+
 // FUNCTION: CARMA2_HW 0x00422fe0
 // FUNCTION: CARMA2_SW 0x00423060
 // FUNCTION: CARMA2_CHEAT 0x00423160
@@ -375,6 +387,33 @@ tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList(br_vector3* pPosition, br_vector
         }
     }
     if (*pT < 2.f) {
+        return best;
+    } else {
+        return NULL;
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004226d0
+// FUNCTION: CARMA2_SW 0x00422750
+// FUNCTION: CARMA2_CHEAT 0x00422920
+tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList2(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pT, br_vector3* pCollision_position, tFace_ref* pFaces, int pCount) {
+    br_vector3 normal;
+    br_vector3 collision_position;
+    br_scalar t;
+    tFace_ref* best;
+    int i;
+
+    *pT = 2.0f;
+    for (i = 0; i < pCount; i++, pFaces++) {
+        CheckSingleFace(pFaces, pPosition, pDirection, &normal, &t, &collision_position);
+        if (t < *pT) {
+            *pT = t;
+            BrVector3Copy(pNormal, &normal);
+            best = pFaces;
+            BrVector3Copy(pCollision_position, &collision_position);
+        }
+    }
+    if (*pT < 2.0f) {
         return best;
     } else {
         return NULL;
@@ -1404,6 +1443,20 @@ int C2_HOOK_FASTCALL GetObjectWallForceInfo(tPhysics_object* pObject, tPhysics_j
 #pragma auto_inline(on)
 #endif
 
+static int C2_HOOK_FASTCALL TestForNan_physics(const float* f) {
+
+    /* FIXME: copy of TestForNan for inlining in BoundsOverlapTest.
+     **/
+    if (f != NULL) {
+        return ((~*(tU32*)f) & 0x7f800000) == 0;
+    } else {
+        return 0;
+    }
+}
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00425ba0
 // FUNCTION: CARMA2_SW 0x00425c40
 // FUNCTION: CARMA2_CHEAT 0x00425d30
@@ -2216,6 +2269,77 @@ int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPhysics_o
             }
             shape1 = shape1->common.next;
         }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00428dc0
+// FUNCTION: CARMA2_SW 0x00428e50
+// FUNCTION: CARMA2_CHEAT 0x00428f50
+int C2_HOOK_FASTCALL TestShapeEdgeIntersection(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, tPhysics_shape* pCollision_shape_1, tPhysics_shape* pCollision_shape_2) {
+    br_vector3 points[64];
+    br_vector3 transformed;
+    br_vector3 point;
+    br_bounds bounds;
+    br_scalar t;
+    tPolyhedron_edge_indexes* edges;
+    tPolyhedron_edge_indexes* edge;
+    int count_edges;
+    int i;
+
+    C2_HOOK_BUG_ON(REC2_ASIZE(gDefault_box_collision_wireframe_edges) != 12);
+
+    switch (pCollision_shape_1->common.type) {
+    case kCollisionShapeType_Polyhedron:
+    case kCollisionShapeType_Wireframe_Polyhedron:
+        for (i = 0; i < pCollision_shape_1->polyhedron.polyhedron.count_points; i++) {
+            BrMatrix34ApplyP(&transformed, &pCollision_shape_1->polyhedron.polyhedron.points[i], &pCollision_info_1->transform_matrix);
+            DrMatrix34ApplyLPInverse(&points[i], &transformed, &pCollision_info_2->transform_matrix);
+        }
+        edges = pCollision_shape_1->polyhedron.polyhedron.edges;
+        count_edges = pCollision_shape_1->polyhedron.polyhedron.count_edges;
+        break;
+    case kCollisionShapeType_Box:
+    case kCollisionShapeType_Wireframe:
+    case kCollisionShapeType_Sphere:
+        for (i = 0; i < 8; i++) {
+            BrVector3Set(&points[i],
+                (i & 0x2) ? pCollision_shape_1->common.bb.min.v[0] : pCollision_shape_1->common.bb.max.v[0],
+                (i & 0x1) ? pCollision_shape_1->common.bb.min.v[1] : pCollision_shape_1->common.bb.max.v[1],
+                (i & 0x4) ? pCollision_shape_1->common.bb.min.v[2] : pCollision_shape_1->common.bb.max.v[2]);
+            BrMatrix34ApplyP(&transformed, &points[i], &pCollision_info_1->transform_matrix);
+            DrMatrix34ApplyLPInverse(&points[i], &transformed, &pCollision_info_2->transform_matrix);
+        }
+        edges = gDefault_box_collision_wireframe_edges;
+        count_edges = REC2_ASIZE(gDefault_box_collision_wireframe_edges);
+        break;
+    }
+    switch (pCollision_shape_2->common.type) {
+    case kCollisionShapeType_Polyhedron:
+    case kCollisionShapeType_Wireframe_Polyhedron:
+        for (i = 0, edge = edges; i < count_edges; i++, edge++) {
+            if (LinePolyColl(&points[edge->index1], &points[edge->index2], &pCollision_shape_2->polyhedron.polyhedron, &point, 0.005f, &t)) {
+                return 1;
+            }
+        }
+        break;
+    case kCollisionShapeType_Box:
+    case kCollisionShapeType_Wireframe:
+    case kCollisionShapeType_Sphere:
+        BrVector3Set(&bounds.min,
+            pCollision_shape_2->common.bb.min.v[0] - 0.005f,
+            pCollision_shape_2->common.bb.min.v[1] - 0.005f,
+            pCollision_shape_2->common.bb.min.v[2] - 0.005f);
+        BrVector3Set(&bounds.max,
+            pCollision_shape_2->common.bb.max.v[0] + 0.005f,
+            pCollision_shape_2->common.bb.max.v[1] + 0.005f,
+            pCollision_shape_2->common.bb.max.v[2] + 0.005f);
+        for (i = 0, edge = edges; i < count_edges; i++, edge++) {
+            if (LineBoxColl(&points[edge->index1], &points[edge->index2], &bounds, &point, &t)) {
+                return 1;
+            }
+        }
+        break;
     }
     return 0;
 }
@@ -4236,6 +4360,10 @@ inline void C2_HOOK_FASTCALL FillInTrialWorkspace(tPhysics_object* pObject, tPhy
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004ba4f0
 // FUNCTION: CARMA2_SW 0x004b6c10
 // FUNCTION: CARMA2_CHEAT 0x004c0020
@@ -4248,6 +4376,10 @@ int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_object* 
         || (pCollision_2->flags & 4);
     return !blocked;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 inline int C2_HOOK_FASTCALL CollideObjectWithReducedObjectList(tPhysics_object* pObject, tPhysics_object* pList, tPhysics_joint_force* pForces, int pCount, tPhysics_object* pDo_something_list, tWorld_callbacks* pCallbacks) {
     int count;
