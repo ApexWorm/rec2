@@ -110,7 +110,7 @@ extern void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravi
 
 extern void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity);
 
-// LevelOutOnSurface
+extern void C2_HOOK_FASTCALL LevelOutOnSurface(tPhysics_object* pObject);
 
 // PHILMungeObjects
 
