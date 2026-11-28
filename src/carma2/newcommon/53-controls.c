@@ -72,9 +72,9 @@ float gMap_render_y = 6.f;
 // GLOBAL: CARMA2_CHEAT 0x0066044c
 float gMap_render_width =
 #ifdef REC2_SW
-    64.f;
+    64.0f;
 #else
-    128.f;
+    128.0f;
 #endif
 
 // GLOBAL: CARMA2_HW 0x00659b38
@@ -82,9 +82,9 @@ float gMap_render_width =
 // GLOBAL: CARMA2_CHEAT 0x00660450
 float gMap_render_height =
 #ifdef REC2_SW
-    40.f;
+    40.0f;
 #else
-    80.f;
+    80.0f;
 #endif
 
 // GLOBAL: CARMA2_HW 0x00659b40
