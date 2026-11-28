@@ -85,7 +85,7 @@ int gNext_blood_spurt_id = 0xbfffffff;
 // GLOBAL: CARMA2_HW 0x0065d7d4
 // GLOBAL: CARMA2_SW 0x0065810c
 // GLOBAL: CARMA2_CHEAT 0x00664e8c
-int gGoreLevel = 1;
+int gGoreLevel = 2;
 
 // GLOBAL: CARMA2_HW 0x0065d7d8
 // GLOBAL: CARMA2_SW 0x00658110

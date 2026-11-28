@@ -236,7 +236,7 @@ const char* gAxis_names__drone[3] = {
 // GLOBAL: CARMA2_SW 0x0058f700
 // GLOBAL: CARMA2_CHEAT 0x0059b0f8
 const char* gFunk_speed_control_names[2] = {
-    "controller",
+    "controlled",
     "dronespeed",
 };
 

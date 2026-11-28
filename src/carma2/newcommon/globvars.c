@@ -619,7 +619,11 @@ br_scalar gYon_multiplier = 1.f;
 // GLOBAL: CARMA2_HW 0x0068b8e0
 // GLOBAL: CARMA2_SW 0x00685e40
 // GLOBAL: CARMA2_CHEAT 0x0065c680
+#ifdef REC2_CHEAT
+tU32 gI_am_cheating = 0x564e78b9;
+#else
 tU32 gI_am_cheating;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068b8e4
 // GLOBAL: CARMA2_SW 0x00685e44
