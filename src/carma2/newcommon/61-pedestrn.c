@@ -107,11 +107,6 @@ float gPed_min_dist_avoid_collisions_squared;
 // GLOBAL: CARMA2_CHEAT 0x0069bcb8
 tProximity_ray gProximity_rays[20] = { 0 };
 
-// GLOBAL: CARMA2_HW 0x00694140
-// GLOBAL: CARMA2_SW 0x0068e198
-// GLOBAL: CARMA2_CHEAT 0x0069bcb8
-tProximity_ray gProximity_rays[20] = { 0 };
-
 // GLOBAL: CARMA2_HW 0x00694230
 // GLOBAL: CARMA2_SW 0x0068e288
 // GLOBAL: CARMA2_CHEAT 0x0069bda8
