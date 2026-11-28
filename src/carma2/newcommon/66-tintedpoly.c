@@ -32,10 +32,18 @@ tTintedPoly gTintedPolys[10] = {0};
 // GLOBAL: CARMA2_SW 0x0069a488
 br_actor* gTintedPolyCamera;
 
-#ifdef REC2_FIX_BUGS
+#if defined(REC2_DIAG_TINTED_DECAL)
+/* LOCAL EXPERIMENT: the original's unterminated arrays run on into BRT_DECAL_B=true */
+#define TINTED_COUNT_TOKENS 4
+#define TINTED_DIAG_DECAL , { BRT_DECAL_B, { 1 } }
+#elif defined(REC2_FIX_BUGS)
 #define TINTED_COUNT_TOKENS 3
 #else
 #define TINTED_COUNT_TOKENS 2
+#endif
+
+#ifndef TINTED_DIAG_DECAL
+#define TINTED_DIAG_DECAL
 #endif
 
 #define FIRE_WIDTH  64
@@ -46,7 +54,7 @@ br_actor* gTintedPolyCamera;
 // GLOBAL: CARMA2_CHEAT 0x00665fa8
 br_token_value gTinted_poly_material_tokens[TINTED_COUNT_TOKENS] = {
   { BRT_BLEND_B, { 1 } },
-  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } },
+  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } } TINTED_DIAG_DECAL
 };
 
 // GLOBAL: CARMA2_HW 0x0065e850
@@ -54,7 +62,7 @@ br_token_value gTinted_poly_material_tokens[TINTED_COUNT_TOKENS] = {
 // GLOBAL: CARMA2_CHEAT 0x00665fb8
 br_token_value gTinted_poly_zero_opacity_tokens[TINTED_COUNT_TOKENS] = {
   { BRT_BLEND_B, { 1 } },
-  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } },
+  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } } TINTED_DIAG_DECAL
 };
 
 // GLOBAL: CARMA2_HW 0x0065e860
@@ -62,7 +70,7 @@ br_token_value gTinted_poly_zero_opacity_tokens[TINTED_COUNT_TOKENS] = {
 // GLOBAL: CARMA2_CHEAT 0x00665fc8
 br_token_value gTinted_poly_custom_opacity_tokens[TINTED_COUNT_TOKENS] = {
   { BRT_BLEND_B, { 1 } },
-  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } },
+  { BRT_OPACITY_X, { BR_FIXED_INT(0x80) } } TINTED_DIAG_DECAL
 };
 
 // GLOBAL: CARMA2_HW 0x0065e870
