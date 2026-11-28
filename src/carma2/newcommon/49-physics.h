@@ -187,7 +187,7 @@ extern void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObje
 
 // InternalPrepareObject
 
-// PrepareObject
+extern void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** pList);
 
 extern void C2_HOOK_FASTCALL PrepareForCollisions(tPhysics_object* pObject);
 
