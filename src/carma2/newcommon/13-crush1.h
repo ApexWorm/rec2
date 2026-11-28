@@ -529,7 +529,7 @@ extern void C2_HOOK_FASTCALL ReceivedReAttachAllBits(tNet_message_chunk* pConten
 
 extern void C2_HOOK_FASTCALL SendAllDBNonCars(tNet_game_player_info* pPlayer);
 
-// ReceivedDBNonCarPosition
+extern void C2_HOOK_FASTCALL ReceivedDBNonCarPosition(tNet_message_chunk* pContents);
 
 extern void C2_HOOK_FASTCALL ReceivedToggleFlaps(tNet_message_chunk* pContents);
 
