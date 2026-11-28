@@ -83,6 +83,7 @@ tProximity_ray gProximity_rays[20] = { 0 };
 // GLOBAL: CARMA2_CHEAT 0x0069bda8
 undefined4 gDAT_00694230 = 0;
 #endif
+
 int gPed_animal_count = 0;
 
 // GLOBAL: CARMA2_HW 0x00694234
@@ -2379,16 +2380,27 @@ int C2_HOOK_FASTCALL GetCharacterModelSet(tPed_character_instance* pCharacter) {
 #pragma auto_inline(on)
 #endif
 
-// BonerPassiveCollision
+// STUB: CARMA2_HW 0x0040b620
+// STUB: CARMA2_SW 0x0040b610
+// STUB: CARMA2_CHEAT 0x0040b690
+int C2_HOOK_FASTCALL BonerPassiveCollision(tPed_character_instance* pCharacter, tPhysics_object* pOther) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x0040b760
 // FUNCTION: CARMA2_SW 0x0040b750
+// FUNCTION: CARMA2_CHEAT 0x0040b7e0
 int C2_HOOK_FASTCALL BonerActiveHalted(tPed_character_instance* pCharacter) {
 
     return BonerActiveHalted2(pCharacter, 0);
 }
 
-// BonerPedMovedByPhysics
+// STUB: CARMA2_HW 0x0040b770
+// STUB: CARMA2_SW 0x0040b760
+// STUB: CARMA2_CHEAT 0x0040b7f0
+void C2_HOOK_FASTCALL BonerPedMovedByPhysics(tPed_character_instance* pCharacter, undefined4 pArg2) {
+    NOT_IMPLEMENTED();
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
