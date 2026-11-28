@@ -51,6 +51,7 @@ extern tCar_spec* gCar_of_material;
 extern int gNum_splash_types;
 extern tSplash gSplash[32];
 extern int gSplash_flags;
+extern int gNext_splash;
 extern br_material* gSplash_material[20];
 extern br_model* gSplash_model;
 extern br_pixelmap* gFog_shade_table;
@@ -72,7 +73,7 @@ extern void C2_HOOK_FASTCALL ReplaySparks(br_pixelmap* pRender_screen, br_pixelm
 
 extern void C2_HOOK_FASTCALL RenderSparks(br_pixelmap* pRender_screen, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world, tU32 pTime);
 
-// CreateSingleSpark
+extern void C2_HOOK_FASTCALL CreateSingleSpark(tCar_spec* pCar, const br_vector3* pPos, const br_vector3* pVelocity);
 
 extern void C2_HOOK_FASTCALL CreateSparks(const br_vector3* pPosition, br_vector3* pVelocity, const br_vector3* pForce, br_scalar pSparkiness, tCar_spec* pCar);
 
