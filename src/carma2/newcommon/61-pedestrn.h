@@ -18,6 +18,7 @@ extern tSmashable_initial_position_spec gGiblet_initial_position;
 extern float gGiblet_scrape_start;
 extern tProximity_ray gProximity_rays[20];
 extern int gPed_severing_damage;
+extern br_pixelmap* gProx_ray_shade_table;
 extern float gPed_max_survivable_impact;
 extern tSlick_spec gPed_slick;
 extern int gPed_spurting_period;
