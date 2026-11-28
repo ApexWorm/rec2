@@ -20,6 +20,7 @@
 #include "platform.h"
 #include "globvars.h"
 #include "globvrpb.h"
+#include "04-netgame.h"
 
 #include "04-netgame.h"
 #include "41-utility.h"
