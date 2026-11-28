@@ -783,12 +783,12 @@ void C2_HOOK_FASTCALL LoadTrack(const char* pFile_name, tTrack_spec* pTrack_spec
             }
             for (j = 0; j < V11MODEL(model)->ngroups; j++) {
                 v11group* v11_group = &V11MODEL(model)->groups[j];
-                v11_group->face_colours.material = model->faces[*v11_group->face_user].material;
-                if (v11_group->face_colours.material != NULL) {
-                    SmoothificateWorldMaterial(v11_group->face_colours.material);
-                    if (v11_group->face_colours.material->index_shade == NULL) {
-                        v11_group->face_colours.material->index_shade = BrTableFind("DRRENDER.TAB");
-                        BrMaterialUpdate(v11_group->face_colours.material, BR_MATU_ALL);
+                v11_group->face_colours.materials[0] = model->faces[*v11_group->face_user].material;
+                if (v11_group->face_colours.materials[0] != NULL) {
+                    SmoothificateWorldMaterial(v11_group->face_colours.materials[0]);
+                    if (v11_group->face_colours.materials[0]->index_shade == NULL) {
+                        v11_group->face_colours.materials[0]->index_shade = BrTableFind("DRRENDER.TAB");
+                        BrMaterialUpdate(v11_group->face_colours.materials[0], BR_MATU_ALL);
                     }
                 }
             }
