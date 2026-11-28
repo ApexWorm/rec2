@@ -557,9 +557,11 @@ static void OnErrorCallback(char* text) {
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", msg, text);
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
         PossibleUnlock(1);
     }
+#endif
     if (gBr_initialized) {
         DRBrEnd();
     }
@@ -729,4 +731,22 @@ void PDCloseReplayFile(void) {
 int PDmemicmp(const char* str1, const char* str2, size_t count) {
 
     return memcmp(str1, str2, count);
+}
+
+/* local integration tree: no-op versions of platform functions the SDL3 port lacks */
+int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
+    return 0;
+}
+
+int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
+    return 0;
+}
+
+void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToHiresMode(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
 }

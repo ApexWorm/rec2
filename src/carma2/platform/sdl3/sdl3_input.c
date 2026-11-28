@@ -641,3 +641,7 @@ void C2_HOOK_FASTCALL PDSetKeysFromJoystick(int* keys) {
         keys[107 + i] = (buttons & ((tU32)1 << i)) != 0;
     }
 }
+
+void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
+    PDPlayFFBEffect(pEffect_name);
+}

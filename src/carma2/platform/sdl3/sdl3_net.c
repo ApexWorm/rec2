@@ -125,7 +125,11 @@ void NetNowIPXLocalTarget2String(char *pString, struct sockaddr_in *pSock_addr_i
 
 int PDNetInitialise(void) {
     struct linger linger;
+#ifdef _WIN32
+    u_long broadcast;
+#else
     int broadcast;
+#endif
     unsigned int namelen;
 
     dr_dprintf("PDNetInitialise()");
