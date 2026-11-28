@@ -22,6 +22,7 @@
 #include "39-oil.h"
 #include "41-utility.h"
 #include "49-physics.h"
+#include "49-physics-support.h"
 #include "42-input.h"
 #include "46-win95sys.h"
 #include "51-smash.h"

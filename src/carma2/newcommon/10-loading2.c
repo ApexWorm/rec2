@@ -33,6 +33,7 @@
 #include "41-utility.h"
 #include "42-input.h"
 #include "49-physics.h"
+#include "49-physics-support.h"
 #include "51-smash.h"
 #include "52-errors.h"
 #include "53-controls.h"

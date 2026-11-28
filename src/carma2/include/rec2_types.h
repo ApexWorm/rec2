@@ -4862,7 +4862,7 @@ typedef struct tPhysics_object {
     undefined field_0x1e1[3];
     tPhysics_quick_hinge* field_0x1e4;
     br_matrix34 field_0x1e8;
-    tForce_group* field_0x218;
+    struct tForce_group* field_0x218;
     float field_0x21c;
     tPhysics_object* next;
     tPhysics_object* child;
@@ -5992,7 +5992,7 @@ typedef struct {
 
 typedef struct tWorld_callbacks {
     int (C2_HOOK_FASTCALL * process_forces)(tPhysics_joint_force*, br_scalar*, int);
-    int (C2_HOOK_FASTCALL * process_joint_forces)(void*, void*, void*);
+    int (C2_HOOK_FASTCALL * process_joint_forces)(tPhysics_joint_force** pForces, br_scalar* pImpulses, int pCount);
     void (C2_HOOK_FASTCALL * new_face_list)(tPhysics_object*, tFace_ref *);
     int (C2_HOOK_FASTCALL * find_faces_in_box)(tBounds*, tFace_ref*, int, struct tWorld_callbacks*);
     tNon_car_spec* (C2_HOOK_FASTCALL * pull_actor_from_world)(br_actor*);

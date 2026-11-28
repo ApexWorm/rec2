@@ -5037,6 +5037,119 @@ tPhysics_object* C2_HOOK_FASTCALL SetUpHingePartners(br_vector3* pAngular, br_ve
 #pragma auto_inline(off)
 #endif
 
+// DoCollisions
+
+#define FORCE_RESPONSE(DIRECTION, POINT, ANGULAR, LINEAR) \
+    BrVector3Cross(&tv, ANGULAR, POINT);                   \
+    BrVector3Accumulate(&tv, LINEAR);                      \
+    response = BrVector3Dot(DIRECTION, &tv)
+
+inline void C2_HOOK_FASTCALL AddDoubleTorqueToMatrix(br_scalar* pMatrix, int pRows, int pIndex, tPhysics_joint_force** pForces, int pColumns) {
+    br_vector3 angular_a;
+    br_vector3 linear_a;
+    br_vector3 partner_angular_a;
+    br_vector3 partner_linear_a;
+    br_vector3 angular_b;
+    br_vector3 linear_b;
+    br_vector3 partner_angular_b;
+    br_vector3 partner_linear_b;
+    tPhysics_object* object_a;
+    tPhysics_object* object_b;
+    tPhysics_object* partner_a;
+    tPhysics_object* partner_b;
+    tPhysics_joint_force* force;
+    br_vector3 tv;
+    br_scalar response;
+    br_scalar* value;
+    int j;
+
+    force = pForces[pIndex];
+    object_a = force->object_a;
+    object_b = force->object_b;
+    partner_a = SetUpTorqueHingePartners(&angular_a, &linear_a, &partner_angular_a, &partner_linear_a, &force->direction_a, object_a);
+    if (object_b != NULL) {
+        partner_b = SetUpTorqueHingePartners(&angular_b, &linear_b, &partner_angular_b, &partner_linear_b, &force->direction_b, object_b);
+    }
+    for (j = 0; j <= pIndex; j++) {
+        value = &pMatrix[j * pRows + pIndex];
+        force = pForces[j];
+        if (force->type == 11) {
+            if (force->object_a == object_a) {
+                *value = BrVector3Dot(&force->direction_a, &angular_a);
+            } else if (force->object_b == object_a) {
+                *value = -BrVector3Dot(&force->direction_b, &angular_a);
+            } else {
+                *value = 0.0f;
+            }
+            if (partner_a != NULL) {
+                force = pForces[j];
+                if (force->object_a == partner_a) {
+                    *value += BrVector3Dot(&force->direction_a, &partner_angular_a);
+                } else if (force->object_b == partner_a) {
+                    *value -= BrVector3Dot(&force->direction_b, &partner_angular_a);
+                }
+            }
+            if (object_b != NULL) {
+                force = pForces[j];
+                if (force->object_a == object_b) {
+                    *value -= BrVector3Dot(&force->direction_a, &angular_b);
+                } else if (force->object_b == object_b) {
+                    *value += BrVector3Dot(&force->direction_b, &angular_b);
+                }
+                if (partner_b != NULL) {
+                    force = pForces[j];
+                    if (force->object_a == partner_b) {
+                        *value -= BrVector3Dot(&force->direction_a, &partner_angular_b);
+                    } else if (force->object_b == partner_b) {
+                        *value += BrVector3Dot(&force->direction_b, &partner_angular_b);
+                    }
+                }
+            }
+        } else {
+            if (force->object_a == object_a) {
+                FORCE_RESPONSE(&force->direction_a, &force->point_a, &angular_a, &linear_a);
+                *value = response;
+            } else if (force->object_b == object_a) {
+                FORCE_RESPONSE(&force->direction_b, &force->point_b, &angular_a, &linear_a);
+                *value = -response;
+            } else {
+                *value = 0.0f;
+            }
+            if (partner_a != NULL) {
+                force = pForces[j];
+                if (force->object_a == partner_a) {
+                    FORCE_RESPONSE(&force->direction_a, &force->point_a, &partner_angular_a, &partner_linear_a);
+                    *value += response;
+                } else if (force->object_b == partner_a) {
+                    FORCE_RESPONSE(&force->direction_b, &force->point_b, &partner_angular_a, &partner_linear_a);
+                    *value -= response;
+                }
+            }
+            if (object_b != NULL) {
+                force = pForces[j];
+                if (force->object_a == object_b) {
+                    FORCE_RESPONSE(&force->direction_a, &force->point_a, &angular_b, &linear_b);
+                    *value -= response;
+                } else if (force->object_b == object_b) {
+                    FORCE_RESPONSE(&force->direction_b, &force->point_b, &angular_b, &linear_b);
+                    *value += response;
+                }
+                if (partner_b != NULL) {
+                    force = pForces[j];
+                    if (force->object_a == partner_b) {
+                        FORCE_RESPONSE(&force->direction_a, &force->point_a, &partner_angular_b, &partner_linear_b);
+                        *value -= response;
+                    } else if (force->object_b == partner_b) {
+                        FORCE_RESPONSE(&force->direction_b, &force->point_b, &partner_angular_b, &partner_linear_b);
+                        *value += response;
+                    }
+                }
+            }
+        }
+        pMatrix[pIndex * pRows + j] = *value;
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x004bf490
 // FUNCTION: CARMA2_SW 0x004bbbb0
 // FUNCTION: CARMA2_CHEAT 0x004c4fc0
@@ -7463,42 +7576,12 @@ void C2_HOOK_FASTCALL RqBackSub(const br_scalar* pR, const br_scalar* pQ, const 
 #pragma auto_inline(off)
 #endif
 
-// FUNCTION: CARMA2_HW 0x004c5c70
-// FUNCTION: CARMA2_SW 0x004c23a0
-// FUNCTION: CARMA2_CHEAT 0x004cb790
-void* C2_HOOK_FASTCALL GetPhysicsScratchPointer(int pSize) {
-
-    if ((tU8*)gPhysics_scratch_ptr + pSize > (tU8*)gPhysics_other_buffer + gPhysics_other_buffer_capacity) {
-        PhysicsError(ePhysicsError_OutOfMemory, NULL);
-    }
-    return gPhysics_scratch_ptr;
-}
-
-// FUNCTION: CARMA2_HW 0x004c5cb0
-void C2_HOOK_FASTCALL IncreasePhysicsScratchPointer(int pSize) {
-
-    if ((tU8*)gPhysics_scratch_ptr + pSize > (tU8*)gPhysics_other_buffer + gPhysics_other_buffer_capacity) {
-        PhysicsError(ePhysicsError_OutOfMemory, NULL);
-    }
-    gPhysics_scratch_ptr = (tU8*)gPhysics_scratch_ptr + pSize;
-}
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
-
-// FUNCTION: CARMA2_HW 0x004c5d00
-// FUNCTION: CARMA2_SW 0x004c2430
-// FUNCTION: CARMA2_CHEAT 0x004cb820
-void C2_HOOK_FASTCALL ClearPhysicsScratchSpace(void) {
-
-    gPhysics_scratch_ptr = gPhysics_other_buffer;
-}
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
 #endif
-
 // FUNCTION: CARMA2_HW 0x004c5d30
 // FUNCTION: CARMA2_SW 0x004c2460
 // FUNCTION: CARMA2_CHEAT 0x004cb850
@@ -7521,64 +7604,12 @@ tCollision_shape_polyhedron* C2_HOOK_FASTCALL FUN_004c5d30(int pCount_points, in
     return result;
 }
 
-// FUNCTION: CARMA2_HW 0x004c5dc0
-// FUNCTION: CARMA2_SW 0x004c24f0
-// FUNCTION: CARMA2_CHEAT 0x004cb8e0
-tCollision_shape_wireframe* C2_HOOK_FASTCALL AllocateShapeWireFrame(int pCount_points, int pCount_lines, int pType) {
-    tCollision_shape_wireframe* result;
-    tU8* raw_memory;
-
-    result = BrMemAllocate(sizeof(tCollision_shape_wireframe) + pCount_points * sizeof(br_vector3)
-        + pCount_lines * sizeof(tPolyhedron_edge_indexes), (br_uint_8)pType);
-    raw_memory = (tU8*)result + sizeof(tCollision_shape_wireframe);
-    result->wireframe.points = (br_vector3*)raw_memory;
-    raw_memory += pCount_points * sizeof(br_vector3);
-    result->wireframe.count_lines = pCount_lines;
-    result->wireframe.lines = (tPolyhedron_edge_indexes*)raw_memory;
-    result->wireframe.count_points = pCount_points;
-    result->common.type = kCollisionShapeType_Wireframe;
-    return result;
-}
-
-// FUNCTION: CARMA2_HW 0x004c5e40
-// FUNCTION: CARMA2_SW 0x004c2570
-// FUNCTION: CARMA2_CHEAT 0x004cb960
-tPhysics_joint* C2_HOOK_FASTCALL ClonePhysicsJoint(const tPhysics_joint* pJoint, int pType) {
-    size_t size;
-    tPhysics_joint* clone;
-
-    size = offsetof(tPhysics_joint, limits) + pJoint->count_limits * sizeof(tPhysics_joint_limit);
-    clone = BrMemAllocate(size, (br_uint_8)pType);
-    memcpy(clone, pJoint, size);
-    return clone;
-}
-
-// FUNCTION: CARMA2_HW 0x004c61c0
-// FUNCTION: CARMA2_SW 0x004c28f0
-// FUNCTION: CARMA2_CHEAT 0x004cbce0
-void C2_NORETURN C2_HOOK_FASTCALL PhysicsError(tPhysicsError pError, const char* pMessage) {
-
-    if (gPhysics_error_cb != NULL) {
-        gPhysics_error_cb(pError, pMessage);
-    }
-    exit(pError);
-}
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
-
-// FUNCTION: CARMA2_HW 0x004c61e0
-// FUNCTION: CARMA2_SW 0x004c2910
-// FUNCTION: CARMA2_CHEAT 0x004cbd00
-void C2_HOOK_FASTCALL PhysicsWarning(const char* pMessage) {
-    (void)pMessage;
-}
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
 #endif
-
 // FUNCTION: CARMA2_HW 0x004c6200
 // FUNCTION: CARMA2_SW 0x004c2930
 // FUNCTION: CARMA2_CHEAT 0x004cbd20
@@ -7619,40 +7650,6 @@ int C2_HOOK_FASTCALL FUN_004c6270(tPhysics_object* pObject, const tPhysics_objec
         }
     }
     return pCount;
-}
-
-// FUNCTION: CARMA2_HW 0x004c64b0
-// FUNCTION: CARMA2_SW 0x004c2be0
-// FUNCTION: CARMA2_CHEAT 0x004cbfd0
-int C2_HOOK_FASTCALL PhysicsObjectRecurseChildren(tPhysics_object* pObject, tEnumCollision_cbfn* pCallback, void* pContext) {
-    tPhysics_object* child;
-
-    for (child = pObject->child; child != NULL; child = child->next) {
-        int result;
-
-        result = PhysicsObjectRecurse(child, pCallback, pContext);
-        if (result != 0) {
-            return result;
-        }
-    }
-    return 0;
-}
-
-// FUNCTION: CARMA2_HW 0x004c6510
-// FUNCTION: CARMA2_SW 0x004c2c40
-// FUNCTION: CARMA2_CHEAT 0x004cc030
-void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize) {
-
-    gPhysics_buffer1_ptr = (br_scalar*)pBuffer;
-    pSize -= 3 * PHYSICS_BUFFER_PART_SIZE;
-    gPhysics_buffer2_ptr = (br_scalar*)(pBuffer + PHYSICS_BUFFER_PART_SIZE);
-    gPhysics_buffer3_ptr = pBuffer + 2 * PHYSICS_BUFFER_PART_SIZE;
-    pBuffer += 3 * PHYSICS_BUFFER_PART_SIZE;
-    if (pSize < PHYSICS_BUFFER_OTHER_SIZE) {
-        PhysicsError(ePhysicsError_InsufficientSizedBuffer, "Physics workspace too small");
-    }
-    gPhysics_other_buffer_capacity = pSize;
-    gPhysics_other_buffer = pBuffer;
 }
 
 // FUNCTION: CARMA2_HW 0x004b57d0

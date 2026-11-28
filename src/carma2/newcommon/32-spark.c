@@ -3234,6 +3234,26 @@ intptr_t C2_HOOK_CDECL ForEveryActorMaterialNoGrooves(br_actor* pActor, void* pC
     return 0;
 }
 
+inline void C2_HOOK_FASTCALL ForEveryModelVertex(br_model* pModel, int (C2_HOOK_FASTCALL* pCallback)(br_vertex*)) {
+    int i;
+    int j;
+    int need_update;
+
+    need_update = 0;
+    if (pModel == NULL) {
+        return;
+    }
+    for (i = 0; i < pModel->prepared->ngroups; i++) {
+        for (j = 0; j < pModel->prepared->groups[i].nvertices; j++) {
+            br_vertex* vertex = &pModel->vertices[pModel->prepared->groups[i].vertex_user[j]];
+
+            if (vertex != NULL) {
+                need_update |= pCallback(vertex);
+            }
+        }
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x004fe9c0
 // FUNCTION: CARMA2_SW 0x004fa2a0
 // FUNCTION: CARMA2_CHEAT 0x00504660
