@@ -17,22 +17,6 @@ extern br_pixelmap* gTexture_maps[1024];
 extern int gSize_font_texture_pages;
 extern br_actor* gPolyfont_glyph_actors[256];
 extern int gCount_polyfont_glyph_actors;
-
-#ifndef REC2_MATCHING
-/* LOCAL DIAGNOSTIC (integ tree only) */
-typedef struct {
-    int calls;
-    int deferred;
-    int root_attached;
-    int pool_full;
-    int glyphs;
-    int material_misses;
-    int material_loop_now;
-    int material_loop_max;
-    int material_generation;
-} tDiag_polytext;
-extern tDiag_polytext gDiag_polytext;
-#endif
 extern tDR_font gFonts[28];
 extern int gRender_poly_text;
 extern br_actor* gString_root_actor;

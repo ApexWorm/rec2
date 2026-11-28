@@ -124,11 +124,6 @@ br_actor* gPolyfont_glyph_actors[256];
 // GLOBAL: CARMA2_CHEAT 0x0068dd38
 int gCount_polyfont_glyph_actors;
 
-#ifndef REC2_MATCHING
-/* LOCAL DIAGNOSTIC (integ tree only): menu text vanishing on mouse move */
-tDiag_polytext gDiag_polytext;
-#endif
-
 // GLOBAL: CARMA2_HW 0x0059ada0
 // GLOBAL: CARMA2_SW 0x00595ce8
 // GLOBAL: CARMA2_CHEAT 0x005a1620
@@ -940,26 +935,13 @@ br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
         return material;
     }
     // Find "oldest" material, and re-use
-#ifndef REC2_MATCHING
-    gDiag_polytext.material_misses++;
-    gDiag_polytext.material_loop_now = 0;
-#endif
     do {
-#ifndef REC2_MATCHING
-        gDiag_polytext.material_loop_now++;
-#endif
         poly_font_material_index += 1;
         poly_font_material_generation += 1;
         if (poly_font_material_index >= (int)REC2_ASIZE(gPoly_font_materials)) {
             poly_font_material_index = 0;
         }
     } while ((poly_font_material_generation - POLYFONT_MATERIAL_GET_GENERATION(gPoly_font_materials[poly_font_material_index])) < (int)REC2_ASIZE(gPoly_font_materials));
-#ifndef REC2_MATCHING
-    if (gDiag_polytext.material_loop_now > gDiag_polytext.material_loop_max) {
-        gDiag_polytext.material_loop_max = gDiag_polytext.material_loop_now;
-    }
-    gDiag_polytext.material_generation = poly_font_material_generation;
-#endif
     material = gPoly_font_materials[poly_font_material_index];
     gPoly_fonts[pFont_index].glyphs[uchar].material = material;
     material->colour_map = gTexture_maps[gPoly_fonts[pFont_index].glyphs[uchar].index];
@@ -982,18 +964,6 @@ void C2_HOOK_FASTCALL PolyFontText(const char *pText, int pX, int pY, int pFont,
     float draw_x;
     int draw_y;
 
-#ifndef REC2_MATCHING
-    gDiag_polytext.calls++;
-    if (!pRender) {
-        gDiag_polytext.deferred++;
-    }
-    if (gString_root_actor != NULL && gString_root_actor->parent != NULL) {
-        gDiag_polytext.root_attached++;
-    }
-    if (gCount_polyfont_glyph_actors + (int)strlen(pText) >= (int)REC2_ASIZE(gPolyfont_glyph_actors)) {
-        gDiag_polytext.pool_full++;
-    }
-#endif
     CheckAvailabilityOfThisFont(pFont);
     if (pRender) {
         CleanPolyFontDanglers();
@@ -1035,9 +1005,6 @@ void C2_HOOK_FASTCALL PolyFontText(const char *pText, int pX, int pY, int pFont,
             BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
             BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, (float)draw_x, (float)-draw_y, -1.1f);
             gCount_polyfont_glyph_actors += 1;
-#ifndef REC2_MATCHING
-            gDiag_polytext.glyphs++;
-#endif
             draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
         }
         if (pRender) {
@@ -1084,18 +1051,6 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
     int draw_y;
     br_token_value tvs[3];
 
-#ifndef REC2_MATCHING
-    gDiag_polytext.calls++;
-    if (!pRender) {
-        gDiag_polytext.deferred++;
-    }
-    if (gString_root_actor != NULL && gString_root_actor->parent != NULL) {
-        gDiag_polytext.root_attached++;
-    }
-    if (gCount_polyfont_glyph_actors + (int)strlen(pText) >= (int)REC2_ASIZE(gPolyfont_glyph_actors)) {
-        gDiag_polytext.pool_full++;
-    }
-#endif
     CheckAvailabilityOfThisFont(pFont);
     if (pRender) {
         CleanPolyFontDanglers();
@@ -1146,9 +1101,6 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
             BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
             BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, draw_x, (float)-draw_y, -1.1f);
             gCount_polyfont_glyph_actors += 1;
-#ifndef REC2_MATCHING
-            gDiag_polytext.glyphs++;
-#endif
             draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
         }
         if (pRender) {

@@ -4445,39 +4445,6 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             }
         }
         PDScreenBufferSwap(0);
-#ifndef REC2_MATCHING
-        /* LOCAL DIAGNOSTIC (integ tree only): menu text vanishing on mouse move */
-        {
-            static int diag_frame;
-            static int diag_last_mouse = -1;
-            br_actor* diag_actor;
-            int diag_hud_children;
-
-            diag_frame++;
-            if (diag_frame % 30 == 0 || gMouse_in_use != diag_last_mouse) {
-                diag_hud_children = 0;
-                for (diag_actor = gHUD_root->children; diag_actor != NULL; diag_actor = diag_actor->next) {
-                    diag_hud_children++;
-                }
-                dr_dprintf("DIAG menu f=%d '%s' mouse=%d sel=%d rpt=%d cnt=%d | calls=%d defer=%d rootatt=%d full=%d glyphs=%d | matmiss=%d matloopmax=%d gen=%d | back pix=%p org=%d,%d base=%d,%d wh=%d,%d depth=%p hudkids=%d last=%d",
-                    diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index,
-                    gRender_poly_text, gCount_polyfont_glyph_actors,
-                    gDiag_polytext.calls, gDiag_polytext.deferred, gDiag_polytext.root_attached, gDiag_polytext.pool_full, gDiag_polytext.glyphs,
-                    gDiag_polytext.material_misses, gDiag_polytext.material_loop_max, gDiag_polytext.material_generation,
-                    gBack_screen->pixels, gBack_screen->origin_x, gBack_screen->origin_y, gBack_screen->base_x, gBack_screen->base_y,
-                    gBack_screen->width, gBack_screen->height, (void*)gDepth_buffer, diag_hud_children,
-                    gCurrent_frontend_spec->unknownLastInt);
-                diag_last_mouse = gMouse_in_use;
-                gDiag_polytext.calls = 0;
-                gDiag_polytext.deferred = 0;
-                gDiag_polytext.root_attached = 0;
-                gDiag_polytext.pool_full = 0;
-                gDiag_polytext.glyphs = 0;
-                gDiag_polytext.material_misses = 0;
-                gDiag_polytext.material_loop_max = 0;
-            }
-        }
-#endif
         if (gCurrent_frontend_spec->unknownLastInt == 1 && gCurrent_frontend_spec != &gFrontend_START_GAME) {
             FRONTEND_DestroyMenu(gCurrent_frontend_spec);
             strcpy(gFrontend_START_GAME.backdrop_name, gCurrent_frontend_spec->backdrop_name);
