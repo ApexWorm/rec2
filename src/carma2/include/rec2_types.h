@@ -5601,6 +5601,7 @@ typedef enum {
     eNet_message_chunk_type_car_crush = 0x20,
     eNet_message_chunk_type_repulse = 0x23,
     eNet_message_chunk_type_smash = 0x21,
+    eNet_message_chunk_type_smash_shraps = 0x22,
     eNet_message_chunk_type_semi_detach_bit = 0x24,
     eNet_message_chunk_type_fully_detach_bit = 0x25,
     eNet_message_chunk_type_reattach_bit = 0x26,
