@@ -39,8 +39,6 @@
 #define DR_DPRINTF(...)
 #endif
 
-#define DELTA_DOUBLE_CLICK_NS (300 * 1000 * 1000)
-
 int gDefault_spec_index;
 int gDefault_data_index;
 tGraf_spec gGraf_specs[2] = {
@@ -49,18 +47,13 @@ tGraf_spec gGraf_specs[2] = {
 };
 int gNbPixelBits;
 char gPathNetworkIni[256];
-bool gPerformanceCounterInitialized;
 Uint64 g_PerformanceFrequency;
-Uint64 gPerformanceCounterFrequency_ms;
-Uint64 gPerformanceCounterFrequency_us;
 SDL_Window *g_SDL_Window;
 SDL_Palette *g_SDL_Palette;
 void *gPDActionReplayBuffer;
 int gPDActionReplayBufferSize;
 int gKeyboardBufferLength;
 unsigned char gKeyboardBuffer[20];
-Uint64 last_left_button_down;
-Uint64 last_right_button_down;
 void *gHWnd;
 bool gMouseLButtonDown;
 bool gMouseRButtonDown;
@@ -106,38 +99,21 @@ void SDL3ServiceMessages(void) {
             PDShutdownSystem();
             abort();
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-            bool doubleclicked = false;
-            switch (event.button.button) {
-            case 1:
-                if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                    gMouseLButtonDown = true;
-                    if (last_left_button_down - event.button.timestamp < DELTA_DOUBLE_CLICK_NS) {
-                        doubleclicked = true;
-                    }
-                    last_left_button_down = event.button.timestamp;
-                } else {
-                    gMouseLButtonDown = false;
-                }
-                break;
-            case 3:
-                if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                    gMouseRButtonDown = true;
-                    if (last_right_button_down - event.button.timestamp < DELTA_DOUBLE_CLICK_NS) {
-                        doubleclicked = true;
-                    }
-                    last_right_button_down = event.button.timestamp;
-                } else {
-                    gMouseRButtonDown = false;
-                }
-                break;
+            bool pressed = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                gMouseLButtonDown = pressed;
+            } else if (event.button.button == SDL_BUTTON_RIGHT) {
+                gMouseRButtonDown = pressed;
             }
-            if (doubleclicked) {
+            if (pressed && event.button.clicks == 2
+                && (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT)) {
                 gPD_mouse_position_x = gCursorPos_LastClick_x = event.button.x;
                 gPD_mouse_position_y = gCursorPos_LastClick_y = event.button.y;
                 gCursorPos_LastClick_Valid = true;
             }
         } else if (event.type == SDL_EVENT_KEY_DOWN) {
-            if (0x1f < event.key.key  && event.key.key != 0x7f) {
+            if (event.key.key >= 0x20 && event.key.key < 0x7f) {
                 char buffer[256];
                 if (gKeyboardBufferLength >= SDL_arraysize(gKeyboardBuffer)) {
                     memmove(gKeyboardBuffer, &gKeyboardBuffer[1], SDL_arraysize(gKeyboardBuffer) - 1);
@@ -236,7 +212,7 @@ int PDGetKeyboardCharacter(void) {
     }
     key = gKeyboardBuffer[0];
     if (gKeyboardBufferLength > 1) {
-        SDL_memmove(&gKeyboardBuffer[1], &gKeyboardBuffer[0], gKeyboardBufferLength - 1);
+        SDL_memmove(&gKeyboardBuffer[0], &gKeyboardBuffer[1], gKeyboardBufferLength - 1);
     }
     gKeyboardBufferLength -= 1;
     dr_dprintf("KEY RETURNED %d", key);
@@ -360,25 +336,18 @@ void PDScreenBufferSwap(int pRendering_area_only) {
     BrPixelmapDoubleBuffer(gScreen, gBack_screen);
 }
 
+static Uint64 gTimerStart;
+
 void PDInitTimer(void) {
-    gPerformanceCounterInitialized = false;
-    g_PerformanceFrequency = SDL_GetPerformanceFrequency();
-    gPerformanceCounterFrequency_ms = g_PerformanceFrequency / 1000;
-    gPerformanceCounterFrequency_us = g_PerformanceFrequency / 1000000;
-    gPerformanceCounterInitialized = true;
+    gTimerStart = SDL_GetTicksNS();
 }
 
 tU32 PDGetTotalTime(void) {
-    if (gPerformanceCounterInitialized) {
-        return (tU32) (SDL_GetPerformanceCounter() / g_PerformanceFrequency);
-    } return 0;
+    return (tU32)((SDL_GetTicksNS() - gTimerStart) / SDL_NS_PER_MS);
 }
 
 int PDGetMicroseconds(void) {
-    if (gPerformanceCounterInitialized) {
-        return (tU32)(SDL_GetPerformanceCounter() / gPerformanceCounterFrequency_us);
-    }
-    return 0;
+    return (int)((SDL_GetTicksNS() - gTimerStart) / SDL_NS_PER_US);
 }
 
 int PDstricmp(const char* str1, const char* str2) {
@@ -420,7 +389,7 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
     int i;
 
     callback_res = 0;
-    files = SDL_GlobDirectory(path, "*.*", 0, &count);
+    files = SDL_GlobDirectory(path, "*", 0, &count);
     for (i = 0; i < count; i++) {
         tPath_name found_path;
         SDL_PathInfo info;
@@ -436,7 +405,7 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
             continue;
         }
         callback_res = pCallback(found_path, data);
-        if (pCallback != 0) {
+        if (callback_res != 0) {
             break;
         }
     }
@@ -529,10 +498,10 @@ void PDGetCurrentTime(char *pTimeStr) {
 }
 
 int C2_HOOK_FASTCALL PDGetMouseClickPosition(int *pX_coord, int *pY_coord) {
-    gCursorPos_LastClick_Valid = 0;
     if (!gCursorPos_LastClick_Valid) {
         return 0;
     }
+    gCursorPos_LastClick_Valid = false;
     *pX_coord = (int)gCursorPos_LastClick_x;
     *pY_coord = (int)gCursorPos_LastClick_y;
     return 1;
@@ -685,8 +654,7 @@ void PDExtractFilename(char *pDest, const char *pPath) {
     tPath_name buffer;
 
     SDL_strlcpy(buffer, pPath, SDL_arraysize(buffer));
-    basename(buffer);
-    SDL_strlcpy(pDest, buffer, 256);
+    SDL_strlcpy(pDest, basename(buffer), 256);
 #endif
 }
 
@@ -701,8 +669,7 @@ void C2_HOOK_FASTCALL PDExtractDirectory(char *pDest, const char *pPath) {
     tPath_name buffer;
 
     SDL_strlcpy(buffer, pPath, SDL_arraysize(buffer));
-    dirname(buffer);
-    SDL_strlcpy(pDest, buffer, 256);
+    SDL_snprintf(pDest, 256, "%s/", dirname(buffer));
 #endif
 }
 
@@ -719,7 +686,7 @@ void PDFileDelete(const char *pPath, int pIgnore_read_only) {
         }
 #else
         struct stat s;
-        if (stat(pPath, &s) != 0) {
+        if (stat(pPath, &s) == 0) {
             if (!(s.st_mode & S_IWUSR)) {
                 chmod(pPath, s.st_mode | S_IWUSR);
             }
@@ -734,10 +701,18 @@ void PDCloseReplayFile(void) {
 
 int PDmemicmp(const char* str1, const char* str2, size_t count) {
 
-    return memcmp(str1, str2, count);
+    size_t i;
+
+    for (i = 0; i < count; i++) {
+        int difference = SDL_tolower((unsigned char)str1[i]) - SDL_tolower((unsigned char)str2[i]);
+        if (difference != 0) {
+            return difference;
+        }
+    }
+    return 0;
 }
 
-/* local integration tree: no-op versions of platform functions the SDL3 port lacks */
+/* The WIN32 hardware implementation also returns success without acting. */
 int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
     return 0;
 }
@@ -749,6 +724,7 @@ int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
 void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
 }
 
+/* The hardware renderer uses a fixed 640x480 back buffer. */
 void C2_HOOK_FASTCALL PDSwitchToHiresMode(void) {
 }
 
