@@ -12,6 +12,7 @@
 #include "win32_sound.h"
 #include "win32_windows.h"
 #include "win32_ssdx.h"
+#include "win32_windowed.h"
 
 #include "05-drmem.h"
 #include "52-errors.h"
@@ -379,6 +380,9 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
 void C2_HOOK_FASTCALL PDInitialiseSystem(void) {
     gBack_screen = NULL;
     gScreen = NULL;
+#ifdef REC2_WINDOWED_MODE
+    if (!gPD_windowed)
+#endif
     ShowCursor(FALSE);
     KeyBegin();
     Win32InitInputDevice();
@@ -529,6 +533,9 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
         SSDXStop();
         SSDXRelease();
         CloseDirectInput();
+#ifdef REC2_WINDOWED_MODE
+        PDWindowedReleaseMouse();
+#endif
         ShowCursor(TRUE);
         if (gHWnd != NULL) {
             dr_dprintf("Resizing main window...");
@@ -580,7 +587,11 @@ void DeActivateApp(void) {
         if (gDirectInputDevice != NULL) {
             IDirectInputDevice_Unacquire(gDirectInputDevice);
         }
+#ifdef REC2_WINDOWED_MODE
+        if (gHWnd != NULL && !gPD_windowed) {
+#else
         if (gHWnd != NULL) {
+#endif
             SetWindowPos(gHWnd, NULL, 0, 0, 0, 0, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
         }
 #ifdef REC2_HW
@@ -598,6 +609,13 @@ LRESULT CALLBACK Carma2MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
     PAINTSTRUCT paint;
     POINT point;
     char buffer[256];
+#ifdef REC2_WINDOWED_MODE
+    LRESULT windowed_result;
+
+    if (PDWindowedWndProc(hWnd, uMsg, wParam, lParam, &windowed_result)) {
+        return windowed_result;
+    }
+#endif
 
     switch (uMsg) {
 #if !defined(KEEP_ACTIVE_IN_BACKGROUND)
@@ -624,7 +642,11 @@ LRESULT CALLBACK Carma2MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
                     if (gDirectInputDevice != NULL) {
                         IDirectInputDevice_Acquire(gDirectInputDevice);
                     }
+#ifdef REC2_WINDOWED_MODE
+                    if (gHWnd != NULL && gScreenWidth != 0 && !gPD_windowed) {
+#else
                     if (gHWnd != NULL && gScreenWidth != 0) {
+#endif
                         SetWindowPos(gHWnd, NULL, 0, 0, gScreenWidth, gScreenHeight,
                                      SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
                     }
@@ -675,6 +697,9 @@ LRESULT CALLBACK Carma2MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
 #ifdef REC2_HW
             if (!gScale_mouse || strcmp(gRenderer, "D3D") == 0) {
                 ScreenToClient(gHWnd, &point);
+#ifdef REC2_WINDOWED_MODE
+                PDWindowedClientToGame(&point);
+#endif
                 gPD_mouse_position = gCursorPos_LastClick = point;
             } else {
                 gPD_mouse_position.x = gCursorPos_LastClick.x = (int) ((double) point.x / (gScreenWidth / 640.));
@@ -1315,6 +1340,9 @@ void C2_HOOK_FASTCALL PDAllocateScreenAndBack(void) {
     SSDXStart(gHWnd, 0, 1, SSDX_InitDirectSound);
 
     gNbPixelBits = 16;
+#ifdef REC2_WINDOWED_MODE
+    PDWindowedHookRenderer(gRenderer);
+#endif
     BrDevBeginVar(&gScreen, gRenderer,
         BRT_WINDOW_FULLSCREEN_B, 1,
         BRT_WINDOW_HANDLE_H, gHWnd,
@@ -1581,6 +1609,9 @@ void C2_HOOK_FASTCALL PDGetMousePosition(int *pX, int *pY) {
     if (!gScale_mouse || strcmp(gRenderer, "D3D") == 0) {
 #endif
         ScreenToClient(gHWnd, &pos);
+#ifdef REC2_WINDOWED_MODE
+        PDWindowedClientToGame(&pos);
+#endif
         *pX = pos.x;
         *pY = pos.y;
     } else {
@@ -1616,6 +1647,9 @@ void C2_HOOK_FASTCALL FUN_0051c9f0(POINT* pPoint, int* pX, int* pY) {
         *pY = (int)((double)pPoint->y / (gScreenHeight * (1.0 / 480.0)));
     } else {
         ScreenToClient(gHWnd, pPoint);
+#ifdef REC2_WINDOWED_MODE
+        PDWindowedClientToGame(pPoint);
+#endif
         *pX = pPoint->x;
         *pY = pPoint->y;
     }

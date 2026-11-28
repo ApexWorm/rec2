@@ -24,6 +24,7 @@
 
 #include "c2_string.h"
 #include "win32_ssdx.h"
+#include "win32_windowed.h"
 
 // GLOBAL: CARMA2_HW 0x006acea4
 // GLOBAL: CARMA2_SW 0x006a6644
@@ -98,6 +99,10 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
                 } else if (strcmp(currentArgument, "-SCALEMOUSE") == 0) {
                     gScale_mouse = 1;
 #endif
+#ifdef REC2_WINDOWED_MODE
+                } else if (PDWindowedParseArgument(currentArgument)) {
+                    gRenderer = "D3D";
+#endif
                 }
 #ifdef REC2_FIX_BUGS
                 else {
@@ -130,6 +135,11 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
     wndCls.lpszMenuName = NULL;
     wndCls.lpszClassName = gCarma2WndClassName;
     RegisterClassA(&wndCls);
+#ifdef REC2_WINDOWED_MODE
+    if (gPD_windowed) {
+        gHWnd = PDWindowedCreateWindow(hInstance, gCarma2WndClassName, "Carmageddon II");
+    } else
+#endif
     gHWnd = CreateWindowExA(0, gCarma2WndClassName, "Carmageddon II", WS_POPUP | WS_VISIBLE,
                                  0, 0, 4, 4, NULL, NULL, gHInstance, NULL);
 #ifdef REC2_SW

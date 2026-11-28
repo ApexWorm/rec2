@@ -33,6 +33,12 @@ foreach(edition ${REC2_EDITIONS})
             win32/win32net.h
             win32/winmain.c
         )
+        if(NOT REC2_MATCHING)
+            target_sources(c2_platform${edition} PRIVATE
+                win32/win32_windowed.c
+                win32/win32_windowed.h
+            )
+        endif()
         target_compile_definitions(c2_platform${edition}
             PUBLIC
                 DIRECTINPUT_VERSION=0x0500
