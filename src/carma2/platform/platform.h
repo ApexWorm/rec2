@@ -14,6 +14,13 @@
 #include "rec2_types.h"
 #include <s3/s3.h>
 
+#ifdef __linux__
+#include <stdio.h>
+
+extern const char *PDResolvePath(const char *path, char *resolved, size_t capacity);
+extern FILE *PDFileOpen(const char *path, const char *mode);
+#endif
+
 extern int gGraf_spec_index;
 extern int gNbPixelBits;
 extern tGraf_spec gGraf_specs[2];

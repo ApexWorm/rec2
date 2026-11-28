@@ -131,7 +131,7 @@ int PDNetInitialise(void) {
 #else
     int broadcast;
 #endif
-    unsigned int namelen;
+    tSDL_socket_len namelen;
 
     dr_dprintf("PDNetInitialise()");
 
@@ -144,8 +144,7 @@ int PDNetInitialise(void) {
     SDL_memset(&gBroadcast_address, 0, sizeof(gListen_address));
     gPtr_broadcast_address = &gBroadcast_address;
 
-    if (WSAStartup(MAKEWORD(1, 1), &gWSA_data) == -1) {
-        /* FIXME WSAStartup returns error code */
+    if (WSAStartup(MAKEWORD(2, 2), &gWSA_data) != 0) {
         dr_dprintf("PDNetInitialise(): WSAStartup() failed");
         return -1;
     }
@@ -166,6 +165,7 @@ int PDNetInitialise(void) {
     if (ioctlsocket(gSocket, FIONBIO, &broadcast) == SOCKET_ERROR) {
         dr_dprintf("Error on ioctlsocket() - WSAGetLastError=%d", WSAGetLastError());
         closesocket(gSocket);
+        gSocket = INVALID_SOCKET;
         WSACleanup();
         return -1;
     }
@@ -173,6 +173,7 @@ int PDNetInitialise(void) {
     if (bind(gSocket, (struct sockaddr*)&gLocal_address, sizeof(gLocal_address)) == SOCKET_ERROR) {
         dr_dprintf("Error on bind() - WSAGetLastError=%d", WSAGetLastError());
         closesocket(gSocket);
+        gSocket = INVALID_SOCKET;
         WSACleanup();
         return -1;
     }
@@ -191,10 +192,11 @@ int PDNetInitialise(void) {
 int PDNetShutdown(void) {
 
     dr_dprintf("PDNetShutdown()");
-    if (gSocket != SOCKET_ERROR) {
+    if (gSocket != INVALID_SOCKET) {
         closesocket(gSocket);
+        gSocket = INVALID_SOCKET;
+        WSACleanup();
     }
-    gSocket = SOCKET_ERROR;
     return 0;
 }
 

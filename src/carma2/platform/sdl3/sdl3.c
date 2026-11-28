@@ -147,6 +147,82 @@ void C2_HOOK_FASTCALL PDInitialiseSystem(void) {
     Win32InitInputDevice();
 }
 
+#ifdef __linux__
+typedef struct tPathComponent {
+    char *name;
+    size_t length;
+} tPathComponent;
+
+static SDL_EnumerationResult SDLCALL MatchPathComponent(void *context, const char *directory, const char *filename) {
+    tPathComponent *component = context;
+
+    if (SDL_strlen(filename) == component->length && SDL_strncasecmp(component->name, filename, component->length) == 0) {
+        SDL_memcpy(component->name, filename, component->length);
+        return SDL_ENUM_SUCCESS;
+    }
+    return SDL_ENUM_CONTINUE;
+}
+
+const char *PDResolvePath(const char *path, char *resolved, size_t capacity) {
+    char *start;
+    char *end;
+    SDL_PathInfo info;
+
+    if (SDL_strlcpy(resolved, path, capacity) >= capacity) {
+        return path;
+    }
+    for (start = resolved; *start != 0; start++) {
+        if (*start == '\\') {
+            *start = '/';
+        }
+    }
+    if (SDL_GetPathInfo(resolved, &info)) {
+        return resolved;
+    }
+
+    start = resolved;
+    while (*start != 0) {
+        char previous;
+        char separator;
+        tPathComponent component;
+
+        if (*start == '/') {
+            start++;
+            continue;
+        }
+        end = start;
+        while (*end != 0 && *end != '/') {
+            end++;
+        }
+        separator = *end;
+        *end = 0;
+        if (!SDL_GetPathInfo(resolved, &info)) {
+            component.name = start;
+            component.length = end - start;
+            if (start == resolved) {
+                SDL_EnumerateDirectory(".", MatchPathComponent, &component);
+            } else if (start == resolved + 1) {
+                SDL_EnumerateDirectory("/", MatchPathComponent, &component);
+            } else {
+                previous = start[-1];
+                start[-1] = 0;
+                SDL_EnumerateDirectory(resolved, MatchPathComponent, &component);
+                start[-1] = previous;
+            }
+        }
+        *end = separator;
+        start = end;
+    }
+    return resolved;
+}
+
+FILE *PDFileOpen(const char *path, const char *mode) {
+    char resolved[4096];
+
+    return fopen(PDResolvePath(path, resolved, sizeof(resolved)), mode);
+}
+#endif
+
 void PDSetFileVariables(void) {
 #ifdef SDL_PLATFORM_WINDOWS
     gDir_separator = "\\";
@@ -290,7 +366,12 @@ int PDCheckDriveExists2(const char* pThe_path, const char* pFile_name, tU32 pMin
     if (the_path[0] && the_path[1] == ':' && the_path[2] == '\0') {
         strcat(the_path, gDir_separator);
     }
+#ifdef __linux__
+    char resolved[4096];
+    if (!SDL_GetPathInfo(PDResolvePath(the_path, resolved, sizeof(resolved)), &info)) {
+#else
     if (!SDL_GetPathInfo(the_path, &info)) {
+#endif
         return 0;
     }
     return info.type == SDL_PATHTYPE_FILE && info.size >= pMin_size;
@@ -389,6 +470,10 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
     int i;
 
     callback_res = 0;
+#ifdef __linux__
+    char resolved[4096];
+    path = PDResolvePath(path, resolved, sizeof(resolved));
+#endif
     files = SDL_GlobDirectory(path, "*", 0, &count);
     for (i = 0; i < count; i++) {
         tPath_name found_path;
@@ -438,6 +523,10 @@ void C2_HOOK_FASTCALL PDForEveryFileRecurse(const char *pThe_path, tPDForEveryFi
     int count;
     int i;
 
+#ifdef __linux__
+    char resolved[4096];
+    pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
+#endif
     dr_dprintf("*PDForEveryFileRecurse() - NEW DIRECTORY '%s'", pThe_path);
     files = SDL_GlobDirectory(pThe_path, "*", 0, &count);
     for (i = 0; i < count; i++) {
@@ -463,6 +552,10 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
     int count;
     int i;
 
+#ifdef __linux__
+    char resolved[4096];
+    pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
+#endif
     files = SDL_GlobDirectory(pThe_path, "*.???", 0, &count);
     for (i = 0; i < count; i++) {
         tPath_name found_path;

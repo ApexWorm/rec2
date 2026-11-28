@@ -91,6 +91,9 @@ void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor *pSound_descriptor) {
 void *C2_HOOK_FASTCALL S3BufferWav(const char *pPath, tS3_buffer_desc *pBuffer_desc) {
     char path[768];
     char filename[256];
+#ifdef __linux__
+    char resolved[4096];
+#endif
     tSDL3_sample *sample;
 
     if (gS3_low_memory_mode) {
@@ -107,6 +110,9 @@ void *C2_HOOK_FASTCALL S3BufferWav(const char *pPath, tS3_buffer_desc *pBuffer_d
         gS3_last_error = eS3_error_memory;
         return NULL;
     }
+#ifdef __linux__
+    pPath = PDResolvePath(pPath, resolved, sizeof(resolved));
+#endif
     if (!SDL_LoadWAV(pPath, &sample->format, &sample->data, &sample->length)
         || sample->length == 0 || sample->length > SDL_MAX_SINT32) {
         gS3_last_error = eS3_error_readfile;

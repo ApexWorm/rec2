@@ -78,7 +78,11 @@ tTWTVFS C2_HOOK_FASTCALL OpenPackFile(const char* path) {
     strcpy(twatFilePath, path);
     strcat(twatFilePath, ".TWT");
 
+#ifdef __linux__
+    f = PDFileOpen(twatFilePath, "rb");
+#else
     f = fopen(twatFilePath, "rb");
+#endif
     if (f != NULL) {
         for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
             if (gTwatVfsMountPoints[twt].header == NULL) {
@@ -162,7 +166,11 @@ FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode) {
             }
         }
     }
+#ifdef __linux__
+    return PDFileOpen(pPath, mode);
+#else
     return fopen(pPath, mode);
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004b4880

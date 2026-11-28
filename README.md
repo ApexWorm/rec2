@@ -39,6 +39,33 @@ This will be done in two stages:
 - [libtiff](https://libtiff.gitlab.io/libtiff/): this library is used to convert tiff images to BRender pixelmaps
 - [zlib](https://zlib.net/): there is limited support for compressed textures
 
+## Native Linux SDL3 build
+
+Build the hardware edition as 32-bit x86. Install a C and C++ multilib
+toolchain, CMake 3.25 or newer, Ninja, and 32-bit SDL3 development libraries.
+If using system TIFF and zlib with `REC2_VENDORED=OFF`, install their 32-bit
+development libraries too. Point `SDL3_DIR` at the 32-bit SDL3 CMake package
+when CMake cannot find it.
+
+```sh
+cmake -S . -B build/linux-i686 -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/linux-i686.cmake \
+  -DREC2_PLATFORM=SDL3 -DREC2_MATCHING=OFF -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux-i686 --target rec2_hw
+```
+
+Passing both `-DCMAKE_C_FLAGS=-m32` and `-DCMAKE_CXX_FLAGS=-m32` selects the
+same architecture without the toolchain file. The C++ flags also apply to
+configure checks in the vendored TIFF project.
+
+Use the original game installation as the working directory so that
+`DATA/` is available. The SDL3 build links the `glrend` BRender driver
+and needs a desktop OpenGL 2.1 context with framebuffer objects.
+Standalone builds use the dummy cutscene backends. WAV sound effects
+use SDL3 audio, and the GOG Ogg soundtrack currently has no decoder.
+
+The Linux build and gameplay still need verification on a Linux host.
+
 ## Goals
 
 - Exact same behavior as the original
