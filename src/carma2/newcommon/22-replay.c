@@ -768,8 +768,6 @@ void C2_HOOK_FASTCALL AfterActionReplay(void) {
     ForceRebuildActiveCarList();
 }
 
-// ToggleReplay
-
 // FUNCTION: CARMA2_HW 0x004e7350
 // FUNCTION: CARMA2_SW 0x004e3170
 // FUNCTION: CARMA2_CHEAT 0x004ecff0

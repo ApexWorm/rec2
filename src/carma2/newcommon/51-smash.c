@@ -1022,12 +1022,9 @@ void C2_HOOK_FASTCALL InitSmashQueue(void) {
 // STUB: CARMA2_SW 0x004e8c80
 // STUB: CARMA2_CHEAT 0x004f2c50
 void C2_HOOK_FASTCALL FlushSmashQueue(int pFlush_powerups) {
+
     NOT_IMPLEMENTED();
 }
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
 
 // FlushSmashQueue
 

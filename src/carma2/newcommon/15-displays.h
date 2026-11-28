@@ -51,6 +51,11 @@ extern int gNet_ped_headup;
 extern int gOld_times[10];
 extern int gNet_cash_headup;
 extern char gHeadup_oppo_ped_text[64];
+extern int gCredits_won_headup;
+extern int gTimer_headup;
+extern int gLaps_headup;
+extern int gPed_kill_count_headup;
+extern int gCar_kill_count_headup;
 extern int gQueued_headup_count;
 extern tQueued_headup gQueued_headups[4];
 
@@ -70,6 +75,8 @@ extern void C2_HOOK_FASTCALL ClearHeadups(void);
 extern void C2_HOOK_FASTCALL DimAFewBits(void);
 
 extern void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void);
+
+extern void C2_HOOK_FASTCALL ClearQueuedHeadups(void);
 
 extern void C2_HOOK_FASTCALL DoTestPowerHeadup(int pLevel, const char* pAPO_str);
 

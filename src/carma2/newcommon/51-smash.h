@@ -156,7 +156,7 @@ extern void C2_HOOK_FASTCALL InitSmashQueue(void);
 
 // FlushPowerupQueue
 
-// FlushSmashQueue
+extern void C2_HOOK_FASTCALL FlushSmashQueue(int pFlush_powerups);
 
 extern int C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10);
 
@@ -244,7 +244,7 @@ extern void C2_HOOK_FASTCALL MungeGlassFragments2(int pEnd_race);
 
 extern void C2_HOOK_FASTCALL MungeAnimationRepairs(void);
 
-// MungeGlassFragments
+extern void C2_HOOK_FASTCALL MungeGlassFragments(void);
 
 // KillAllGlassFragments
 

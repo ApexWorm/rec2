@@ -205,7 +205,7 @@ extern int C2_HOOK_FASTCALL DoPedNapalm(tCar_spec* pCar);
 
 // KillNapalmBolt
 
-// MungeNapalm
+extern void C2_HOOK_FASTCALL MungeNapalm(void);
 
 // PedHeadingTowardsCollisionObject
 
