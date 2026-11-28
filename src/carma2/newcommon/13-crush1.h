@@ -536,7 +536,7 @@ extern void C2_HOOK_FASTCALL ReceivedDBNonCarPosition(tNet_message_chunk* pConte
 
 extern void C2_HOOK_FASTCALL ReceivedToggleFlaps(tNet_message_chunk* pContents);
 
-// SHNonCarOwner
+extern tCar_spec* C2_HOOK_FASTCALL SHNonCarOwner(tNon_car_spec* pNon_car);
 
 // SendSHNonCar
 
