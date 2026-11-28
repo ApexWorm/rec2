@@ -2610,7 +2610,7 @@ void C2_HOOK_FASTCALL HitPowerup(tPhysics_object* pObject, int pPowerup_index, b
         if ((pObject != NULL && car != NULL && pObject->flags_0x238 == 1
                 && !(car != NULL && car->driver != eDriver_non_car_unused_slot && (car->driver == eDriver_detached_bit || car->driver == eDriver_split_car))
                 && gSize_powerup_queue < (int)REC2_ASIZE(gPowerup_queue) && car != NULL && car->driver == eDriver_local_human)
-            || (pObject->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gDAT_00705b70 < 7500))) {
+            || (pObject->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gMutant_tail_cut_off_time < 7500))) {
             gPowerup_queue[gSize_powerup_queue].actor = pActor;
             gPowerup_queue[gSize_powerup_queue].car = &gProgram_state.current_car;
             gPowerup_queue[gSize_powerup_queue].powerup_index = pPowerup_index;
