@@ -20,6 +20,8 @@ extern void C2_HOOK_FASTCALL DoNetRaceSummary(void);
 
 extern void C2_HOOK_FASTCALL DoEndRaceSummary(tRace_result pRace_result, int pGame_completed);
 
+extern void C2_HOOK_FASTCALL PrepareBoundingRadius_racesumm(br_model* model);
+
 extern int C2_HOOK_FASTCALL AnyBuyableCars(void);
 
 extern void C2_HOOK_FASTCALL RecordAPOAndCredits(void);
