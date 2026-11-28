@@ -51,7 +51,7 @@ extern void C2_HOOK_FASTCALL PedUndoStatus(tPedestrian* pPed, tS8 pArg2, tS8 pAr
 
 extern void C2_HOOK_CDECL SetCharacterPhysicsLevelAR(tPed_character_instance* pCharacter, tU32 pLevel, ...);
 
-// PedApplyPedPhysics
+extern void C2_HOOK_FASTCALL PedApplyPedPhysics(int pId, br_matrix34* pMat);
 
 extern void C2_HOOK_FASTCALL PedApplyPedPos(tPedestrian* pPedestrian, br_vector3* pPos);
 
