@@ -604,6 +604,9 @@ inline void C2_HOOK_FASTCALL SetCharacterPositionAR(tPed_character_instance* pCh
     }
 }
 
+// FUNCTION: CARMA2_HW 0x004cfa30
+// FUNCTION: CARMA2_SW 0x004cc130
+// FUNCTION: CARMA2_CHEAT 0x004d55c0
 inline void C2_HOOK_FASTCALL SetCharacterBoneModelAR(tPed_character_instance* pCharacter, int pBone_index, int pModel_index, int pModel_set) {
 
     if (pCharacter->field_0x4 >= 0) {
@@ -5045,6 +5048,16 @@ void C2_HOOK_FASTCALL FlushAllPedCaches(void) {
             ped->field_0x0c->field_0xb0 = NULL;
         }
     }
+}
+
+// FUNCTION: CARMA2_HW 0x004d6cc0
+// FUNCTION: CARMA2_SW 0x004d32c0
+// FUNCTION: CARMA2_CHEAT 0x004dc880
+void C2_HOOK_FASTCALL FUN_004d6cc0(void) {
+    tU32 the_time;
+
+    the_time = GetTotalTime();
+    SetPedHeadAnim(&gPedestrian_array[gSelected_ped], &gScare_ped_anim_sequence, the_time);
 }
 
 // FUNCTION: CARMA2_HW 0x004d6d90
