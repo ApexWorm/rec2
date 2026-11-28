@@ -455,7 +455,7 @@ extern void C2_HOOK_FASTCALL PipeSingleTransformType(br_actor* pActor, tS16 pTra
 
 extern void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec* pOpponent_spec, int pEnable);
 
-// ApplyCrush
+extern void C2_HOOK_FASTCALL ApplyCrush(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplySmudge(tPipe_chunk** pChunk);
 
@@ -483,7 +483,7 @@ extern void C2_HOOK_FASTCALL ApplyOilSpill(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyFrameBoundary(tPipe_chunk** pChunk);
 
-// ApplySound
+extern void C2_HOOK_FASTCALL ApplySound(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyCar(tPipe_chunk** pChunk);
 
@@ -569,7 +569,7 @@ extern void C2_HOOK_FASTCALL ApplyPedDiagnostics(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyVector3(tPipe_chunk** pChunk);
 
-// ApplyDroneRender
+extern void C2_HOOK_FASTCALL ApplyDroneRender(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyDroneCornerPos(tPipe_chunk** pChunk);
 
@@ -589,7 +589,7 @@ extern void C2_HOOK_FASTCALL ApplyTransformType(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyOppoRenderage(tPipe_chunk** pChunk);
 
-// UndoCrush
+extern void C2_HOOK_FASTCALL UndoCrush(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
 extern void C2_HOOK_FASTCALL UndoSmudge(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
