@@ -473,8 +473,8 @@ typedef struct {
 typedef struct {
     int pitch;
     br_vector3 position;
-    tS16 outlet;
-    tS16 volume;
+    tU16 outlet;
+    tU16 volume;
 } tPipe_shunk_single_sound;
 
 typedef struct {
@@ -920,6 +920,7 @@ typedef struct tPipe_chunk {
         tPipe_ped_move_data ped_move;
         tPipe_single_ped_model_change ped_model_change;
         tPipe_single_ped_status ped_status;
+        tPipe_shunk_single_sound single_sound;
         tPipe_drone_corner_pos drone_corner_pos;
         tPipe_drone_render drone_render;
         tPipe_chunk_napalm_bolt napalm_bolt;
