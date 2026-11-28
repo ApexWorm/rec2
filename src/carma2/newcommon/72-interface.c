@@ -4467,23 +4467,13 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
 
             diag_frame++;
             gDiag3d_trace = 0;
-            if (gCurrent_frontend_spec != &gFrontend_MAIN && (diag_frame % 15 == 0 || gMouse_in_use != diag_last_mouse)) {
-                int diag_i;
-
+            if (diag_frame % 30 == 0 || gMouse_in_use != diag_last_mouse) {
                 gDiag3d_trace = 1;
                 gDiag3d_text_calls = 0;
-                Diag3dPrintf("=== after frame %d menu '%s' mouse=%d sel=%d count=%d brender_items=%d (next frame traced)", diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index,
-                    gCurrent_frontend_spec->count_items, gFrontend_count_brender_items);
-                for (diag_i = 0; diag_i < gCurrent_frontend_spec->count_items && diag_i < 30; diag_i++) {
-                    tFrontend_item_spec* it = &gCurrent_frontend_spec->items[diag_i];
-                    Diag3dPrintf("    item%d str=%d vis=%d en=%d flags=%#x sel=%d radio=%d grp=%d glow=%d map=%d fonts=%d/%d xywh=%d,%d,%d,%d rs=%d prim1=%#x",
-                        diag_i, it->stringId, it->visible, it->enabled, it->flags, it->selectable, it->radioButton_selected, it->group, it->glowDisabled, it->map_index,
-                        it->unlitFont, it->highFont, it->x, it->y, it->width, it->height,
-                        gFrontend_brender_items[diag_i].actor != NULL ? gFrontend_brender_items[diag_i].actor->render_style : -1,
-                        (unsigned)gFrontend_brender_items[diag_i].prims[1].v.x);
-                }
-            }
-            if (diag_frame % 30 == 0 || gMouse_in_use != diag_last_mouse) {
+                Diag3dPrintf("=== after frame %d menu '%s' mouse=%d sel=%d (next frame traced)", diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index);
+                Diag3dLogPixelmap("screen", gScreen);
+                Diag3dLogPixelmap("back", gBack_screen);
+                Diag3dLogPixelmap("depth", gDepth_buffer);
                 diag_hud_children = 0;
                 for (diag_actor = gHUD_root->children; diag_actor != NULL; diag_actor = diag_actor->next) {
                     diag_hud_children++;
