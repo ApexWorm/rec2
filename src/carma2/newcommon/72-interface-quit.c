@@ -9,12 +9,21 @@
 #include "72-interface-quit.h"
 
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-main.h"
+#include "72-interface-netsync.h"
+#include "72-interface-network.h"
+#include "72-interface-network_options.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
+#include "72-interface-startgame.h"
+#include "72-interface-wrecks.h"
 
 // GLOBAL: CARMA2_HW 0x00649df0
 // GLOBAL: CARMA2_CHEAT 0x00650670
 // GLOBAL: CARMA2_SW 0x00644d20
 tFrontend_spec gFrontend_QUIT = {
-#if 0 // FIXME: enable this
     "Quit",
     0,
     3,
@@ -29,11 +38,8 @@ tFrontend_spec gFrontend_QUIT = {
     0,
     0,
     {
-        { 0x101,    temp,           NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xf1,     Options_Quit,   NULL,       2, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xf2,     temp,           (void*)1,   0, 17, 18, 0, 0, 0, 0, 1, 1, },
-    }
-#else
-    0
-#endif
+        { 257, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 241, Options_Quit, 0, 2, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 242, temp, (tFrontend_spec*)1, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };

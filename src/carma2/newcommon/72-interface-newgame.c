@@ -10,13 +10,21 @@
 
 #include "72-interface-main.h"
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-netsync.h"
+#include "72-interface-network.h"
+#include "72-interface-network_options.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-options.h"
+#include "72-interface-quit.h"
+#include "72-interface-startgame.h"
+#include "72-interface-wrecks.h"
 
 
 // GLOBAL: CARMA2_HW 0x005bf280
 // GLOBAL: CARMA2_SW 0x005ba1b0
 // GLOBAL: CARMA2_CHEAT 0x005c5b00
 tFrontend_spec gFrontend_NEWGAME = {
-#if 0 // FIXME: enable this
     "newgame",
     0,
     6,
@@ -31,16 +39,13 @@ tFrontend_spec gFrontend_NEWGAME = {
     0,
     0,
     {
-        { 0, temp,          NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 1, temp,          NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 4, ChooseSkill,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 3, ChooseSkill,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 2, ChooseSkill,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 7, temp,          NULL, 1, 17, 18, 0, 0, 0, 0, 1, 1, },
-    }
-#else
-    0
-#endif
+        { 0, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 4, ChooseSkill, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 3, ChooseSkill, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 2, ChooseSkill, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 7, temp, 0, 1, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };
 
 // GLOBAL: CARMA2_HW 0x005cab48

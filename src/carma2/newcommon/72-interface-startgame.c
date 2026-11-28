@@ -9,6 +9,16 @@
 #include "72-interface-startgame.h"
 
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-main.h"
+#include "72-interface-netsync.h"
+#include "72-interface-network.h"
+#include "72-interface-network_options.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
+#include "72-interface-quit.h"
+#include "72-interface-wrecks.h"
 
 
 // GLOBAL: CARMA2_HW 0x0059c7e8
@@ -22,22 +32,10 @@ int gNet_grid_starts[10] = {
 // GLOBAL: CARMA2_SW 0x00597758
 // GLOBAL: CARMA2_CHEAT 0x005a30a8
 tFrontend_spec gFrontend_START_GAME = {
-#if 0 // FIXME: enable this
     "StartGame",
     0,
     0,
     StartGameInfunc,
-    NULL,
+    0,
     FRONTEND_StartGameMenuHandler,
-    NULL,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-{ { 0 } }
-#else
-    0
-#endif
 };

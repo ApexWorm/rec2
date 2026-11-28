@@ -9,13 +9,22 @@
 #include "72-interface-network_options.h"
 
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-main.h"
+#include "72-interface-netsync.h"
+#include "72-interface-network.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
+#include "72-interface-quit.h"
+#include "72-interface-startgame.h"
+#include "72-interface-wrecks.h"
 
 
 // GLOBAL: CARMA2_HW 0x00610208
 // GLOBAL: CARMA2_SW 0x0060b138
 // GLOBAL: CARMA2_CHEAT 0x00616a88
 tFrontend_spec gFrontend_NETWORK_OPTIONS = {
-#if 0 // FIXME: enable this
     "NetworkOptions",
     0,
     33,
@@ -30,41 +39,38 @@ tFrontend_spec gFrontend_NETWORK_OPTIONS = {
     5,
     0,
     {
-        { 0x9c,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xcd,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xf1,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xf2,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xcf,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xf1,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xf2,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xa7,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x9e,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x9f,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xe6,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xf1,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xf2,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xd0,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xc6,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xc7,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xd1,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xf1,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xf2,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xe7,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xd3,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xd4,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xd5,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xc8,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xe8,     temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,                       NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x403,    NetOptions_CreditsRoller,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x403,    NetOptions_CreditsRoller,   NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x403,    NetOptions_TargetRoller,    NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x403,    NetOptions_TargetRoller,    NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x7,      NetOptions_Ok,              NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x8,      NetOptions_Cancel,          NULL, 0, 17, 18, 0, 0, 0, 0, 1, 1, },
-    }
-#else
-    0
-#endif
+        { 156, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 205, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 241, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 242, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 207, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 241, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 242, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 167, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 158, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 159, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 230, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 241, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 242, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 208, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 198, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 199, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 209, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 241, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 242, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 231, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 211, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 212, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 213, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 200, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 232, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 1027, NetOptions_CreditsRoller, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 1027, NetOptions_CreditsRoller, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 1027, NetOptions_TargetRoller, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 1027, NetOptions_TargetRoller, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 7, NetOptions_Ok, (tFrontend_spec*)1, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 8, NetOptions_Cancel, (tFrontend_spec*)1, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };

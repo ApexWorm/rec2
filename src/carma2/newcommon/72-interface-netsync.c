@@ -9,18 +9,27 @@
 #include "72-interface-netsync.h"
 
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-main.h"
+#include "72-interface-network.h"
+#include "72-interface-network_options.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
+#include "72-interface-quit.h"
+#include "72-interface-startgame.h"
+#include "72-interface-wrecks.h"
 
 
 // GLOBAL: CARMA2_HW 0x0061bad0
 // GLOBAL: CARMA2_SW 0x00616a00
 // GLOBAL: CARMA2_CHEAT 0x00622350
 tFrontend_spec gFrontend_NETSYNC = {
-#if 0 // FIXME: enable this
     "NetSync",
     0,
     28,
     NetSync_Infunc,
-    NULL,
+    0,
     NetSync_MenuHandler,
     &gFrontend_MAIN,
     0,
@@ -30,36 +39,33 @@ tFrontend_spec gFrontend_NETSYNC = {
     6,
     0,
     {
-        { 0xab,     temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x404,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0x402,    temp,           NULL, 0, 17, 18, 0, 0, 0, 0, 0, 1, },
-        { 0xe,      NetSync_Start,  NULL, 1, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x15,     NetSync_Abort,  NULL, 1, 17, 18, 0, 0, 0, 0, 1, 1, },
-    }
-#else
-    0
-#endif
+        { 171, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1028, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+        { 14, NetSync_Start, 0, 1, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 21, NetSync_Abort, 0, 1, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };

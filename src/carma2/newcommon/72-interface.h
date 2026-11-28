@@ -58,6 +58,8 @@ extern tWreck_gallery_sell_info gWreck_gallery_sell_infos[32];
 extern tFrontend_brender_item gFrontend_brender_items[100];
 extern tFrontend_spec* gCurrent_frontend_spec;
 extern tFrontend_spec gFrontend_CONTROLS;
+extern tFrontend_spec gFrontend_CHANGE_CAR;
+extern tFrontend_spec gFrontend_GRAPHICS;
 extern int gFrontend_change_car_selected_car;
 extern int gFrontend_car_image_outdated;
 extern int gFrontend_opponent_profile_pic_needs_update;
@@ -149,9 +151,9 @@ extern void C2_HOOK_FASTCALL UpdateNetTrackScroller(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend);
 
-// NetRaceUp
+extern int C2_HOOK_FASTCALL NetRaceUp(tFrontend_spec* pFrontend);
 
-// NetRaceDn
+extern int C2_HOOK_FASTCALL NetRaceDn(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL SaveSinglePlayerState(void);
 
@@ -181,9 +183,9 @@ extern int C2_HOOK_FASTCALL FRONTEND_NewGameMenuHandler(tFrontend_spec* pFronten
 
 extern void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend);
 
-// NetGameTypeUp
+extern int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend);
 
-// NetGameTypeDn
+extern int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL MultiplayerSetup(tFrontend_spec* pFrontend);
 

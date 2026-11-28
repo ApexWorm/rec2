@@ -9,12 +9,21 @@
 #include "72-interface-options.h"
 
 #include "72-interface.h"
+#include "72-interface-loadgame.h"
+#include "72-interface-main.h"
+#include "72-interface-netsync.h"
+#include "72-interface-network.h"
+#include "72-interface-network_options.h"
+#include "72-interface-networksummary.h"
+#include "72-interface-newgame.h"
+#include "72-interface-quit.h"
+#include "72-interface-startgame.h"
+#include "72-interface-wrecks.h"
 
 // GLOBAL: CARMA2_HW 0x00632c60
 // GLOBAL: CARMA2_SW 0x0062db90
 // GLOBAL: CARMA2_CHEAT 0x006394e0
 tFrontend_spec gFrontend_OPTIONS = {
-#if 0 // FIXME: enable this
     "Options",
     0,
     18,
@@ -29,26 +38,23 @@ tFrontend_spec gFrontend_OPTIONS = {
     0,
     0,
     {
-        { 0x14,  Options_AbortRace,  NULL,                       0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x15,  Options_AbortGame,  NULL,                       0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x16,  temp,               &gFrontend_CONTROLS,   0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0xed,  temp,               &gFrontend_GRAPHICS,   0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x18,  temp,               &gFrontend_LOAD_GAME,  0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x19,  temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 0, 1, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 0, 1, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 0, 1, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 0, 1, },
-        { 0x1a,  temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 0, 1, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, 0, 1, 1, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, 1, 0, 0, },
-        { 0x402, temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, 1, 0, 0, },
-        { 0x1b,  temp,               NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, },
-        { 0x38,  Options_MusicOn,    NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, },
-        { 0x39,  Options_MusicOff,   NULL,                       0, 0,  0,  0, 0, 0, 0, 1, 1, },
-        { 0x7,   Options_Ok,         (void*)1,                   0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x1c,  temp,               &gFrontend_QUIT,       0, 17, 18, 0, 0, 0, 0, 1, 1, },
-    }
-#else
-    0
-#endif
+        { 20, Options_AbortRace, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 21, Options_AbortGame, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 22, temp, &gFrontend_CONTROLS, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 237, temp, &gFrontend_GRAPHICS, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 24, temp, &gFrontend_LOAD_GAME, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 25, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 26, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1 },
+        { 1026, temp, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1 },
+        { 27, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 56, Options_MusicOn, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 57, Options_MusicOff, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 7, Options_Ok, (tFrontend_spec*)1, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+        { 28, temp, &gFrontend_QUIT, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
+    },
 };
