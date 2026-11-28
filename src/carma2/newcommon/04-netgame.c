@@ -95,16 +95,6 @@ tU32 gLast_flash__netgame;
 // GLOBAL: CARMA2_CHEAT 0x006951e8
 int gFlash_state__netgame;
 
-// GLOBAL: CARMA2_HW 0x0079eaa4
-// GLOBAL: CARMA2_SW 0x00795004
-// GLOBAL: CARMA2_CHEAT 0x007a6144
-int gNet_ped_headup;
-
-// GLOBAL: CARMA2_HW 0x0079eae8
-// GLOBAL: CARMA2_SW 0x00795048
-// GLOBAL: CARMA2_CHEAT 0x007a6188
-int gNet_cash_headup;
-
 // SendShapeNumbers
 
 // FUNCTION: CARMA2_HW 0x00497ef0
@@ -244,8 +234,7 @@ void C2_HOOK_FASTCALL CopyMechanics(tCar_spec* pCar, tU8* pSrc) {
     }
     object = pCar->collision_info;
     if (object->field_0x292 & 0x4) {
-        object->field_0x484 = ((undefined4*)pData)[0];
-        object->field_0x488 = ((undefined4*)pData)[1];
+        memcpy(&object->field_0x484, pData, sizeof(object->field_0x484));
     }
 }
 

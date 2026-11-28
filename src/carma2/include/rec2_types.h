@@ -650,24 +650,6 @@ typedef struct {
 
 typedef struct {
     undefined4 field_0x0;
-    br_vector3 field_0x4;
-    br_vector3 field_0x10;
-    br_vector3 field_0x1c;
-    br_vector3 field_0x28;
-    br_vector3 field_0x34;
-    undefined4 field_0x40;
-    undefined4 field_0x44;
-    undefined4 field_0x48;
-    undefined4 field_0x4c;
-    br_matrix34 field_0x50;
-    undefined4 field_0x80;
-    br_bounds3 field_0x84;
-    int field_0x9c;
-    br_matrix34 field_0xa0;
-} tPipe_chunk_shrapnel_shower;
-
-typedef struct {
-    undefined4 field_0x0;
     tU32 uid;
     tU32 time;
     float force;
@@ -990,7 +972,6 @@ typedef struct tPipe_chunk {
         tPipe_chunk_repulse_ray repulse_ray;
         tPipe_chunk_oil_spill oil_spill;
         tPipe_chunk_crush crush;
-        tPipe_chunk_shrapnel_shower shrapnel_shower;
         tPipe_chunk_extended_splash extended_splash;
         tPipe_single_graphical_wheel_stuff graphical_wheel_stuff;
         char raw_data[0];
@@ -4314,8 +4295,6 @@ typedef struct  {
     int count_shape_points; /* >0 if shape is poly, ==0 if box */
     int shape_points[16];
     int field_0x78;
-    undefined field_0x7c[12];
-    undefined field_0x78[4];
     tCompressed_vector3 bounds_min;
     tCompressed_vector3 bounds_max;
 } tCar_crush_detach_data;
@@ -4776,7 +4755,6 @@ typedef struct tPhysics_object {
     br_vector3 field_0x1cc;
     tPhysics_object* field183_0x1d8;
     tS8 field_0x1dc;
-    undefined field_0x1dc;
     undefined collision_flag;
     undefined field_0x1de;
     undefined field_0x1df;

@@ -2945,8 +2945,8 @@ void C2_HOOK_FASTCALL DoDetaching(void) {
             keep = 0;
             if (gCrush_detach_list[i].car->car_crush_spec->field_0x144
                 && BitIsInBentPartOfCar(gCrush_detach_list[i].actor,
-                    gCrush_detach_list[i].car->car_crush_spec->field_0x174,
-                    gCrush_detach_list[i].car->car_crush_spec->field_0x180)) {
+                    gCrush_detach_list[i].car->car_crush_spec->field_0x154.field_0x20,
+                    gCrush_detach_list[i].car->car_crush_spec->field_0x154.field_0x24.v[2])) {
                 continue;
             }
             if (gCrush_detach_list[i].car->car_crush_spec->field_0x4b8) {

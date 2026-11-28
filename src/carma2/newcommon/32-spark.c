@@ -226,13 +226,6 @@ br_matrix4 gCameraToScreen = { { { 0.0f } } };
 int gINT_006a8688 = 0;
 #endif
 
-#ifdef REC2_MATCHING
-// GLOBAL: CARMA2_HW 0x006a8688
-// GLOBAL: CARMA2_SW 0x006a26e8
-// GLOBAL: CARMA2_CHEAT 0x006b0200
-undefined4 gDAT_006a8688 = 0;
-#endif
-
 // GLOBAL: CARMA2_HW 0x006aa570
 // GLOBAL: CARMA2_SW 0x006a3fbc
 // GLOBAL: CARMA2_CHEAT 0x006b20e8
