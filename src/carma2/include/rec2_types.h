@@ -4253,6 +4253,8 @@ typedef struct  {
     int field_0x78;
     tCompressed_vector3 bounds_min;
     tCompressed_vector3 bounds_max;
+    tCompressed_vector3 field_0x7c;
+    tCompressed_vector3 field_0x82;
 } tCar_crush_detach_data;
 
 typedef struct {
@@ -4389,8 +4391,7 @@ typedef struct tCar_crush_spec {
     int field_0x270;
     tCar_bit_spec field_0x274[3];
     int field_0x2b0;
-    tCar_bit_spec field_0x2b4[3];
-    undefined field_0x2f0[0x494 - 0x2f0];
+    tCar_bit_spec field_0x2b4[24];
     int field_0x494;
     br_actor* field_0x498[8];
     tU8 field_0x4b8;
