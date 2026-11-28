@@ -692,6 +692,26 @@ int gPed_movements_count;
 tPed_movement_spec* gPed_movements;
 
 
+// GLOBAL: CARMA2_HW 0x00694130
+// GLOBAL: CARMA2_SW 0x0068e188
+// GLOBAL: CARMA2_CHEAT 0x0069bca8
+tU32 gPed_last_munging;
+
+// GLOBAL: CARMA2_HW 0x006a042c
+// GLOBAL: CARMA2_SW 0x0069a484
+// GLOBAL: CARMA2_CHEAT 0x006a7fa4
+tU32 gLast_scare_time;
+
+// GLOBAL: CARMA2_HW 0x006a0428
+// GLOBAL: CARMA2_SW 0x0069a480
+// GLOBAL: CARMA2_CHEAT 0x006a7fa0
+tU32 gLast_bleed_giblet_time;
+
+// GLOBAL: CARMA2_HW 0x00694328
+// GLOBAL: CARMA2_SW 0x0068e380
+// GLOBAL: CARMA2_CHEAT 0x0069bea0
+tPed_cache_006944c0 gPed_cache_00694328;
+
 inline void C2_HOOK_FASTCALL ClearOutMorphs(void) {
     int i;
 
@@ -2294,7 +2314,12 @@ int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance* pPed, 
 
 // StopCharacterMove
 
-// MungeCharacterAnimation
+// STUB: CARMA2_HW 0x00409ca0
+// STUB: CARMA2_SW 0x00409ca0
+// STUB: CARMA2_CHEAT 0x00409d10
+void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacter, tU32 pTime, int pArg3) {
+    NOT_IMPLEMENTED();
+}
 
 inline void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharacter, br_vector3* pPos, br_vector3* pNew_pos) {
     br_scalar y;

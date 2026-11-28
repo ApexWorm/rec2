@@ -120,6 +120,11 @@ extern tFace_ref* gPed_face_cache;
 extern int gPipe_halted_ped_status;
 extern int gPed_valium_left;
 
+extern tU32 gPed_last_munging;
+extern tU32 gLast_scare_time;
+extern tU32 gLast_bleed_giblet_time;
+extern tPed_cache_006944c0 gPed_cache_00694328;
+
 extern void C2_HOOK_FASTCALL ClearOutMorphs(void);
 
 extern void C2_HOOK_FASTCALL InitBoner(tPedForms_vtable* pTable);
@@ -238,7 +243,7 @@ extern int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance*
 
 // StopCharacterMove
 
-// MungeCharacterAnimation
+extern void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacter, tU32 pTime, int pArg3);
 
 extern void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharacter, br_vector3* pPos, br_vector3* pNew_pos);
 

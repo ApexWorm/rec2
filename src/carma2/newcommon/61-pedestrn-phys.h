@@ -22,6 +22,7 @@ extern float gPed_tumble_spin;
 extern const char* gForm_non_humanoid_names[1];
 extern const float gFlamed_ped_flame_scales[7];
 extern int gGhost_pedestrians;
+extern const br_vector3 gPed_bone_look_vecs[9];
 
 extern int C2_HOOK_FASTCALL OrientationChanged(const br_matrix34* pOrientation_1, const br_matrix34* pOrientation_2, float pCos_angle);
 
@@ -61,7 +62,7 @@ extern void C2_HOOK_FASTCALL PedApplyPedPos(tPedestrian* pPedestrian, br_vector3
 
 extern void C2_HOOK_FASTCALL PedApplyVanishDismembered(tPedestrian* pPedestrian, tU32 pValue);
 
-// SetCharacterPositionAR
+extern void C2_HOOK_FASTCALL SetCharacterPositionAR(tPed_character_instance* pCharacter, br_vector3* pPos, int pArg3);
 
 extern void C2_HOOK_FASTCALL SetCharacterBoneModelAR(tPed_character_instance* pCharacter, int pBone_index, int pModel_index, int pModel_set);
 
@@ -125,9 +126,9 @@ extern void C2_HOOK_FASTCALL SetPedMove(tPedestrian* pPed, int pMove_action, int
 
 extern void C2_HOOK_FASTCALL StartPedRunning(tPedestrian* pPed, tU32 pTime, int pArg3);
 
-// AcceleratePed
+extern void C2_HOOK_FASTCALL AcceleratePed(tPedestrian* pPed, tU32 pTime);
 
-// MungePedHeadAnim
+extern void C2_HOOK_FASTCALL MungePedHeadAnim(tPedestrian* pPed, tU32 pTime);
 
 extern void C2_HOOK_FASTCALL SetPedHeadAnim(tPedestrian* pPed, const tPed_anim_seq* pSeq, tU32 pTime);
 
@@ -135,7 +136,7 @@ extern void C2_HOOK_FASTCALL ClearPedHeadAnim(tPedestrian* pPed);
 
 extern void C2_HOOK_FASTCALL ScarePedestrian(tPedestrian* pPed, tU32 pTime, int pPanic, int pForce);
 
-// PedAnimCausesMovement
+extern int C2_HOOK_FASTCALL PedAnimCausesMovement(tPedestrian* pPed);
 
 extern void C2_HOOK_FASTCALL StopSmoothTurning(tPedestrian* pPed);
 
@@ -165,7 +166,7 @@ extern void C2_HOOK_FASTCALL DoGiblets(tPedestrian* pPed, tPhysics_object* pObje
 
 extern void C2_HOOK_FASTCALL DoBloodSpurt(tU32 pId, tU32 pTime, unsigned int pSeed, br_vector3* pPosition, br_vector3* pImpactee_velocity, br_vector3* pNormal);
 
-// DoSpurt
+extern void C2_HOOK_FASTCALL DoSpurt(br_matrix34* pMat, br_vector3* pPos, br_vector3* pNormal, br_vector3* pVelocity);
 
 extern void C2_HOOK_FASTCALL PedApplyBloodSpurt(tU32 pId, tU32 pTime, unsigned int pSeed, br_vector3* pPosition, br_vector3* pImpactee_velocity, br_vector3* pNormal);
 
@@ -183,7 +184,7 @@ extern int C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int
 
 extern void C2_HOOK_FASTCALL SetLastHitter(tPedestrian* pPed, tPhysics_object* pObject);
 
-// MakePedVanish
+extern void C2_HOOK_FASTCALL MakePedVanish(tPedestrian* pPed);
 
 extern int C2_HOOK_FASTCALL CBPassiveCollision(tPed_character_instance* pCharacter, tPhysics_object* pObject, tPhysics_object* pOther_object);
 
@@ -257,15 +258,15 @@ extern void C2_HOOK_FASTCALL FinishUpLoadingPeds(void);
 
 extern void C2_HOOK_FASTCALL MakeFlagWavingBastardWaveHisFlagWhichIsTheProbablyTheLastThingHeWillEverDo(void);
 
-// SetNextRandomTurn
+extern void C2_HOOK_FASTCALL SetNextRandomTurn(tPedestrian* pPed, tU32 pTime);
 
-// RandomWander
+extern void C2_HOOK_FASTCALL RandomWander(tPedestrian* pPed, tU32 pTime);
 
-// ResetScanDirection
+extern void C2_HOOK_FASTCALL ResetScanDirection(tPedestrian* pPed);
 
-// CheckForAvoidingAction
+extern void C2_HOOK_FASTCALL CheckForAvoidingAction(tPedestrian* pPed, tU32 pTime);
 
-// SmoothTurnPedestrian
+extern void C2_HOOK_FASTCALL SmoothTurnPedestrian(tPedestrian* pPed, tU32 pTime);
 
 extern void C2_HOOK_FASTCALL SetThisPedPhysicing(tPedestrian* pPed);
 
@@ -273,15 +274,15 @@ extern void C2_HOOK_FASTCALL SetThisPedPhysicing(tPedestrian* pPed);
 extern void C2_HOOK_FASTCALL FUN_004d3600(void);
 #endif
 
-// InitProcessData
+extern void C2_HOOK_FASTCALL InitProcessData(tPedestrian* pPed, tU32 pTime);
 
-// PedFallingForever
+extern int C2_HOOK_FASTCALL PedFallingForever(tPedestrian* pPed);
 
-// MakeEmBleed
+extern void C2_HOOK_FASTCALL MakeEmBleed(tPedestrian* pPed, tU32 pTime);
 
-// CheckPowerupMoveSubstitution
+extern void C2_HOOK_FASTCALL CheckPowerupMoveSubstitution(tPedestrian* pPed, tU32 pTime);
 
-// SetRandomOmega
+extern void C2_HOOK_FASTCALL SetRandomOmega(tPhysics_object* pObject, float pMax);
 
 extern void C2_HOOK_FASTCALL RenderLimbs(void);
 
