@@ -478,7 +478,7 @@ extern float C2_HOOK_FASTCALL RepairCar2(tCar_spec* pCar, tU32 pFrame_period, br
 
 extern float C2_HOOK_FASTCALL RepairCar(tU16 pCar_ID, tU32 pFrame_period, br_scalar* pTotal_deflection);
 
-// RestoreVitalBitsOfObject
+extern void C2_HOOK_FASTCALL RestoreVitalBitsOfObject(tPhysics_object* pObject, const tCar_vital_bits* pVital_bits);
 
 extern void C2_HOOK_FASTCALL WeldCar(tCar_spec* pCar_spec);
 

@@ -4334,6 +4334,18 @@ typedef struct tCar_bit_spec {
     tU32 field_0x10;
 } tCar_bit_spec;
 
+typedef struct tCar_vital_bits {
+    br_actor* actor;
+    float M;
+    br_vector3 I;
+    br_vector3 cmpos;
+    br_bounds3 bb1;
+    br_bounds3 bb2;
+    br_vector3 field_0x50;
+    br_vector3 v;
+    br_vector3 omega;
+} tCar_vital_bits;
+
 typedef struct {
     br_bounds3 bounds;
     float field_0x18;
@@ -4402,6 +4414,7 @@ typedef struct tCar_crush_spec {
     br_actor* model_actor;
     undefined field_0x4d4[0x548 - 0x4d4];
     br_vector4 field_0x548;
+    tCar_vital_bits field_0x4d4;
     br_vector3 driver_position;
     tCollision_shape_wireframe* field_0x564[4];
     tU32 field_0x574;
