@@ -147,6 +147,7 @@ tQueued_drone_crush gQueued_drone_crushes[4];
 
 // GLOBAL: CARMA2_HW 0x0067bdfc
 // GLOBAL: CARMA2_SW 0x0067656c
+// GLOBAL: CARMA2_CHEAT 0x006836ac
 int gINT_0067bdfc;
 
 // GLOBAL: CARMA2_HW 0x0067be08
@@ -574,6 +575,7 @@ void C2_HOOK_FASTCALL InitCrushSystems(void) {
 
 // FUNCTION: CARMA2_HW 0x0042a190
 // FUNCTION: CARMA2_SW 0x0042a220
+// FUNCTION: CARMA2_CHEAT 0x0042a320
 void C2_HOOK_FASTCALL ResetCrushSystems(void) {
     int i;
 
