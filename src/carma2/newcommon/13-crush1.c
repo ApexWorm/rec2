@@ -3804,7 +3804,7 @@ void C2_HOOK_FASTCALL BendWheels(tCar_spec* pCar, const tBend_point_context* pCo
     }
     SetCarSuspGiveAndHeight(pCar, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     if (pContext->field_0x34->field_0x20 == pCar->car_crush_spec->bend_z_min) {
-        pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3e) * 0.03f;
+        pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3c[1]) * 0.03f;
     }
     CalcGraphicalWheelStuff(pCar);
 }
@@ -4639,7 +4639,7 @@ void C2_HOOK_FASTCALL UnBendWheels(tCar_spec* pCar, const tBend_point_context* p
     }
     SetCarSuspGiveAndHeight(pCar, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     if (pContext->field_0x34->field_0x20 == pCar->car_crush_spec->bend_z_min) {
-        pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3e) * 0.03f;
+        pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3c[1]) * 0.03f;
     }
 }
 
