@@ -43,6 +43,8 @@ extern void C2_HOOK_FASTCALL AmIGettingBoredWatchingCameraSpin(void);
 
 extern void C2_HOOK_FASTCALL ViewNetPlayer(void);
 
+extern void C2_HOOK_FASTCALL FUN_0040e530(br_actor* pActor);
+
 extern void C2_HOOK_FASTCALL ViewOpponent(void);
 
 extern void C2_HOOK_FASTCALL ReallyViewOpponent(void);
