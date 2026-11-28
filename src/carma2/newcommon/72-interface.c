@@ -3846,7 +3846,7 @@ int C2_HOOK_FASTCALL LoadGameScrollUp(tFrontend_spec* pFrontend) {
 // FUNCTION: CARMA2_HW 0x0046fb80
 // FUNCTION: CARMA2_SW 0x0046f230
 // FUNCTION: CARMA2_CHEAT 0x0046ff10
-int C2_HOOK_FASTCALL LoadGameScrollDownLoadGameScrollDown(tFrontend_spec* pFrontend) {
+int C2_HOOK_FASTCALL LoadGameScrollDown(tFrontend_spec* pFrontend) {
 
     if (gFrontend_load_game_index_top + 8 < gFrontend_count_saved_games && gFrontend_scroll_time_left == 0) {
         gFrontend_load_game_index_top += 1;
