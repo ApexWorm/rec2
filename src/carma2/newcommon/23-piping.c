@@ -1284,23 +1284,34 @@ int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
     return 1;
 }
 
-#if defined(REC2_MATCHING) && defined(_MSC_VER)
-#pragma inline_depth()
-#endif
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-
-// STUB: CARMA2_HW 0x004c6920
-// STUB: CARMA2_SW 0x004c3050
-// STUB: CARMA2_CHEAT 0x004cc440
+// FUNCTION: CARMA2_HW 0x004c6920
+// FUNCTION: CARMA2_SW 0x004c3050
+// FUNCTION: CARMA2_CHEAT 0x004cc440
 void C2_HOOK_FASTCALL ScanCarsPositions(tCar_spec* pCar, br_vector3* pSource_pos, br_scalar pMax_distance_sqr, tU32 pOffset_time, tU32 pTime_period, br_vector3* pCar_pos, tU32* pTime_returned) {
-    NOT_IMPLEMENTED();
+    tU8* temp_ptr;
+
+    temp_ptr = ARGetPipePlayPtr();
+    gTrigger_time = 0;
+    gMax_distance = pMax_distance_sqr;
+    BrVector3Copy(&gReference_pos, pSource_pos);
+    gCar_ptr = pCar;
+    if (ARReplayForwards()) {
+        gOldest_time = GetTotalTime() + pOffset_time;
+        gYoungest_time = gOldest_time + pTime_period;
+    } else {
+        gOldest_time = GetTotalTime() - pOffset_time;
+        gYoungest_time = gOldest_time - pTime_period;
+    }
+    ARScanBuffer(&temp_ptr, ePipe_chunk_car, GetTotalTime(), CheckCar, CarTimeout);
+    *pCar_pos = gCar_pos;
+    if (pCar_pos->v[0] > 500.0f) {
+        BrVector3Sub(pCar_pos, pCar_pos, &gInitial_position);
+    }
+    *pTime_returned = gTrigger_time;
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth()
 #endif
 
 // InitialiseActionReplay
