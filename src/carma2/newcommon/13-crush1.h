@@ -444,7 +444,7 @@ extern intptr_t C2_HOOK_CDECL AddTotalDeflection(br_actor* pActor, void* pContex
 
 // RepairModel
 
-// RepairModels
+extern intptr_t C2_HOOK_CDECL RepairModels2(br_actor* pActor, void* pContext);
 
 // UnBendModel
 
@@ -470,7 +470,7 @@ extern void C2_HOOK_FASTCALL CompletelyUnBendCar(tCar_spec* pCar_spec);
 
 // ReAttachBits
 
-// RepairObject
+extern int C2_HOOK_FASTCALL RepairObject(tPhysics_object* pObject, void* pContext);
 
 extern void C2_HOOK_FASTCALL RepairCarCollisionShapes(tCar_spec* pCar, float pStep);
 
