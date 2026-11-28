@@ -266,7 +266,7 @@ extern void C2_HOOK_FASTCALL ActivateMine(tShit_mine* pMine, tPowerup* pPowerup,
 
 extern void C2_HOOK_FASTCALL PositionMine(tShit_mine* pMine, tCar_spec* pCar);
 
-// MineSound
+extern void C2_HOOK_FASTCALL MineSound(tShit_mine* pMine);
 
 // ReceivedMine
 
