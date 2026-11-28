@@ -4777,8 +4777,6 @@ void C2_HOOK_FASTCALL DoCollisions(tPhysics_object** pObject_list, tWorld_callba
     ListDoJointFriction(*pObject_list);
 }
 
-#define FORCE_RESPONSE(DIRECTION, POINT, ANGULAR, LINEAR) \
-
 // FUNCTION: CARMA2_HW 0x004be350
 // FUNCTION: CARMA2_SW 0x004baa70
 // FUNCTION: CARMA2_CHEAT 0x004c3e80

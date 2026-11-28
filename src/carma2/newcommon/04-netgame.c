@@ -251,7 +251,6 @@ void C2_HOOK_FASTCALL ClientSendCarData(tU32 pNext_frame_time) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tCar_spec, time_to_recover, 0x18a0);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tCar_spec, repair_time, 0x18a4);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tCar_spec, car_crush_spec, 0x18d4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tCar_crush_spec, field_0x190, 0x190);
 
     car = &gProgram_state.current_car;
     if (car->disabled) {
