@@ -3338,7 +3338,7 @@ int C2_HOOK_FASTCALL IsOnNonCarHalf(tCar_spec* pCar, const br_vector3* pPos) {
     tCar_crush_spec* crush;
 
     crush = pCar->car_crush_spec;
-    if (crush != NULL && crush->field_0x4b8 != 0 && BrVector3Dot(&crush->field_0x548, pPos) - crush->field_0x554 < 0.0f) {
+    if (crush != NULL && crush->field_0x4b8 != 0 && BrVector3Dot(&crush->field_0x548, pPos) - crush->field_0x548.v[3] < 0.0f) {
         return 1;
     } else {
         return 0;
