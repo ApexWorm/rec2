@@ -333,6 +333,10 @@ extern void C2_HOOK_FASTCALL FUN_00511200(void);
 
 extern void C2_HOOK_FASTCALL FUN_00511210(void);
 
+extern void C2_HOOK_FASTCALL FUN_00511220(void);
+
+extern void C2_HOOK_FASTCALL FUN_00511230(void);
+
 extern void C2_HOOK_FASTCALL ToggleJoystickHeadup(void);
 
 extern void C2_HOOK_FASTCALL CycleJoystick(void);
