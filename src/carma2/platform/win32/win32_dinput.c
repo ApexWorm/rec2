@@ -649,7 +649,7 @@ int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_des
     // GLOBAL: CARMA2_SW 0x0067ed60
     static DWORD axis[2];
 
-    C2_HOOK_BUG_ON(sizeof(tJoystick_effect_description) != 0x50);
+    C2_HOOK_BUG_ON(sizeof(tJoystick_effect_description) != 0x60);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tJoystick_effect_description, type, 0x0);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tJoystick_effect_description, type_specific_params, 0x4);
     C2_HOOK_BUG_ON(sizeof(description->type_specific_params) != 0x18);
