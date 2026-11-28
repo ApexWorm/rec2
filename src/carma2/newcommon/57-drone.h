@@ -42,6 +42,8 @@ extern int gSelected_edit_drone_path;
 extern tDrone_form_within_rendering_distance_cbfn* gDrone_form_within_rendering_distance_functions[4];
 extern tDrone_form_within_processing_distance_cbfn* gDrone_form_within_processing_distance_functions[4];
 extern int gSelected_drone_path_node_index;
+extern int gSelected_drone_form_index;
+extern char gDrone_edit_message[256];
 extern int gSelected_drone_path_index;
 extern int gShow_drone_paths;
 extern tU32 gNext_drone_edit_path_munge;
@@ -236,17 +238,17 @@ extern void C2_HOOK_FASTCALL UpdateEditModels(void);
 
 extern void C2_HOOK_FASTCALL WriteOutDronePaths(void);
 
-// SelectClosestDrone
+extern void C2_HOOK_FASTCALL SelectClosestDrone(void);
 
 // FUN_00453460
 
 extern void C2_HOOK_FASTCALL ToggleDronePaths(void);
 
-// FUN_00453720
+extern void C2_HOOK_FASTCALL FUN_00453720(void);
 
-// FindNearestNodeDrone
+extern int C2_HOOK_FASTCALL FindNearestNodeDrone(const br_vector3* pPosition, br_scalar pMax_distance);
 
-// FUN_004538a0
+extern int C2_HOOK_FASTCALL FUN_004538a0(int pReport);
 
 // FUN_00453940
 
