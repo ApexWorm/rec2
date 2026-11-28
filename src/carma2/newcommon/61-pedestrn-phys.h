@@ -189,7 +189,7 @@ extern int C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int
 
 // DoToPeds
 
-// DoPedAnnihilator
+extern int C2_HOOK_FASTCALL DoPedAnnihilator(tCar_spec* pCar, float pRange);
 
 // RepulseIt
 
@@ -201,7 +201,7 @@ extern int C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int
 
 // ChoosePedToNapalm
 
-// DoPedNapalm
+extern int C2_HOOK_FASTCALL DoPedNapalm(tCar_spec* pCar);
 
 // KillNapalmBolt
 
