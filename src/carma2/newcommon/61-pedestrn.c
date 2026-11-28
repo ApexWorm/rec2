@@ -452,6 +452,11 @@ int gPed_dismember_spurting_member_count;
 // GLOBAL: CARMA2_CHEAT 0x0069c008
 int gPed_nearness;
 
+// GLOBAL: CARMA2_HW 0x00694494
+// GLOBAL: CARMA2_SW 0x0068e4ec
+// GLOBAL: CARMA2_CHEAT 0x0069c00c
+float gPed_max_survivable_impact;
+
 // GLOBAL: CARMA2_HW 0x00694498
 // GLOBAL: CARMA2_SW 0x0068e4f0
 // GLOBAL: CARMA2_CHEAT 0x0069c010

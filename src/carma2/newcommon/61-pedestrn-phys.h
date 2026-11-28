@@ -133,7 +133,7 @@ extern void C2_HOOK_FASTCALL SetPedHeadAnim(tPedestrian* pPed, const tPed_anim_s
 
 // PedAnimCausesMovement
 
-// StopSmoothTurning
+extern void C2_HOOK_FASTCALL StopSmoothTurning(tPedestrian* pPed);
 
 // SetKnockedOverMove
 
