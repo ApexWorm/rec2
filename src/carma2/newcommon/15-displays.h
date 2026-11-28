@@ -51,6 +51,7 @@ extern int gNet_ped_headup;
 extern int gOld_times[10];
 extern int gNet_cash_headup;
 extern char gHeadup_oppo_ped_text[64];
+extern int gTime_awarded_headup;
 extern int gCredits_won_headup;
 extern int gTimer_headup;
 extern int gLaps_headup;
