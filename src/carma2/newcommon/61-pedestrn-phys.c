@@ -1366,7 +1366,7 @@ int C2_HOOK_FASTCALL CBMoveCompleted(tPed_character_instance* pCharacter) {
     case 6:
     case 10:
     case 11:
-        if (ped->field_0x0c != NULL && ped->field_0x0c->field_0x20[0] != 0) {
+        if (ped->field_0x0c != NULL && ped->field_0x0c->field_0x20 != 0) {
             StopPedNoise(ped);
         }
         if (!gPeds_suicidal) {

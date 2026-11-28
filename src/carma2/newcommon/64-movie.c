@@ -419,11 +419,11 @@ OSErr C2_HOOK_FASTCALL InitMovie(void) {
     gQuicktime_rect.left = 0;
     gQuicktime_rect.right = GetMovieWidth();
     gQuicktime_rect.bottom = GetMovieHeight();
-    err = CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
+    err = CreateMovieFile(&gQuicktime_fs_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
     if (err != noErr) {
         PathCat(gQuick_time_temp_path, gApplication_path, "QTTMP");
         PathCat(gQuick_time_movie_path_stub, gApplication_path, "MOVIE");
-        err = CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
+        err = CreateMovieFile(&gQuicktime_fs_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie);
     }
     return err;
 }

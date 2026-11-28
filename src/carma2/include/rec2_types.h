@@ -766,7 +766,7 @@ typedef struct {
 } tPipe_chunk_oil_spill;
 
 typedef struct {
-    int field_0x0;
+    void* field_0x0; /* tCar_crush_smashable_part* */
     br_vector3 field_0x4;
     br_vector3 field_0x10;
     br_vector3 field_0x1c;
@@ -775,7 +775,7 @@ typedef struct {
     int field_0x40;
     tU32 time;
     undefined4 field_0x48;
-    undefined4 field_0x4c;
+    br_actor* field_0x4c;
     br_matrix34 mat;
     tShrapnel_spec* shrapnel;
     br_bounds3 bounds;
@@ -2826,7 +2826,6 @@ typedef struct tCar_spec {
     undefined field_0x90[28];
     tU16 fire_vertex[12];
     float dt;
-    tCar_spec* field_0xc8;
     struct tCar_spec* field_0xc8; /* FIXME: car that owns this detached bit/split half? */
     char name[32];
     char driver_name[32];
