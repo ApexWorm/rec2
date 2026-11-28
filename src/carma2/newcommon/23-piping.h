@@ -32,6 +32,8 @@ extern tU8* gPipe_buffer_oldest;
 extern tU8* gPipe_record_ptr;
 extern tU32 gPipe_sound_start_time;
 extern tU32 gPipe_sound_time_window;
+extern tU32 gOldest_time;
+extern int gMax_rewind_chunks;
 extern int gDisable_advance;
 extern int gPipe_count_callbacks;
 extern void* gCrush_space;
@@ -109,7 +111,7 @@ extern int C2_HOOK_FASTCALL UndoPipedSession(tU8** pPtr);
 
 extern void C2_HOOK_FASTCALL ARScanBuffer(tU8** pPtr, tPipe_chunk_type pType, tU32 pDefault_time, tARScanBuffer_callback* pCallback, tARScanBuffer_time_check* pTime_check);
 
-// CheckSound
+extern int C2_HOOK_FASTCALL CheckSound(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime);
 
 extern int C2_HOOK_FASTCALL SoundTimeout(tU32 pTime);
 
