@@ -49,6 +49,7 @@ tFunk_temp_buffer* gFunk_temp_vertices;
 tU32 gPrevious_groove_times[2];
 
 // GLOBAL: CARMA2_HW 0x00688b30
+// GLOBAL: CARMA2_SW 0x00683090
 // GLOBAL: CARMA2_CHEAT 0x006903d8
 tGroove_funk_binding gGroove_funk_bindings[1440];
 
@@ -90,6 +91,7 @@ void C2_HOOK_STDCALL SetSightDistance(br_scalar pYon) {
 // AddFunkGrooveBinding
 
 // FUNCTION: CARMA2_HW 0x004748a0
+// FUNCTION: CARMA2_SW 0x00473e00
 // FUNCTION: CARMA2_CHEAT 0x00474c20
 void C2_HOOK_FASTCALL ControlBoundFunkGroove(int pSlot_number, float pValue) {
 
