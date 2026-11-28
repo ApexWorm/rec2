@@ -62,6 +62,8 @@ extern void C2_HOOK_FASTCALL Win32InitInputDevice(void);
 
 extern int C2_HOOK_FASTCALL SetDinputEffectGain(int pIndex, int pGain);
 
+extern int C2_HOOK_FASTCALL SetJoystickCollisionFFB(int pForce, LONG pDirection);
+
 extern void C2_HOOK_FASTCALL CloseDInputJoysticks(void);
 
 extern int C2_HOOK_FASTCALL SetDInputJoystickAxesRange(IDirectInputDevice2A* pDevice, int pMin, int pMax);

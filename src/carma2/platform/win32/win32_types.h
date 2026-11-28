@@ -67,7 +67,7 @@ typedef enum {
 
 typedef union {
     struct {
-        undefined4 field_0x0;
+        LONG lMagnitude;
     } constant;
     struct {
         undefined4 field_0x0;
@@ -95,6 +95,7 @@ typedef struct {
     DIEFFECT di_effect;
     undefined type_specific_params[24];
     DIENVELOPE envelope;
+    undefined field_0x4c[20];
     LONG field_0x60;
     undefined4 field_0x64;
     char name[128];
