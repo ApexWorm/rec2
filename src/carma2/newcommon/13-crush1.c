@@ -958,7 +958,7 @@ inline void C2_HOOK_FASTCALL InitModelMasterCrushData(tCar_spec* pCar_spec) {
         context.bens_z_min = car_crush->bend_z_min;
         context.bens_z_max = car_crush->bend_z_max;
         DRActorEnumRecurse(pCar_spec->car_model_actor, AccumulateSquashVertices, &context);
-        car_crush->field_0x1cc = BrMemAllocate(context.count_vertices * sizeof(tCar_crush_vertex_data), kMem_crush_data);
+        car_crush->field_0x154.field_0x78 = BrMemAllocate(context.count_vertices * sizeof(tCar_crush_vertex_data), kMem_crush_data);
         BrMatrix34Copy(&car_crush->model_actor->t.t.mat, &pCar_spec->car_model_actor->t.t.mat);
     }
 }
@@ -2963,7 +2963,7 @@ inline void C2_HOOK_FASTCALL InitializeCollisionInfo(tNon_car_spec* pNon_car, br
 
     pNon_car->collision_info->actor = pActor;
     pNon_car->car_master_actor = pActor;
-    pNon_car->field_0x4 = 0;
+    pNon_car->disabled = 0;
     pNon_car->field_0xc4 = -1.0f;
     if (gNet_mode != eNet_mode_none) {
         pNon_car->car_ID = pCar->car_ID;
@@ -3745,8 +3745,8 @@ tPhysics_object* C2_HOOK_FASTCALL SemiDetachBit(tCar_spec* pCar, br_actor* pActo
         crush_data->flap_data->field_0x0 = 1;
     }
     if (gNet_mode != eNet_mode_none) {
-        CompressVector3(&detach_data->field_0x7c, &object->bb1.min, -10.0f, 10.0f);
-        CompressVector3(&detach_data->field_0x82, &object->bb1.max, -10.0f, 10.0f);
+        CompressVector3(&detach_data->bounds_min, &object->bb1.min, -10.0f, 10.0f);
+        CompressVector3(&detach_data->bounds_max, &object->bb1.max, -10.0f, 10.0f);
     }
     if (user_crush->groove != NULL) {
         DisableGroovidelic(pActor, 3);
@@ -3972,8 +3972,8 @@ tPhysics_object* C2_HOOK_FASTCALL DetachBit(tCar_spec* pCar, br_actor* pActor, b
         DisableGroovidelic(pActor, 3);
         PipeSingleGrooveOnOff(0, pActor, 3);
     }
-    CompressVector3(&detach_data->field_0x7c, &object->bb1.min, -10.0f, 10.0f);
-    CompressVector3(&detach_data->field_0x82, &object->bb1.max, -10.0f, 10.0f);
+    CompressVector3(&detach_data->bounds_min, &object->bb1.min, -10.0f, 10.0f);
+    CompressVector3(&detach_data->bounds_max, &object->bb1.max, -10.0f, 10.0f);
     return object;
 }
 

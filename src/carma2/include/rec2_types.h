@@ -4347,8 +4347,6 @@ typedef struct  {
     int field_0x78;
     tCompressed_vector3 bounds_min;
     tCompressed_vector3 bounds_max;
-    tCompressed_vector3 field_0x7c;
-    tCompressed_vector3 field_0x82;
 } tCar_crush_detach_data;
 
 typedef struct {
@@ -4490,7 +4488,6 @@ typedef struct tCar_crush_spec {
     float bend_z_min;
     float bend_z_max;
     tBend_point_spec field_0x154;
-    tCar_crush_vertex_data* field_0x1cc;
     int field_0x1d0;
     undefined field_0x1d4[24];
     br_vector3 field_0x1ec[6];
@@ -5219,7 +5216,6 @@ typedef struct {
 
 typedef struct tNon_car_spec {
     int index;
-    int field_0x4;
     int disabled;
     tPhysics_object* collision_info;
     tDriver driver;
