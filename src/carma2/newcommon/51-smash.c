@@ -1601,6 +1601,10 @@ inline void C2_HOOK_FASTCALL FlushPowerupQueue(void) {
 #pragma auto_inline(off)
 #endif
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004ecfb0
 // FUNCTION: CARMA2_SW 0x004e8c80
 // FUNCTION: CARMA2_CHEAT 0x004f2c50
