@@ -17,12 +17,17 @@
 #include <SDL3/SDL.h>
 
 int gASCII_table[151];
+
 int gASCII_shift_table[151];
+
 int gScan_code[SDL_SCANCODE_COUNT];
+
 int gJoystick_deadzone = 8000;
+
 int gINT_00595f9c = 1;
 
 static int gLast_joystick_index = -1;
+
 static bool gJoysticks_enabled = true;
 
 static void C2_HOOK_FASTCALL SDL3OpenGamepadHaptic(tJoystick_info* pInfo) {
@@ -563,6 +568,16 @@ int C2_HOOK_FASTCALL PDIsJoystickDPadEnabled(void) {
     tButtonJoystickInfo* info = PDGetCurrentJoystickData();
 
     return info != NULL && info->field_0xe0 != 0;
+}
+
+int gCurrent_exclusive_ffb_effect = -1;
+
+void C2_HOOK_FASTCALL StopDinputEffect(int pIndex) {
+    (void)pIndex;
+}
+
+void C2_HOOK_FASTCALL UnloadDinputFFBEffectAtIndex(int index) {
+    (void)index;
 }
 
 void C2_HOOK_FASTCALL PDCycleJoystick(void) {
