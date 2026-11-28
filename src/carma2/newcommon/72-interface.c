@@ -217,7 +217,6 @@ int gFrontend_controls_indices[15] = {
 // GLOBAL: CARMA2_SW 0x005ff870
 // GLOBAL: CARMA2_CHEAT 0x0060b1c0
 tFrontend_spec gFrontend_CONTROLS = {
-#if 0 // FIXME: enable this
     "Controls",
     0,
     68,
@@ -233,6 +232,17 @@ tFrontend_spec gFrontend_CONTROLS = {
     0,
     {
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 1, 0, },
+#ifdef REC2_SW
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+        { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 0, },
+#else
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
@@ -242,6 +252,7 @@ tFrontend_spec gFrontend_CONTROLS = {
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x402, temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
+#endif
         { 0x56,  Controls_JoystickToggle,       NULL,       0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x57,  Controls_JoystickToggle,       NULL,       0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x59,  temp,                          NULL,       0, 0,  0,  0, 0, 0, 0, 0, 1, },
@@ -301,9 +312,6 @@ tFrontend_spec gFrontend_CONTROLS = {
         { 0xf0,  temp,                          NULL,       0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x7,   Controls_Ok,                   (void*)1,   0, 0,  0,  0, 0, 0, 0, 1, 1, },
     },
-#else
-    0
-#endif
 };
 
 // GLOBAL: CARMA2_HW 0x00686f68
