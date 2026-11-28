@@ -4446,6 +4446,7 @@ typedef struct tCar_crush_spec {
     float bend_z_min;
     float bend_z_max;
     tBend_point_spec field_0x154;
+    tCar_crush_vertex_data* field_0x1cc;
     int field_0x1d0;
     undefined field_0x1d4[24];
     br_vector3 field_0x1ec[6];
