@@ -22,6 +22,7 @@ typedef struct br_device_clut_glrend {
     struct br_device_clut_dispatch *dispatch;
     const char *identifier;
     br_colour entries[CLUT_SIZE];
+    br_uint_32 palette_version;
 } br_device_clut_glrend;
 
 typedef struct br_device_glrend {
@@ -71,6 +72,7 @@ typedef struct br_buffer_stored_glrend {
     const br_device_pixelmap *source;
     unsigned int texture;
     unsigned int context_id;
+    br_uint_32 palette_version;
     br_boolean dirty;
 } br_buffer_stored_glrend;
 

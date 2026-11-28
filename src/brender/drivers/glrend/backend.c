@@ -248,6 +248,7 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
     const br_device_pixelmap *source = buffer->source;
     const br_uint_8 *pixels;
     const br_colour *palette;
+    br_uint_32 palette_version = 0;
     br_uint_8 *converted;
     int bytes_per_pixel;
     int x;
@@ -258,14 +259,17 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
         buffer->dirty = 1;
         buffer->context_id = backend->context_id;
     }
-    if (buffer->texture != 0 && !buffer->dirty) {
+    if (source == NULL || source->pm_pixels == NULL || source->pm_width == 0 || source->pm_height == 0) {
+        return false;
+    }
+    if (source->pm_type == BR_PMT_INDEX_8 && (source->pm_map == NULL || source->pm_map->pixels == NULL)) {
+        palette_version = DriverDeviceGL.clut->palette_version;
+    }
+    if (buffer->texture != 0 && !buffer->dirty && buffer->palette_version == palette_version) {
         backend->bind_texture(GL_TEXTURE_2D, buffer->texture);
         return true;
     }
 
-    if (source == NULL || source->pm_pixels == NULL || source->pm_width == 0 || source->pm_height == 0) {
-        return false;
-    }
     switch (source->pm_type) {
     case BR_PMT_INDEX_8:
         bytes_per_pixel = 1;
@@ -329,6 +333,7 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
         0, GL_RGBA, GL_UNSIGNED_BYTE, converted);
     SDL_free(converted);
     buffer->dirty = 0;
+    buffer->palette_version = palette_version;
     return true;
 }
 

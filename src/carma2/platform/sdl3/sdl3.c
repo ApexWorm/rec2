@@ -48,7 +48,6 @@ tGraf_spec gGraf_specs[2] = {
 int gNbPixelBits;
 char gPathNetworkIni[256];
 SDL_Window *g_SDL_Window;
-SDL_Palette *g_SDL_Palette;
 void *gPDActionReplayBuffer;
 int gPDActionReplayBufferSize;
 int gKeyboardBufferLength;
@@ -387,21 +386,9 @@ int PDDoWeLeadAnAustereExistance(void) {
 }
 
 void PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colour, int pCount) {
-    int i;
-    SDL_Color colours[256];
-    tU32* pixels = pPalette->pixels;
+    br_colour *colours = pPalette->pixels;
 
-    for (i = 0; i < pCount; i++) {
-        tU32 c;
-
-        c = pixels[pFirst_colour + i];
-        colours[i].a = 0;
-        colours[i].r = c >> 16;
-        colours[i].g = c >> 8;
-        colours[i].b = c >> 0;
-    }
-    SDL_SetPaletteColors(g_SDL_Palette, colours, pFirst_colour, pCount);
-    BrPixelmapDoubleBuffer(gScreen, gBack_screen);
+    BrPixelmapPaletteEntrySetMany(gScreen, pFirst_colour, pCount, colours + pFirst_colour);
 }
 
 void PDSetPalette(br_pixelmap *pixelmap) {
