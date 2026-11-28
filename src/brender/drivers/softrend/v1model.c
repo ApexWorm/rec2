@@ -47,12 +47,10 @@ void Diag3dPrintf(const char* fmt, ...) {
     fflush(gDiag3d_file);
 }
 
-extern int __stdcall IsBadReadPtr(const void* lp, unsigned long ucb);
-
 void Diag3dLogVertex(const char* tag, brp_vertex* v) {
 
-    if (v == NULL || IsBadReadPtr(v, sizeof(*v))) {
-        Diag3dPrintf("    %s %p unreadable", tag, (void*)v);
+    if (v == NULL) {
+        Diag3dPrintf("    %s NULL", tag);
         return;
     }
     Diag3dPrintf("    %s fl=%#x xyzw=%.3f,%.3f,%.4f,%.4f s=%.2f,%.2f,%.4f uv=%.4f,%.4f i/a=%.3f rgb=%.3f,%.3f,%.3f c14=%.4f c15=%.4f",
@@ -63,8 +61,8 @@ void Diag3dLogVertex(const char* tag, brp_vertex* v) {
 
 void Diag3dLogBlock(const char* tag, brp_block* b) {
 
-    if (b == NULL || IsBadReadPtr(b, sizeof(*b))) {
-        Diag3dPrintf("    %s block=%p unreadable", tag, (void*)b);
+    if (b == NULL) {
+        Diag3dPrintf("    %s block=NULL", tag);
         return;
     }
     Diag3dPrintf("    %s block=%p render=%p type=%d flags=%#x cc=%#x vc=%#x cmf=%#x cmx=%#x cmi=%#x cm=%#x subdiv=%d",
@@ -95,7 +93,7 @@ static void Diag3dLogModelRender(br_soft_renderer* renderer, int g, int on_scree
         c->map_transform.m[0][0], c->map_transform.m[0][1], c->map_transform.m[1][0], c->map_transform.m[1][1], c->map_transform.m[2][0], c->map_transform.m[2][1]);
     n = rend.nvertices < 4 ? rend.nvertices : 4;
     for (i = 0; i < n && rend.temp_vertices != NULL; i++) {
-        sprintf(tag, "v%d cnt=%d", i, (rend.vertex_counts != NULL && !IsBadReadPtr(&rend.vertex_counts[i], 1)) ? rend.vertex_counts[i] : -1);
+        sprintf(tag, "v%d cnt=%d", i, rend.vertex_counts != NULL ? rend.vertex_counts[i] : -1);
         Diag3dLogVertex(tag, &rend.temp_vertices[i]);
     }
 }

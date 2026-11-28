@@ -128,31 +128,16 @@ int gCount_polyfont_glyph_actors;
 /* LOCAL DIAGNOSTIC (integ tree only): menu text vanishing on mouse move */
 tDiag_polytext gDiag_polytext;
 
-extern int __stdcall IsBadReadPtr(const void* lp, unsigned long ucb);
-
-static int Diag3dReadable(const void* p, unsigned long size) {
-
-    return p != NULL && !IsBadReadPtr(p, size);
-}
-
-static const char* Diag3dStr(const char* s) {
-
-    if (!Diag3dReadable(s, 1)) {
-        return s == NULL ? "(null)" : "(bad)";
-    }
-    return s;
-}
-
 void Diag3dLogPixelmap(const char* tag, br_pixelmap* pm) {
 
-    if (!Diag3dReadable(pm, sizeof(*pm))) {
-        Diag3dPrintf("    %s pm=%p (unreadable)", tag, (void*)pm);
+    if (pm == NULL) {
+        Diag3dPrintf("    %s pm=NULL", tag);
         return;
     }
-    Diag3dPrintf("    %s pm=%p '%.40s' type=%d %dx%d rb=%d flags=%#x pix=%p map=%p stored=%p org=%d,%d base=%d,%d",
-        tag, (void*)pm, Diag3dStr(pm->identifier), pm->type, pm->width, pm->height, pm->row_bytes, pm->flags,
+    Diag3dPrintf("    %s pm=%p '%s' type=%d %dx%d rb=%d flags=%#x pix=%p map=%p stored=%p org=%d,%d base=%d,%d",
+        tag, (void*)pm, pm->identifier != NULL ? pm->identifier : "", pm->type, pm->width, pm->height, pm->row_bytes, pm->flags,
         pm->pixels, (void*)pm->map, pm->stored, pm->origin_x, pm->origin_y, pm->base_x, pm->base_y);
-    if (Diag3dReadable(pm->stored, 32 * 4)) {
+    if (pm->stored != NULL) {
         const unsigned int* w = (const unsigned int*)pm->stored;
         int k;
 
@@ -169,19 +154,19 @@ void Diag3dLogMaterial(const char* tag, br_material* mat) {
     int n;
     int i;
 
-    if (!Diag3dReadable(mat, sizeof(*mat))) {
-        Diag3dPrintf("    %s mat=%p (unreadable)", tag, (void*)mat);
+    if (mat == NULL) {
+        Diag3dPrintf("    %s mat=NULL", tag);
         return;
     }
     buf[0] = '\0';
     n = 0;
     tv = mat->extra_prim;
-    for (i = 0; i < 8 && Diag3dReadable(&tv[i], sizeof(tv[i])) && tv[i].t != BR_NULL_TOKEN; i++) {
+    for (i = 0; tv != NULL && tv[i].t != BR_NULL_TOKEN && i < 8; i++) {
         n += sprintf(buf + n, " %d=%#x", tv[i].t, tv[i].v.u32);
     }
-    Diag3dPrintf("    %s mat=%p '%.40s' flags=%#x mode=%#x colour=%#x opac=%d ka=%.2f stored=%p extra=%p[%s] mt=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
-        tag, (void*)mat, Diag3dStr(mat->identifier), (unsigned)mat->flags, (unsigned)mat->mode, (unsigned)mat->colour, (int)mat->opacity, mat->ka,
-        mat->stored, (void*)mat->extra_prim, buf,
+    Diag3dPrintf("    %s mat=%p '%s' flags=%#x mode=%#x colour=%#x opac=%d ka=%.2f stored=%p user=%p extra=[%s] mt=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f",
+        tag, (void*)mat, mat->identifier != NULL ? mat->identifier : "", (unsigned)mat->flags, mat->mode, (unsigned)mat->colour, mat->opacity, mat->ka,
+        mat->stored, mat->user, buf,
         mat->map_transform.m[0][0], mat->map_transform.m[0][1], mat->map_transform.m[1][0], mat->map_transform.m[1][1], mat->map_transform.m[2][0], mat->map_transform.m[2][1]);
     Diag3dLogPixelmap("  cmap", mat->colour_map);
 }
@@ -197,24 +182,15 @@ static void Diag3dTextBegin(const char* pText, int pFont, double pOpacity) {
     gDiag3d_phase = 2;
     gDiag3d_budget = 2;
     a = gPolyfont_glyph_actors[0];
-    if (!Diag3dReadable(a, sizeof(*a))) {
-        Diag3dPrintf(" P2 text '%.40s' actor=%p (unreadable)", Diag3dStr(pText), (void*)a);
-        return;
-    }
-    Diag3dPrintf(" P2 text '%.40s' font=%d op=%.3f glyphs=%d actor=%p rs=%d t=%.2f,%.2f,%.2f", Diag3dStr(pText), pFont, pOpacity, gCount_polyfont_glyph_actors,
-        (void*)a, a->render_style, a->t.t.translate.t.v[0], a->t.t.translate.t.v[1], a->t.t.translate.t.v[2]);
     m = a->model;
-    if (Diag3dReadable(m, sizeof(*m))) {
-        Diag3dPrintf("    model=%p nv=%d nf=%d flags=%#x vertices=%p prepared=%p stored=%p",
-            (void*)m, m->nvertices, m->nfaces, m->flags, (void*)m->vertices, m->prepared, m->stored);
-        if (m->nvertices >= 4 && Diag3dReadable(m->vertices, 4 * sizeof(m->vertices[0]))) {
-            Diag3dPrintf("    v0=%.2f,%.2f,%.2f uv=%.3f,%.3f rgb=%d,%d,%d v3=%.2f,%.2f uv=%.3f,%.3f",
-                m->vertices[0].p.v[0], m->vertices[0].p.v[1], m->vertices[0].p.v[2], m->vertices[0].map.v[0], m->vertices[0].map.v[1],
-                m->vertices[0].red, m->vertices[0].grn, m->vertices[0].blu,
-                m->vertices[3].p.v[0], m->vertices[3].p.v[1], m->vertices[3].map.v[0], m->vertices[3].map.v[1]);
-        }
-    } else {
-        Diag3dPrintf("    model=%p (unreadable)", (void*)m);
+    Diag3dPrintf(" P2 text '%s' font=%d op=%.3f glyphs=%d actor=%p rs=%d t=%.2f,%.2f,%.2f", pText, pFont, pOpacity, gCount_polyfont_glyph_actors,
+        (void*)a, a->render_style, a->t.t.translate.t.v[0], a->t.t.translate.t.v[1], a->t.t.translate.t.v[2]);
+    if (m != NULL) {
+        Diag3dPrintf("    model=%p nv=%d nf=%d flags=%#x prepared=%p stored=%p v0=%.2f,%.2f,%.2f uv=%.3f,%.3f rgb=%d,%d,%d v3=%.2f,%.2f uv=%.3f,%.3f",
+            (void*)m, m->nvertices, m->nfaces, m->flags, m->prepared, m->stored,
+            m->vertices[0].p.v[0], m->vertices[0].p.v[1], m->vertices[0].p.v[2], m->vertices[0].map.v[0], m->vertices[0].map.v[1],
+            m->vertices[0].red, m->vertices[0].grn, m->vertices[0].blu,
+            m->vertices[3].p.v[0], m->vertices[3].p.v[1], m->vertices[3].map.v[0], m->vertices[3].map.v[1]);
     }
     Diag3dLogMaterial("glyph0", a->material);
 }
