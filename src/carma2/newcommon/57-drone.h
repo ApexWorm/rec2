@@ -297,11 +297,11 @@ extern void C2_HOOK_FASTCALL FUN_00454690(void);
 
 extern void C2_HOOK_FASTCALL FUN_00454710(void);
 
-// DeleteNodeSectionsAndOrphan
+extern void C2_HOOK_FASTCALL DeleteNodeSectionsAndOrphan(void);
 
-// DeleteNodeAndSections
+extern void C2_HOOK_FASTCALL DeleteNodeAndSections(int pNodenum);
 
-// FUN_00454bb0
+extern void C2_HOOK_FASTCALL FUN_00454bb0(void);
 
 // SelectNextDroneForm
 
