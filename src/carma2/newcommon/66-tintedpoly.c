@@ -611,7 +611,7 @@ void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
 // FUNCTION: CARMA2_CHEAT 0x004dde50
 void C2_HOOK_FASTCALL RenderTintedPolys(void) {
 #ifdef REC2_HW
-    BrZbsSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
 #endif
 }
 

@@ -532,7 +532,7 @@ br_primitive_cbfn* C2_HOOK_CDECL BrZsPrimitiveCallbackSet(br_primitive_cbfn* new
 // FUNCTION: CARMA2_HW 0x00522c80
 // FUNCTION: CARMA2_SW 0x0051e320
 // FUNCTION: CARMA2_CHEAT 0x00528870
-void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
+void C2_HOOK_CDECL BrZsbSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
     br_camera* camera_data;
 
     v1db.rendering = BR_ZB_RENDERING | BR_ZS_RENDERING;
@@ -561,7 +561,7 @@ void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_p
 // FUNCTION: CARMA2_HW 0x00522ea0
 // FUNCTION: CARMA2_SW 0x0051e540
 // FUNCTION: CARMA2_CHEAT 0x00528a90
-void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree) {
+void C2_HOOK_CDECL BrZsbSceneRenderAdd(br_actor* tree) {
 
     sceneRenderAdd(tree);
 }
@@ -569,7 +569,7 @@ void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree) {
 // FUNCTION: CARMA2_HW 0x00522eb0
 // FUNCTION: CARMA2_SW 0x0051e550
 // FUNCTION: CARMA2_CHEAT 0x00528aa0
-void C2_HOOK_CDECL BrZbsSceneRenderEnd(void) {
+void C2_HOOK_CDECL BrZsbSceneRenderEnd(void) {
 
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_OUTPUT, 0, BRT_COLOUR_BUFFER_O, (uintptr_t)v1db.colour_buffer);
     if (v1db.format_buckets == NULL) {
@@ -588,14 +588,14 @@ void C2_HOOK_CDECL BrZbsSceneRenderEnd(void) {
 // FUNCTION: CARMA2_HW 0x00522f30
 // FUNCTION: CARMA2_SW 0x0051e5d0
 // FUNCTION: CARMA2_CHEAT 0x00528b20
-void C2_HOOK_CDECL BrZbsSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
+void C2_HOOK_CDECL BrZsbSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
 
     if (v1db.renderer == NULL) {
         return;
     }
-    BrZbsSceneRenderBegin(world, camera, colour_buffer, depth_buffer);
+    BrZsbSceneRenderBegin(world, camera, colour_buffer, depth_buffer);
     sceneRenderWorld(world);
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderEnd();
 }
 
 // FUNCTION: CARMA2_HW 0x00523040
