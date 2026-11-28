@@ -912,7 +912,6 @@ void C2_HOOK_FASTCALL InitPolyFontMaterials(void) {
 
 // FUNCTION: CARMA2_HW 0x00465250
 // FUNCTION: CARMA2_SW 0x00464db0
-// FUNCTION: CARMA2_CHEAT 0x004656c0
 br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
     tU8 uchar;
     br_material* material;
@@ -920,13 +919,9 @@ br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
     tU32 packed_font_character;
 
     // GLOBAL: CARMA2_HW 0x00686480
-    // GLOBAL: CARMA2_SW 0x00680bc0
-    // GLOBAL: CARMA2_CHEAT 0x0068dd28
     static int poly_font_material_index;
 
     // GLOBAL: CARMA2_HW 0x00686498
-    // GLOBAL: CARMA2_SW 0x00680bd8
-    // GLOBAL: CARMA2_CHEAT 0x0068dd40
     static tU16 poly_font_material_generation;
 
     C2_HOOK_BUG_ON(sizeof(tPolyFont) != 0x1c68);
@@ -946,7 +941,7 @@ br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
         if (poly_font_material_index >= (int)REC2_ASIZE(gPoly_font_materials)) {
             poly_font_material_index = 0;
         }
-    } while ((tU16)(poly_font_material_generation - POLYFONT_MATERIAL_GET_GENERATION(gPoly_font_materials[poly_font_material_index])) < REC2_ASIZE(gPoly_font_materials));
+    } while ((poly_font_material_generation - POLYFONT_MATERIAL_GET_GENERATION(gPoly_font_materials[poly_font_material_index])) < (int)REC2_ASIZE(gPoly_font_materials));
     material = gPoly_font_materials[poly_font_material_index];
     gPoly_fonts[pFont_index].glyphs[uchar].material = material;
     material->colour_map = gTexture_maps[gPoly_fonts[pFont_index].glyphs[uchar].index];
