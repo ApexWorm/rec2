@@ -692,6 +692,7 @@ void C2_HOOK_FASTCALL PDSetKeysFromJoystick(int* keys) {
     }
 }
 
+/* The port does not load the original DirectInput effect definitions. */
 void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
     PDPlayFFBEffect(pEffect_name);
 }
