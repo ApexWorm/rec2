@@ -180,7 +180,12 @@ int C2_HOOK_FASTCALL TimeToSendData(void) {
     return 1;
 }
 
-// SendCarData
+// STUB: CARMA2_HW 0x00497900
+// STUB: CARMA2_SW 0x00494530
+// STUB: CARMA2_CHEAT 0x00497cb0
+void C2_HOOK_FASTCALL SendCarData(tU32 pNext_frame_time) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x00498390
 // FUNCTION: CARMA2_SW 0x00494fc0

@@ -2031,8 +2031,6 @@ void C2_HOOK_FASTCALL ProcessThisOpponent(tOpponent_spec* pOpponent_spec) {
 }
 
 
-// TeleportCopToStart (moved above ProcessReturnToStart for inlining purposes)
-
 // FUNCTION: CARMA2_HW 0x004ada90
 // FUNCTION: CARMA2_SW 0x004a9c00
 // FUNCTION: CARMA2_CHEAT 0x004aefa0
