@@ -45,18 +45,19 @@ extern int gPed_move_fsm[118][7];
 extern const char* gPed_remap_axis_choices[6];
 extern tPedForms_vtable* gPed_vtable;
 
-extern tPed_move* gPed_moves[250];
 extern float gPed_cos_table[256];
 extern float gFLOAT_00677230;
 extern int gPed_retain_root_mode;
 
 extern tPed_move* gPed_moves[250];
 extern br_material* gPedestrian_character_cloned_materials[50];
-extern tPed_morph gPed_morphs[20];
 extern int gCount_pedestrian_personality_cloned_materials;
 extern float gFLOAT_00677728;
 extern tPed_morph gPed_morphs[20];
 
+extern const char* gPed_form_collision_type_names[9];
+extern const char* gPed_form_bone_joint_type_names[10];
+extern const char* gPed_form_joint_limit_type_names[2];
 extern const char* gPed_personality_grounding_type_names[1];
 
 extern tPed_remap* gPed_remaps[10];
