@@ -59,6 +59,9 @@
 // GLOBAL: CARMA2_CHEAT 0x007a6440
 tNon_car_spec* gActive_non_car_list[99];
 
+// GLOBAL: CARMA2_HW 0x00676854
+int gStop_opponents_moving;
+
 // GLOBAL: CARMA2_HW 0x0079ef40
 // GLOBAL: CARMA2_SW 0x007954e0
 // GLOBAL: CARMA2_CHEAT 0x007a65e0
