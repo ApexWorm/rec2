@@ -257,7 +257,7 @@ int C2_HOOK_FASTCALL DrawLine3D(const br_vector3* pStart, const br_vector3* pEnd
         BrVector3Copy(&gLine_model->vertices[0].p, pStart);
         BrVector3Copy(&gLine_model->vertices[1].p, pEnd);
         BrModelUpdate(gLine_model, BR_MODU_VERTEX_POSITIONS);
-        BrZbsSceneRenderAdd(gLine_actor);
+        BrZsbSceneRenderAdd(gLine_actor);
         return 999;
     }
     BrVector3Copy(&start, pStart);
@@ -915,7 +915,7 @@ void C2_HOOK_FASTCALL RenderRecordedSmokeCircles(void) {
         }
         BrModelUpdate(model, BR_MODU_VERTEX_COLOURS);
         gBlend_actor->model = model;
-        BrZbsSceneRenderAdd(gBlend_actor);
+        BrZsbSceneRenderAdd(gBlend_actor);
     }
 }
 

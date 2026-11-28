@@ -1456,7 +1456,7 @@ void C2_HOOK_FASTCALL RenderLimbs(void) {
             }
         }
     }
-    BrZbsSceneRenderAdd(gLimbs_actor);
+    BrZsbSceneRenderAdd(gLimbs_actor);
     while (gLimbs_actor->children != NULL) {
         BrActorRemove(gLimbs_actor->children);
     }
