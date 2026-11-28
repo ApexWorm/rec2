@@ -18,6 +18,14 @@ extern int gINT_00692dc8;
 
 extern int gPrepared_objects;
 
+extern int gCount_friction_forces;
+
+extern tPhysics_joint_force gFriction_forces[50];
+
+extern int gPHIL_collision_group;
+
+extern int gInter_group_hit_count;
+
 extern tPhysics_object** gReduced_object_list;
 
 extern int gReduced_object_not_moving;
@@ -213,7 +221,7 @@ extern void C2_HOOK_FASTCALL SetGroupDoingNothingFlag(tPhysics_object* pObject, 
 
 extern void C2_HOOK_FASTCALL SetHierarchyDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
-// CheckDoingNothingFlag
+extern void CheckDoingNothingFlag(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetGroup(tPhysics_object* pObject, int pGroup);
 
@@ -253,11 +261,11 @@ extern void C2_HOOK_FASTCALL AddObjectToReducedList(tPhysics_object* pObject, tP
 
 // DoRigidJoints
 
-// DoInterGroupCollisions
+extern int C2_HOOK_FASTCALL DoInterGroupCollisions(tPhysics_object** pObject_list, tPhysics_object* pObject, tPhysics_joint_force* pForces, tPhysics_joint_force* pOld_forces, int pCount_old_forces, tWorld_callbacks* pCallbacks);
 
 extern int C2_HOOK_FASTCALL ReduceEffectOfForces(tPhysics_joint_force* pForces, br_scalar* pImpulses, int pCount, const int* pIndices, int pIndex_count, br_scalar pThreshold);
 
-// DoCollisions
+extern void C2_HOOK_FASTCALL DoCollisions(tPhysics_object** pObject_list, tWorld_callbacks* pCallbacks);
 
 extern void C2_HOOK_FASTCALL AddDoubleTorqueToMatrix(br_scalar* pMatrix, int pRows, int pIndex, tPhysics_joint_force** pForces, int pColumns);
 
@@ -293,9 +301,9 @@ extern void C2_HOOK_FASTCALL NewAddFriction(tPhysics_joint_force* pForce, tWorld
 
 // DoJointFriction
 
-// ListDoJointFriction
+extern void ListDoJointFriction(tPhysics_object* pObject);
 
-// PostAddFriction
+extern void PostAddFriction(tWorld_callbacks* pCallbacks);
 
 // RotateObjectSecondOrder
 
@@ -339,7 +347,7 @@ extern void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, co
 
 extern int C2_HOOK_FASTCALL FUN_004c2d60(tPhysics_object* pObject, tWorld_callbacks* pCallbacks);
 
-// OrderObjectListOnX
+extern void OrderObjectListOnX(tPhysics_object** pObject_list);
 
 extern void C2_HOOK_FASTCALL SwapPair(tPhysics_object* pObject_1, tPhysics_object* pObject_2);
 
