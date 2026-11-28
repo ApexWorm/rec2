@@ -72,7 +72,7 @@ extern void C2_HOOK_FASTCALL DisableCar(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL EnableCar(tCar_spec* pCar);
 
-// DoNetworkHeadups
+extern void C2_HOOK_FASTCALL DoNetworkHeadups(int pCredits);
 
 extern int C2_HOOK_CDECL SortNetHeadAscending(const void* pFirst_one, const void* pSecond_one);
 
