@@ -374,7 +374,7 @@ extern void C2_HOOK_FASTCALL BendActor(tCar_spec* pCar, br_actor* pActor, br_ang
 
 // ReAttachOrFullyDetachDifficultBits
 
-// BendCar
+extern void C2_HOOK_FASTCALL BendCar(tCar_spec* pCar, br_angle pAngle_x, br_angle pAngle_y, br_angle pAngle_z, const br_vector3* pPivot, br_scalar pZ, int pArg7);
 
 // QuantizeAngle
 
@@ -554,7 +554,7 @@ extern void C2_HOOK_FASTCALL DecodeNetShapeData(tCar_spec* pCar, tU8* pData);
 
 extern void C2_HOOK_FASTCALL CopyBendInMessage(tCar_spec* pCar);
 
-// Vector4Equal
+extern int C2_HOOK_FASTCALL Vector4Equal(const br_vector4* pV1, const br_vector4* pV2);
 
 extern void C2_HOOK_FASTCALL CompressPlane(tCompressed_vector4* pDest, const br_vector4* pSrc);
 
