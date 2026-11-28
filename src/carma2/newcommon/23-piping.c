@@ -3241,6 +3241,7 @@ void C2_HOOK_FASTCALL UndoNonCarCreation(tPipe_chunk** pChunk, tPipe_chunk* pPre
 }
 
 // FUNCTION: CARMA2_HW 0x004ca110
+// FUNCTION: CARMA2_SW 0x004c6840
 // FUNCTION: CARMA2_CHEAT 0x004cfc50
 void C2_HOOK_FASTCALL UndoSmashModelChange(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
     tPipe_chunk* chunk;
@@ -3567,6 +3568,8 @@ void C2_HOOK_FASTCALL UndoTransformType(tPipe_chunk** pChunk, tPipe_chunk* pPrev
 }
 
 // FUNCTION: CARMA2_HW 0x004ca3f0
+// FUNCTION: CARMA2_SW 0x004c6b20
+// FUNCTION: CARMA2_CHEAT 0x004cff30
 int C2_HOOK_FASTCALL CalcCrushLength(tPipe_chunk* pChunk) {
     br_model* model;
 
@@ -3577,6 +3580,7 @@ int C2_HOOK_FASTCALL CalcCrushLength(tPipe_chunk* pChunk) {
 }
 
 // FUNCTION: CARMA2_HW 0x004ca400
+// FUNCTION: CARMA2_SW 0x004c6b30
 // FUNCTION: CARMA2_CHEAT 0x004cff40
 int C2_HOOK_FASTCALL CalcShrapnelLength(tPipe_chunk* pChunk) {
     C2_HOOK_BUG_ON(sizeof(tPipe_chunk_shrapnel) != 0x14);
@@ -3623,6 +3627,8 @@ int C2_HOOK_FASTCALL CalcEndMyBendLength(tPipe_chunk* pChunk) {
 }
 
 // FUNCTION: CARMA2_HW 0x004ca460
+// FUNCTION: CARMA2_SW 0x004c6b90
+// FUNCTION: CARMA2_CHEAT 0x004cffa0
 int C2_HOOK_FASTCALL CalcRemoveFacesLength(tPipe_chunk* pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
