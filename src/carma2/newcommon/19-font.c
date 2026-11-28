@@ -190,12 +190,12 @@ static void Diag3dTextBegin(const char* pText, int pFont, double pOpacity) {
     br_actor* a;
     br_model* m;
 
-    if (!gDiag3d_trace || gDiag3d_text_calls >= 2 || gCount_polyfont_glyph_actors <= 0) {
+    if (!gDiag3d_trace || gDiag3d_text_calls >= 8 || gCount_polyfont_glyph_actors <= 0) {
         return;
     }
     gDiag3d_text_calls++;
     gDiag3d_phase = 2;
-    gDiag3d_budget = 2;
+    gDiag3d_budget = 1;
     a = gPolyfont_glyph_actors[0];
     if (!Diag3dReadable(a, sizeof(*a))) {
         Diag3dPrintf(" P2 text '%.40s' actor=%p (unreadable)", Diag3dStr(pText), (void*)a);
