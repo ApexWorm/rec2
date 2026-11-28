@@ -645,6 +645,7 @@ int C2_HOOK_FASTCALL NetSendMessageToPlayer(tNet_game_details* pDetails, tNet_me
 }
 
 // FUNCTION: CARMA2_HW 0x0049f0d0
+// FUNCTION: CARMA2_SW 0x0049b250
 // FUNCTION: CARMA2_CHEAT 0x0049f7d0
 int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_message* pMessage) {
 
@@ -1419,6 +1420,7 @@ void C2_HOOK_FASTCALL NetPlayerStatusChanged(tPlayer_status pNew_status) {
 }
 
 // FUNCTION: CARMA2_HW 0x004a5b30
+// FUNCTION: CARMA2_SW 0x004a1cb0
 // FUNCTION: CARMA2_CHEAT 0x004a6aa0
 tPlayer_status C2_HOOK_FASTCALL NetGetPlayerStatus(void) {
 
