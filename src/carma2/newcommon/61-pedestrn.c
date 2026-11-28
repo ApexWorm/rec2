@@ -2940,6 +2940,20 @@ int C2_HOOK_FASTCALL GetCharacterModelSet(tPed_character_instance* pCharacter) {
 #pragma auto_inline(on)
 #endif
 
+// FUNCTION: CARMA2_HW 0x0040b5a0
+// FUNCTION: CARMA2_SW 0x0040b590
+// FUNCTION: CARMA2_CHEAT 0x0040b610
+int C2_HOOK_FASTCALL FUN_0040b5a0(tPed_character_instance* pCharacter, const char* pBone_name) {
+    int i;
+
+    for (i = 0; i < pCharacter->personality->form->count_bones; i++) {
+        if (strcmp(pBone_name, pCharacter->personality->form->bones[i].name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // FUNCTION: CARMA2_HW 0x0040b620
 // FUNCTION: CARMA2_SW 0x0040b610
 // FUNCTION: CARMA2_CHEAT 0x0040b690
@@ -3229,3 +3243,17 @@ void C2_HOOK_FASTCALL DisableRetainRootMode(void) {
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
 #endif
+
+// FUNCTION: CARMA2_HW 0x0040c640
+// FUNCTION: CARMA2_SW 0x0040c630
+// FUNCTION: CARMA2_CHEAT 0x0040c6e0
+void C2_HOOK_FASTCALL FUN_0040c640(void) {
+
+}
+
+// FUNCTION: CARMA2_HW 0x0040c650
+// FUNCTION: CARMA2_SW 0x0040c640
+// FUNCTION: CARMA2_CHEAT 0x0040c6f0
+void C2_HOOK_FASTCALL FUN_0040c650(void) {
+
+}
