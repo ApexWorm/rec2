@@ -445,7 +445,7 @@ extern intptr_t C2_HOOK_CDECL AddTotalDeflection(br_actor* pActor, void* pContex
 
 // UnBendModel
 
-// UnBendModels
+extern intptr_t C2_HOOK_FASTCALL UnBendModels(br_actor* pActor, br_vector3* pTranslation, void* pContext);
 
 // UnBendActor
 
