@@ -53,12 +53,12 @@ typedef LONG LSTATUS;
 #define __debugbreak() __asm int 3
 #endif
 
-// GLOBAL: CARMA2_HW 0x00662200
-// GLOBAL: CARMA2_SW 0x006a6c54
-// GLOBAL: CARMA2_CHEAT 0x00669a68
 #ifdef REC2_SW
+// GLOBAL: CARMA2_SW 0x006a6c54
 int gDefault_spec_index;
 #else
+// GLOBAL: CARMA2_HW 0x00662200
+// GLOBAL: CARMA2_CHEAT 0x00669a68
 int gDefault_spec_index = 1;
 #endif
 
