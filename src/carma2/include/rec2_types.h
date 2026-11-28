@@ -4315,6 +4315,9 @@ typedef struct  {
     int shape_points[16];
     int field_0x78;
     undefined field_0x7c[12];
+    undefined field_0x78[4];
+    tCompressed_vector3 bounds_min;
+    tCompressed_vector3 bounds_max;
 } tCar_crush_detach_data;
 
 typedef struct {
