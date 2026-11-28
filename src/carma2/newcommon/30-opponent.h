@@ -117,9 +117,9 @@ extern void C2_HOOK_FASTCALL StartRecordingTrail(tCar_spec* pPursuee);
 
 extern void C2_HOOK_FASTCALL ProcessWaitForSomeHaplessSod(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessReturnToStart
+extern void C2_HOOK_FASTCALL ProcessReturnToStart(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessLevitate
+extern void C2_HOOK_FASTCALL ProcessLevitate(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
 extern void C2_HOOK_FASTCALL ProcessGetNearPlayer(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
@@ -163,7 +163,7 @@ extern void C2_HOOK_FASTCALL StartToCheat(tOpponent_spec* pOpponent_spec);
 
 extern void C2_HOOK_FASTCALL OiStopCheating(tOpponent_spec* pOpponent_spec);
 
-// TeleportCopToStart
+extern int C2_HOOK_FASTCALL TeleportCopToStart(tOpponent_spec* pOpponent_spec);
 
 extern void C2_HOOK_FASTCALL CalcDistanceFromHome(tOpponent_spec* pOpponent_spec);
 
