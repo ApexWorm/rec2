@@ -1455,6 +1455,10 @@ inline void C2_HOOK_FASTCALL DrawTheGlow(br_pixelmap* pRender_screen, br_pixelma
 }
 #endif
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004fa5b0
 // FUNCTION: CARMA2_SW 0x004f5640
 // FUNCTION: CARMA2_CHEAT 0x00500250
