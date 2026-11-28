@@ -680,6 +680,7 @@ void C2_HOOK_FASTCALL RenderTintedPolys(void) {
         gDiag3d_budget = 5;
         gDiag3d_bucket_budget = 5;
         Diag3dPrintf(" P3 tinted polys");
+        DiagGlideMark("P3 cursor tinted polys");
         for (diag_i = 0; diag_i < (int)REC2_ASIZE(gTintedPolys); diag_i++) {
             if (gTintedPolys[diag_i].used && gTintedPolys[diag_i].visible) {
                 sprintf(diag_tag, "tint%d cls=%d", diag_i, gTintedPolys[diag_i].class);

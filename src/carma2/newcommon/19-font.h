@@ -41,6 +41,9 @@ extern int gDiag3d_text_calls;
 extern void Diag3dPrintf(const char* fmt, ...);
 void Diag3dLogPixelmap(const char* tag, br_pixelmap* pm);
 void Diag3dLogMaterial(const char* tag, br_material* mat);
+/* defined in brender/core/fw/loader.c */
+extern void DiagGlideMark(const char* what);
+extern void DiagGlideFrame(int pTrace, const char* what);
 #endif
 extern tDR_font gFonts[28];
 extern int gRender_poly_text;
