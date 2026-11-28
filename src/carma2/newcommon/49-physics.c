@@ -1731,6 +1731,7 @@ void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, const br_
 
 // FUNCTION: CARMA2_HW 0x004c5830
 // FUNCTION: CARMA2_SW 0x004c1f60
+// FUNCTION: CARMA2_CHEAT 0x004cb350
 int C2_HOOK_FASTCALL RQDcmpV(br_scalar* pMatrix, int pDim, br_scalar* pQ) {
     int i;
     int j;
@@ -1856,11 +1857,14 @@ void C2_HOOK_FASTCALL RQMatrixSolveWithNegatives(br_scalar* pR, br_scalar* pQ, b
 
 // FUNCTION: CARMA2_HW 0x004c5b50
 // FUNCTION: CARMA2_SW 0x004c2280
+// FUNCTION: CARMA2_CHEAT 0x004cb670
 int C2_HOOK_FASTCALL MatrixProcess(br_scalar* pR, br_scalar* pQ, int pDim) {
     return RQDcmpV(pR, pDim, pQ);
 }
 
 // FUNCTION: CARMA2_HW 0x004c5b60
+// FUNCTION: CARMA2_SW 0x004c2290
+// FUNCTION: CARMA2_CHEAT 0x004cb680
 void C2_HOOK_FASTCALL RqBackSub(const br_scalar* pR, const br_scalar* pQ, const br_scalar* pRhs, br_scalar* pX, int pDim) {
     br_scalar intermediate[100];
     br_scalar sum;
@@ -1928,6 +1932,7 @@ void C2_HOOK_FASTCALL IncreasePhysicsScratchPointer(int pSize) {
 
 // FUNCTION: CARMA2_HW 0x004c5d00
 // FUNCTION: CARMA2_SW 0x004c2430
+// FUNCTION: CARMA2_CHEAT 0x004cb820
 void C2_HOOK_FASTCALL ClearPhysicsScratchSpace(void) {
 
     gPhysics_scratch_ptr = gPhysics_other_buffer;
