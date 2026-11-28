@@ -524,9 +524,9 @@ extern void C2_HOOK_FASTCALL ReceivedReAttachAllBits(tNet_message_chunk* pConten
 
 extern void C2_HOOK_FASTCALL DoQueuedNetDetaching(void);
 
-// DBNonCarOwner
+extern tCar_spec* C2_HOOK_FASTCALL DBNonCarOwner(tNon_car_spec* pNon_car);
 
-// SendDBNonCar
+extern void C2_HOOK_FASTCALL SendDBNonCar(tNon_car_spec* pNon_car, tU32 pTime, tNet_game_player_info* pPlayer);
 
 // ReceivedDBNonCar
 
