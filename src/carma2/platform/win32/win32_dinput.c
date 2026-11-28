@@ -100,6 +100,7 @@ undefined4 gDAT_0079e044 = 0;
 // GLOBAL: CARMA2_SW 0x007945c0
 // GLOBAL: CARMA2_CHEAT 0x007a5700
 IDirectInputDevice2A* gDirectInputJoystickDevices[MAX_COUNT_JOYSTICKS] = { 0 };
+IDirectInputDevice2A* gDirectInputJoystickDevices[MAX_COUNT_JOYSTICKS];
 
 // GLOBAL: CARMA2_HW 0x0079e0a0
 // GLOBAL: CARMA2_SW 0x00794600
@@ -161,6 +162,7 @@ const GUID* gJoystick_effect_guids[13] = {
 int gJoy1_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac7e8
+// GLOBAL: CARMA2_SW 0x006a5d38
 // GLOBAL: CARMA2_CHEAT 0x006b3e78
 JOYINFOEX gJoy1_info;
 
@@ -170,6 +172,7 @@ JOYINFOEX gJoy1_info;
 int gJoy2_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac820
+// GLOBAL: CARMA2_SW 0x006a5d70
 // GLOBAL: CARMA2_CHEAT 0x006b3eb0
 JOYINFOEX gJoy2_info;
 
@@ -356,6 +359,7 @@ void C2_HOOK_FASTCALL PDCycleJoystick(void) {
 
 // FUNCTION: CARMA2_HW 0x00459c70
 // FUNCTION: CARMA2_SW 0x00459a00
+// FUNCTION: CARMA2_CHEAT 0x0045a0f0
 BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, void *pContext) {
     HRESULT hResult;
     IDirectInputDeviceA *device;
