@@ -754,16 +754,32 @@ int C2_HOOK_FASTCALL GotPowerupX(tCar_spec* pCar, int pIndex, int pArg3, int pMe
     }
     original_index = pIndex;
     the_powerup->car = pCar;
+#ifndef REC2_MATCHING
+    /* LOCAL DIAGNOSTIC (integ tree only): powerup pickup crash */
+    dr_dprintf("PU GotPowerupX: index=%d \"%s\" type=%d got_proc=%p lose_proc=%p periodic_proc=%p car=%p n_int=%d int_params=%p n_float=%d float_params=%p",
+        pIndex, the_powerup->message, the_powerup->type, (void*)the_powerup->got_proc, (void*)the_powerup->lose_proc,
+        (void*)the_powerup->periodic_proc, (void*)pCar, the_powerup->number_of_integer_params, (void*)the_powerup->integer_params,
+        the_powerup->number_of_float_params, (void*)the_powerup->float_params);
+#endif
     if (the_powerup->got_proc != NULL) {
         pIndex = the_powerup->got_proc(the_powerup, pCar);
     }
+#ifndef REC2_MATCHING
+    dr_dprintf("PU   got_proc returned %d", pIndex);
+#endif
     if (pIndex < 0) {
         return -1;
     }
     the_powerup = &gPowerup_array[pIndex];
     if (the_powerup->message[0] != '\0' && pMessage && the_powerup->initial_value == 0 && !ps_power) {
+#ifndef REC2_MATCHING
+        dr_dprintf("PU   text headup \"%s\"", the_powerup->message);
+#endif
         DoPowerupTextHeadup(the_powerup, pMessage == 2);
     }
+#ifndef REC2_MATCHING
+    dr_dprintf("PU   after headup (net_type=%02x prat_cam_event=%d icon=%p)", the_powerup->net_type, the_powerup->prat_cam_event, (void*)the_powerup->icon);
+#endif
     if ((the_powerup->net_type & 0x80) && gProgram_state.current_car.powerups[pIndex] == 0) {
         PipeSinglePowerupGot(the_powerup, pCar);
     }
@@ -804,6 +820,9 @@ int C2_HOOK_FASTCALL GotPowerupX(tCar_spec* pCar, int pIndex, int pArg3, int pMe
     if (the_powerup->type != ePowerup_instantaneous && the_powerup->icon != NULL && the_powerup->initial_value == 0) {
         QueueIconGoing(the_powerup, gPickedup_powerups, &gNumber_of_icons, REC2_ASIZE(gPickedup_powerups));
     }
+#ifndef REC2_MATCHING
+    dr_dprintf("PU   GotPowerupX done (%d)", pIndex);
+#endif
     return pIndex;
 }
 
@@ -835,6 +854,9 @@ void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int pMessage
     int i;
 
     slot = -1;
+#ifndef REC2_MATCHING
+    dr_dprintf("PU GotPowerupEarwig: car=%p index=%d message=%d select=%d (count=%d array=%p)", (void*)pCar, pIndex, pMessage, pSelect_inventory, gNumber_of_powerups, (void*)gPowerup_array);
+#endif
     if (pIndex < gNumber_of_powerups) {
         the_powerup = &gPowerup_array[pIndex];
         if (0 != the_powerup->initial_value) {
