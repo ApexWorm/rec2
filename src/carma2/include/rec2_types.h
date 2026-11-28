@@ -5617,6 +5617,7 @@ typedef enum {
     eNet_message_chunk_type_simple_car_pos = 0x2d,
     eNet_message_chunk_type_view_car = 0x2f,
     eNet_message_chunk_type_mine_explosion = 0x31,
+    eNet_message_chunk_type_reposition = 0x32,
     eNet_message_chunk_type_detach_bit = 0x33,
 } tNet_message_chunk_type;
 
@@ -5885,6 +5886,16 @@ typedef struct {
 
 typedef struct {
     tNet_message_chunk_header header;
+    undefined field_0x2[2];
+    int racing;
+    int inactive;
+    tU8 index;
+    undefined field_0xd;
+    tCompressed_matrix3 matrix;
+} tNet_message_chunk_reposition; /* FIXME: name and fields are guesses */
+
+typedef struct {
+    tNet_message_chunk_header header;
     br_angle yaw;
     tPlayer_ID player;
     tCompressed_vector3 pos;
@@ -6033,6 +6044,7 @@ typedef union {
     tNet_message_chunk_shape_numbers shape_numbers;
     tNet_message_chunk_simple_car_pos simple_car_pos;
     tNet_message_chunk_shape_numbers shape_numbers;
+    tNet_message_chunk_reposition reposition; /* type = 0x32 */
     tNet_message_chunk_recover recover;
     tNet_message_chunk_detach_bit detach_bit; /* type = 0x33 */
     tNet_message_chunk_db_non_car_position db_non_car_position; /* FIXME: type unknown */
