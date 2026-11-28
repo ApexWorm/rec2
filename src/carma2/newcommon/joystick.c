@@ -945,6 +945,27 @@ void C2_HOOK_FASTCALL FUN_0045c5d0(void) {
     gCurrent_exclusive_ffb_effect = -1;
 }
 
+// FUNCTION: CARMA2_HW 0x0045c5f0
+// FUNCTION: CARMA2_SW 0x0045c030
+// FUNCTION: CARMA2_CHEAT 0x0045ca70
+void C2_HOOK_FASTCALL FUN_0045c5f0(const char* pEffect_name) {
+    int button;
+    int index;
+
+    if (gForceFeedbackAvailable) {
+        button = FUN_0045c590(61);
+        if (button != -1) {
+            index = PDFindJoystickEffect(pEffect_name);
+            if (index != -1 && index != gCurrent_exclusive_ffb_effect) {
+                FUN_0045c5d0();
+                if (FUN_004583a0(pEffect_name, button)) {
+                    gCurrent_exclusive_ffb_effect = index;
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x0045c680
 // FUNCTION: CARMA2_SW 0x0045c0c0
 // FUNCTION: CARMA2_CHEAT 0x0045cb00
