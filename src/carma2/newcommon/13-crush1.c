@@ -83,6 +83,7 @@ const char* gDetach_type_names[] = {
     "fully_detach",
     "joint_index",
 };
+
 // GLOBAL: CARMA2_HW 0x0067a290
 // GLOBAL: CARMA2_SW 0x00674a00
 // GLOBAL: CARMA2_CHEAT 0x00681b40
@@ -2634,6 +2635,7 @@ void C2_HOOK_FASTCALL DoFullyDetaching(void) {
 // STUB: CARMA2_HW 0x0042f5d0
 // STUB: CARMA2_SW 0x0042f620
 // STUB: CARMA2_CHEAT 0x0042f7a0
+
 /* FIXME: parameter types are from the call sites and the Mac build; the return value is not used by any caller */
 void C2_HOOK_FASTCALL SplitModel(br_model* pModel, br_model** pModel_1, br_model** pModel_2, const br_vector4* pPlane, int pFlags) {
     NOT_IMPLEMENTED();
@@ -3443,15 +3445,34 @@ void C2_HOOK_FASTCALL RepairCarCollisionShapes(tCar_spec* pCar, float pStep) {
     pCar->car_crush_spec->expand_bounding_box = 3;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // STUB: CARMA2_HW 0x0043ace0
 // STUB: CARMA2_SW 0x0043ad30
 // STUB: CARMA2_CHEAT 0x0043af00
 float C2_HOOK_FASTCALL RepairCar2(tCar_spec* pCar, tU32 pFrame_period, br_scalar* pTotal_deflection) {
     NOT_IMPLEMENTED();
-    return 0.0f;
 }
 
-// RepairCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x0043b840
+// FUNCTION: CARMA2_SW 0x0043b890
+// FUNCTION: CARMA2_CHEAT 0x0043ba70
+float C2_HOOK_FASTCALL RepairCar(tU16 pCar_ID, tU32 pFrame_period, br_scalar* pTotal_deflection) {
+    tCar_spec* car;
+
+    if (VEHICLE_TYPE_FROM_ID(pCar_ID) == eVehicle_self) {
+        car = &gProgram_state.current_car;
+    } else {
+        car = GetCarSpec(VEHICLE_TYPE_FROM_ID(pCar_ID), pCar_ID & 0xff);
+    }
+    return RepairCar2(car, pFrame_period, pTotal_deflection);
+}
 
 // RestoreVitalBitsOfObject
 
