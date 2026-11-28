@@ -145,15 +145,50 @@ int gDisable_advance;
 // GLOBAL: CARMA2_CHEAT 0x0067e1c0
 int gPipe_count_callbacks;
 
+// GLOBAL: CARMA2_HW 0x006940d0
+// GLOBAL: CARMA2_SW 0x0068e128
+// GLOBAL: CARMA2_CHEAT 0x0069bc48
+tU32 gOldest_time;
+
+// GLOBAL: CARMA2_HW 0x006940d8
+// GLOBAL: CARMA2_SW 0x0068e130
+// GLOBAL: CARMA2_CHEAT 0x0069bc50
+br_scalar gMax_distance;
+
+// GLOBAL: CARMA2_HW 0x006940e0
+// GLOBAL: CARMA2_SW 0x0068e138
+// GLOBAL: CARMA2_CHEAT 0x0069bc58
+br_vector3 gReference_pos;
+
+// GLOBAL: CARMA2_HW 0x006940f0
+// GLOBAL: CARMA2_SW 0x0068e148
+// GLOBAL: CARMA2_CHEAT 0x0069bc68
+br_vector3 gCar_pos;
+
+// GLOBAL: CARMA2_HW 0x00694100
+// GLOBAL: CARMA2_SW 0x0068e158
+// GLOBAL: CARMA2_CHEAT 0x0069bc78
+tCar_spec* gCar_ptr;
+
 // GLOBAL: CARMA2_HW 0x00694104
 // GLOBAL: CARMA2_SW 0x0068e15c
 // GLOBAL: CARMA2_CHEAT 0x0069bc7c
 tPipe_model_mash* gCrush_space;
 
+// GLOBAL: CARMA2_HW 0x00694108
+// GLOBAL: CARMA2_SW 0x0068e160
+// GLOBAL: CARMA2_CHEAT 0x0069bc80
+tU32 gYoungest_time;
+
 // GLOBAL: CARMA2_HW 0x0069410c
 // GLOBAL: CARMA2_SW 0x0068e164
 // GLOBAL: CARMA2_CHEAT 0x0069bc84
 tFloat_u32_union gFloat_pipe_union;
+
+// GLOBAL: CARMA2_HW 0x00694110
+// GLOBAL: CARMA2_SW 0x0068e168
+// GLOBAL: CARMA2_CHEAT 0x0069bc88
+tU32 gTrigger_time;
 
 // FUNCTION: CARMA2_HW 0x00402300
 // FUNCTION: CARMA2_SW 0x00402300
@@ -1060,9 +1095,75 @@ inline void C2_HOOK_FASTCALL DoOilSpillAR(tPipe_chunk** pChunk, tU32 pStop_time)
         (*pChunk)->data.oil_spill.pixelmap);
 }
 
-// CheckCar
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth(0)
+#endif
 
-// CarTimeout
+// FUNCTION: CARMA2_HW 0x004c6a30
+// FUNCTION: CARMA2_SW 0x004c3160
+// FUNCTION: CARMA2_CHEAT 0x004cc550
+int C2_HOOK_FASTCALL CheckCar(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime) {
+    int i;
+    tCar_spec* car;
+    br_vector3 com_offset_c;
+    br_vector3 com_offset_w;
+    br_vector3 difference;
+    tPipe_chunk* temp_ptr;
+
+    temp_ptr = pChunk_ptr;
+    if (ARReplayForwards()) {
+        if (pTime <= gOldest_time) {
+            return 0;
+        }
+    } else {
+        if (pTime >= gOldest_time) {
+            return 0;
+        }
+    }
+    for (i = 0; i < pChunk_count; i++) {
+        if ((temp_ptr->subject_index & 0xffffff00) == (eVehicle_self << 8)) {
+            car = &gProgram_state.current_car;
+        } else {
+            car = GetCarSpec(temp_ptr->subject_index >> 8, temp_ptr->subject_index & 0xff);
+        }
+        if (car == gCar_ptr) {
+            BrVector3Copy(&gCar_pos, (br_vector3*)temp_ptr->data.car.mat.m[3]);
+            BrVector3InvScale(&com_offset_c, &car->centre_of_mass_world_scale, WORLD_SCALE);
+            BrMatrix34ApplyV(&com_offset_w, &com_offset_c, &temp_ptr->data.car.mat);
+            BrVector3Accumulate(&gCar_pos, &com_offset_w);
+            BrVector3Sub(&difference, &gCar_pos, &gReference_pos);
+            gTrigger_time = pTime;
+            if (BrVector3LengthSquared(&difference) <= gMax_distance) {
+                return 0;
+            } else {
+                return 1;
+            }
+        }
+        ARAdvanceChunkPtr((tU8**)&temp_ptr, ePipe_chunk_car);
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x004c6bc0
+// FUNCTION: CARMA2_SW 0x004c32f0
+// FUNCTION: CARMA2_CHEAT 0x004cc6e0
+int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
+
+    if (ARReplayForwards()) {
+        if (pTime > gYoungest_time) {
+            return 0;
+        }
+    } else {
+        if (pTime < gYoungest_time) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth()
+#endif
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
