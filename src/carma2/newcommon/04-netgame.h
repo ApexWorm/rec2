@@ -84,7 +84,9 @@ extern int C2_HOOK_CDECL SortNetHeadDescending(const void* pFirst_one, const voi
 extern void C2_HOOK_FASTCALL CreateBoxes(void);
 #endif
 
-// DrawScoreBoxes
+#ifdef REC2_HW
+extern void C2_HOOK_FASTCALL DrawScoreBoxes(int pX, int pY, int pBox_index, int pMaterial_index);
+#endif
 
 extern void C2_HOOK_FASTCALL DoNetScores2(int pOnly_sort_scores);
 
