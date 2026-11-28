@@ -56,7 +56,7 @@ extern void C2_HOOK_FASTCALL SendAllNonCarPositions(tNet_game_player_info* pPlay
 
 // ReceivedNonCarPosition
 
-// ReceivedNonCar
+extern void C2_HOOK_FASTCALL ReceivedNonCar(tNet_message_chunk_non_car* pContents);
 
 extern void C2_HOOK_FASTCALL SignalToStartRace(void);
 
