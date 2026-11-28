@@ -1765,17 +1765,8 @@ inline void C2_HOOK_FASTCALL FlushPowerupQueue(void) {
     int i;
 
     for (i = 0; i < gSize_powerup_queue; i++) {
-#ifndef REC2_MATCHING
-        dr_dprintf("PU FlushPowerupQueue[%d]: index=%d car=%p actor=%p", i, gPowerup_queue[i].powerup_index, (void*)gPowerup_queue[i].car, (void*)gPowerup_queue[i].actor);
-#endif
         GotPowerup(gPowerup_queue[i].car, gPowerup_queue[i].powerup_index);
-#ifndef REC2_MATCHING
-        dr_dprintf("PU   MayQueuePowerupRespawn");
-#endif
         MayQueuePowerupRespawn(gPowerup_queue[i].powerup_index, gPowerup_queue[i].actor);
-#ifndef REC2_MATCHING
-        dr_dprintf("PU   queue item done");
-#endif
     }
     gSize_powerup_queue = 0;
 }
@@ -4601,22 +4592,13 @@ float C2_HOOK_FASTCALL SmashEnvironment(tPhysics_object* pObject, tFace_ref* pFa
     if (actor != NULL && actor->identifier != NULL && actor->identifier[1] == (char)0xa3) {
         if (actor->render_style != BR_RSTYLE_NONE) {
             index = (actor->identifier[2] - '0') * 10 + (actor->identifier[3] - '0');
-#ifndef REC2_MATCHING
-            dr_dprintf("PU SmashEnvironment: powerup actor \"%s\" index=%d object=%p flags_0x238=%x owner=%p", actor->identifier, index, (void*)pObject, (unsigned)pObject->flags_0x238, (void*)pObject->owner);
-#endif
             HitPowerup(pObject, index, actor);
-#ifndef REC2_MATCHING
-            dr_dprintf("PU   HitPowerup done, queue size %d", gSize_powerup_queue);
-#endif
             if (index == 14) {
                 Explode(&gExplosion_pix_animation_groups, pFace->a, &pFace->a->model->bounds, NULL);
                 BashModel(&gUnknown_smashable_006a3660, pObject, pFace->a, pMagnitude, pPosition, pNormal, pForce, &smashed, pNetwork);
                 DRS3StartSound3D(gCar_outlet, 5400, pPosition, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
             } else {
                 BashModel(&gPowerup_pickup_smashable, pObject, pFace->a, pMagnitude, pPosition, pNormal, pForce, &smashed, pNetwork);
-#ifndef REC2_MATCHING
-                dr_dprintf("PU   BashModel(pickup) done, smashed=%d", smashed);
-#endif
             }
             if (smashed && !pNetwork) {
                 SendNetSmash(pObject, pFace, pMagnitude, pPosition, pNormal, pForce, pSnap);
