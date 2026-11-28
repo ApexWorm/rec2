@@ -43,6 +43,7 @@ extern tDrone_form_within_rendering_distance_cbfn* gDrone_form_within_rendering_
 extern tDrone_form_within_processing_distance_cbfn* gDrone_form_within_processing_distance_functions[4];
 extern int gSelected_drone_path_node_index;
 extern int gSelected_drone_path_index;
+extern int gShow_drone_paths;
 extern tU32 gNext_drone_edit_path_munge;
 extern int gCount_drones;
 extern int gCurrent_selected_drone;
@@ -234,5 +235,75 @@ extern int C2_HOOK_FASTCALL InitialiseEditModelsEtc(void);
 extern void C2_HOOK_FASTCALL UpdateEditModels(void);
 
 extern void C2_HOOK_FASTCALL WriteOutDronePaths(void);
+
+// SelectClosestDrone
+
+// FUN_00453460
+
+extern void C2_HOOK_FASTCALL ToggleDronePaths(void);
+
+// FUN_00453720
+
+// FindNearestNodeDrone
+
+// FUN_004538a0
+
+// FUN_00453940
+
+// FUN_00453ab0
+
+// FUN_00453b80
+
+extern void C2_HOOK_FASTCALL FUN_00453d60(void);
+
+// FUN_00453d80
+
+extern void C2_HOOK_FASTCALL FUN_00453ed0(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453ee0(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453ef0(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453f00(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453f10(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453f20(void);
+
+extern void C2_HOOK_FASTCALL FUN_00453f30(void);
+
+// FUN_00453f40
+
+// FUN_00454360
+
+// FUN_004543d0
+
+// FUN_00454470
+
+extern void C2_HOOK_FASTCALL FUN_00454640(void);
+
+extern void C2_HOOK_FASTCALL FUN_00454650(void);
+
+extern void C2_HOOK_FASTCALL FUN_00454660(void);
+
+extern void C2_HOOK_FASTCALL FUN_00454670(void);
+
+extern void C2_HOOK_FASTCALL FUN_00454680(void);
+
+// FUN_00454690
+
+// FUN_00454710
+
+// DeleteNodeSectionsAndOrphan
+
+// DeleteNodeAndSections
+
+// FUN_00454bb0
+
+// SelectNextDroneForm
+
+// SelectPreviousDroneForm
+
+// CreateNewDrone
 
 #endif // GUARD_57_DRONE_H
