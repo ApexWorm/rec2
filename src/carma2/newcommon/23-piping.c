@@ -199,7 +199,6 @@ tCar_spec* gCar_ptr;
 // GLOBAL: CARMA2_HW 0x00694104
 // GLOBAL: CARMA2_SW 0x0068e15c
 // GLOBAL: CARMA2_CHEAT 0x0069bc7c
-tPipe_model_mash* gCrush_space;
 void* gCrush_space;
 
 // GLOBAL: CARMA2_HW 0x00694108

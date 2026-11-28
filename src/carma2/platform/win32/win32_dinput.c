@@ -100,7 +100,6 @@ undefined4 gDAT_0079e044 = 0;
 // GLOBAL: CARMA2_SW 0x007945c0
 // GLOBAL: CARMA2_CHEAT 0x007a5700
 IDirectInputDevice2A* gDirectInputJoystickDevices[MAX_COUNT_JOYSTICKS] = { 0 };
-IDirectInputDevice2A* gDirectInputJoystickDevices[MAX_COUNT_JOYSTICKS];
 
 // GLOBAL: CARMA2_HW 0x0079e0a0
 // GLOBAL: CARMA2_SW 0x00794600
