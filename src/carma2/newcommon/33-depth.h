@@ -14,6 +14,7 @@
 #include "rec2_types.h"
 
 extern int gHas_sky_texture;
+extern br_angle gSky_image_width;
 extern br_angle gSky_image_height;
 extern br_angle gSky_image_underground;
 extern br_pixelmap* gDepth_shade_table;

@@ -16,6 +16,7 @@
 #include "17-world2.h"
 #include "30-opponent.h"
 #include "32-spark.h"
+#include "00-car.h"
 #include "33-depth.h"
 #include "37-brucetrk.h"
 #include "38-flicplay.h"
@@ -97,38 +98,6 @@ tU32 gTrack_flic_buffer_size;
 // GLOBAL: CARMA2_SW 0x006a49a0
 // GLOBAL: CARMA2_CHEAT 0x006b25e0
 tFlic_descriptor gTrack_flic_descriptor;
-
-// GLOBAL: CARMA2_HW 0x0079ec2e
-// GLOBAL: CARMA2_SW 0x0079518e
-// GLOBAL: CARMA2_CHEAT 0x007a62ce
-br_angle gSky_image_width;
-
-// GLOBAL: CARMA2_HW 0x0079ec2c
-// GLOBAL: CARMA2_SW 0x0079518c
-// GLOBAL: CARMA2_CHEAT 0x007a62cc
-br_angle gSky_image_height;
-
-// GLOBAL: CARMA2_HW 0x0079ec30
-// GLOBAL: CARMA2_SW 0x00795190
-// GLOBAL: CARMA2_CHEAT 0x007a62d0
-br_angle gSky_image_underground;
-
-// GLOBAL: CARMA2_HW 0x0074caa8
-// GLOBAL: CARMA2_CHEAT 0x00754148
-int gTrack_depth_colour_red;
-
-// GLOBAL: CARMA2_HW 0x0074cf2c
-// GLOBAL: CARMA2_CHEAT 0x007545cc
-int gTrack_depth_colour_green;
-
-// GLOBAL: CARMA2_HW 0x0074cad0
-// GLOBAL: CARMA2_CHEAT 0x00754170
-int gTrack_depth_colour_blue;
-
-// GLOBAL: CARMA2_HW 0x0079ef40
-// GLOBAL: CARMA2_SW 0x007954e0
-// GLOBAL: CARMA2_CHEAT 0x007a65e0
-tU8 gNon_car_spec_indices[100];
 
 // FUNCTION: CARMA2_HW 0x00504b30
 // FUNCTION: CARMA2_SW 0x005002f0
