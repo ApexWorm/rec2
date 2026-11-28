@@ -250,6 +250,17 @@ tFrontend_spec gFrontend_CONTROLS = {
     0,
     {
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 1 },
+#ifdef REC2_SW
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+        { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 0 },
+#else
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
@@ -259,6 +270,7 @@ tFrontend_spec gFrontend_CONTROLS = {
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
         { 1026, temp, 0, 0, 17, 18, 0, 0, 0, 0, 0, 1 },
+#endif
         { 86, Controls_JoystickToggle, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
         { 87, Controls_JoystickToggle, 0, 0, 17, 18, 0, 0, 0, 0, 1, 1 },
         { 89, temp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
@@ -321,6 +333,8 @@ tFrontend_spec gFrontend_CONTROLS = {
 };
 
 // GLOBAL: CARMA2_HW 0x005d6410
+// GLOBAL: CARMA2_SW 0x005d1340
+// GLOBAL: CARMA2_CHEAT 0x005dcc90
 tFrontend_spec gFrontend_CHANGE_CAR = {
     "ChangeCar",
     0,
@@ -355,6 +369,8 @@ tFrontend_spec gFrontend_CHANGE_CAR = {
 };
 
 // GLOBAL: CARMA2_HW 0x0063e528
+// GLOBAL: CARMA2_SW 0x00639458
+// GLOBAL: CARMA2_CHEAT 0x00644da8
 tFrontend_spec gFrontend_GRAPHICS = {
     "Graphics",
     0,
@@ -5221,7 +5237,7 @@ int C2_HOOK_FASTCALL LoadGameScrollUp(tFrontend_spec* pFrontend) {
 // FUNCTION: CARMA2_HW 0x0046fb80
 // FUNCTION: CARMA2_SW 0x0046f230
 // FUNCTION: CARMA2_CHEAT 0x0046ff10
-int C2_HOOK_FASTCALL LoadGameScrollDownLoadGameScrollDown(tFrontend_spec* pFrontend) {
+int C2_HOOK_FASTCALL LoadGameScrollDown(tFrontend_spec* pFrontend) {
 
     if (gFrontend_load_game_index_top + 8 < gFrontend_count_saved_games && gFrontend_scroll_time_left == 0) {
         gFrontend_load_game_index_top += 1;
