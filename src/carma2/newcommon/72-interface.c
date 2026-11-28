@@ -4401,7 +4401,19 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             }
             BrMaterialUpdate(gFrontend_backdrop_materials[2], BR_MATU_ALL);
         }
+#ifndef REC2_MATCHING
+        if (gDiag3d_trace) {
+            gDiag3d_phase = 1;
+            gDiag3d_budget = 3;
+            gDiag3d_bucket_budget = 4;
+            Diag3dPrintf(" P1 frontend zbs");
+        }
+#endif
         BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+#ifndef REC2_MATCHING
+        gDiag3d_budget = 0;
+        gDiag3d_bucket_budget = 0;
+#endif
         if (gCurrent_frontend_spec == &gFrontend_LOAD_GAME
                 || gCurrent_frontend_spec == &gFrontend_NETSYNC
                 || gCurrent_frontend_spec == &gFrontend_NETWORK_SUMMARY) {
@@ -4454,7 +4466,14 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             int diag_hud_children;
 
             diag_frame++;
+            gDiag3d_trace = 0;
             if (diag_frame % 30 == 0 || gMouse_in_use != diag_last_mouse) {
+                gDiag3d_trace = 1;
+                gDiag3d_text_calls = 0;
+                Diag3dPrintf("=== after frame %d menu '%s' mouse=%d sel=%d (next frame traced)", diag_frame, gCurrent_frontend_spec->name, gMouse_in_use, gFrontend_selected_item_index);
+                Diag3dLogPixelmap("screen", gScreen);
+                Diag3dLogPixelmap("back", gBack_screen);
+                Diag3dLogPixelmap("depth", gDepth_buffer);
                 diag_hud_children = 0;
                 for (diag_actor = gHUD_root->children; diag_actor != NULL; diag_actor = diag_actor->next) {
                     diag_hud_children++;

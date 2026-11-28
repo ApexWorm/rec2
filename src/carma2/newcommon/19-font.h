@@ -32,6 +32,15 @@ typedef struct {
     int material_generation;
 } tDiag_polytext;
 extern tDiag_polytext gDiag_polytext;
+/* defined in brender/drivers/softrend/v1model.c */
+extern int gDiag3d_trace;
+extern int gDiag3d_phase;
+extern int gDiag3d_budget;
+extern int gDiag3d_bucket_budget;
+extern int gDiag3d_text_calls;
+extern void Diag3dPrintf(const char* fmt, ...);
+void Diag3dLogPixelmap(const char* tag, br_pixelmap* pm);
+void Diag3dLogMaterial(const char* tag, br_material* mat);
 #endif
 extern tDR_font gFonts[28];
 extern int gRender_poly_text;
