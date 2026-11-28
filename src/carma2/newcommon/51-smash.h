@@ -19,6 +19,7 @@ extern tSmashable_item_spec gUnknown_smashable_006a3660;
 extern tSmashable_item_spec gPowerup_pickup_smashable;
 extern int gMaterials_to_adapt_count;
 extern int gShrapnel_child_count;
+extern br_vector3 gVector3_006b78a0[4];
 
 extern tSmashable_item_spec* gTrack_smashable_environment_specs;
 extern tSmashable_item_spec* gSmashable_track_indexable_triggers[100];
