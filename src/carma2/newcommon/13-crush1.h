@@ -258,9 +258,9 @@ extern tPhysics_object* C2_HOOK_FASTCALL DetachBit(tCar_spec* pCar, br_actor* pA
 
 // FlapBit
 
-// FlapBits
+extern void C2_HOOK_FASTCALL FlapBits(tCar_spec* pCar);
 
-// StartFlapping
+extern void C2_HOOK_FASTCALL StartFlapping(br_actor* pActor, tCar_spec* pCar, tU8 pBits, float pForce);
 
 extern void C2_HOOK_FASTCALL MungeDetachLists(tCar_crush_spec* pCar_crush);
 
