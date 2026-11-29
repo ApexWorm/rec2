@@ -2969,7 +2969,11 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
                 TransparentPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1, gFrontend_throb_factor);
 #endif
 #ifdef REC2_SW
-                PolyFontText(gCredits_texts[i], 320, y, gFrontend_throb_factor <= 0.5 ? gCredits_fonts[i] - 1 : gCredits_fonts[i], eJust_centre, 1);
+                if (gFrontend_throb_factor <= 0.5) {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i] - 1, eJust_centre, 1);
+                } else {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
+                }
 #endif
             } else {
                 SolidPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
