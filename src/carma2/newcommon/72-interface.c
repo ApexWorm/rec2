@@ -514,6 +514,7 @@ int gCredits_total_height;
 
 // GLOBAL: CARMA2_HW 0x006886d0
 // GLOBAL: CARMA2_SW 0x00682c30
+// GLOBAL: CARMA2_CHEAT 0x0068ff78
 double gFrontend_throb_factor;
 
 // GLOBAL: CARMA2_HW 0x00688b10
