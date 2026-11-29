@@ -47,6 +47,7 @@ int gSound_sources_inited;
 
 // GLOBAL: CARMA2_HW 0x00684544
 // GLOBAL: CARMA2_SW 0x0067ec84
+// GLOBAL: CARMA2_CHEAT 0x0068bdec
 tU32 gLast_sound_service;
 
 // GLOBAL: CARMA2_HW 0x0068454c
@@ -56,6 +57,7 @@ int gCDA_started_playing;
 
 // GLOBAL: CARMA2_HW 0x00684548
 // GLOBAL: CARMA2_SW 0x0067ec88
+// GLOBAL: CARMA2_CHEAT 0x0068bdf0
 tU32 gNext_track_finished_check;
 
 // GLOBAL: CARMA2_HW 0x00684564
@@ -115,6 +117,7 @@ int gLast_tune = -1;
 
 // GLOBAL: CARMA2_HW 0x00595c28
 // GLOBAL: CARMA2_SW 0x00590b88
+// GLOBAL: CARMA2_CHEAT 0x0059c580
 const char* gSound_periodicity_choices[3] = {
     "RANDOM",
     "PERIODIC",
@@ -185,7 +188,7 @@ const char* gSound_generator_type_names[3] = {
 
 // GLOBAL: CARMA2_HW 0x00655dd8
 // GLOBAL: CARMA2_SW 0x00650cc0
-// GLOBAL: CARMA2_cHEAT 0x0065c658
+// GLOBAL: CARMA2_CHEAT 0x0065c658
 int gVirgin_pass = 1;
 
 // GLOBAL: CARMA2_HW 0x00595c4c
@@ -195,26 +198,32 @@ int gOld_sound_detail_level = -1;
 
 // GLOBAL: CARMA2_HW 0x0079e120
 // GLOBAL: CARMA2_SW 0x00794680
+// GLOBAL: CARMA2_CHEAT 0x007a57c0
 br_vector3 gCamera_left;
 
 // GLOBAL: CARMA2_HW 0x0079e130
 // GLOBAL: CARMA2_SW 0x00794690
+// GLOBAL: CARMA2_CHEAT 0x007a57d0
 br_vector3 gCamera_position;
 
 // GLOBAL: CARMA2_HW 0x0079e180
 // GLOBAL: CARMA2_SW 0x007946e0
+// GLOBAL: CARMA2_CHEAT 0x007a5820
 br_vector3 gOld_camera_position;
 
 // GLOBAL: CARMA2_HW 0x0079ea60
 // GLOBAL: CARMA2_SW 0x00794fc0
+// GLOBAL: CARMA2_CHEAT 0x007a6100
 br_vector3 gCamera_velocity;
 
 // GLOBAL: CARMA2_HW 0x00684540
 // GLOBAL: CARMA2_SW 0x0067ec80
+// GLOBAL: CARMA2_CHEAT 0x0068bde8
 tU32 gNext_sound_generator_munging;
 
 // GLOBAL: CARMA2_HW 0x0079e18c
 // GLOBAL: CARMA2_SW 0x007946ec
+// GLOBAL: CARMA2_CHEAT 0x007a582c
 int gCount_environmental_sound_sources;
 
 // FUNCTION: CARMA2_HW 0x00500060
@@ -578,8 +587,13 @@ void C2_HOOK_FASTCALL SoundService(void) {
     if (gCDA_started_playing) {
         tU32 now = PDGetTotalTime();
         if (now > gNext_track_finished_check && !S3IsCDAPlaying()) {
+#ifdef REC2_V101A
+            dr_dprintf("CD: Stopping and starting for no apparent reason, playing? %d",0);
+#endif
+#ifdef REC2_V102A
             dr_dprintf("CDINFO: SoundService(): Stopping & starting CD, time %d, gNext_track_finished_check %d",
                 now, gNext_track_finished_check);
+#endif
             StopMusic();
             StartMusic();
         }
