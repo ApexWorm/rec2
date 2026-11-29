@@ -517,6 +517,8 @@ void C2_HOOK_FASTCALL S3UpdateListenerVectors(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00567b2d
+// FUNCTION: CARMA2_SW 0x005631cd
+// FUNCTION: CARMA2_CHEAT 0x0056d724
 int C2_HOOK_FASTCALL S3UpdateSourcePosition(tS3_sound_source *pSource) {
     if (pSource == NULL) {
         return 0;
