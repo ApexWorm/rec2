@@ -801,7 +801,7 @@ int C2_HOOK_FASTCALL S3SoundBankReadEntry(tS3_soundbank_read_ctx *pContext, char
     int used;
     double lo;
     double fmax;
-    int howmany;
+    unsigned int howmany;
     int alternative;
 
     // GLOBAL: CARMA2_HW 0x006b2c8c
@@ -897,7 +897,7 @@ int C2_HOOK_FASTCALL S3SoundBankReadEntry(tS3_soundbank_read_ctx *pContext, char
     S3SoundBankReaderNextLine(pContext);
 
     /* Number of low memory alternatives */
-    if (sscanf(pContext->data, "%d%n", &howmany, &used) != 1) {
+    if (sscanf(pContext->data, "%d%n", (int*)&howmany, &used) != 1) {
         return 0;
     }
     S3SoundBankReaderAdvance(pContext, used);
