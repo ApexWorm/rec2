@@ -167,7 +167,7 @@ address,type,name
 0x0058a3b0,library,__set_osfhnd
 0x0058a460,library,__free_osfhnd
 0x0058a500,library,__get_osfhandle
-0x0058a5f0,library,_open
+0x0058a5f0,library,__open
 0x0058a610,library,__sopen
 0x0058a9d0,library,__lseeki64
 0x0058b2a0,library,___tzset
@@ -182,6 +182,7 @@ address,type,name
 0x0058d310,library,__mbschr
 0x0058d410,library,__setmode
 0x0058d600,library,__strnicmp
+0x0058d8f0,library,__fstat
 0x0058e254,global,_closesocket
 0x005927a0,global,___lookuptable
 0x005928e8,global,__DEFAULT_CW_in_mem

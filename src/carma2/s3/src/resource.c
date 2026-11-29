@@ -26,12 +26,20 @@ void C2_HOOK_FASTCALL S3MemFree(void* p) {
     BrMemFree(p);
 }
 
+#ifdef REC2_V101A
+// FUNCTION: CARMA2_CHEAT 0x0051e120
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath) {
+    return NULL;
+}
+#endif
+#ifdef REC2_V102A
 // FUNCTION: CARMA2_HW 0x005186f0
 // FUNCTION: CARMA2_SW 0x005123d0
-// FUNCTION: CARMA2_CHEAT 0x0051e120
 FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode) {
     return NULL;
 }
+#endif
+
 
 // FUNCTION: CARMA2_HW 0x00568bdc
 // FUNCTION: CARMA2_SW 0x0056427c

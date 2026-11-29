@@ -208,6 +208,7 @@ int C2_HOOK_FASTCALL S3CheckWavHeader(tS3_wav_file* pWav_buffer, tS3_wav_chunk_i
 
 // FUNCTION: CARMA2_HW 0x0056907c
 // FUNCTION: CARMA2_SW 0x0056471c
+// FUNCTION: CARMA2_CHEAT 0x0056ec6c
 void* C2_HOOK_FASTCALL S3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc) {
     char wav_path[512];
     FILE* f;
@@ -218,7 +219,12 @@ void* C2_HOOK_FASTCALL S3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_d
 
     if (gS3_low_memory_mode) {
         sprintf(wav_path, "DATA%sSOUND%s%s", gS3_path_separator, gS3_path_separator, pPath);
+#ifdef REC2_V101A
+        f = S3_low_memory_fopen(wav_path);
+#endif
+#ifdef REC2_V102A
         f = S3_low_memory_fopen(wav_path, "rb");
+#endif
     } else {
         if (gS3_sound_dirname[0] != '\0') {
             char filename[512];
