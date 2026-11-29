@@ -174,7 +174,7 @@ int C2_HOOK_FASTCALL S3CheckWavHeader(tS3_wav_file* pWav_buffer, tS3_wav_chunk_i
         dwLength = *pdw++;
         switch (dwType) {
         case 0x20746d66:
-            /* "FMT " */
+            /* "fmt " */
             if (pWav_format_info_header != NULL && *pWav_format_info_header == NULL) {
                 if (dwLength < 14) {
                     return 0;
