@@ -81,6 +81,8 @@ int gS3_listener_left_is_brender;
 
 
 // FUNCTION: CARMA2_HW 0x00567ab8
+// FUNCTION: CARMA2_SW 0x00563158
+// FUNCTION: CARMA2_CHEAT 0x0056d6af
 void C2_HOOK_FASTCALL S3StopSoundSource(tS3_sound_source* src) {
 
     if (gS3_enabled) {
