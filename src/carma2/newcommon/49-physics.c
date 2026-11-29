@@ -227,7 +227,11 @@ int C2_HOOK_FASTCALL AddObjectWallForce(tPhysics_joint_force* pForces, const br_
     }
     for (i = 0, force = pForces; i < pCount; i++, force++) {
         if (pT < force->field_0x0) {
+#ifdef REC2_FIX_BUGS
+            for (j = pCount - 1; j > i; j--) {
+#else
             for (j = MIN(3, pCount); j >= i; j--) {
+#endif
                 pForces[j] = pForces[j - 1];
             }
             force->field_0x0 = pT;
