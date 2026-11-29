@@ -243,7 +243,7 @@ int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
     dword = desc->field_0x10;
     size = desc->sample_size;
     if (IDirectSoundBuffer_Lock(dsb, 0, size, (void**)&data, &nbytes, NULL, NULL, 0) == DS_OK) {
-#ifndef REC2_CHEAT
+#ifndef REC2_V101A
         if (size > 2000000) {
             return 0;
         }
@@ -254,7 +254,7 @@ int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
         }
         memcpy(tmp_buffer, data, nbytes);
         for (cnt = 0; cnt < (int)nbytes; cnt++) {
-#ifdef REC2_CHEAT
+#ifdef REC2_V101A
             data[cnt] = tmp_buffer[size - cnt];
 #else
             data[cnt] = tmp_buffer[size - cnt - 1];
