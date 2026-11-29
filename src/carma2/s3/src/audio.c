@@ -1281,6 +1281,8 @@ int C2_HOOK_FASTCALL S3IRandomBetweenLog__dup(int pMin, int pMax, int pDefault) 
 }
 
 // FUNCTION: CARMA2_HW 0x0056432c
+// FUNCTION: CARMA2_SW 0x0055f9cc
+// FUNCTION: CARMA2_CHEAT 0x00569f1c
 double C2_HOOK_FASTCALL S3FRandomBetween2(double pMin, double pMax) {
 
     return (pMax - pMin) * (double)rand() / 32767.0 + pMin;

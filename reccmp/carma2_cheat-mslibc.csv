@@ -71,6 +71,8 @@ address,type,name
 0x0057f630,library,_strcat
 0x0057f710,library,_calloc
 0x0057f7b0,library,_ldexp
+0x0057fa10,library,_exp
+0x0057fa44,library,_log
 0x0057fbc0,library,_memchr
 0x0057fc84,library,_log10
 0x0057fd40,library,__splitpath
