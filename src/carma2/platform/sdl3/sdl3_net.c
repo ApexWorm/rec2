@@ -13,6 +13,7 @@
 #include "52-errors.h"
 #include "globvrpb.h"
 #include "01-network.h"
+#include "platform.h"
 
 #include <SDL3/SDL.h>
 
@@ -207,6 +208,34 @@ void PDNetHostFinishGame(tNet_game_details* pDetails) {
 
 void PDNetLeaveGame(void) {
     dr_dprintf("PDNetLeaveGame()");
+}
+
+static tU32 AddressID(const void* pAddress) {
+    struct sockaddr_in addr;
+
+    SDL_memcpy(&addr, pAddress, sizeof(addr));
+    return ntohl(addr.sin_addr.s_addr) ^ ntohs(addr.sin_port);
+}
+
+int PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address) {
+    dr_dprintf("PDNetHostGame()");
+    *pHost_address = &gLocal_address;
+    return 1;
+}
+
+tU32 PDNetExtractGameID(const tNet_game_details* pDetails) {
+    dr_dprintf("PDNetExtractGameID()");
+    return AddressID(pDetails->pd_net_info.addr);
+}
+
+tU32 PDNetExtractPlayerID(void) {
+    dr_dprintf("PDNetExtractPlayerID()");
+    return AddressID(gPtr_local_address);
+}
+
+void PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
+    dr_dprintf("PDNetSetPlayerSystemInfo()");
+    SDL_memcpy(pPlayer->pd_net_info.addr, pSender_address, PD_NET_ADDRESS_SIZE);
 }
 
 void MakeMessageToSend(int pMessage_type) {
