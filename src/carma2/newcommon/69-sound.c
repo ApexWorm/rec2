@@ -47,6 +47,7 @@ int gSound_sources_inited;
 
 // GLOBAL: CARMA2_HW 0x00684544
 // GLOBAL: CARMA2_SW 0x0067ec84
+// GLOBAL: CARMA2_CHEAT 0x0068bdec
 tU32 gLast_sound_service;
 
 // GLOBAL: CARMA2_HW 0x0068454c
@@ -56,6 +57,7 @@ int gCDA_started_playing;
 
 // GLOBAL: CARMA2_HW 0x00684548
 // GLOBAL: CARMA2_SW 0x0067ec88
+// GLOBAL: CARMA2_CHEAT 0x0068bdf0
 tU32 gNext_track_finished_check;
 
 // GLOBAL: CARMA2_HW 0x00684564
@@ -188,7 +190,7 @@ const char* gSound_generator_type_names[3] = {
 
 // GLOBAL: CARMA2_HW 0x00655dd8
 // GLOBAL: CARMA2_SW 0x00650cc0
-// GLOBAL: CARMA2_cHEAT 0x0065c658
+// GLOBAL: CARMA2_CHEAT 0x0065c658
 int gVirgin_pass = 1;
 
 // GLOBAL: CARMA2_HW 0x00595c4c
@@ -208,6 +210,7 @@ br_vector3 gCamera_position;
 
 // GLOBAL: CARMA2_HW 0x0079e180
 // GLOBAL: CARMA2_SW 0x007946e0
+// GLOBAL: CARMA2_CHEAT 0x007a5820
 br_vector3 gOld_camera_position;
 
 // GLOBAL: CARMA2_HW 0x0079ea60
@@ -586,8 +589,13 @@ void C2_HOOK_FASTCALL SoundService(void) {
     if (gCDA_started_playing) {
         tU32 now = PDGetTotalTime();
         if (now > gNext_track_finished_check && !S3IsCDAPlaying()) {
+#ifdef REC2_V101A
+            dr_dprintf("CD: Stopping and starting for no apparent reason, playing? %d",0);
+#endif
+#ifdef REC2_V102A
             dr_dprintf("CDINFO: SoundService(): Stopping & starting CD, time %d, gNext_track_finished_check %d",
                 now, gNext_track_finished_check);
+#endif
             StopMusic();
             StartMusic();
         }
@@ -753,18 +761,23 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
     float vol;
     int type_of_engine_noise;
     int i;
+    tPhysics_object* collision_info;
+    float dx;
+    float dy;
+    float dz;
 
     if (!gSound_available || !gProgram_state.racing) {
         return;
     }
-    gCamera_left.v[0] = (br_scalar)(gCamera_to_world.m[0][0] * -1.0f);
-    gCamera_left.v[1] = (br_scalar)(gCamera_to_world.m[0][1] * -1.0f);
-    gCamera_left.v[2] = (br_scalar)(gCamera_to_world.m[0][2] * -1.0f);
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
+    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
+    dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
+    dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];
     if (gFrame_period != 0) {
-        gCamera_velocity.v[0] = (br_scalar)((double)(gCamera_position.v[0] - gOld_camera_position.v[0]) / ((double)gFrame_period / 1000.0));
-        gCamera_velocity.v[1] = (br_scalar)((double)(gCamera_position.v[1] - gOld_camera_position.v[1]) / ((double)gFrame_period / 1000.0));
-        gCamera_velocity.v[2] = (br_scalar)((double)(gCamera_position.v[2] - gOld_camera_position.v[2]) / ((double)gFrame_period / 1000.0));
+        gCamera_velocity.v[0] = (br_scalar)((double)dx / ((double)gFrame_period / 1000.0));
+        gCamera_velocity.v[1] = (br_scalar)((double)dy / ((double)gFrame_period / 1000.0));
+        gCamera_velocity.v[2] = (br_scalar)((double)dz / ((double)gFrame_period / 1000.0));
     } else {
         BrVector3Set(&gCamera_velocity, 0.0f, 0.0f, 0.0f);
     }
@@ -789,13 +802,14 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
             if ((the_car != NULL && the_car->driver == eDriver_local_human)
                     || gSound_detail_level >= 3 || cat == eVehicle_rozzer) {
 
-                BrVector3Copy(&the_car->vel, &the_car->collision_info->v);
+                collision_info = the_car->collision_info;
+                BrVector3Copy(&the_car->vel, &collision_info->v);
                 if (cat == eVehicle_rozzer) {
                     vol = 255.0f;
                     pitch = (float)S3_FIXED_INT(1);
                 } else {
-                    if (the_car->collision_info->last_special_volume != NULL) {
-                        type_of_engine_noise = the_car->collision_info->last_special_volume->engine_noise_index;
+                    if (collision_info->last_special_volume != NULL) {
+                        type_of_engine_noise = collision_info->last_special_volume->engine_noise_index;
                     } else {
                         type_of_engine_noise = 0;
                     }
