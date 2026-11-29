@@ -103,10 +103,14 @@ typedef struct br_primitive_state_glrend {
     } out;
     struct {
         br_token last_type;
-        br_uint_32 timestamp_prim;
+        br_uint_32 block_flags;
+        br_uint_32 vertex_components;
+        br_uint_32 constant_components;
         br_uint_32 timestamp_out;
     } cache;
-    brp_block block;
+    brp_block point_block;
+    brp_block line_block;
+    brp_block triangle_block;
 } br_primitive_state_glrend;
 
 #endif

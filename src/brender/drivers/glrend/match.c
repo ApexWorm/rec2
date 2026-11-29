@@ -11,34 +11,57 @@
 #include "backend.h"
 #include "drivers/softrend/types.h"
 
-#include <stdarg.h>
-
-static void C2_HOOK_CDECL RenderPrimitive(brp_block *block, ...) {
+static void C2_HOOK_CDECL RenderPoint(brp_block *block, brp_vertex *v0) {
     const br_primitive_state_glrend *state = (const br_primitive_state_glrend *)
-        ((const char *)block - offsetof(br_primitive_state_glrend, block));
-    brp_vertex *vertices[3];
-    int count = block->type == BRT_TRIANGLE ? 3 : block->type == BRT_LINE ? 2 : 1;
-    va_list args;
-    int i;
+        ((const char *)block - offsetof(br_primitive_state_glrend, point_block));
+    brp_vertex *vertices[] = { v0 };
 
-    va_start(args, block);
-    for (i = 0; i < count; i++) {
-        vertices[i] = va_arg(args, brp_vertex *);
-    }
-    va_end(args);
-    GLRendDraw(state, vertices, count, block->constant_components != 0);
+    GLRendDraw(state, vertices, BR_ASIZE(vertices), block->constant_components != 0);
+}
+
+static void C2_HOOK_CDECL RenderLine(brp_block *block, brp_vertex *v0, brp_vertex *v1) {
+    const br_primitive_state_glrend *state = (const br_primitive_state_glrend *)
+        ((const char *)block - offsetof(br_primitive_state_glrend, line_block));
+    brp_vertex *vertices[] = { v0, v1 };
+
+    GLRendDraw(state, vertices, BR_ASIZE(vertices), block->constant_components != 0);
+}
+
+static void C2_HOOK_CDECL RenderTriangle(brp_block *block, brp_vertex *v0, brp_vertex *v1, brp_vertex *v2) {
+    const br_primitive_state_glrend *state = (const br_primitive_state_glrend *)
+        ((const char *)block - offsetof(br_primitive_state_glrend, triangle_block));
+    brp_vertex *vertices[] = { v0, v1, v2 };
+
+    GLRendDraw(state, vertices, BR_ASIZE(vertices), block->constant_components != 0);
 }
 
 br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_renderBegin(br_primitive_state_glrend *self,
     brp_block **block, br_boolean *block_changed, br_boolean *ranges_changed, br_boolean no_render, br_token type) {
-    brp_block *primitive = &self->block;
+    brp_block *primitive;
+    brp_render_fn *render;
     br_uint_32 flags = self->prim.flags;
     br_uint_32 vertex = CM_SX | CM_SY | CM_SZ;
     br_uint_32 constant = 0;
     br_uint_32 block_flags = 0;
     bool textured = self->prim.colour_map != NULL;
 
-    if (self->out.pixelmap == NULL || (type != BRT_TRIANGLE && type != BRT_LINE && type != BRT_POINT)) {
+    if (self->out.pixelmap == NULL) {
+        return 0xa005;
+    }
+    switch (type) {
+    case BRT_POINT:
+        primitive = &self->point_block;
+        render = (brp_render_fn *)RenderPoint;
+        break;
+    case BRT_LINE:
+        primitive = &self->line_block;
+        render = (brp_render_fn *)RenderLine;
+        break;
+    case BRT_TRIANGLE:
+        primitive = &self->triangle_block;
+        render = (brp_render_fn *)RenderTriangle;
+        break;
+    default:
         return 0xa005;
     }
     if (textured) {
@@ -63,10 +86,11 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_renderBegin(br_primitive_sta
         }
     }
 
-    *block_changed = primitive->type != type || primitive->flags != block_flags
-        || primitive->vertex_components != vertex || primitive->constant_components != constant;
+    /* Compare with the selection saved alongside softrend's face-operation cache. */
+    *block_changed = self->cache.last_type != type || self->cache.block_flags != block_flags
+        || self->cache.vertex_components != vertex || self->cache.constant_components != constant;
     *ranges_changed = self->cache.timestamp_out != self->out.timestamp;
-    primitive->render = RenderPrimitive;
+    primitive->render = render;
     primitive->type = type;
     primitive->flags = block_flags;
     primitive->vertex_components = vertex;
@@ -75,13 +99,15 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_renderBegin(br_primitive_sta
         | (1 << C_U) | (1 << C_V) | (1 << C_W) | (1 << C_R) | (1 << C_G) | (1 << C_B);
     primitive->constant_mask = constant;
     self->cache.last_type = type;
+    self->cache.block_flags = block_flags;
+    self->cache.vertex_components = vertex;
+    self->cache.constant_components = constant;
     self->cache.timestamp_out = self->out.timestamp;
-    self->cache.timestamp_prim = self->prim.timestamp;
     *block = primitive;
     if (no_render) {
         return 0;
     }
-    return GLRendRenderBegin(self);
+    return GLRendRenderBegin(self, primitive);
 }
 
 br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_renderEnd(br_primitive_state_glrend *self, brp_block *block) {
