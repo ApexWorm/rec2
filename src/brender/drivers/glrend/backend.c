@@ -25,6 +25,11 @@ struct tGLRendBackend {
     GLuint depth_buffer;
     const br_device_pixelmap *target;
     br_uint_16 *readback;
+    /* Half-open bounds in top-down target pixel coordinates. */
+    int dirty_left, dirty_top, dirty_right, dirty_bottom;
+    bool full_readback;
+    bool verify_readback;
+    unsigned int checked_passes, mismatched_passes;
     bool clear_depth;
     void (APIENTRY *gen_framebuffers)(GLsizei count, GLuint *names);
     void (APIENTRY *bind_framebuffer)(GLenum target, GLuint name);
@@ -33,6 +38,7 @@ struct tGLRendBackend {
     void (APIENTRY *bind_renderbuffer)(GLenum target, GLuint name);
     void (APIENTRY *renderbuffer_storage)(GLenum target, GLenum format, GLsizei width, GLsizei height);
     void (APIENTRY *attach_renderbuffer)(GLenum target, GLenum attachment, GLenum type, GLuint name);
+    const GLubyte *(APIENTRY *get_string)(GLenum name);
     void (APIENTRY *read_pixels)(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void *pixels);
     void (APIENTRY *enable)(GLenum cap);
     void (APIENTRY *depth_mask)(GLboolean enabled);
@@ -155,6 +161,14 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
         return NULL;
     }
     backend->clear_depth = true;
+    const char *mode = SDL_getenv("REC2_GL_READBACK");
+    backend->full_readback = mode != NULL && SDL_strcmp(mode, "full") == 0;
+    backend->verify_readback = mode != NULL && SDL_strcmp(mode, "verify") == 0;
+    if (backend->verify_readback) {
+        LOAD_GL(get_string, glGetString);
+        SDL_Log("glrend verify: renderer=%s, OpenGL=%s", (const char *)backend->get_string(GL_RENDERER),
+            (const char *)backend->get_string(GL_VERSION));
+    }
     backend->context_id = ++gContextId;
     gBackend = backend;
     return backend;
@@ -166,6 +180,9 @@ void GLRendClose(tGLRendBackend *backend) {
     }
     if (gBackend == backend) {
         gBackend = NULL;
+    }
+    if (backend->verify_readback && backend->checked_passes != 0) {
+        SDL_Log("glrend verify: checked=%u mismatches=%u", backend->checked_passes, backend->mismatched_passes);
     }
     SDL_free(backend->readback);
     SDL_free(backend);
@@ -192,6 +209,47 @@ static void UploadPixels(tGLRendBackend *backend, const br_device_pixelmap *sour
     backend->pixel_store(GL_UNPACK_ROW_LENGTH, 0);
 }
 
+static void IncludeVertex(tGLRendBackend *backend, const br_device_pixelmap *target, float x, float y) {
+    /* Bound the cast and fall back conservatively for non-finite or extreme coordinates. */
+    if (!(x >= -8192.0f && x <= 8192.0f && y >= -8192.0f && y <= 8192.0f)) {
+        backend->dirty_left = backend->dirty_top = 0;
+        backend->dirty_right = target->pm_width;
+        backend->dirty_bottom = target->pm_height;
+        return;
+    }
+    /* Include rasterization at primitive edges and rounding to integer pixels. */
+    backend->dirty_left = SDL_min(backend->dirty_left, (int)x - 2);
+    backend->dirty_top = SDL_min(backend->dirty_top, (int)y - 2);
+    backend->dirty_right = SDL_max(backend->dirty_right, (int)x + 3);
+    backend->dirty_bottom = SDL_max(backend->dirty_bottom, (int)y + 3);
+}
+
+static void VerifyReadback(tGLRendBackend *backend, const br_device_pixelmap *target, br_uint_8 *pixels) {
+    int y;
+    bool mismatch = false;
+
+    backend->read_pixels(0, 0, target->pm_width, target->pm_height,
+        GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
+    for (y = 0; y < target->pm_height; y++) {
+        const br_uint_16 *reference = backend->readback + (target->pm_height - 1 - y) * target->pm_width;
+        void *row = pixels + y * target->pm_row_bytes;
+        size_t bytes = target->pm_width * sizeof(*reference);
+
+        if (SDL_memcmp(row, reference, bytes) != 0) {
+            if (!mismatch && backend->mismatched_passes == 0) {
+                SDL_Log("glrend verify: first mismatch on pass %u, row %d", backend->checked_passes + 1, y);
+            }
+            mismatch = true;
+            SDL_memcpy(row, reference, bytes);
+        }
+    }
+    backend->checked_passes++;
+    backend->mismatched_passes += mismatch;
+    if (mismatch || backend->checked_passes == 1 || backend->checked_passes % 256 == 0) {
+        SDL_Log("glrend verify: checked=%u mismatches=%u", backend->checked_passes, backend->mismatched_passes);
+    }
+}
+
 br_error GLRendFlush(void) {
     tGLRendBackend *backend = gBackend;
     const br_device_pixelmap *target;
@@ -208,14 +266,24 @@ br_error GLRendFlush(void) {
     target = backend->target;
     backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
     backend->pixel_store(GL_PACK_ALIGNMENT, 1);
-    backend->read_pixels(0, 0, target->pm_width, target->pm_height,
-        GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
     pixels = (br_uint_8 *)target->pm_pixels
         + target->pm_base_y * target->pm_row_bytes + target->pm_base_x * 2;
-    for (y = 0; y < target->pm_height; y++) {
-        SDL_memcpy(pixels + y * target->pm_row_bytes,
-            backend->readback + (target->pm_height - 1 - y) * target->pm_width,
-            target->pm_width * sizeof(*backend->readback));
+    int left = SDL_max(backend->dirty_left, 0);
+    int top = SDL_max(backend->dirty_top, 0);
+    int right = SDL_min(backend->dirty_right, target->pm_width);
+    int bottom = SDL_min(backend->dirty_bottom, target->pm_height);
+    int width = right - left;
+
+    if (width > 0 && bottom > top) {
+        backend->read_pixels(left, target->pm_height - bottom, width, bottom - top,
+            GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
+        for (y = top; y < bottom; y++) {
+            SDL_memcpy(pixels + y * target->pm_row_bytes + left * sizeof(*backend->readback),
+                backend->readback + (bottom - 1 - y) * width, width * sizeof(*backend->readback));
+        }
+    }
+    if (backend->verify_readback) {
+        VerifyReadback(backend, target, pixels);
     }
     backend->target = NULL;
     return 0;
@@ -372,6 +440,10 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
         backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
         UploadPixels(backend, target, target->pm_width, target->pm_height);
         backend->target = target;
+        backend->dirty_left = backend->full_readback ? 0 : target->pm_width;
+        backend->dirty_top = backend->full_readback ? 0 : target->pm_height;
+        backend->dirty_right = backend->full_readback ? target->pm_width : 0;
+        backend->dirty_bottom = backend->full_readback ? target->pm_height : 0;
     }
     if (backend->clear_depth) {
         backend->depth_mask(GL_TRUE);
@@ -456,6 +528,9 @@ void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, i
             backend->colour(colour[C_R] / 255.0f, colour[C_G] / 255.0f, colour[C_B] / 255.0f, alpha);
         } else {
             backend->colour(1.0f, 1.0f, 1.0f, alpha);
+        }
+        if (!backend->full_readback && (state->prim.flags & PRIMF_COLOUR_WRITE)) {
+            IncludeVertex(backend, target, v[C_SX] - target->pm_base_x, v[C_SY] - target->pm_base_y);
         }
         backend->vertex(x * w, y * w, z * w, w);
     }
