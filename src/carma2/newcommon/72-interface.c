@@ -2207,20 +2207,31 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
         FatalError(kFatalError_OOM_S);
 #endif
     }
+#ifdef REC2_HW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_RGBA_4444
+#define BUTTON_BACKGROUND BR_COLOUR_RGBA(0, 0, 0x80, 0)
+#endif
+#ifdef REC2_SW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_INDEX_8
+#define BUTTON_BACKGROUND 0
+#endif
     if (pMap == NULL) {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
-        BrPixelmapFill(pFrontend_brender_item->field_0x10, BR_COLOUR_RGBA(0, 0, 0x80, 0));
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
+        BrPixelmapFill(pFrontend_brender_item->field_0x10, BUTTON_BACKGROUND);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
         pFrontend_brender_item->field_0xc->identifier = BrResStrDup(pFrontend_brender_item->field_0xc, pText);
         BrMapAdd(pFrontend_brender_item->field_0xc);
     } else {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0x10, pMap);
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
         BrMapAdd(pFrontend_brender_item->field_0xc);
     }
+#undef BUTTON_PIXELMAP_FORMAT
+#undef BUTTON_PIXELMAP_FORMAT
+#ifdef REC2_HW
     pFrontend_brender_item->prims[0].t = BRT_BLEND_B;
     pFrontend_brender_item->prims[0].v.b = 1;
     pFrontend_brender_item->prims[1].t = BRT_OPACITY_X;
@@ -2228,6 +2239,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->prims[2].t = BR_NULL_TOKEN;
     pFrontend_brender_item->prims[2].v.u32 = 0;
     pFrontend_brender_item->material->extra_prim = pFrontend_brender_item->prims;
+#endif
     pFrontend_brender_item->actor->model = pFrontend_brender_item->model;
     pFrontend_brender_item->actor->material = pFrontend_brender_item->material;
     pFrontend_brender_item->actor->identifier = BrResStrDup(pFrontend_brender_item->actor, "Button");;
@@ -2253,6 +2265,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->model->faces[1].vertices[1] = 3;
     pFrontend_brender_item->model->faces[1].vertices[2] = 0;
     BrModelAdd(pFrontend_brender_item->model);
+#ifdef REC2_HW
     if (pMap != NULL) {
         map_x = (float)pWidth / (float)HighResHeadupWidth(pMap->width);
         map_y = (float)pHeight / (float)HighResHeadupWidth(pMap->height);
@@ -2260,6 +2273,11 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
         map_x = (float)pWidth / (float)HighResHeadupWidth(8);
         map_y = (float)pHeight / (float)HighResHeadupWidth(8);
     }
+#endif
+#ifdef REC2_SW
+    map_x = (float)pWidth / (float)pFrontend_brender_item->field_0xc->width;
+    map_y = (float)pHeight / (float)pFrontend_brender_item->field_0xc->height;
+#endif
     BrVector2Set(&pFrontend_brender_item->model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&pFrontend_brender_item->model->vertices[1].map, 0.0f, map_y);
     BrVector2Set(&pFrontend_brender_item->model->vertices[2].map, map_x, map_y);
