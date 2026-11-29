@@ -47,9 +47,13 @@ MCI_SET_PARMS gPDS3_mci_set_parms;
 int gPDS3_cda_initialized;
 
 // GLOBAL: CARMA2_HW 0x006b2da0
+// GLOBAL: CARMA2_SW 0x006ac528
+// GLOBAL: CARMA2_CHEAT 0x006ba430
 int gS3_working_directory_initialized;
 
 // GLOBAL: CARMA2_HW 0x006b2c90
+// GLOBAL: CARMA2_SW 0x006ac418
+// GLOBAL: CARMA2_CHEAT 0x006ba320
 char gS3_working_directory[260];
 
 // GLOBAL: CARMA2_HW 0x006b2da4
@@ -251,18 +255,15 @@ int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
 }
 
 // FUNCTION: CARMA2_HW 0x00569b30
-const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void) {
+// FUNCTION: CARMA2_SW 0x005651d0
+// FUNCTION: CARMA2_CHEAT 0x0056f721
+const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1) {
 
     if (!gS3_working_directory_initialized) {
-        DWORD len_res;
-        size_t len;
-
         C2_HOOK_BUG_ON(sizeof(gS3_working_directory) != 0x104);
 
         gS3_working_directory[0] = '\0';
-        len_res = GetCurrentDirectoryA(sizeof(gS3_working_directory), gS3_working_directory);
-        len = strlen(gS3_working_directory);
-        if (len_res != len) {
+        if (GetCurrentDirectoryA(sizeof(gS3_working_directory), gS3_working_directory) != strlen(gS3_working_directory)) {
             gS3_working_directory[0] = '\0';
         }
         gS3_working_directory_initialized = 1;

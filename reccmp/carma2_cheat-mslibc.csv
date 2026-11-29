@@ -65,6 +65,7 @@ address,type,name
 0x0057eab0,library,_strtoul
 0x0057ebc0,library,__filbuf
 0x0057eff0,library,_memset
+0x0057f5a0,library,_strlen
 0x0057f620,library,_strcpy
 0x0057f630,library,_strcat
 0x0057f710,library,_calloc
