@@ -72,6 +72,7 @@ int gS3_effects_enabled;
 
 // GLOBAL: CARMA2_HW 0x006b2c18
 // GLOBAL: CARMA2_SW 0x006ac3a0
+// GLOBAL: CARMA2_CHEAT 0x006ba2a8
 int gS3_opened_output_devices;
 
 // GLOBAL: CARMA2_HW 0x007a0568
@@ -95,6 +96,7 @@ tS3_channel* gS3_last_unbound_channel;
 int gS3_enable_midi;
 
 // GLOBAL: CARMA2_HW 0x007a0564
+// GLOBAL: CARMA2_SW 0x00796b04
 // GLOBAL: CARMA2_CHEAT 0x007a7c04
 br_uint_32 gS3_tag_seed;
 
