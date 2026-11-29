@@ -3492,6 +3492,12 @@ inline void C2_HOOK_FASTCALL MakeEmBleed(tPedestrian* pPed, tU32 pTime) {
                             if (parent != 0) {
                                 BrVector3Copy(&dir, (br_vector3*)mat->m[0]);
                             } else {
+#ifdef REC2_FIX_BUGS
+                                /* Some skeletons have bones without a root-side direction. */
+                                if (i - 1 >= (int)REC2_ASIZE(gPed_bone_look_vecs)) {
+                                    continue;
+                                }
+#endif
                                 BrMatrix34ApplyV(&dir, &gPed_bone_look_vecs[i - 1], mat);
                             }
                             DoSpurt(mat, &personality->bones[i].field_0x2c, &dir, v);
