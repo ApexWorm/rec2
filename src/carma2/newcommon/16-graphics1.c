@@ -874,7 +874,7 @@ void C2_HOOK_FASTCALL SetBRenderScreenAndBuffers(int pX_offset, int pY_offset, i
 
     SetupDepthBuffer();
 
-    BrZbsBegin(gRender_screen->type, gDepth_buffer->type, gTemporary_physics_render_buffer, sizeof(gTemporary_physics_render_buffer));
+    BrZsbBegin(gRender_screen->type, gDepth_buffer->type, gTemporary_physics_render_buffer, sizeof(gTemporary_physics_render_buffer));
     gBrZb_initialized = 1;
     gRear_pixelmap = DRPixelmapAllocate(gScreen->type, 64, 64, NULL, 0);
     BrMapAdd(gRear_pixelmap);

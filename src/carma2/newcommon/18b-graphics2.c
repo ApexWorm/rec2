@@ -959,7 +959,7 @@ void C2_HOOK_FASTCALL DeviouslyDimRectangle(br_pixelmap* pPixelmap, int pLeft, i
     if (gDim_actor->prev == NULL) {
         BrActorAdd(g2d_camera, gDim_actor);
     }
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     if (gDim_actor->parent != NULL) {
         BrActorRemove(gDim_actor);
     }

@@ -548,7 +548,7 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
 
     camera = (br_camera*)pCamera->type_data;
     if (pTrack_spec->columns == NULL) {
-        BrZbsSceneRenderAdd(pWorld);
+        BrZsbSceneRenderAdd(pWorld);
     } else {
         XZToColumnXZ(&column_x, &column_z, pCamera_to_world->m[3][0], pCamera_to_world->m[3][2], pTrack_spec);
         min_x = column_x;
@@ -635,9 +635,9 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
                     a = pTrack_spec->columns[idx_z][idx_x].actor_0x0;
                     if (a != NULL) {
                         if (gRender_alternative_track_actors) {
-                            BrZbsSceneRenderAdd(a);
+                            BrZsbSceneRenderAdd(a);
                         } else {
-                            BrZbsSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
+                            BrZsbSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
                         }
                     }
                 }
@@ -650,9 +650,9 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
                     a = pTrack_spec->columns[idx_z][idx_x].actor_0x0;
                     if (a != NULL) {
                         if (gRender_alternative_track_actors) {
-                            BrZbsSceneRenderAdd(a);
+                            BrZsbSceneRenderAdd(a);
                         } else {
-                            BrZbsSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
+                            BrZsbSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
                         }
                     }
                 }

@@ -2272,7 +2272,7 @@ typedef struct br_v1db_enable {
 enum {
     BR_ZX_ZB_ACTIVE_MASK = 0x1,
     BR_ZX_ZS_ACTIVE_MASK = 0x2,
-    BR_ZX_ZBS_ACTIVE_MASK = 0x4,
+    BR_ZX_ZSB_ACTIVE_MASK = 0x4,
 };
 
 enum {

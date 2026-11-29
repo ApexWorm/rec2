@@ -1043,7 +1043,7 @@ void C2_HOOK_FASTCALL ProcessTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, b
 
     RenderTrack(pWorld, pTrack_spec, pCamera, pCamera_to_world);
     if (gAdditional_actors != NULL) {
-        BrZbsSceneRenderAdd(gAdditional_actors);
+        BrZsbSceneRenderAdd(gAdditional_actors);
     }
 }
 
