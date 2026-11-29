@@ -13,6 +13,7 @@
 #include "52-errors.h"
 #include "globvrpb.h"
 #include "01-network.h"
+#include "platform.h"
 
 #include <SDL3/SDL.h>
 
@@ -102,7 +103,7 @@ enum {
     FIONBIO = 44,
 };
 
-static int ioctlsocket(int handle, long cmd, void* argp) {
+static int ioctlsocket(int handle, long cmd, unsigned long* argp) {
     int flags = fcntl(handle, F_GETFL);
     switch (cmd) {
     case FIONBIO:
@@ -126,7 +127,8 @@ void NetNowIPXLocalTarget2String(char *pString, struct sockaddr_in *pSock_addr_i
 int PDNetInitialise(void) {
     struct linger linger;
     int broadcast;
-    unsigned int namelen;
+    unsigned long nonblocking;
+    tSDL_socket_len namelen;
 
     dr_dprintf("PDNetInitialise()");
 
@@ -158,7 +160,8 @@ int PDNetInitialise(void) {
     linger.l_linger = 0;
     setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)&linger, sizeof(linger));
 
-    if (ioctlsocket(gSocket, FIONBIO, &broadcast) == SOCKET_ERROR) {
+    nonblocking = 1;
+    if (ioctlsocket(gSocket, FIONBIO, &nonblocking) == SOCKET_ERROR) {
         dr_dprintf("Error on ioctlsocket() - WSAGetLastError=%d", WSAGetLastError());
         closesocket(gSocket);
         WSACleanup();
@@ -205,6 +208,34 @@ void PDNetHostFinishGame(tNet_game_details* pDetails) {
 
 void PDNetLeaveGame(void) {
     dr_dprintf("PDNetLeaveGame()");
+}
+
+static tU32 AddressID(const void* pAddress) {
+    struct sockaddr_in addr;
+
+    SDL_memcpy(&addr, pAddress, sizeof(addr));
+    return ntohl(addr.sin_addr.s_addr) ^ ntohs(addr.sin_port);
+}
+
+int PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address) {
+    dr_dprintf("PDNetHostGame()");
+    *pHost_address = &gLocal_address;
+    return 1;
+}
+
+tU32 PDNetExtractGameID(const tNet_game_details* pDetails) {
+    dr_dprintf("PDNetExtractGameID()");
+    return AddressID(pDetails->pd_net_info.addr);
+}
+
+tU32 PDNetExtractPlayerID(void) {
+    dr_dprintf("PDNetExtractPlayerID()");
+    return AddressID(gPtr_local_address);
+}
+
+void PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {
+    dr_dprintf("PDNetSetPlayerSystemInfo()");
+    SDL_memcpy(pPlayer->pd_net_info.addr, pSender_address, PD_NET_ADDRESS_SIZE);
 }
 
 void MakeMessageToSend(int pMessage_type) {
@@ -459,7 +490,12 @@ int PDS3PlaySample(tS3_channel *pChannel) {
     return 0;
 }
 
-int PDS3IsSamplePlaying(tS3_channel *pChannel) {
+int S3ServiceChannel(tS3_channel *pChannel) {
+    if (pChannel->type == 1) {
+        return !PDS3IsMIDIStopped(pChannel);
+    } else if (pChannel->type == 2) {
+        return PDS3IsCDAPlaying();
+    }
     return 0;
 }
 
