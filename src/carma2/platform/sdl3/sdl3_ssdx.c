@@ -8,13 +8,52 @@
 
 #include "sdl3_ssdx.h"
 
-tPD_S3_config gPD_S3_config;
+#include "platform.h"
+#include "rec2_macros.h"
 
-int PDS3Init(void) {
-    return 0;
+#include <s3/internal/audio.h>
+
+#include <SDL3/SDL.h>
+
+typedef struct tSDL3_sample {
+    SDL_AudioSpec spec;
+    Uint8* data;
+    Uint32 length;
+    SDL_AudioStream* stream;
+    bool loop;
+} tSDL3_sample;
+
+tPD_S3_config gPD_S3_config;
+static SDL_AudioDeviceID gAudio_device;
+
+static tSDL3_sample* ChannelSample(tS3_channel* pChannel) {
+
+    if (pChannel->type != 0 || pChannel->descriptor == NULL || pChannel->descriptor->type != pChannel->type) {
+        return NULL;
+    }
+    return pChannel->descriptor->pd_handle;
 }
 
-void PDS3Stop(void) {
+int C2_HOOK_FASTCALL PDS3Init(void) {
+
+    strcpy(gS3_path_separator, "/");
+    strcpy(gS3_sound_folder_name, "SOUND");
+    memset(&gPD_S3_config, 0, sizeof(gPD_S3_config));
+    gAudio_device = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
+    if (gAudio_device == 0) {
+        return 0;
+    }
+    S3Enable();
+    gPD_S3_config.free_direct_sound = 1;
+    return 1;
+}
+
+void C2_HOOK_FASTCALL PDS3Stop(void) {
+
+    if (gAudio_device != 0) {
+        SDL_CloseAudioDevice(gAudio_device);
+        gAudio_device = 0;
+    }
 }
 
 int SSDXStart(void *p_hWnd, int p_DirectDraw, int p_EnumerateDDX, int p_flags) {
@@ -25,26 +64,182 @@ int SSDXStart(void *p_hWnd, int p_DirectDraw, int p_EnumerateDDX, int p_flags) {
 void SSDXStop(void) {
 }
 
+void SSDXRelease(void) {
+}
+
 const char *C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void) {
     return ".";
 }
 
-int PDS3StopSampleChannel(tS3_channel *pChannel) {
+static void SDLCALL RefillLoopingSample(void* pUserdata, SDL_AudioStream* pStream, int pAdditional_amount, int pTotal_amount) {
+    tSDL3_sample* sample = pUserdata;
+
+    while (sample->loop && pAdditional_amount > 0) {
+        if (!SDL_PutAudioStreamData(pStream, sample->data, sample->length)) {
+            break;
+        }
+        pAdditional_amount -= sample->length;
+    }
+}
+
+static void DestroySample(tSDL3_sample* pSample) {
+
+    SDL_DestroyAudioStream(pSample->stream);
+    SDL_free(pSample->data);
+    SDL_free(pSample);
+}
+
+void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav_buffer) {
+    tSDL3_sample* sample;
+
+    if (gAudio_device == 0 || pWav_info->sample_size <= 0 || pWav_info->wav_info_header->type_format != 1) {
+        return NULL;
+    }
+    sample = SDL_calloc(1, sizeof(tSDL3_sample));
+    if (sample == NULL) {
+        return NULL;
+    }
+    if (pWav_info->wav_info_header->bits_per_sample == 8) {
+        sample->spec.format = SDL_AUDIO_U8;
+    } else {
+        sample->spec.format = SDL_AUDIO_S16LE;
+    }
+    sample->spec.channels = pWav_info->wav_info_header->number_of_channels;
+    sample->spec.freq = pWav_info->wav_info_header->sample_rate;
+    sample->length = pWav_info->sample_size;
+    sample->data = SDL_malloc(sample->length);
+    if (sample->data == NULL) {
+        SDL_free(sample);
+        return NULL;
+    }
+    memcpy(sample->data, pWav_info->samples, sample->length);
+    sample->stream = SDL_CreateAudioStream(&sample->spec, NULL);
+    if (sample->stream == NULL
+        || !SDL_SetAudioStreamGetCallback(sample->stream, RefillLoopingSample, sample)
+        || !SDL_BindAudioStream(gAudio_device, sample->stream)) {
+        DestroySample(sample);
+        return NULL;
+    }
+    return sample;
+}
+
+void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor) {
+    tSDL3_sample* sample = pSound_descriptor->pd_handle;
+
+    if (sample != NULL) {
+        DestroySample(sample);
+    }
+}
+
+int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+    int frame_size;
+    int frame_count;
+    int i;
+    int j;
+
+    sample = ChannelSample(pChannel);
+    if (sample == NULL) {
+        return 1;
+    }
+    if (sample->length > 2000000) {
+        return 0;
+    }
+    frame_size = SDL_AUDIO_FRAMESIZE(sample->spec);
+    frame_count = sample->length / frame_size;
+    SDL_LockAudioStream(sample->stream);
+    for (i = 0; i < frame_count / 2; i++) {
+        Uint8* first = &sample->data[i * frame_size];
+        Uint8* last = &sample->data[(frame_count - 1 - i) * frame_size];
+
+        for (j = 0; j < frame_size; j++) {
+            Uint8 tmp = first[j];
+            first[j] = last[j];
+            last[j] = tmp;
+        }
+    }
+    SDL_UnlockAudioStream(sample->stream);
     return 0;
 }
 
-void SSDXRelease(void) {
+int C2_HOOK_FASTCALL PDS3StopSampleChannel(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+
+    sample = ChannelSample(pChannel);
+    if (sample != NULL) {
+        SDL_LockAudioStream(sample->stream);
+        sample->loop = false;
+        SDL_ClearAudioStream(sample->stream);
+        SDL_UnlockAudioStream(sample->stream);
+        if (gS3_callbacks.on_sample_channel_stop != NULL && pChannel->active) {
+            gS3_callbacks.on_sample_channel_stop(pChannel);
+        }
+    }
+    if (pChannel->active) {
+        pChannel->needs_service = 1;
+    }
+    return 1;
 }
 
-int PDS3UpdateChannelVolume(tS3_channel *pChannel) {
-    return 0;
+int C2_HOOK_FASTCALL PDS3UpdateChannelVolume(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+    int volume;
+    int attenuation;
+
+    sample = ChannelSample(pChannel);
+    if (sample != NULL) {
+        /* The DirectSound scale of the WIN32 version: hundredths of a decibel */
+        volume = (int)(pChannel->owner_outlet->volume / 255.f * pChannel->volume_multiplier * 11.76470588235294f);
+        attenuation = volume - 3000;
+        attenuation = MAX(attenuation, -9999);
+        attenuation = MIN(attenuation, 0);
+        SDL_SetAudioStreamGain(sample->stream, SDL_powf(10.0f, attenuation / 2000.0f));
+        if (gS3_callbacks.on_sample_channel_set_volume != NULL) {
+            gS3_callbacks.on_sample_channel_set_volume(pChannel, volume);
+        }
+    }
+    return 1;
 }
 
-int PDS3UpdateChannelFrequency(tS3_channel *pChannel) {
-    return 0;
+int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+
+    sample = ChannelSample(pChannel);
+    if (sample != NULL && pChannel->rate > 0) {
+        SDL_SetAudioStreamFrequencyRatio(sample->stream, MIN(pChannel->rate, 100000) / (float)sample->spec.freq);
+    }
+    return 1;
 }
 
-int PDS3IsCDAPlaying(void) {
+int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+
+    sample = ChannelSample(pChannel);
+    if (sample != NULL) {
+        SDL_LockAudioStream(sample->stream);
+        SDL_ClearAudioStream(sample->stream);
+        sample->loop = pChannel->repetitions == 0;
+        SDL_PutAudioStreamData(sample->stream, sample->data, sample->length);
+        if (!sample->loop) {
+            SDL_FlushAudioStream(sample->stream);
+        }
+        SDL_UnlockAudioStream(sample->stream);
+        PDS3UpdateChannelVolume(pChannel);
+        PDS3UpdateChannelFrequency(pChannel);
+    }
+    return 1;
+}
+
+int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel) {
+    tSDL3_sample* sample;
+
+    sample = ChannelSample(pChannel);
+    if (sample != NULL) {
+        if (sample->loop || SDL_GetAudioStreamQueued(sample->stream) > 0 || SDL_GetAudioStreamAvailable(sample->stream) > 0) {
+            return 1;
+        }
+    }
+    PDS3StopSampleChannel(pChannel);
     return 0;
 }
 
@@ -52,9 +247,32 @@ int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
     return 0;
 }
 
-int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
+tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel) {
+    return eS3_error_start_song;
+}
+
+int C2_HOOK_FASTCALL PDS3StopMidiChannel(tS3_channel* pChannel) {
+    return 0;
+}
+
+int C2_HOOK_FASTCALL PDS3IsMIDIStopped(tS3_channel* pChannel) {
+    return 1;
+}
+
+int C2_HOOK_FASTCALL PDS3StopCDAChannel(tS3_channel* pChannel) {
+    return 0;
+}
+
+tS3_error_codes C2_HOOK_FASTCALL PDS3PlayCDAChannel(tS3_channel* pChannel) {
+    return eS3_error_start_cda;
+}
+
+int C2_HOOK_FASTCALL PDS3IsCDAPlaying(void) {
     return 0;
 }
 
 void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
+}
+
+void C2_HOOK_FASTCALL PDS3ServiceCDA(tS32 pDelta_time) {
 }
