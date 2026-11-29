@@ -39,10 +39,12 @@ int gS3_enabled;
 int gS3_CDA_enabled = 1;
 
 // GLOBAL: CARMA2_HW 0x007a0554
+// GLOBAL: CARMA2_SW 0x00796af4
 // GLOBAL: CARMA2_CHEAT 0x007a7bf4
 char gS3_path_separator[2];
 
 // GLOBAL: CARMA2_HW 0x007a0558
+// GLOBAL: CARMA2_SW 0x00796af8
 // GLOBAL: CARMA2_CHEAT 0x007a7bf8
 char gS3_sound_folder_name[6];
 
@@ -106,6 +108,7 @@ tS3_sample_filter gS3_sample_filter_disable_func;
 
 // GLOBAL: CARMA2_HW 0x007a06e0
 // GLOBAL: CARMA2_SW 0x00796c80
+// GLOBAL: CARMA2_CHEAT 0x007a7d80
 tS3_channel gS3_channel_template;
 
 // GLOBAL: CARMA2_HW 0x007a075c
@@ -1681,6 +1684,7 @@ int C2_HOOK_FASTCALL S3SetMIDIVolume(tS3_channel* pChannel, int pVolume) {
 
 // FUNCTION: CARMA2_HW 0x00565bd3
 // FUNCTION: CARMA2_SW 0x00561273
+// FUNCTION: CARMA2_CHEAT 0x0056b7c3
 tS3_error_codes C2_HOOK_FASTCALL S3PlayCDA(tS3_channel* pChannel) {
     tS3_error_codes result;
 
