@@ -610,7 +610,6 @@ void C2_HOOK_FASTCALL PDS3ServiceCDA(tS32 pDelta_time) {
         channel = outlet->channel_list;
         for (; channel != NULL; channel = channel->next) {
             S3ServiceChannel(channel);
-            ;
         }
     }
 
