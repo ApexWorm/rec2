@@ -533,7 +533,11 @@ inline void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void) {
 
     if (gQueued_headup_count != 0) {
         gQueued_headup_count -= 1;
+#ifdef REC2_FIX_BUGS
+        memmove(&gQueued_headups[0], &gQueued_headups[1], gQueued_headup_count * sizeof(tQueued_headup));
+#else
         memcpy(&gQueued_headups[0], &gQueued_headups[1], gQueued_headup_count * sizeof(tQueued_headup));
+#endif
     }
 }
 
