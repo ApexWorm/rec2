@@ -77,6 +77,8 @@ address,type,name
 0x005750c0,library,_strcat
 0x005751a0,library,_calloc
 0x00575240,library,_ldexp
+0x005754a0,library,_exp
+0x005754d4,library,_log
 0x005755a4,library,_sqrt
 0x00575650,library,_memchr
 0x00575714,library,_log10
@@ -202,6 +204,7 @@ address,type,name
 0x00582cd0,library,__strnicmp
 0x0058425c,global,_closesocket
 0x00588700,global,___lookuptable
+0x00588848,global,__DEFAULT_CW_in_mem
 0x0058a000,global,___xc_a
 0x0058a004,global,___xc_z
 0x0058a008,global,___xi_a
@@ -220,6 +223,8 @@ address,type,name
 0x0066e768,global,___small_block_heap
 0x0067078c,global,___sbh_threshold
 0x00670790,global,___badioinfo
+0x0067091a,global,__minfinity
+0x00670954,global,__OP_EXPjmptab
 0x006709f0,global,__First_FPE_Indx
 0x006709f4,global,__Num_FPE
 0x006709fc,global,__fpecode
