@@ -42,10 +42,12 @@ This will be done in two stages:
 ## Native Linux SDL3 build
 
 Build the hardware edition as 32-bit x86. Install a C and C++ multilib
-toolchain, CMake 3.25 or newer, Ninja, and 32-bit SDL3 development libraries.
-If using system TIFF and zlib with `REC2_VENDORED=OFF`, install their 32-bit
-development libraries too. Point `SDL3_DIR` at the 32-bit SDL3 CMake package
-when CMake cannot find it.
+toolchain, CMake 3.25 or newer, Ninja, and 32-bit development packages for
+SDL3 and SDL3_net 3.2.0 or newer. Both SDL packages are required with either
+setting of `REC2_VENDORED`. If using system TIFF and zlib with
+`REC2_VENDORED=OFF`, install their 32-bit development libraries too. Set
+`SDL3_DIR` and `SDL3_net_DIR` to their respective 32-bit CMake package
+directories if CMake cannot find them.
 
 ```sh
 cmake -S . -B build/linux-i686 -G Ninja \

@@ -4,6 +4,11 @@
 #
 # Copyright 2022-2026 rec2 developers
 
+if(REC2_PLATFORM_SDL3)
+    find_package(SDL3 REQUIRED CONFIG)
+    find_package(SDL3_net 3.2.0 CONFIG REQUIRED)
+endif()
+
 foreach(edition ${REC2_EDITIONS})
     add_library(c2_platform${edition} STATIC
         platform.h
@@ -82,16 +87,9 @@ foreach(edition ${REC2_EDITIONS})
             sdl3/sdl3_ssdx.c
             sdl3/sdl3_ssdx.h
         )
-        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3)
-        if(WIN32)
-            target_link_libraries(c2_platform${edition} PRIVATE ws2_32)
-        endif()
+        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 SDL3_net::SDL3_net)
     else()
         message(FATAL_ERROR "Unsupported platform")
-    endif()
-
-    if(REC2_PLATFORM_SDL3)
-        find_package(SDL3 REQUIRED CONFIG)
     endif()
 
     target_include_directories(c2_platform${edition}

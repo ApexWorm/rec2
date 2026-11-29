@@ -13,23 +13,13 @@
 #include "platform_net.h"
 
 #include <SDL3/SDL.h>
+#include <SDL3_net/SDL_net.h>
 #include <stddef.h>
 
 #ifdef SDL_PLATFORM_WINDOWS
-#include <winsock2.h>
 #include <windows.h>
-typedef SOCKET tNetSocket;
-typedef int tNetSocketLength;
 #else
-#include <arpa/inet.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
 #include <unistd.h>
-typedef int tNetSocket;
-typedef socklen_t tNetSocketLength;
-#define INVALID_SOCKET (-1)
 #endif
 
 #define DISCOVERY_REQUEST "XXXXCAR2MSG1"
@@ -38,8 +28,10 @@ typedef socklen_t tNetSocketLength;
 #define JOINABLE_GAMES_CAPACITY 16
 #define MAX_GAME_DATAGRAM 512
 
-/* Store the IPv4 endpoint without the native sockaddr_in padding. */
-#define ENDPOINT_SIZE offsetof(struct sockaddr_in, sin_zero)
+/* Keep the previous IPv4 encoding: family, network-order port, IPv4 bytes. */
+#define ENDPOINT_SIZE 8
+#define IPV4_FAMILY 2
+#define ADDRESS_CACHE_CAPACITY 32
 SDL_COMPILE_TIME_ASSERT(net_endpoint_fits_player, ENDPOINT_SIZE <= sizeof(((tPD_net_player_info*)0)->addr));
 SDL_COMPILE_TIME_ASSERT(net_endpoint_fits_game, ENDPOINT_SIZE <= sizeof(((tPD_net_game_info*)0)->addr));
 SDL_COMPILE_TIME_ASSERT(net_game_details_size, sizeof(tNet_game_details) == 0x78);
@@ -48,86 +40,172 @@ SDL_COMPILE_TIME_ASSERT(net_player_info_size, sizeof(tNet_game_player_info) == 0
 SDL_COMPILE_TIME_ASSERT(net_join_list_entry_size, sizeof(tPD_net_game_info) == 0x14);
 SDL_COMPILE_TIME_ASSERT(net_max_message_size, sizeof(tMax_message) - sizeof(void*) == MAX_GAME_DATAGRAM);
 
-static tNetSocket gSocket = INVALID_SOCKET;
-static tNetSocket gDiscovery_socket = INVALID_SOCKET;
-static tPD_net_player_info gLocal_address;
+typedef struct tNet_address_cache_entry {
+    Uint8 ipv4[4];
+    NET_Address* address;
+} tNet_address_cache_entry;
+
+static NET_DatagramSocket* gSocket;
+static NET_DatagramSocket* gDiscovery_socket;
+static NET_DatagramSocket** gBroadcast_sockets;
+static int gNumber_of_broadcast_sockets;
+static NET_Address* gAny_address;
+static tNet_address_cache_entry gAddress_cache[ADDRESS_CACHE_CAPACITY];
+static int gNext_cached_address;
+/* SDL3_net does not expose the ephemeral bind port. Remote records use
+ * the source endpoint observed by the receiver. */
+static tPD_net_player_info gLocal_address = { { IPV4_FAMILY } };
 static tPD_net_player_info gLast_received_addr;
 static tU32 gLocal_player_id;
 static tU32 gNext_broadcast_time;
 static int gNumber_of_hosts;
 static tPD_net_game_info* gJoinable_games;
 
-static void CloseSocket(tNetSocket* socket_handle) {
-    if (*socket_handle != INVALID_SOCKET) {
-#ifdef SDL_PLATFORM_WINDOWS
-        closesocket(*socket_handle);
-#else
-        close(*socket_handle);
-#endif
-        *socket_handle = INVALID_SOCKET;
+static NET_Address* ResolveAddress(const char* name) {
+    NET_Address* address = NET_ResolveHostname(name);
+    if (address != NULL && NET_WaitUntilResolved(address, -1) != NET_SUCCESS) {
+        NET_UnrefAddress(address);
+        return NULL;
     }
+    return address;
 }
 
-static int SocketError(void) {
-#ifdef SDL_PLATFORM_WINDOWS
-    return WSAGetLastError();
-#else
-    return errno;
-#endif
-}
+static NET_DatagramSocket* OpenSocket(NET_Address* address, Uint16 port, bool broadcast) {
+    SDL_PropertiesID props = SDL_CreateProperties();
+    NET_DatagramSocket* socket = NULL;
 
-static int SetNonBlocking(tNetSocket socket_handle) {
-#ifdef SDL_PLATFORM_WINDOWS
-    u_long enabled = 1;
-    return ioctlsocket(socket_handle, FIONBIO, &enabled);
-#else
-    int flags = fcntl(socket_handle, F_GETFL);
-    return flags < 0 ? -1 : fcntl(socket_handle, F_SETFL, flags | O_NONBLOCK);
-#endif
-}
-
-static tNetSocket OpenSocket(unsigned short port) {
-    struct sockaddr_in address = { 0 };
-    tNetSocket socket_handle = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-
-    if (socket_handle == INVALID_SOCKET) {
-        dr_dprintf("UDP socket creation failed: %d", SocketError());
-        return INVALID_SOCKET;
-    }
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_ANY);
-    address.sin_port = htons(port);
-    if (SetNonBlocking(socket_handle) < 0
-        || bind(socket_handle, (const struct sockaddr*)&address, sizeof(address)) < 0) {
-        dr_dprintf("UDP socket setup failed on port %u: %d", (unsigned int)port, SocketError());
-        CloseSocket(&socket_handle);
-    }
-    return socket_handle;
-}
-
-static int ReceiveDatagram(tNetSocket socket_handle, char* buffer, int size, struct sockaddr_in* sender) {
-    tNetSocketLength length = sizeof(*sender);
-    int received = recvfrom(socket_handle, buffer, size, 0, (struct sockaddr*)sender, &length);
-
-    if (received < 0) {
-        int error = SocketError();
-#ifdef SDL_PLATFORM_WINDOWS
-        if (error != WSAEWOULDBLOCK) {
-#else
-        if (error != EAGAIN && error != EWOULDBLOCK && error != EINTR) {
-#endif
-            dr_dprintf("UDP receive failed: %d", error);
+    if (props != 0) {
+        if (SDL_SetBooleanProperty(props, NET_PROP_DATAGRAM_SOCKET_REUSEADDR_BOOLEAN, false)
+            && SDL_SetBooleanProperty(props, NET_PROP_DATAGRAM_SOCKET_ALLOW_BROADCAST_BOOLEAN, broadcast)) {
+            socket = NET_CreateDatagramSocket(address, port, props);
         }
+        SDL_DestroyProperties(props);
     }
-    return received;
+    if (socket == NULL) {
+        dr_dprintf("UDP socket setup failed on port %u: %s", (unsigned int)port, SDL_GetError());
+    }
+    return socket;
 }
 
-static int SendDatagram(const char* buffer, int size, const struct sockaddr_in* address) {
-    if (sendto(gSocket, buffer, size, 0, (const struct sockaddr*)address, sizeof(*address)) < 0) {
-        dr_dprintf("UDP send failed: %d", SocketError());
+static NET_Datagram* ReceiveDatagram(NET_DatagramSocket* socket) {
+    NET_Datagram* packet = NULL;
+
+    if (!NET_ReceiveDatagram(socket, &packet)) {
+        dr_dprintf("UDP receive failed: %s", SDL_GetError());
+    }
+    return packet;
+}
+
+static int SendDatagram(NET_DatagramSocket* socket, NET_Address* address, Uint16 port,
+    const void* buffer, int size) {
+    if (!NET_SendDatagram(socket, address, port, buffer, size)) {
+        dr_dprintf("UDP send failed: %s", SDL_GetError());
         return 1;
     }
     return 0;
+}
+
+static tNet_address_cache_entry* FindCachedAddress(const Uint8* ipv4) {
+    int i;
+
+    for (i = 0; i < ADDRESS_CACHE_CAPACITY; i++) {
+        if (gAddress_cache[i].address != NULL
+            && SDL_memcmp(gAddress_cache[i].ipv4, ipv4, sizeof(gAddress_cache[i].ipv4)) == 0) {
+            return &gAddress_cache[i];
+        }
+    }
+    return NULL;
+}
+
+static void CacheAddress(const Uint8* ipv4, NET_Address* address) {
+    tNet_address_cache_entry* entry = &gAddress_cache[gNext_cached_address];
+
+    NET_UnrefAddress(entry->address);
+    entry->address = NET_RefAddress(address);
+    SDL_memcpy(entry->ipv4, ipv4, sizeof(entry->ipv4));
+    gNext_cached_address = (gNext_cached_address + 1) % ADDRESS_CACHE_CAPACITY;
+}
+
+static bool GetIPv4Address(NET_Address* address, Uint8* ipv4) {
+    const char* name = NET_GetAddressString(address);
+    unsigned int octets[4];
+    char extra;
+    int i;
+
+    if (name == NULL || SDL_sscanf(name, "%u.%u.%u.%u%c",
+            &octets[0], &octets[1], &octets[2], &octets[3], &extra) != 4) {
+        return false;
+    }
+    for (i = 0; i < 4; i++) {
+        if (octets[i] > 255) {
+            return false;
+        }
+        ipv4[i] = octets[i];
+    }
+    return true;
+}
+
+static bool StoreEndpoint(void* storage, const NET_Datagram* packet) {
+    Uint8* endpoint = storage;
+    Uint8 ipv4[4];
+
+    if (!GetIPv4Address(packet->addr, ipv4)) {
+        return false;
+    }
+    endpoint[0] = IPV4_FAMILY;
+    endpoint[1] = 0;
+    endpoint[2] = packet->port >> 8;
+    endpoint[3] = packet->port & 0xff;
+    SDL_memcpy(endpoint + 4, ipv4, 4);
+    if (FindCachedAddress(ipv4) == NULL) {
+        CacheAddress(ipv4, packet->addr);
+    }
+    return true;
+}
+
+static NET_Address* LookupAddress(const Uint8* ipv4) {
+    tNet_address_cache_entry* entry = FindCachedAddress(ipv4);
+    char name[16];
+    NET_Address* address;
+
+    if (entry != NULL) {
+        return entry->address;
+    }
+    /* Game and player records can outlive the cache or arrive over the wire. */
+    SDL_snprintf(name, sizeof(name), "%u.%u.%u.%u",
+        (unsigned int)ipv4[0], (unsigned int)ipv4[1],
+        (unsigned int)ipv4[2], (unsigned int)ipv4[3]);
+    address = ResolveAddress(name);
+    if (address != NULL) {
+        CacheAddress(ipv4, address);
+        NET_UnrefAddress(address);
+    }
+    return address;
+}
+
+static void OpenBroadcastSockets(void) {
+    int count;
+    int i;
+    NET_Address** addresses = NET_GetLocalAddresses(&count);
+
+    if (addresses == NULL) {
+        return;
+    }
+    /* A wildcard broadcast socket also attempts IPv6 multicast setup in SDL3_net. */
+    gBroadcast_sockets = SDL_calloc(count, sizeof(*gBroadcast_sockets));
+    if (gBroadcast_sockets != NULL) {
+        for (i = 0; i < count; i++) {
+            Uint8 ipv4[4];
+
+            if (GetIPv4Address(addresses[i], ipv4) && ipv4[0] != 127) {
+                NET_DatagramSocket* socket = OpenSocket(addresses[i], 0, true);
+                if (socket != NULL) {
+                    gBroadcast_sockets[gNumber_of_broadcast_sockets++] = socket;
+                }
+            }
+        }
+    }
+    NET_FreeLocalAddresses(addresses);
 }
 
 void PDNetObtainSystemUserName(char* pName, int pMax_length) {
@@ -150,50 +228,54 @@ void PDNetObtainSystemUserName(char* pName, int pMax_length) {
 }
 
 int PDNetInitialise(void) {
-    int enabled = 1;
-    struct sockaddr_in address = { 0 };
-    tNetSocketLength length = sizeof(address);
-#ifdef SDL_PLATFORM_WINDOWS
-    WSADATA data;
-
-    if (WSAStartup(MAKEWORD(2, 2), &data) != 0) {
+    if (gSocket != NULL) {
+        return 0;
+    }
+    if (!NET_Init()) {
+        dr_dprintf("SDL3_net initialization failed: %s", SDL_GetError());
         return -1;
     }
-#endif
-
-    gSocket = OpenSocket(0);
-    if (gSocket == INVALID_SOCKET
-        || setsockopt(gSocket, SOL_SOCKET, SO_BROADCAST, (const char*)&enabled, sizeof(enabled)) < 0
-        || getsockname(gSocket, (struct sockaddr*)&address, &length) < 0) {
-        CloseSocket(&gSocket);
-#ifdef SDL_PLATFORM_WINDOWS
-        WSACleanup();
-#endif
+    gAny_address = ResolveAddress("0.0.0.0");
+    if (gAny_address != NULL) {
+        gSocket = OpenSocket(gAny_address, 0, false);
+    }
+    if (gSocket == NULL) {
+        NET_UnrefAddress(gAny_address);
+        gAny_address = NULL;
+        NET_Quit();
         return -1;
     }
-    SDL_memcpy(gLocal_address.addr, &address, ENDPOINT_SIZE);
-    /* The bind address is a wildcard, so it cannot identify the local player. */
+    /* Discovery replies advertise the actual source endpoint to clients. */
     gLocal_player_id = SDL_rand_bits();
     return 0;
 }
 
 int PDNetShutdown(void) {
-    CloseSocket(&gDiscovery_socket);
-    if (gSocket != INVALID_SOCKET) {
-        CloseSocket(&gSocket);
-#ifdef SDL_PLATFORM_WINDOWS
-        WSACleanup();
-#endif
+    int i;
+
+    if (gSocket != NULL) {
+        PDNetEndJoinList();
+        PDNetHostFinishGame(NULL);
+        NET_DestroyDatagramSocket(gSocket);
+        gSocket = NULL;
+        NET_UnrefAddress(gAny_address);
+        gAny_address = NULL;
+        for (i = 0; i < ADDRESS_CACHE_CAPACITY; i++) {
+            NET_UnrefAddress(gAddress_cache[i].address);
+            gAddress_cache[i].address = NULL;
+        }
+        gNext_cached_address = 0;
+        NET_Quit();
     }
     return 0;
 }
 
 int PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address) {
-    if (gSocket == INVALID_SOCKET) {
+    if (gSocket == NULL || gDiscovery_socket != NULL) {
         return 0;
     }
-    gDiscovery_socket = OpenSocket(DISCOVERY_PORT);
-    if (gDiscovery_socket == INVALID_SOCKET) {
+    gDiscovery_socket = OpenSocket(gAny_address, DISCOVERY_PORT, false);
+    if (gDiscovery_socket == NULL) {
         return 0;
     }
     pDetails->pd_net_info = gLocal_address;
@@ -206,17 +288,20 @@ int PDNetJoinGame(tNet_game_details* pGame_details, const char* pName) {
 }
 
 void PDNetHostFinishGame(tNet_game_details* pDetails) {
-    CloseSocket(&gDiscovery_socket);
+    NET_DestroyDatagramSocket(gDiscovery_socket);
+    gDiscovery_socket = NULL;
 }
 
 void PDNetLeaveGame(tNet_game_details* pDetails) {
 }
 
 tU32 PDNetExtractGameID(const tNet_game_details* pDetails) {
-    struct sockaddr_in address = { 0 };
+    const Uint8* endpoint = (const Uint8*)pDetails->pd_net_info.addr;
+    tU32 ipv4 = ((tU32)endpoint[4] << 24) | ((tU32)endpoint[5] << 16)
+        | ((tU32)endpoint[6] << 8) | endpoint[7];
+    tU32 port = ((tU32)endpoint[2] << 8) | endpoint[3];
 
-    SDL_memcpy(&address, pDetails->pd_net_info.addr, ENDPOINT_SIZE);
-    return ntohl(address.sin_addr.s_addr) ^ ((tU32)ntohs(address.sin_port) * 16777619u);
+    return port == 0 && ipv4 == 0 ? gLocal_player_id : ipv4 ^ (port * 16777619u);
 }
 
 tU32 PDNetExtractPlayerID(void) {
@@ -227,55 +312,49 @@ void PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_addr
     SDL_memcpy(pPlayer->pd_net_info.addr, pSender_address, sizeof(pPlayer->pd_net_info.addr));
 }
 
-static void ReceiveHostResponses(tU32 now) {
-    char buffer[sizeof(DISCOVERY_REPLY) + 1];
-    struct sockaddr_in sender;
-    int length;
+static void RecordHost(const NET_Datagram* packet, tU32 now) {
+    tPD_net_game_info game = { 0 };
+    int i;
 
-    while ((length = ReceiveDatagram(gSocket, buffer, sizeof(buffer), &sender)) >= 0) {
-        int i;
-
-        if (length != sizeof(DISCOVERY_REPLY) || SDL_memcmp(buffer, DISCOVERY_REPLY, length) != 0) {
-            continue;
+    if (packet->buflen != sizeof(DISCOVERY_REPLY)
+        || SDL_memcmp(packet->buf, DISCOVERY_REPLY, sizeof(DISCOVERY_REPLY)) != 0
+        || !StoreEndpoint(game.addr, packet)) {
+        return;
+    }
+    for (i = 0; i < gNumber_of_hosts; i++) {
+        if (SDL_memcmp(gJoinable_games[i].addr, game.addr, ENDPOINT_SIZE) == 0) {
+            gJoinable_games[i].last_response = now;
+            return;
         }
-        for (i = 0; i < gNumber_of_hosts; i++) {
-            if (SDL_memcmp(gJoinable_games[i].addr, &sender, ENDPOINT_SIZE) == 0) {
-                break;
-            }
-        }
-        if (i == gNumber_of_hosts) {
-            if (gNumber_of_hosts == JOINABLE_GAMES_CAPACITY) {
-                continue;
-            }
-            SDL_memset(gJoinable_games[i].addr, 0, sizeof(gJoinable_games[i].addr));
-            SDL_memcpy(gJoinable_games[i].addr, &sender, ENDPOINT_SIZE);
-            gNumber_of_hosts++;
-        }
-        gJoinable_games[i].last_response = now;
+    }
+    if (gNumber_of_hosts < JOINABLE_GAMES_CAPACITY) {
+        game.last_response = now;
+        gJoinable_games[gNumber_of_hosts++] = game;
     }
 }
 
 static void RespondToDiscovery(void) {
-    char buffer[sizeof(DISCOVERY_REQUEST) + 1];
-    struct sockaddr_in sender;
-    int length;
+    NET_Datagram* packet;
 
     /* Replies leave from the gameplay socket so the source is the join address. */
-    while ((length = ReceiveDatagram(gDiscovery_socket, buffer, sizeof(buffer), &sender)) >= 0) {
-        if (length == sizeof(DISCOVERY_REQUEST) && SDL_memcmp(buffer, DISCOVERY_REQUEST, length) == 0) {
-            SendDatagram(DISCOVERY_REPLY, sizeof(DISCOVERY_REPLY), &sender);
+    while ((packet = ReceiveDatagram(gDiscovery_socket)) != NULL) {
+        if (packet->buflen == sizeof(DISCOVERY_REQUEST)
+            && SDL_memcmp(packet->buf, DISCOVERY_REQUEST, sizeof(DISCOVERY_REQUEST)) == 0) {
+            SendDatagram(gSocket, packet->addr, packet->port, DISCOVERY_REPLY, sizeof(DISCOVERY_REPLY));
         }
+        NET_DestroyDatagram(packet);
     }
 }
 
 int PDNetGetNextJoinGame(tNet_game_details* pGame, int pIndex) {
     tU32 now = PDGetTotalTime();
+    int i;
 
-    if (gSocket == INVALID_SOCKET || gJoinable_games == NULL) {
+    if (gSocket == NULL || gJoinable_games == NULL) {
         return 0;
     }
     if (pIndex == 0) {
-        int i = 0;
+        i = 0;
 
         while (i < gNumber_of_hosts) {
             if (now - gJoinable_games[i].last_response > 10000) {
@@ -287,16 +366,20 @@ int PDNetGetNextJoinGame(tNet_game_details* pGame, int pIndex) {
             }
         }
         if ((tS32)(now - gNext_broadcast_time) >= 0) {
-            struct sockaddr_in broadcast = { 0 };
-
-            broadcast.sin_family = AF_INET;
-            broadcast.sin_addr.s_addr = htonl(INADDR_BROADCAST);
-            broadcast.sin_port = htons(DISCOVERY_PORT);
-            SendDatagram(DISCOVERY_REQUEST, sizeof(DISCOVERY_REQUEST), &broadcast);
+            for (i = 0; i < gNumber_of_broadcast_sockets; i++) {
+                SendDatagram(gBroadcast_sockets[i], NULL, DISCOVERY_PORT,
+                    DISCOVERY_REQUEST, sizeof(DISCOVERY_REQUEST));
+            }
             gNext_broadcast_time = now + 3000;
         }
     }
-    ReceiveHostResponses(now);
+    for (i = 0; i < gNumber_of_broadcast_sockets; i++) {
+        NET_Datagram* packet;
+        while ((packet = ReceiveDatagram(gBroadcast_sockets[i])) != NULL) {
+            RecordHost(packet, now);
+            NET_DestroyDatagram(packet);
+        }
+    }
     if (pIndex < 0 || pIndex >= gNumber_of_hosts) {
         return 0;
     }
@@ -309,46 +392,54 @@ int PDNetGetHeaderSize(void) {
 }
 
 tNet_message* PDNetGetNextMessage(tNet_game_details* pDetails, void** pSender_address) {
-    char buffer[MAX_GAME_DATAGRAM + 1];
-    struct sockaddr_in sender;
+    NET_Datagram* packet;
     tNet_message_header header;
-    tNet_message* message;
-    int length;
+    tNet_message* message = NULL;
 
-    if (gSocket == INVALID_SOCKET) {
+    if (gSocket == NULL) {
         return NULL;
     }
-    if (gDiscovery_socket != INVALID_SOCKET) {
+    if (gDiscovery_socket != NULL) {
         RespondToDiscovery();
     }
-    length = ReceiveDatagram(gSocket, buffer, sizeof(buffer), &sender);
-    if (length < (int)sizeof(header) || length > MAX_GAME_DATAGRAM) {
+    packet = ReceiveDatagram(gSocket);
+    if (packet == NULL) {
         return NULL;
     }
-    SDL_memcpy(&header, buffer, sizeof(header));
-    if (header.field_0x16 != length) {
-        return NULL;
+    if (packet->buflen >= (int)sizeof(header) && packet->buflen <= MAX_GAME_DATAGRAM) {
+        SDL_memcpy(&header, packet->buf, sizeof(header));
+        if (header.field_0x16 == packet->buflen && StoreEndpoint(gLast_received_addr.addr, packet)) {
+            message = NetAllocateMessage(packet->buflen);
+            if (message != NULL) {
+                SDL_memcpy(message, packet->buf, packet->buflen);
+                *pSender_address = gLast_received_addr.addr;
+            }
+        }
     }
-    message = NetAllocateMessage(length);
-    if (message != NULL) {
-        SDL_memcpy(message, buffer, length);
-        SDL_memcpy(gLast_received_addr.addr, &sender, ENDPOINT_SIZE);
-        *pSender_address = gLast_received_addr.addr;
-    }
+    NET_DestroyDatagram(packet);
     return message;
 }
 
 int PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress) {
-    struct sockaddr_in address = { 0 };
-    int result;
+    const Uint8* endpoint = pAddress;
+    int result = 1;
+    Uint16 port = ((Uint16)endpoint[2] << 8) | endpoint[3];
 
-    SDL_memcpy(&address, pAddress, ENDPOINT_SIZE);
-    result = SendDatagram((const char*)pMessage, pMessage->header.field_0x16, &address);
+    if (gSocket != NULL && port != 0 && endpoint[0] == IPV4_FAMILY && endpoint[1] == 0) {
+        NET_Address* address = LookupAddress(endpoint + 4);
+        if (address != NULL) {
+            result = SendDatagram(gSocket, address, port, pMessage, pMessage->header.field_0x16);
+        }
+    }
     NetDisposeMessage(pDetails, pMessage);
     return result;
 }
 
 void PDNetStartProducingJoinList(void) {
+    PDNetEndJoinList();
+    if (gSocket != NULL) {
+        OpenBroadcastSockets();
+    }
     gNumber_of_hosts = 0;
     gNext_broadcast_time = PDGetTotalTime();
     gJoinable_games = BrMemAllocate(sizeof(*gJoinable_games) * JOINABLE_GAMES_CAPACITY, BR_MEMORY_APPLICATION);
@@ -358,6 +449,14 @@ void PDNetStartProducingJoinList(void) {
 }
 
 void PDNetEndJoinList(void) {
+    int i;
+
+    for (i = 0; i < gNumber_of_broadcast_sockets; i++) {
+        NET_DestroyDatagramSocket(gBroadcast_sockets[i]);
+    }
+    SDL_free(gBroadcast_sockets);
+    gBroadcast_sockets = NULL;
+    gNumber_of_broadcast_sockets = 0;
     if (gJoinable_games != NULL) {
         BrMemFree(gJoinable_games);
         gJoinable_games = NULL;
@@ -365,4 +464,5 @@ void PDNetEndJoinList(void) {
 }
 
 void PDNetDisposePlayer(tNet_game_player_info* pPlayer) {
+    /* The shared cache owns the address references. Player records hold bytes. */
 }
