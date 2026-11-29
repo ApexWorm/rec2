@@ -47,9 +47,13 @@ MCI_SET_PARMS gPDS3_mci_set_parms;
 int gPDS3_cda_initialized;
 
 // GLOBAL: CARMA2_HW 0x006b2da0
+// GLOBAL: CARMA2_SW 0x006ac528
+// GLOBAL: CARMA2_CHEAT 0x006ba430
 int gS3_working_directory_initialized;
 
 // GLOBAL: CARMA2_HW 0x006b2c90
+// GLOBAL: CARMA2_SW 0x006ac418
+// GLOBAL: CARMA2_CHEAT 0x006ba320
 char gS3_working_directory[260];
 
 // GLOBAL: CARMA2_HW 0x006b2da4
@@ -251,6 +255,8 @@ int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
 }
 
 // FUNCTION: CARMA2_HW 0x00569b30
+// FUNCTION: CARMA2_SW 0x005651d0
+// FUNCTION: CARMA2_CHEAT 0x0056f721
 const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1) {
 
     if (!gS3_working_directory_initialized) {
