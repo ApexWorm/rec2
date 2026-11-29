@@ -1425,7 +1425,7 @@ int C2_HOOK_FASTCALL FuckingMakeTheFuckingRaceAndGroupsDisplayHaveTheRightCuntin
         pFrontend->items[7].enabled = kFrontendItemEnabled_enabled;
     }
 #endif
-    div(race_index, 4);
+    (void)div(race_index, 4);
     return 0;
 }
 

@@ -771,6 +771,7 @@ int C2_HOOK_FASTCALL S3LoadSoundbank(const char* pPath, int pLow_memory_mode) {
 
 // FUNCTION: CARMA2_HW 0x0056818f
 // FUNCTION: CARMA2_SW 0x0056382f
+// FUNCTION: CARMA2_CHEAT 0x0056dd7f
 void C2_HOOK_FASTCALL S3SoundBankReaderSkipWhitespace(tS3_soundbank_read_ctx* pContext) {
 
     while (pContext->data_len != 0) {
@@ -783,6 +784,8 @@ void C2_HOOK_FASTCALL S3SoundBankReaderSkipWhitespace(tS3_soundbank_read_ctx* pC
 }
 
 // FUNCTION: CARMA2_HW 0x0056828c
+// FUNCTION: CARMA2_SW 0x0056392c
+// FUNCTION: CARMA2_CHEAT 0x0056de7c
 int C2_HOOK_FASTCALL S3SoundBankReadEntry(tS3_soundbank_read_ctx *pContext, const char* pDir_name, int pLow_memory_mode) {
     tS3_descriptor* descriptor;
     int i;
@@ -793,6 +796,8 @@ int C2_HOOK_FASTCALL S3SoundBankReadEntry(tS3_soundbank_read_ctx *pContext, cons
     int alternative;
 
     // GLOBAL: CARMA2_HW 0x006b2c8c
+    // GLOBAL: CARMA2_SW 0x006ac414
+    // GLOBAL: CARMA2_CHEAT 0x006ba31c
     static char cda_dir_name[4];
 
     descriptor = S3CreateDescriptor();
@@ -918,6 +923,7 @@ int C2_HOOK_FASTCALL S3SoundBankReadEntry(tS3_soundbank_read_ctx *pContext, cons
 
 // FUNCTION: CARMA2_HW 0x005686e9
 // FUNCTION: CARMA2_SW 0x00563d89
+// FUNCTION: CARMA2_CHEAT 0x0056e2d9
 void C2_HOOK_FASTCALL S3SoundBankReaderNextLine(tS3_soundbank_read_ctx* pContext) {
 
     S3SoundBankReaderSkipToNewline(pContext);
@@ -926,6 +932,7 @@ void C2_HOOK_FASTCALL S3SoundBankReaderNextLine(tS3_soundbank_read_ctx* pContext
 
 // FUNCTION: CARMA2_HW 0x00568205
 // FUNCTION: CARMA2_SW 0x005638a5
+// FUNCTION: CARMA2_CHEAT 0x0056ddf5
 void C2_HOOK_FASTCALL S3SoundBankReaderSkipToNewline(tS3_soundbank_read_ctx* pContext) {
     char* newline_ptr;
 
@@ -940,6 +947,7 @@ void C2_HOOK_FASTCALL S3SoundBankReaderSkipToNewline(tS3_soundbank_read_ctx* pCo
 
 // FUNCTION: CARMA2_HW 0x00568260
 // FUNCTION: CARMA2_SW 0x00563900
+// FUNCTION: CARMA2_CHEAT 0x0056de50
 void C2_HOOK_FASTCALL S3SoundBankReaderAdvance(tS3_soundbank_read_ctx* pContext, int pAmount) {
 
     pContext->data += pAmount;
@@ -948,6 +956,7 @@ void C2_HOOK_FASTCALL S3SoundBankReaderAdvance(tS3_soundbank_read_ctx* pContext,
 
 // FUNCTION: CARMA2_HW 0x00565a8a
 // FUNCTION: CARMA2_SW 0x0056112a
+// FUNCTION: CARMA2_CHEAT 0x0056b67a
 tS3_descriptor* C2_HOOK_FASTCALL S3CreateDescriptor(void) {
     tS3_descriptor* previous;
     tS3_descriptor* descriptor;
@@ -972,13 +981,15 @@ tS3_descriptor* C2_HOOK_FASTCALL S3CreateDescriptor(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00568704
+// FUNCTION: CARMA2_SW 0x00563da4
+// FUNCTION: CARMA2_CHEAT 0x0056e2f4
 int C2_HOOK_FASTCALL S3SoundBankReaderReadFilename(char** pPath, tS3_soundbank_read_ctx* pContext, const char* pDir_name) {
-    unsigned int dir_name_len;
+    unsigned int dir_len;
     char* data_start;
-    unsigned int bytes_read;
+    unsigned int read;
 
     data_start = pContext->data;
-    dir_name_len = strlen(pDir_name);
+    dir_len = strlen(pDir_name);
     while (pContext->data_len != 0) {
         if (!isspace(*pContext->data)) {
             S3SoundBankReaderAdvance(pContext, 1);
@@ -986,17 +997,17 @@ int C2_HOOK_FASTCALL S3SoundBankReaderReadFilename(char** pPath, tS3_soundbank_r
         }
         break;
     }
-    bytes_read = pContext->data - data_start;
-    if (bytes_read == 0) {
+    read = pContext->data - data_start;
+    if (read == 0) {
         return 0;
     }
-    *pPath = S3MemAllocate(bytes_read + dir_name_len + 1, kMem_S3_scan_name);
+    *pPath = S3MemAllocate(dir_len + read + 1, kMem_S3_scan_name);
     if (*pPath == NULL) {
         return 0;
     }
     strcpy(*pPath, pDir_name);
-    memmove(&(*pPath)[dir_name_len], data_start, bytes_read);
-    (*pPath)[bytes_read + dir_name_len] = '\0';
+    memcpy(&(*pPath)[dir_len], data_start, read);
+    (*pPath)[dir_len + read] = '\0';
     return 1;
 }
 
