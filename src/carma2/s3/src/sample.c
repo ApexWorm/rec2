@@ -159,9 +159,12 @@ int C2_HOOK_FASTCALL S3CheckWavHeader(tS3_wav_file* pWav_buffer, tS3_wav_chunk_i
     dwRiff = *pdw++;
     dwLength = *pdw++;
     dwType = *pdw++;
+    // FIXME: big endian incompatible
+    /* "RIFF" */
     if (dwRiff != 0x46464952) {
         return 0;
     }
+    /* "WAVE" */
     if (dwType != 0x45564157) {
         return 0;
     }
@@ -171,6 +174,7 @@ int C2_HOOK_FASTCALL S3CheckWavHeader(tS3_wav_file* pWav_buffer, tS3_wav_chunk_i
         dwLength = *pdw++;
         switch (dwType) {
         case 0x20746d66:
+            /* "FMT " */
             if (pWav_format_info_header != NULL && *pWav_format_info_header == NULL) {
                 if (dwLength < 14) {
                     return 0;
@@ -182,6 +186,7 @@ int C2_HOOK_FASTCALL S3CheckWavHeader(tS3_wav_file* pWav_buffer, tS3_wav_chunk_i
             }
             break;
         case 0x61746164:
+            /* "data" */
             if ((pSamples != NULL && *pSamples == NULL) || (pSample_size != NULL && *pSample_size == 0)) {
                 if (pSamples != NULL) {
                     *pSamples = pdw;
