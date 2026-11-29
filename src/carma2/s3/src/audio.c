@@ -1848,6 +1848,7 @@ tS3_error_codes C2_HOOK_FASTCALL S3SetChannelPitch(tS3_sound_tag pChannel_tag, i
 
 // FUNCTION: CARMA2_HW 0x00564e9b
 // FUNCTION: CARMA2_SW 0x0056053b
+// FUNCTION: CARMA2_CHEAT 0x0056aa8b
 int C2_HOOK_FASTCALL S3StartSound2(tS3_outlet* pOutlet, tS3_sound_id pSound, int pRepeats, int pLeft_volume, int pRight_volume,  tS32 pLeft_pitch, tS32 pRight_pitch) {
     tS3_descriptor* desc;
     tS3_channel *channel;
