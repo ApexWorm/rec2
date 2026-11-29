@@ -7,19 +7,8 @@
  */
 
 #include <SDL3/SDL.h>
-#include <fcntl.h>
-#include <stdio.h>
-#include <sys/stat.h>
+#include "files.h"
 
-#include "platform_file.h"
-
-#ifdef SDL_PLATFORM_WINDOWS
-#include <io.h>
-#else
-#include <unistd.h>
-#endif
-
-#if !defined(SDL_PLATFORM_WINDOWS) || defined(REC2_TEST_CASE_PATHS)
 typedef struct tDirectoryListing {
     char path[PD_PATH_CAPACITY];
     SDL_Time modified;
@@ -95,20 +84,16 @@ static void MatchComponent(const char *directory, char *name) {
     }
     SDL_UnlockMutex(gDirectoryCacheLock);
 }
-#endif
 
 void PDNormalizePathSeparators(char *path) {
-#if !defined(SDL_PLATFORM_WINDOWS) || defined(REC2_TEST_CASE_PATHS)
     for (; *path != '\0'; path++) {
         if (*path == '\\') {
             *path = '/';
         }
     }
-#endif
 }
 
-const char *PDResolvePath(const char *path, char *resolved, size_t capacity) {
-#if !defined(SDL_PLATFORM_WINDOWS) || defined(REC2_TEST_CASE_PATHS)
+const char *SDL3ResolveHostPath(const char *path, char *resolved, size_t capacity) {
     char *start;
     char *end;
     char *root;
@@ -126,12 +111,10 @@ const char *PDResolvePath(const char *path, char *resolved, size_t capacity) {
     }
 #endif
     root = resolved;
-#ifdef SDL_PLATFORM_WINDOWS
-    /* Preserve the drive prefix when exercising component lookup on Windows. */
+    /* Preserve a Windows drive prefix. */
     if (root[0] != '\0' && root[1] == ':') {
         root += 2;
     }
-#endif
     for (start = root; *start != '\0'; start = end) {
         char separator;
 
@@ -163,55 +146,6 @@ const char *PDResolvePath(const char *path, char *resolved, size_t capacity) {
         *end = separator;
     }
     return resolved;
-#else
-    return path;
-#endif
-}
-
-FILE *PDFileOpen(const char *path, const char *mode) {
-    char resolved[PD_PATH_CAPACITY];
-
-    return fopen(PDResolvePath(path, resolved, sizeof(resolved)), mode);
-}
-
-int PDFileOpenReadOnly(const char *path) {
-    char resolved[PD_PATH_CAPACITY];
-
-#ifdef SDL_PLATFORM_WINDOWS
-    return _open(PDResolvePath(path, resolved, sizeof(resolved)), _O_RDONLY | _O_BINARY);
-#else
-    return open(PDResolvePath(path, resolved, sizeof(resolved)), O_RDONLY);
-#endif
-}
-
-int PDFileExists(const char *path) {
-    char resolved[PD_PATH_CAPACITY];
-    SDL_PathInfo info;
-
-    return SDL_GetPathInfo(PDResolvePath(path, resolved, sizeof(resolved)), &info);
-}
-
-int PDGetLastModificationTime(const char *path) {
-    char resolved[PD_PATH_CAPACITY];
-    struct stat info;
-
-    if (stat(PDResolvePath(path, resolved, sizeof(resolved)), &info) != 0) {
-        return 0;
-    }
-    return (int)info.st_mtime;
-}
-
-int PDFileReplace(const char *source, const char *destination) {
-    char resolved_source[PD_PATH_CAPACITY];
-    char resolved_destination[PD_PATH_CAPACITY];
-
-    source = PDResolvePath(source, resolved_source, sizeof(resolved_source));
-    destination = PDResolvePath(destination, resolved_destination, sizeof(resolved_destination));
-#ifdef SDL_PLATFORM_WINDOWS
-    return SDL_RenamePath(source, destination) ? 0 : -1;
-#else
-    return rename(source, destination);
-#endif
 }
 
 static int IsPathSeparator(char c) {
@@ -255,10 +189,10 @@ const char *PDPathSuffix(const char *path, const char *directory) {
 
 void *PDLoadHostImage(const char *name) {
     char resolved[PD_PATH_CAPACITY];
-    const char *path = PDResolvePath(name, resolved, sizeof(resolved));
+    const char *path = SDL3ResolveHostPath(name, resolved, sizeof(resolved));
 
 #ifndef SDL_PLATFORM_WINDOWS
-    if (SDL_strchr(path, '/') == NULL && PDFileExists(path)) {
+    if (SDL_strchr(path, '/') == NULL && SDL_GetPathInfo(path, &(SDL_PathInfo){0})) {
         char local[PD_PATH_CAPACITY];
 
         if (SDL_snprintf(local, sizeof(local), "./%s", path) < (int)sizeof(local)) {

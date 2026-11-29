@@ -16,6 +16,24 @@
 #endif
 #include <stdio.h>
 
+#ifdef REC2_PLATFORM_SDL3
+static gzFile ZlibOpen(const char *path, const char *mode) {
+    int fd = PDFileOpenDescriptor(path, mode);
+    gzFile file;
+
+    if (fd < 0) {
+        return NULL;
+    }
+    file = gzdopen(fd, mode);
+    if (file == NULL) {
+        PDFileCloseDescriptor(fd);
+    }
+    return file;
+}
+#else
+#define ZlibOpen gzopen
+#endif
+
 // GLOBAL: CARMA2_HW 0x006631c0
 // GLOBAL: CARMA2_SW 0x0065d958
 // GLOBAL: CARMA2_CHEAT 0x0066aa78
@@ -48,11 +66,7 @@ br_uint_32 C2_HOOK_CDECL ZlibFsGetAttributes(void) {
 // FUNCTION: CARMA2_CHEAT 0x00523800
 void* C2_HOOK_CDECL ZlibFsOpenRead(const char* buffer, br_size_t capacity, br_mode_test_cbfn* cbfn, int* type) {
 
-#ifdef REC2_PLATFORM_SDL3
-    char resolved[PD_PATH_CAPACITY];
-    buffer = PDResolvePath(buffer, resolved, sizeof(resolved));
-#endif
-    return gzopen(buffer, "rb");
+    return ZlibOpen(buffer, "rb");
 }
 
 // FUNCTION: CARMA2_HW 0x0051dc20
@@ -63,11 +77,7 @@ void* C2_HOOK_CDECL ZlibFsOpenWrite(const char* path, int type) {
     if (type != BR_FS_MODE_BINARY) {
         return NULL;
     }
-#ifdef REC2_PLATFORM_SDL3
-    char resolved[PD_PATH_CAPACITY];
-    path = PDResolvePath(path, resolved, sizeof(resolved));
-#endif
-    return gzopen(path, "wb");
+    return ZlibOpen(path, "wb");
 }
 
 // FUNCTION: CARMA2_HW 0x0051dba0

@@ -473,7 +473,11 @@ void C2_HOOK_FASTCALL InitPolyFonts(void) {
             gPoly_font_border_colours[i].br.g = green;
             gPoly_font_border_colours[i].br.b = blue;
         }
+#ifdef REC2_PLATFORM_SDL3
+        PFfclose(f);
+#else
         fclose(f);
+#endif
     } else {
         BrFailure("Missing FONTCOL.TXT file");
     }

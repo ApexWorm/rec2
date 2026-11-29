@@ -520,7 +520,11 @@ inline void C2_HOOK_FASTCALL SetKeysToDefault(void) {
         FatalError(kFatalError_CouldNotOpenKeyMapFile);
     }
     for (i = 0; i < (int)REC2_ASIZE(gKey_mapping); i++) {
+#ifdef REC2_PLATFORM_SDL3
+        PFScanInt(f, &gKey_mapping[i]);
+#else
         fscanf(f, "%d", &gKey_mapping[i]);
+#endif
     }
     PFfclose(f);
 }

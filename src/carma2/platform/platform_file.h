@@ -17,6 +17,13 @@ extern void PDNormalizePathSeparators(char *path);
 extern const char *PDResolvePath(const char *path, char *resolved, size_t capacity);
 extern FILE *PDFileOpen(const char *path, const char *mode);
 extern int PDFileOpenReadOnly(const char *path);
+#ifdef REC2_PLATFORM_SDL3
+extern FILE *PDFileOpenOverride(const char *path, const char *mode);
+extern int PDFileOpenDescriptor(const char *path, const char *mode);
+extern void PDFileCloseDescriptor(int fd);
+struct tiff;
+extern struct tiff *PDOpenTiff(const char *path, const char *mode);
+#endif
 extern int PDFileReplace(const char *source, const char *destination);
 /* Return the remainder of a virtual path after matching a directory prefix. */
 extern const char *PDPathSuffix(const char *path, const char *directory);

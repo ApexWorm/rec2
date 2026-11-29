@@ -1503,7 +1503,7 @@ void C2_HOOK_FASTCALL LoadMenuSettings(tFrontend_spec* pFrontend) {
         }
     }
 
-#ifdef REC2_FIX_BUGS
+#if defined(REC2_FIX_BUGS) || defined(REC2_PLATFORM_SDL3)
     PFfclose(f);
 #else
     fclose(f);
@@ -6472,7 +6472,11 @@ void C2_HOOK_FASTCALL LoadKeyMapping(void) {
     }
 
     for (i = 0; i < (int)REC2_ASIZE(gKey_mapping); i++) {
+#ifdef REC2_PLATFORM_SDL3
+        PFScanInt(f, &gKey_mapping[i]);
+#else
         fscanf(f, "%d", &gKey_mapping[i]);
+#endif
     }
     PFfclose(f);
 }

@@ -7,6 +7,21 @@
 if(REC2_PLATFORM_SDL3)
     find_package(SDL3 REQUIRED CONFIG)
     find_package(SDL3_net 3.2.0 CONFIG REQUIRED)
+    if(REC2_VENDORED)
+        add_subdirectory(../../../external/physfs physfs EXCLUDE_FROM_ALL)
+        set(REC2_PHYSFS_TARGET PhysFS::PhysFS-static)
+    else()
+        find_package(PhysFS 3.2 CONFIG QUIET)
+        if(TARGET PhysFS::PhysFS)
+            set(REC2_PHYSFS_TARGET PhysFS::PhysFS)
+        elseif(TARGET PhysFS::PhysFS-static)
+            set(REC2_PHYSFS_TARGET PhysFS::PhysFS-static)
+        else()
+            find_package(PkgConfig REQUIRED)
+            pkg_check_modules(PHYSFS REQUIRED IMPORTED_TARGET physfs>=3.2)
+            set(REC2_PHYSFS_TARGET PkgConfig::PHYSFS)
+        endif()
+    endif()
 endif()
 
 foreach(edition ${REC2_EDITIONS})
@@ -73,10 +88,12 @@ foreach(edition ${REC2_EDITIONS})
         target_sources(c2_platform_brender${edition} PRIVATE
             platform_file.h
             sdl3/path.c
+            sdl3/files.c
+            sdl3/files.h
             sdl3/sdl3_br_platform.c
             sdl3/sdl3_br_platform.h
         )
-        target_link_libraries(c2_platform_brender${edition} PRIVATE SDL3::SDL3)
+        target_link_libraries(c2_platform_brender${edition} PRIVATE SDL3::SDL3 ${REC2_PHYSFS_TARGET})
         target_sources(c2_platform${edition} PRIVATE
             sdl3/crash.c
             sdl3/crash.h
@@ -88,8 +105,9 @@ foreach(edition ${REC2_EDITIONS})
             sdl3/sdl3_net.c
             sdl3/sdl3_ssdx.c
             sdl3/sdl3_ssdx.h
+            sdl3/tiff_stream.c
         )
-        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 SDL3_net::SDL3_net)
+        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 SDL3_net::SDL3_net TIFF::TIFF)
     else()
         message(FATAL_ERROR "Unsupported platform")
     endif()
@@ -124,6 +142,9 @@ foreach(edition ${REC2_EDITIONS})
         c2_newcommon${edition}
         c2_platform${edition}
     )
+    if(REC2_PLATFORM_SDL3)
+        target_link_libraries(rec2${edition} PRIVATE ${REC2_PHYSFS_TARGET})
+    endif()
     if(MSVC)
         target_link_options(rec2${edition} PRIVATE "-MAP:$<TARGET_FILE_DIR:rec2${edition}>/$<TARGET_FILE_BASE_NAME:rec2${edition}>.map")
     endif()

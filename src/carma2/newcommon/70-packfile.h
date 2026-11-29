@@ -25,6 +25,9 @@ extern void C2_HOOK_FASTCALL ClosePackFile(tTWTVFS twt);
 extern int C2_HOOK_FASTCALL PFfclose(FILE* pFile);
 
 extern FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode);
+#ifdef REC2_PLATFORM_SDL3
+extern int PFScanInt(FILE *file, int *value);
+#endif
 
 extern int C2_HOOK_FASTCALL PFfgetc(FILE* pFile);
 

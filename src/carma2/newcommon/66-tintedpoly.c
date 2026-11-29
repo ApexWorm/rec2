@@ -15,6 +15,9 @@
 #include "34-finteray.h"
 #include "41-utility.h"
 #include "42-input.h"
+#ifdef REC2_PLATFORM_SDL3
+#include "70-packfile.h"
+#endif
 #include "globvars.h"
 #include "globvrkm.h"
 #include "platform.h"
@@ -849,7 +852,11 @@ void C2_HOOK_FASTCALL GetUniqueFileName(const char *pDirectory, const char *pExt
           sprintf(pDest, "%s", path);
           break;
         }
+#ifdef REC2_PLATFORM_SDL3
+        PFfclose(f);
+#else
         fclose(f);
+#endif
     }
 }
 

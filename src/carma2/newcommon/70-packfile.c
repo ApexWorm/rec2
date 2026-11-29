@@ -16,6 +16,9 @@
 #include "rec2_macros.h"
 
 #include <string.h>
+#ifdef REC2_PLATFORM_SDL3
+#include <ctype.h>
+#endif
 
 #ifndef REC2_MATCHING
 typedef char tVirtualPositionFits[sizeof(size_t) <= sizeof(fpos_t) ? 1 : -1];
@@ -184,6 +187,11 @@ FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode) {
         if (name != NULL && *name != '\0') {
             i = FindPackEntry(mount->header, name);
             if (i >= 0) {
+                FILE *override = PDFileOpenOverride(pPath, mode);
+
+                if (override != NULL) {
+                    return override;
+                }
 #else
         if (mount->header != NULL && strstr(pPath, mount->path) == pPath) {
             name = &pPath[strlen(mount->path) + 1];
@@ -212,6 +220,42 @@ FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode) {
     return fopen(pPath, mode);
 #endif
 }
+
+#ifdef REC2_PLATFORM_SDL3
+int PFScanInt(FILE *file, int *value) {
+    tTwatVfsFile *entry;
+    tU8 *pos;
+    unsigned int result = 0;
+    int negative;
+
+    if ((uintptr_t)file >= REC2_ASIZE(gTwatVfsFiles)) {
+        return fscanf(file, "%d", value);
+    }
+    entry = &gTwatVfsFiles[(uintptr_t)file];
+    pos = entry->pos;
+    while (pos < entry->end && isspace(*pos)) {
+        pos++;
+    }
+    if (pos == entry->end) {
+        entry->pos = pos;
+        return EOF;
+    }
+    negative = *pos == '-';
+    if (negative || *pos == '+') {
+        pos++;
+    }
+    if (pos == entry->end || *pos < '0' || *pos > '9') {
+        entry->pos = pos;
+        return 0;
+    }
+    do {
+        result = result * 10 + (*pos++ - '0');
+    } while (pos < entry->end && *pos >= '0' && *pos <= '9');
+    entry->pos = pos;
+    *value = (int)(negative ? 0u - result : result);
+    return 1;
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x004b4880
 // FUNCTION: CARMA2_SW 0x004b09f0

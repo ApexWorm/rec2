@@ -22,12 +22,7 @@
 #include <tiffio.h>
 
 #ifdef REC2_PLATFORM_SDL3
-static TIFF *TiffOpenResolved(const char *path, const char *mode) {
-    char resolved[PD_PATH_CAPACITY];
-
-    return TIFFOpen(PDResolvePath(path, resolved, sizeof(resolved)), mode);
-}
-
+#define TiffOpenResolved PDOpenTiff
 #else
 #define TiffOpenResolved TIFFOpen
 #endif

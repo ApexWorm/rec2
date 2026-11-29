@@ -7,6 +7,7 @@
  */
 
 #include "crash.h"
+#include "files.h"
 #include "platform.h"
 
 #if !defined(REC2_MATCHING) && defined(_WIN32)
@@ -203,7 +204,11 @@ void SDL3InstallCrashCapture(void) {
     void* frame;
     struct sigaction action = { 0 };
 
-    const char *path = PDResolvePath("DIAGNOST.TXT", gCrashLogPath, sizeof(gCrashLogPath));
+    const char *path = SDL3WritePath("DIAGNOST.TXT", gCrashLogPath, sizeof(gCrashLogPath), false);
+
+    if (path == NULL) {
+        return;
+    }
 
     if (path != gCrashLogPath) {
         strcpy(gCrashLogPath, path);

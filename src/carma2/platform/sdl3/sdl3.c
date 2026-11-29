@@ -10,6 +10,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "files.h"
 #include "sdl3_input.h"
 #include "sdl3_ssdx.h"
 
@@ -160,25 +161,17 @@ void PDSetFileVariables(void) {
 }
 
 void PDBuildAppPath(char* pThe_path) {
-#ifdef SDL_PLATFORM_WINDOWS
-    DWORD length = GetCurrentDirectoryA(251, pThe_path);
-
-    if (length == 0 || length >= 251) {
-        PDFatalError("Unable to get the application directory");
-        return;
-    }
-    GetShortPathNameA(pThe_path, pThe_path, 251);
-    SDL_strlcat(pThe_path, gDir_separator, 256);
-#else
     char *curdir = SDL_GetCurrentDirectory();
 
-    if (curdir == NULL || SDL_snprintf(pThe_path, 256, "%s/", curdir) >= 252) {
+    if (curdir == NULL || SDL_strlcpy(pThe_path, curdir, 256) >= 251) {
         SDL_free(curdir);
         PDFatalError("Unable to get the application directory");
         return;
     }
     SDL_free(curdir);
-#endif
+    if (pThe_path[strlen(pThe_path) - 1] != '/' && pThe_path[strlen(pThe_path) - 1] != '\\') {
+        SDL_strlcat(pThe_path, gDir_separator, 256);
+    }
     dr_dprintf("Application path '%s'", pThe_path);
 }
 
@@ -310,8 +303,7 @@ int PDCheckDriveExists2(const char* pThe_path, const char* pFile_name, tU32 pMin
     if (the_path[0] && the_path[1] == ':' && the_path[2] == '\0') {
         strcat(the_path, gDir_separator);
     }
-    char resolved[PD_PATH_CAPACITY];
-    if (!SDL_GetPathInfo(PDResolvePath(the_path, resolved, sizeof(resolved)), &info)) {
+    if (!SDL3FileInfo(the_path, &info)) {
         return 0;
     }
     return pMin_size == 0 || (info.type == SDL_PATHTYPE_FILE && info.size >= pMin_size);
@@ -397,7 +389,10 @@ void PDEnterDebugger(const char *pStr) {
 int PDFileUnlock(const char *pThe_path) {
     char resolved[PD_PATH_CAPACITY];
 
-    pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
+    pThe_path = SDL3WritePath(pThe_path, resolved, sizeof(resolved), false);
+    if (pThe_path == NULL) {
+        return 0;
+    }
 #ifdef SDL_PLATFORM_WINDOWS
     DWORD dwAttributes;
 
@@ -425,10 +420,7 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
     int i;
 
     callback_res = 0;
-    char resolved[PD_PATH_CAPACITY];
-    path = PDResolvePath(path, resolved, sizeof(resolved));
-    count = 0;
-    files = SDL_GlobDirectory(path, "*", 0, &count);
+    files = SDL3ListDirectory(path, NULL, &count);
     for (i = 0; files != NULL && i < count; i++) {
         tPath_name found_path;
         SDL_PathInfo info;
@@ -437,7 +429,7 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
             continue;
         }
         PathCat(found_path, path, files[i]);
-        if (!SDL_GetPathInfo(found_path, &info)) {
+        if (!SDL3FileInfo(found_path, &info)) {
             continue;
         }
         if (info.type != SDL_PATHTYPE_FILE) {
@@ -455,12 +447,8 @@ int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
 int PDmkdir(const char *path) {
     char resolved[PD_PATH_CAPACITY];
 
-    path = PDResolvePath(path, resolved, sizeof(resolved));
-#ifdef SDL_PLATFORM_WINDOWS
-    return _mkdir(path);
-#else
-    return mkdir(path, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH);
-#endif
+    path = SDL3WritePath(path, resolved, sizeof(resolved), false);
+    return path != NULL && SDL_CreateDirectory(path) ? 0 : -1;
 }
 
 void MAMSUnlock(void **pPtr) {
@@ -480,17 +468,14 @@ void C2_HOOK_FASTCALL PDForEveryFileRecurse(const char *pThe_path, tPDForEveryFi
     int count;
     int i;
 
-    char resolved[PD_PATH_CAPACITY];
-    pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
     dr_dprintf("*PDForEveryFileRecurse() - NEW DIRECTORY '%s'", pThe_path);
-    count = 0;
-    files = SDL_GlobDirectory(pThe_path, "*", 0, &count);
+    files = SDL3ListDirectory(pThe_path, NULL, &count);
     for (i = 0; files != NULL && i < count; i++) {
         SDL_PathInfo info;
         tPath_name found_path;
 
         PathCat(found_path, pThe_path, files[i]);
-        if (!SDL_GetPathInfo(found_path, &info)) {
+        if (!SDL3FileInfo(found_path, &info)) {
             continue;
         }
         if (info.type == SDL_PATHTYPE_DIRECTORY) {
@@ -508,10 +493,7 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
     int count;
     int i;
 
-    char resolved[PD_PATH_CAPACITY];
-    pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
-    count = 0;
-    files = SDL_GlobDirectory(pThe_path, "*.???", 0, &count);
+    files = SDL3ListDirectory(pThe_path, "*.???", &count);
     for (i = 0; files != NULL && i < count; i++) {
         tPath_name found_path;
 
@@ -730,7 +712,10 @@ void PDPageInProcessMemory(void) {
 void PDFileDelete(const char *pPath, int pIgnore_read_only) {
     char resolved[PD_PATH_CAPACITY];
 
-    pPath = PDResolvePath(pPath, resolved, sizeof(resolved));
+    pPath = SDL3WritePath(pPath, resolved, sizeof(resolved), false);
+    if (pPath == NULL) {
+        return;
+    }
 
     if (pIgnore_read_only) {
 #ifdef SDL_PLATFORM_WINDOWS
