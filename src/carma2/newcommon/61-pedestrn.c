@@ -3440,12 +3440,21 @@ void C2_HOOK_FASTCALL SetCharacterPosition(tPed_character_instance* pCharacter, 
         return;
     }
     personality = pCharacter->personality;
-    if (pCharacter->field_0x7 >= 0) {
+    if (pCharacter->field_0x7 >= 0
+#ifdef REC2_FIX_BUGS
+        && pCharacter->field_0x7 < personality->form->count_moves
+#endif
+    ) {
         move = pCharacter->personality->form->moves[pCharacter->field_0x7].move;
     } else {
         move = NULL;
     }
-    if (pCharacter->field_0x1c >= 0) {
+    /* A character without an active move has no animation offset. */
+    if (pCharacter->field_0x1c >= 0
+#ifdef REC2_FIX_BUGS
+        && move != NULL
+#endif
+    ) {
         mode = pArg3;
     } else {
         mode = -1;
@@ -3478,7 +3487,11 @@ void C2_HOOK_FASTCALL SetCharacterPosition(tPed_character_instance* pCharacter, 
         }
     }
     BrVector3Copy((br_vector3*)mat->m[3], &new_pos);
-    if (!gAction_replay_mode) {
+    if (!gAction_replay_mode
+#ifdef REC2_FIX_BUGS
+        && move != NULL
+#endif
+    ) {
         BrVector3Scale(&delta, &delta, personality->moves[pCharacter->field_0x7].scale_factor);
         BrVector3Accumulate((br_vector3*)mat->m[3], &delta);
     }
