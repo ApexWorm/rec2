@@ -99,6 +99,7 @@ address,type,name
 0x00582eeb,library,__math_exit
 0x00583220,library,___crtLCMapStringA
 0x00583950,library,__cintrindisp2
+0x00583b35,library,__ctrandisp1
 0x005843a6,library,__fprem_common
 0x005845ac,library,__adj_fprem
 0x00584930,library,__stbuf
@@ -198,6 +199,7 @@ address,type,name
 0x0067b6b0,global,__d_inf
 0x0067b700,global,__indefinite
 0x0067b73a,global,__minfinity
+0x0067b774,global,__OP_EXPjmptab
 0x0067b908,global,___small_block_heap
 0x0067d92c,global,___sbh_threshold
 0x0067d930,global,___badioinfo
