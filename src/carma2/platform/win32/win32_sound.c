@@ -210,6 +210,7 @@ void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav
 }
 
 // FUNCTION: CARMA2_HW 0x005693d9
+// FUNCTION: CARMA2_SW 0x00564a79
 // FUNCTION: CARMA2_CHEAT 0x0056efc4
 void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor) {
 
