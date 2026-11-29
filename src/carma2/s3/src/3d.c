@@ -284,6 +284,7 @@ void C2_HOOK_FASTCALL S3BindListenerPosition(tS3_vector3* pos) {
 
 // FUNCTION: CARMA2_HW 0x0056770a
 // FUNCTION: CARMA2_SW 0x00562daa
+// FUNCTION: CARMA2_CHEAT 0x0056d301
 void C2_HOOK_FASTCALL S3CopyS3Vector3(tS3_vector3* pDest, tS3_vector3* pSrc) {
 
     pDest->x = pSrc->x;
@@ -476,6 +477,7 @@ int C2_HOOK_FASTCALL S3BindAmbientSoundToOutlet(tS3_outlet* pOutlet, int pSound,
 
 // FUNCTION: CARMA2_HW 0x005676da
 // FUNCTION: CARMA2_SW 0x00562d7a
+// FUNCTION: CARMA2_CHEAT 0x0056d2d1
 void C2_HOOK_FASTCALL S3CopyVector3(void* pDest, void* pSrc, int pIs_BRender) {
 
     if (pIs_BRender) {
