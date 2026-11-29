@@ -62,6 +62,7 @@ address,type,name
 0x0057e420,library,__aulldiv
 0x0057e630,library,__amsg_exit
 0x0057e6b0,library,_getenv
+0x0057eab0,library,_strtoul
 0x0057ebc0,library,__filbuf
 0x0057eff0,library,_memset
 0x0057f620,library,_strcpy

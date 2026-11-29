@@ -566,6 +566,7 @@ tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel) {
 
 // FUNCTION: CARMA2_HW 0x00569f92
 // FUNCTION: CARMA2_SW 0x00565632
+// FUNCTION: CARMA2_CHEAT 0x0056fb83
 tS3_error_codes C2_HOOK_FASTCALL PDS3PlayCDAChannel(tS3_channel* pChannel) {
     char* endptr;
 
