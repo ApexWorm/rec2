@@ -15,6 +15,7 @@
 
 // GLOBAL: CARMA2_HW 0x006aaa1c
 // GLOBAL: CARMA2_SW 0x006a446c
+// GLOBAL: CARMA2_CHEAT 0x006b2594
 LPDIRECTSOUND gDirectSound;
 
 // GLOBAL: CARMA2_HW 0x006b2d9c
@@ -53,6 +54,7 @@ char gS3_working_directory[260];
 
 // GLOBAL: CARMA2_HW 0x006b2da4
 // GLOBAL: CARMA2_SW 0x006ac52c
+// GLOBAL: CARMA2_CHEAT 0x006ba434
 int gPDS3_midi_playing;
 
 // GLOBAL: CARMA2_HW 0x006b2dac
@@ -87,6 +89,7 @@ int gPDS3_Number_of_tracks;
 
 // GLOBAL: CARMA2_HW 0x007a0070
 // GLOBAL: CARMA2_SW 0x00796610
+// GLOBAL: CARMA2_CHEAT 0x007a7710
 MCI_STATUS_PARMS gPDS3_mci_midi_status_parms;
 
 // GLOBAL: CARMA2_HW 0x006b2dc4
@@ -498,9 +501,13 @@ int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel) {
 int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel) {
 
     if (pChannel->type == 0 && pChannel->descriptor != NULL && pChannel->descriptor->type == pChannel->type) {
-        IDirectSoundBuffer* sound_buffer = pChannel->descriptor->pd_handle;
+        IDirectSoundBuffer* sound_buffer;
+        int freq;
+
+        sound_buffer = pChannel->descriptor->pd_handle;
         if (sound_buffer != NULL) {
-            IDirectSoundBuffer_SetFrequency(sound_buffer, MIN(pChannel->rate, 100000));
+            freq = MIN(pChannel->rate, 100000);
+            IDirectSoundBuffer_SetFrequency(sound_buffer, freq);
         }
     }
     return 1;
