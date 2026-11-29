@@ -59,6 +59,8 @@ tS3_state gS3_state;
 int gS3_soundbank_buffer_len;
 
 // GLOBAL: CARMA2_HW 0x006b2c84
+// GLOBAL: CARMA2_SW 0x006ac40c
+// GLOBAL: CARMA2_CHEAT 0x006ba314
 char* gS3_soundbank_buffer;
 
 // GLOBAL: CARMA2_HW 0x006b2dc8
@@ -665,7 +667,12 @@ void* C2_HOOK_FASTCALL S3LoadSoundBankFile(const char* pPath) {
 
         gS3_last_error = eS3_error_readfile;
         sprintf(line, "DATA%sSOUNDS%s%s", gS3_path_separator, gS3_path_separator, pPath);
+#ifdef REC2_V101A
+        file = S3_low_memory_fopen(line);
+#endif
+#ifdef REC2_V102A
         file = S3_low_memory_fopen(line, "rb");
+#endif
         if (file == NULL) {
             return NULL;
         }
