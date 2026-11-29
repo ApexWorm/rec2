@@ -325,6 +325,8 @@ tS3_error_codes C2_HOOK_FASTCALL S3ReleaseOutlet(tS3_outlet* pOutlet) {
     int outlet;
     int o;
 
+    (void)outlet;
+    (void)o;
     if (pOutlet == NULL) {
         return eS3_error_bad_id;
     }
@@ -346,8 +348,6 @@ tS3_error_codes C2_HOOK_FASTCALL S3ReleaseOutlet(tS3_outlet* pOutlet) {
         }
     }
     S3MemFree(pOutlet);
-    (void)outlet;
-    (void)o;
     return eS3_error_none;
 }
 
