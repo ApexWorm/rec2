@@ -514,6 +514,7 @@ int gCredits_total_height;
 
 // GLOBAL: CARMA2_HW 0x006886d0
 // GLOBAL: CARMA2_SW 0x00682c30
+// GLOBAL: CARMA2_CHEAT 0x0068ff78
 double gFrontend_throb_factor;
 
 // GLOBAL: CARMA2_HW 0x00688b10
@@ -2957,7 +2958,7 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
     int y;
     int i;
 
-    y = (int)(430.0 - (float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
+    y = (int)(430.0 - (float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
     for (i = 0; i < gCredits_line_count; i++) {
         y += gCredits_heights[i];
         if (y < 430 && y > 30) {
@@ -2968,14 +2969,18 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
                 TransparentPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1, gFrontend_throb_factor);
 #endif
 #ifdef REC2_SW
-                PolyFontText(gCredits_texts[i], 320, y, gFrontend_throb_factor <= 0.5 ? gCredits_fonts[i] - 1 : gCredits_fonts[i], eJust_centre, 1);
+                if (gFrontend_throb_factor <= 0.5) {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i] - 1, eJust_centre, 1);
+                } else {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
+                }
 #endif
             } else {
                 SolidPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
             }
         }
     }
-    if ((float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
+    if ((float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
         gCredits_scroll_start = PDGetTotalTime();
     }
 }
