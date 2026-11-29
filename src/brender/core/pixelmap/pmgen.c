@@ -282,8 +282,8 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_rectangle2(br_device_pixelmap* 
 
 // FUNCTION: CARMA2_HW 0x0053c840
 // FUNCTION: CARMA2_SW 0x00537ee0
+// FUNCTION: CARMA2_CHEAT 0x00542430
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_line(br_device_pixelmap* self, br_point* s, br_point* e, br_uint_32 colour) {
-#if 0
     int dx;
     int dy;
     int incr1;
@@ -304,17 +304,6 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_line(br_device_pixelmap* self, 
     br_point as;
     br_point ae;
     br_point p;
-#else
-    int err;
-    int e2;
-    int sx;
-    int sy;
-    int dx;
-    int dy;
-    br_point as;
-    br_point ae;
-    br_point p;
-#endif
 
     if (PixelmapLineClip(&as, &ae, s, e, (br_pixelmap*)self) == BR_CLIP_REJECT) {
         return 0;
@@ -324,36 +313,201 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_line(br_device_pixelmap* self, 
     ae.x -= self->pm_origin_x;
     ae.y -= self->pm_origin_y;
 
-    sx = as.x < ae.x ? 1 : -1;
-    dx = (ae.x - as.x) * sx;
-    sy = as.y < ae.y ? 1 : -1;
-    dy = (ae.y - as.y) * sy;
-    err = dx + dy;
+    /* Symmetric Double Step Line Algorithm by Brian Wyvill from "Graphics Gems", Academic Press, 1990 */
+#define SWAP(A, B) \
+    do {           \
+        A ^= B;    \
+        B ^= A;    \
+        A ^= B;    \
+    } while (0)
+#define ABSOLUTE(I, J, K) (((I) - (J)) * ((K) = ((I) - (J)) < 0 ? -1 : 1))
+#define LINEPLOT(X, Y, FLAG)                         \
+    do {                                             \
+        if (FLAG) {                                  \
+            p.x = (Y);                               \
+            p.y = (X);                               \
+        } else {                                     \
+            p.x = (X);                               \
+            p.y = (Y);                               \
+        }                                            \
+        self->dispatch->_pixelSet(self, &p, colour); \
+    } while (0)
 
-    p.x = as.x;
-    p.y = as.y;
+    dx = ABSOLUTE(ae.x, as.x, sign_x);
+    dy = ABSOLUTE(ae.y, as.y, sign_y);
 
-    for (;;) {
-        self->dispatch->_pixelSet(self, &p, colour);
-        if (p.x == ae.x && p.y == ae.y) {
-            break;
-        }
-        e2 = 2 * err;
-        if (e2 >= dy) {
-            if (p.x == ae.x) {
-                break;
+    if (dx == 0 && dy == 0) {
+        self->dispatch->_pixelSet(self, &as, colour);
+        return 0;
+    }
+
+    if (sign_x == sign_y) {
+        step = 1;
+    } else {
+        step = -1;
+    }
+
+    if (dy > dx) {
+        SWAP(as.x, as.y);
+        SWAP(ae.x, ae.y);
+        SWAP(dx, dy);
+        reverse = 1;
+    } else {
+        reverse = 0;
+    }
+
+    if (as.x > ae.x) {
+        x = ae.x;
+        y = ae.y;
+        x1 = as.x;
+        y1 = as.y;
+    } else {
+        x = as.x;
+        y = as.y;
+        x1 = ae.x;
+        y1 = ae.y;
+    }
+
+    xend = (dx - 1) / 4;
+    pixels_left = (dx - 1) % 4;
+    LINEPLOT(x, y, reverse);
+    LINEPLOT(x1, y1, reverse);
+    incr2 = 4 * dy - 2 * dx;
+    if (incr2 < 0) {
+        /* slope less than 1/2 */
+        c = 2 * dy;
+        incr1 = 2 * c;
+        D = incr1 - dx;
+
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D < 0) {
+                /* pattern 1 */
+                LINEPLOT(x, y, reverse);
+                LINEPLOT(++x, y, reverse);
+                LINEPLOT(x1, y1, reverse);
+                LINEPLOT(--x1, y1, reverse);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    /* pattern 2 */
+                    LINEPLOT(x, y, reverse);
+                    LINEPLOT(++x, y += step, reverse);
+                    LINEPLOT(x1, y1, reverse);
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                } else {
+                    /* pattern 3 */
+                    LINEPLOT(x, y += step, reverse);
+                    LINEPLOT(++x, y, reverse);
+                    LINEPLOT(x1, y1 -= step, reverse);
+                    LINEPLOT(--x1, y1, reverse);
+                }
+                D += incr2;
             }
-            err += dy;
-            p.x += sx;
         }
-        if (e2 <=  dx) {
-            if (p.y == ae.y) {
-                break;
+
+        /* plot the last 0 to 3 pixels */
+        if (pixels_left) {
+            if (D < 0) {
+                LINEPLOT(++x, y, reverse);
+                if (pixels_left > 1) {
+                    LINEPLOT(++x, y, reverse);
+                }
+                if (pixels_left > 2) {
+                    LINEPLOT(--x1, y1, reverse);
+                }
+            } else {
+                if (D < c) {
+                    LINEPLOT(++x, y, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y += step, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1, reverse);
+                    }
+                } else {
+                    LINEPLOT(++x, y += step, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1 -= step, reverse);
+                    }
+                }
             }
-            err += dx;
-            p.y += sy;
+        }
+    } else {
+        /* slope greater than 1/2 */
+        c = 2 * (dy - dx);
+        incr1 = 2 * c;
+        D = incr1 + dx;
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D > 0) {
+                /* pattern 4 */
+                LINEPLOT(x, y += step, reverse);
+                LINEPLOT(++x, y += step, reverse);
+                LINEPLOT(x1, y1 -= step, reverse);
+                LINEPLOT(--x1, y1 -= step, reverse);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    /* pattern 2 */
+                    LINEPLOT(x, y, reverse);
+                    LINEPLOT(++x, y += step, reverse);
+                    LINEPLOT(x1, y1, reverse);
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                } else {
+                    /* pattern 3 */
+                    LINEPLOT(x, y += step, reverse);
+                    LINEPLOT(++x, y, reverse);
+                    LINEPLOT(x1, y1 -= step, reverse);
+                    LINEPLOT(--x1, y1, reverse);
+                }
+                D += incr2;
+            }
+        }
+
+        /* plot the last 0 to 3 pixels */
+        if (pixels_left) {
+            if (D > 0) {
+                LINEPLOT(++x, y += step, reverse);
+                if (pixels_left > 1) {
+                    LINEPLOT(++x, y += step, reverse);
+                }
+                if (pixels_left > 2) {
+                    LINEPLOT(--x1, y1 -= step, reverse);
+                }
+            } else {
+                if (D < c) {
+                    LINEPLOT(++x, y, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y += step, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        LINEPLOT(--x1, y1, reverse);
+                    }
+                } else {
+                    LINEPLOT(++x, y += step, reverse);
+                    if (pixels_left > 1) {
+                        LINEPLOT(++x, y, reverse);
+                    }
+                    if (pixels_left > 2) {
+                        if (D > c) {
+                            LINEPLOT(--x1, y1 -= step, reverse);
+                        } else {
+                            LINEPLOT(--x1, y1, reverse);
+                        }
+                    }
+                }
+            }
         }
     }
+#undef LINEPLOT
+#undef SWAP
+#undef ABSOLUTE
     return 0;
 }
 
