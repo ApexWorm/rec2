@@ -1681,7 +1681,7 @@ int C2_HOOK_FASTCALL S3SetMIDIVolume(tS3_channel* pChannel, int pVolume) {
 
 // FUNCTION: CARMA2_HW 0x00565bd3
 // FUNCTION: CARMA2_SW 0x00561273
-// FUNCTION: CARMA2_CHEAT 0xS3PlayCDA
+// FUNCTION: CARMA2_CHEAT 0x0056b7c3
 tS3_error_codes C2_HOOK_FASTCALL S3PlayCDA(tS3_channel* pChannel) {
     tS3_error_codes result;
 
