@@ -39,10 +39,12 @@ int gS3_enabled;
 int gS3_CDA_enabled = 1;
 
 // GLOBAL: CARMA2_HW 0x007a0554
+// GLOBAL: CARMA2_SW 0x00796af4
 // GLOBAL: CARMA2_CHEAT 0x007a7bf4
 char gS3_path_separator[2];
 
 // GLOBAL: CARMA2_HW 0x007a0558
+// GLOBAL: CARMA2_SW 0x00796af8
 // GLOBAL: CARMA2_CHEAT 0x007a7bf8
 char gS3_sound_folder_name[6];
 
@@ -106,6 +108,7 @@ tS3_sample_filter gS3_sample_filter_disable_func;
 
 // GLOBAL: CARMA2_HW 0x007a06e0
 // GLOBAL: CARMA2_SW 0x00796c80
+// GLOBAL: CARMA2_CHEAT 0x007a7d80
 tS3_channel gS3_channel_template;
 
 // GLOBAL: CARMA2_HW 0x007a075c
@@ -635,6 +638,7 @@ int C2_HOOK_FASTCALL S3CreateOutletChannels(tS3_outlet* outlet, int pChannel_cou
 }
 
 // FUNCTION: CARMA2_HW 0x00568c2c
+// FUNCTION: CARMA2_SW 0x005642cc
 // FUNCTION: CARMA2_CHEAT 0x0056e81c
 void* C2_HOOK_FASTCALL S3LoadSoundBankFile(const char* pPath) {
     char path[512];
@@ -719,6 +723,8 @@ void* C2_HOOK_FASTCALL S3LoadSoundBankFile(const char* pPath) {
 }
 
 // FUNCTION: CARMA2_HW 0x00567fe0
+// FUNCTION: CARMA2_SW 0x00563680
+// FUNCTION: CARMA2_CHEAT 0x0056dbd0
 int C2_HOOK_FASTCALL S3LoadSoundbank(const char* pPath, int pLow_memory_mode) {
     tS3_soundbank_read_ctx read_ctx;
     char soundbank_filename[512];
@@ -738,7 +744,7 @@ int C2_HOOK_FASTCALL S3LoadSoundbank(const char* pPath, int pLow_memory_mode) {
     } else {
         dir_name[0] = '\0';
         soundbank_filename[0] = '\0';
-        cur_dir = PDS3GetWorkingDirectory();
+        cur_dir = PDS3GetWorkingDirectory(0);
         strcpy(dir_name, cur_dir);
         strcat(dir_name, gS3_path_separator);
         strcat(dir_name, "DATA");
@@ -1430,6 +1436,7 @@ void C2_HOOK_FASTCALL S3EnableMidi(void) {
 
 // FUNCTION: CARMA2_HW 0x005665d4
 // FUNCTION: CARMA2_SW 0x00561c74
+// FUNCTION: CARMA2_CHEAT 0x0056c1c4
 tS3_sound_source* C2_HOOK_FASTCALL S3CreateSoundSource(void* pPosition, void* pVelocity, tS3_outlet* pBound_outlet) {
     tS3_sound_source* src;
 
@@ -1466,6 +1473,7 @@ tS3_sound_source* C2_HOOK_FASTCALL S3CreateSoundSource(void* pPosition, void* pV
 
 // FUNCTION: CARMA2_HW 0x00566590
 // FUNCTION: CARMA2_SW 0x00561c30
+// FUNCTION: CARMA2_CHEAT 0x0056c180
 tS3_sound_source* C2_HOOK_FASTCALL S3CreateSoundSourceBR(br_vector3* pPosition, br_vector3* pVelocity, tS3_outlet* pBound_outlet) {
     tS3_sound_source* source;
 
@@ -1679,6 +1687,7 @@ int C2_HOOK_FASTCALL S3SetMIDIVolume(tS3_channel* pChannel, int pVolume) {
 
 // FUNCTION: CARMA2_HW 0x00565bd3
 // FUNCTION: CARMA2_SW 0x00561273
+// FUNCTION: CARMA2_CHEAT 0x0056b7c3
 tS3_error_codes C2_HOOK_FASTCALL S3PlayCDA(tS3_channel* pChannel) {
     tS3_error_codes result;
 
