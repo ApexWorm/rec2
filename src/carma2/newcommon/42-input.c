@@ -8,6 +8,8 @@
 
 #include "42-input.h"
 
+#include "globvars.h"
+
 #include "41-utility.h"
 #include "25-grafdata.h"
 #include "platform.h"
@@ -104,29 +106,43 @@ int gCurrent_position;
 tU32 gLast_poll_keys;
 
 // GLOBAL: CARMA2_HW 0x006621e4
+// GLOBAL: CARMA2_SW 0x0065cadc
 // GLOBAL: CARMA2_CHEAT 0x00669a50
 int gINT_006621e4 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621e8
+// GLOBAL: CARMA2_SW 0x0065cae0
 // GLOBAL: CARMA2_CHEAT 0x00669a54
 int gINT_006621e8 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621ec
+// GLOBAL: CARMA2_SW 0x0065cae4
+// GLOBAL: CARMA2_CHEAT 0x00669a58
 int gINT_006621ec = 1;
 
 // GLOBAL: CARMA2_HW 0x006621f0
+// GLOBAL: CARMA2_SW 0x0065cae8
+// GLOBAL: CARMA2_CHEAT 0x00669a5c
 int gINT_006621f0 = 1;
 
 // GLOBAL: CARMA2_HW 0x0068be44
+// GLOBAL: CARMA2_SW 0x00685e8c
+// GLOBAL: CARMA2_CHEAT 0x006936e4
 int gJoy1_x;
 
 // GLOBAL: CARMA2_HW 0x0068c13c
+// GLOBAL: CARMA2_SW 0x00686184
+// GLOBAL: CARMA2_CHEAT 0x006939dc
 int gJoy1_y;
 
 // GLOBAL: CARMA2_HW 0x0068be40
+// GLOBAL: CARMA2_SW 0x00685e88
+// GLOBAL: CARMA2_CHEAT 0x006936e0
 int gJoy2_x;
 
 // GLOBAL: CARMA2_HW 0x0068becc
+// GLOBAL: CARMA2_SW 0x00685f14
+// GLOBAL: CARMA2_CHEAT 0x0069376c
 int gJoy2_y;
 
 // GLOBAL: CARMA2_HW 0x0065720c
@@ -142,7 +158,7 @@ int gModifiers_down;
 // FUNCTION: CARMA2_HW 0x00482770
 // FUNCTION: CARMA2_SW 0x0047f8b0
 // FUNCTION: CARMA2_CHEAT 0x00482a90
-void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
+inline void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
     int i;
 
     for (i = 0; i < 44; i++) {
@@ -457,11 +473,76 @@ int C2_HOOK_FASTCALL AnyKeyDown(void) {
     return (the_key != -1 && the_key != 4) || EitherMouseButtonDown();
 }
 
-// STUB: CARMA2_HW 0x00482f10
-// STUB: CARMA2_SW 0x00480050
-// STUB: CARMA2_CHEAT 0x00483230
+// FUNCTION: CARMA2_HW 0x00482f10
+// FUNCTION: CARMA2_SW 0x00480050
+// FUNCTION: CARMA2_CHEAT 0x00483230
 tU32* C2_HOOK_FASTCALL KevKeyService(void) {
-    NOT_IMPLEMENTED();
+    // GLOBAL: CARMA2_HW 0x00657210
+    // GLOBAL: CARMA2_SW 0x00651bc8
+    // GLOBAL: CARMA2_CHEAT 0x0065daa0
+    static tU32 last_key = -1;
+    // GLOBAL: CARMA2_HW 0x00657214
+    // GLOBAL: CARMA2_SW 0x00651bcc
+    // GLOBAL: CARMA2_CHEAT 0x0065daa4
+    static tU32 last_single_key = -1;
+    // GLOBAL: CARMA2_HW 0x0068be8c
+    // GLOBAL: CARMA2_SW 0x00685ed4
+    // GLOBAL: CARMA2_CHEAT 0x0069372c
+    static tU32 last_time;
+    // GLOBAL: CARMA2_HW 0x0068c1d4
+    // GLOBAL: CARMA2_SW 0x0068621c
+    // GLOBAL: CARMA2_CHEAT 0x00693a74
+    static tU32 sum;
+    // GLOBAL: CARMA2_HW 0x0068c1d8
+    // GLOBAL: CARMA2_SW 0x00686220
+    // GLOBAL: CARMA2_CHEAT 0x00693a78
+    static tU32 code;
+    // GLOBAL: CARMA2_HW 0x0068c1dc
+    // GLOBAL: CARMA2_SW 0x00686224
+    // GLOBAL: CARMA2_CHEAT 0x00693a7c
+    static tU32 code2;
+    // GLOBAL: CARMA2_HW 0x0068c1e0
+    // GLOBAL: CARMA2_SW 0x00686228
+    // GLOBAL: CARMA2_CHEAT 0x00693a80
+    static tU32 return_val[2];
+    tU32 keys;
+
+    return_val[0] = 0;
+    return_val[1] = 0;
+    keys = gKeys_pressed;
+    if (keys >= 0x6b) {
+        if (keys > 0x6b00 || (last_single_key != (keys & 0xff) && last_single_key != keys >> 8)) {
+            sum = 0;
+            code = 0;
+            return return_val;
+        }
+        if (last_single_key == (keys & 0xff)) {
+            keys = keys >> 8;
+        } else if (last_single_key == keys >> 8) {
+            keys = keys & 0xff;
+        } else {
+            sum = 0;
+            code = 0;
+            return return_val;
+        }
+    } else {
+        last_single_key = keys;
+    }
+    if (keys != last_key && keys > 0) {
+        sum += keys;
+        code += keys << 11;
+        code = (code >> 17) + (code << 4);
+        code2 = keys * keys + (code2 << 3) + (code2 >> 29);
+        last_time = PDGetTotalTime();
+    } else if (PDGetTotalTime() > last_time + 1000) {
+        return_val[0] = (sum << 21) + (code >> 11);
+        return_val[1] = code2;
+        code = 0;
+        code2 = 0;
+        sum = 0;
+    }
+    last_key = keys;
+    return return_val;
 }
 
 // FUNCTION: CARMA2_HW 0x00483040
@@ -471,17 +552,16 @@ int C2_HOOK_FASTCALL KeyIsDown(int pKey_index) {
     int i;
 
     CheckKeysForMouldiness();
-    switch (pKey_index) {
-    case -2:
+    if (pKey_index == -2) {
         return 1;
-    case -1:
+    } else if (pKey_index == -1) {
         for (i = 0; i < REC2_ASIZE(gGo_ahead_keys); i++) {
             if (gKey_array[gGo_ahead_keys[i]]) {
                 return 1;
             }
         }
         return 0;
-    default:
+    } else {
         return gKey_array[gKey_mapping[pKey_index]];
     }
 }

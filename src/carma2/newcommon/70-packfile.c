@@ -20,20 +20,22 @@
 // GLOBAL: CARMA2_HW 0x00691b40
 // GLOBAL: CARMA2_SW 0x0068bb98
 // GLOBAL: CARMA2_CHEAT 0x00699528
-tTwatVfsMountPoint gTwatVfsMountPoints[5];
+tTwatVfsMountPoint gTwatVfsMountPoints[5] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x00692068
+// GLOBAL: CARMA2_SW 0x0068c0c0
+// GLOBAL: CARMA2_CHEAT 0x00699a50
+int gDisableTiffConversionStack[2] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00692070
+// GLOBAL: CARMA2_SW 0x0068c0c8
 // GLOBAL: CARMA2_CHEAT 0x00699a58
-tTwatVfsFile gTwatVfsFiles[51];
+tTwatVfsFile gTwatVfsFiles[51] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x006923a0
 // GLOBAL: CARMA2_SW 0x0068c3f8
 // GLOBAL: CARMA2_CHEAT 0x00699d88
-int gDisableTiffConversionStackPos;
-
-// GLOBAL: CARMA2_HW 0x00692068
-// GLOBAL: CARMA2_SW 0x0068c0c0
-int gDisableTiffConversionStack[2];
+int gDisableTiffConversionStackPos = 0;
 
 // GLOBAL: CARMA2_HW 0x0068c724
 // GLOBAL: CARMA2_SW 0x00686774
@@ -68,6 +70,7 @@ tTWTVFS C2_HOOK_FASTCALL OpenPackFile(const char* path) {
     tU32 fileSize;
     tU8* fileData;
     int i;
+    tTwatHeader* header;
 
     // file header must be 56 bytes for compatibility with .TWT files
     REC2_BUG_ON(sizeof(tTwatFileHeader) != 56);
@@ -77,31 +80,28 @@ tTWTVFS C2_HOOK_FASTCALL OpenPackFile(const char* path) {
 
     f = fopen(twatFilePath, "rb");
     if (f != NULL) {
-        for (twt = 0; ; twt++) {
-            if (twt >= (int)REC2_ASIZE(gTwatVfsMountPoints)) {
-                fclose(f);
-                return -1;
-            }
+        for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
             if (gTwatVfsMountPoints[twt].header == NULL) {
-                break;
+                strcpy(gTwatVfsMountPoints[twt].path, path);
+                fileSize = ReadU32(f);
+                rewind(f);
+
+                gTwatVfsMountPoints[twt].header = BrMemAllocate(fileSize, kMem_packed_file);
+                fread(gTwatVfsMountPoints[twt].header, fileSize, 1, f);
+                SplungeSomeData(gTwatVfsMountPoints[twt].header, fileSize);
+                header = gTwatVfsMountPoints[twt].header;
+                gTwatVfsMountPoints[twt].data = (tU8*)header;
+                fclose(f);
+
+                fileData = (tU8*)&gTwatVfsMountPoints[twt].header->fileHeaders[header->nbFiles];
+                for (i = 0; i < header->nbFiles; i++) {
+                    header->fileHeaders[i].data = fileData;
+                    fileData += (header->fileHeaders[i].fileSize + 3u) & ~3u;
+                }
+                return twt;
             }
         }
-        strcpy(gTwatVfsMountPoints[twt].path, path);
-        fileSize = ReadU32(f);
-        rewind(f);
-
-        gTwatVfsMountPoints[twt].header = BrMemAllocate(fileSize, kMem_packed_file);
-        fread(gTwatVfsMountPoints[twt].header, fileSize, 1, f);
-        SplungeSomeData(gTwatVfsMountPoints[twt].header, fileSize);
-        gTwatVfsMountPoints[twt].data = (tU8*)gTwatVfsMountPoints[twt].header;
         fclose(f);
-
-        fileData = (tU8*)&gTwatVfsMountPoints[twt].header->fileHeaders[gTwatVfsMountPoints[twt].header->nbFiles];
-        for (i = 0; i < gTwatVfsMountPoints[twt].header->nbFiles; i++) {
-            gTwatVfsMountPoints[twt].header->fileHeaders[i].data = fileData;
-            fileData += (gTwatVfsMountPoints[twt].header->fileHeaders[i].fileSize + 3u) & ~3u;
-        }
-        return twt;
     }
     return -1;
 }
@@ -136,20 +136,21 @@ FILE* C2_HOOK_FASTCALL PFfopen(const char* pPath, const char* mode) {
     int twt;
     int i;
     int file_index;
-    size_t twt_path_len;
+    tTwatVfsMountPoint* mount;
+    const char* name;
 
     for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
-        if (gTwatVfsMountPoints[twt].header != NULL && strstr(pPath, gTwatVfsMountPoints[twt].path) == pPath) {
-            twt_path_len = strlen(gTwatVfsMountPoints[twt].path);
-            for (i = 0; i < gTwatVfsMountPoints[twt].header->nbFiles; i++) {
-                if (DRStricmp(gTwatVfsMountPoints[twt].header->fileHeaders[i].filename, &pPath[twt_path_len + 1]) == 0) {
+        mount = &gTwatVfsMountPoints[twt];
+        if (mount->header != NULL && strstr(pPath, mount->path) == pPath) {
+            name = &pPath[strlen(mount->path) + 1];
+            for (i = 0; i < ((tTwatHeader*)mount->data)->nbFiles; i++) {
+                if (DRStricmp(((tTwatHeader*)mount->data)->fileHeaders[i].filename, name) == 0) {
                     for (file_index = 0; file_index < (int)REC2_ASIZE(gTwatVfsFiles) - 1; file_index++) {
-                        if (gTwatVfsFiles[file_index].start != NULL) {
+                        if (gTwatVfsFiles[file_index + 1].start != NULL) {
                             continue;
                         }
-                        gTwatVfsFiles[file_index + 1].start = gTwatVfsMountPoints[twt].header->fileHeaders[i].data;
-                        gTwatVfsFiles[file_index + 1].pos = gTwatVfsMountPoints[twt].header->fileHeaders[i].data;
-                        gTwatVfsFiles[file_index + 1].end = gTwatVfsMountPoints[twt].header->fileHeaders[i].data + gTwatVfsMountPoints[twt].header->fileHeaders[i].fileSize;
+                        gTwatVfsFiles[file_index + 1].pos = gTwatVfsFiles[file_index + 1].start = ((tTwatHeader*)mount->data)->fileHeaders[i].data;
+                        gTwatVfsFiles[file_index + 1].end = gTwatVfsFiles[file_index + 1].start + ((tTwatHeader*)mount->data)->fileHeaders[i].fileSize;
                         gTwatVfsFiles[file_index + 1].error = 0;
                         return (FILE*)(file_index + 1);
                     }
@@ -228,7 +229,7 @@ int C2_HOOK_FASTCALL PFungetc(int ch, FILE* pFile) {
         return ungetc(ch, pFile);
     }
     twtFile = &gTwatVfsFiles[(intptr_t)pFile];
-    if (twtFile->pos > twtFile->start && ch != -1) {
+    if (twtFile->pos > gTwatVfsFiles[(intptr_t)pFile].start && ch != -1) {
         twtFile->pos--;
         *twtFile->pos = ch;
         twtFile->error = 0;
@@ -297,13 +298,15 @@ int C2_HOOK_FASTCALL PFfgetpos(FILE* pF, fpos_t* pPos) {
 // FUNCTION: CARMA2_SW 0x004b0c70
 // FUNCTION: CARMA2_CHEAT 0x004ba3d0
 int C2_HOOK_FASTCALL PFftell(FILE* pF) {
+    tTwatVfsFile* twtFile;
     int pos;
 
     if ((uintptr_t)pF >= REC2_ASIZE(gTwatVfsFiles)) {
         return ftell(pF);
     }
-    pos = gTwatVfsFiles[(uintptr_t)pF].pos - gTwatVfsFiles[(uintptr_t)pF].start;
-    gTwatVfsFiles[(uintptr_t)pF].error = 0;
+    twtFile = &gTwatVfsFiles[(uintptr_t)pF];
+    pos = twtFile->pos - gTwatVfsFiles[(uintptr_t)pF].start;
+    twtFile->error = 0;
     return pos;
 }
 
@@ -346,7 +349,7 @@ int C2_HOOK_FASTCALL PFfseek(FILE* pF, int offset, int whence) {
     twtFile = &gTwatVfsFiles[(uintptr_t)pF];
     switch (whence) {
     case SEEK_SET:
-        newpos = twtFile->start + offset;
+        newpos = gTwatVfsFiles[(uintptr_t)pF].start + offset;
         break;
     case SEEK_END:
         newpos = twtFile->end + offset;
@@ -375,7 +378,7 @@ void C2_HOOK_FASTCALL PFrewind(FILE* pF) {
         rewind(pF);
     } else {
         twtFile = &gTwatVfsFiles[(uintptr_t)pF];
-        twtFile->pos = twtFile->start;
+        twtFile->pos = gTwatVfsFiles[(uintptr_t)pF].start;
         twtFile->error = 0;
     }
 }
@@ -412,6 +415,7 @@ void C2_HOOK_FASTCALL PFForEveryFile(const char* pThe_path, tPDForEveryFileRecur
     int twt;
     int i;
     char buffer[256];
+    tTwatVfsMountPoint* mp;
 
     for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
         if (gTwatVfsMountPoints[twt].header == NULL) {
@@ -420,8 +424,9 @@ void C2_HOOK_FASTCALL PFForEveryFile(const char* pThe_path, tPDForEveryFileRecur
         if (DRStricmp(pThe_path, gTwatVfsMountPoints[twt].path) != 0) {
             continue;
         }
-        for (i = 0; i < gTwatVfsMountPoints[twt].header->nbFiles; i++) {
-            PathCat(buffer, pThe_path, gTwatVfsMountPoints[twt].header->fileHeaders[i].filename);
+        mp = &gTwatVfsMountPoints[twt];
+        for (i = 0; i < ((tTwatHeader*)mp->data)->nbFiles; i++) {
+            PathCat(buffer, pThe_path, ((tTwatHeader*)mp->data)->fileHeaders[i].filename);
             pAction_routine(buffer);
         }
         return;

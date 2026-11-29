@@ -47,3 +47,14 @@ int PDS3UpdateChannelFrequency(tS3_channel *pChannel) {
 int PDS3IsCDAPlaying(void) {
     return 0;
 }
+
+int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
+    return 0;
+}
+
+int C2_HOOK_FASTCALL PDReverseAudio(tS3_channel* pChannel) {
+    return 0;
+}
+
+void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
+}
