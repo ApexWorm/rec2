@@ -28,6 +28,8 @@ int gS3_low_memory_mode;
 tS3_error_codes gS3_last_error;
 
 // GLOBAL: CARMA2_HW 0x007a05c0
+// GLOBAL: CARMA2_SW 0x00796b60
+// GLOBAL: CARMA2_CHEAT 0x007a7c60
 char gS3_sound_dirname[256];
 
 // FUNCTION: CARMA2_HW 0x005687ff
@@ -116,6 +118,7 @@ void C2_HOOK_CDECL s3_debug_disable_sound(void) {
 
 // FUNCTION: CARMA2_HW 0x00565b39
 // FUNCTION: CARMA2_SW 0x005611d9
+// FUNCTION: CARMA2_CHEAT 0x0056b729
 void C2_HOOK_CDECL s3_debug_init(void) {
     tPath_name path;
     int result;

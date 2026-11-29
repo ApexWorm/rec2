@@ -15,8 +15,8 @@
 #include "19-font.h"
 #include "32-spark.h"
 #include "41-utility.h"
-#include "47-win95net.h"
 #include "53-controls.h"
+#include "68-timer.h"
 #include "platform.h"
 #include "globvars.h"
 #include "globvrpb.h"
@@ -28,8 +28,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <winsock.h>
-#include <wsipx.h>
 
 // GLOBAL: CARMA2_HW 0x0068d95c
 // GLOBAL: CARMA2_SW 0x006879b4
@@ -419,11 +417,17 @@ void C2_HOOK_FASTCALL NetStartProducingJoinList(tAddToJoinListProc* pAdd_proc) {
     PDNetStartProducingJoinList();
 }
 
-// STUB: CARMA2_HW 0x0049dc00
-// STUB: CARMA2_SW 0x00499d80
-// STUB: CARMA2_CHEAT 0x0049e140
+// FUNCTION: CARMA2_HW 0x0049dc00
+// FUNCTION: CARMA2_SW 0x00499d80
+// FUNCTION: CARMA2_CHEAT 0x0049e140
 void C2_HOOK_FASTCALL NetEndJoinList(void) {
-    NOT_IMPLEMENTED();
+
+    if (gJoin_list_mode) {
+        gJoin_list_mode = 0;
+        DisposeCurrentJoinPollGame();
+        LeaveTempGame();
+        PDNetEndJoinList();
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x0049dc70
@@ -455,7 +459,7 @@ tNet_game_details* C2_HOOK_FASTCALL NetAllocatePIDGameDetails(void) {
 void C2_HOOK_FASTCALL NetLeaveGameLowLevel(void) {
 
     if (gNet_mode == eNet_mode_host) {
-        PDNetHostFinishGame();
+        PDNetHostFinishGame(gCurrent_net_game);
     } else {
         PDNetLeaveGame();
     }
@@ -935,10 +939,16 @@ void C2_HOOK_FASTCALL NetReallyDisposeMessage(tNet_message* pMessage) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0049ff70
-// STUB: CARMA2_SW 0x0049c0f0
+// FUNCTION: CARMA2_HW 0x0049ff70
+// FUNCTION: CARMA2_SW 0x0049c0f0
+// FUNCTION: CARMA2_CHEAT 0x004a0aa0
 tNet_message* C2_HOOK_FASTCALL NetGetNextMessage(tNet_game_details* pDetails, void** pSender_address) {
-    NOT_IMPLEMENTED();
+    tNet_message* message;
+
+    Timers_Push(TIMER_LLR);
+    message = PDNetGetNextMessage(pDetails, pSender_address);
+    Timers_Pop(TIMER_LLR);
+    return message;
 }
 
 #ifdef REC2_MATCHING
@@ -1253,7 +1263,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gGuarantee_list) != 200);
     C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
-    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != 14);
+    C2_HOOK_BUG_ON(PD_NET_ADDRESS_SIZE > sizeof(gGuarantee_list[0].pd_address));
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_raw, data, 2);
 
     if (pMessage->header.field_0x14 != 0xff) {
@@ -1281,7 +1291,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         gGuarantee_list[gNext_guarantee].next_resend_time = gGuarantee_list[gNext_guarantee].send_time + 100;
         gGuarantee_list[gNext_guarantee].resend_period = 100;
         if (pAddress != NULL) {
-            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, sizeof(SOCKADDR_IPX));
+            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, PD_NET_ADDRESS_SIZE);
             gGuarantee_list[gNext_guarantee].field_0x30 = 1;
         } else {
             gGuarantee_list[gNext_guarantee].field_0x30 = 0;
