@@ -81,10 +81,12 @@ br_uint_32 gS3_last_service_time;
 
 // GLOBAL: CARMA2_HW 0x007a056c
 // GLOBAL: CARMA2_SW 0x00796b0c
+// GLOBAL: CARMA2_CHEAT 0x007a7c0c
 tS3_channel* gS3_unbound_channels;
 
 // GLOBAL: CARMA2_HW 0x007a059c
 // GLOBAL: CARMA2_SW 0x00796b3c
+// GLOBAL: CARMA2_CHEAT 0x007a7c3c
 tS3_channel* gS3_last_unbound_channel;
 
 // GLOBAL: CARMA2_HW 0x0079feb8
@@ -1098,6 +1100,7 @@ int C2_HOOK_FASTCALL S3StopCDAChannel(tS3_channel* pChannel) {
 
 // FUNCTION: CARMA2_HW 0x0056991f
 // FUNCTION: CARMA2_SW 0x00564fbf
+// FUNCTION: CARMA2_CHEAT 0x0056f510
 int C2_HOOK_FASTCALL S3NotifyUnbindChannel(tS3_channel* pChannel) {
 
     return 1;
@@ -1105,6 +1108,7 @@ int C2_HOOK_FASTCALL S3NotifyUnbindChannel(tS3_channel* pChannel) {
 
 // FUNCTION: CARMA2_HW 0x00565607
 // FUNCTION: CARMA2_SW 0x00560ca7
+// FUNCTION: CARMA2_CHEAT 0x0056b1f7
 int C2_HOOK_FASTCALL S3UnbindChannels(tS3_outlet* pOutlet) {
     tS3_channel* next_channel;
     tS3_channel* channel;
