@@ -54,6 +54,7 @@ char gS3_sound_folder_name[6];
 tS3_state gS3_state;
 
 // GLOBAL: CARMA2_HW 0x006b2c80
+// GLOBAL: CARMA2_SW 0x006ac408
 // GLOBAL: CARMA2_CHEAT 0x006ba310
 int gS3_soundbank_buffer_len;
 
