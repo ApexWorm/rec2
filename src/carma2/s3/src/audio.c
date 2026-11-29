@@ -1300,6 +1300,8 @@ int C2_HOOK_FASTCALL S3IRandomBetween__dup(int pMin, int pMax, int pDefault) {
 }
 
 // FUNCTION: CARMA2_HW 0x005663dd
+// FUNCTION: CARMA2_SW 0x00561a7d
+// FUNCTION: CARMA2_CHEAT 0x0056bfcd
 int C2_HOOK_FASTCALL S3IRandomBetweenLog(int pMin, int pMax, int pDefault) {
     double dbl;
 
