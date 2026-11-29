@@ -102,7 +102,7 @@ enum {
     FIONBIO = 44,
 };
 
-static int ioctlsocket(int handle, long cmd, void* argp) {
+static int ioctlsocket(int handle, long cmd, unsigned long* argp) {
     int flags = fcntl(handle, F_GETFL);
     switch (cmd) {
     case FIONBIO:
@@ -126,7 +126,8 @@ void NetNowIPXLocalTarget2String(char *pString, struct sockaddr_in *pSock_addr_i
 int PDNetInitialise(void) {
     struct linger linger;
     int broadcast;
-    unsigned int namelen;
+    unsigned long nonblocking;
+    tSDL_socket_len namelen;
 
     dr_dprintf("PDNetInitialise()");
 
@@ -158,7 +159,8 @@ int PDNetInitialise(void) {
     linger.l_linger = 0;
     setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)&linger, sizeof(linger));
 
-    if (ioctlsocket(gSocket, FIONBIO, &broadcast) == SOCKET_ERROR) {
+    nonblocking = 1;
+    if (ioctlsocket(gSocket, FIONBIO, &nonblocking) == SOCKET_ERROR) {
         dr_dprintf("Error on ioctlsocket() - WSAGetLastError=%d", WSAGetLastError());
         closesocket(gSocket);
         WSACleanup();
