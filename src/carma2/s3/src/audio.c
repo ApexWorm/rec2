@@ -562,6 +562,7 @@ int C2_HOOK_FASTCALL S3DisableSound(void) {
     tS3_outlet* next_outlet;
     int status;
 
+    (void)status;
     S3StopAllOutletSounds();
     S3StopMidi();
     S3StopCDA();
@@ -590,7 +591,6 @@ int C2_HOOK_FASTCALL S3DisableSound(void) {
         PDS3Stop();
     }
     s3_debug_disable_sound();
-    (void)status;
     return 0;
 }
 
