@@ -15,6 +15,7 @@
 
 // GLOBAL: CARMA2_HW 0x006aaa1c
 // GLOBAL: CARMA2_SW 0x006a446c
+// GLOBAL: CARMA2_CHEAT 0x006b2594
 LPDIRECTSOUND gDirectSound;
 
 // GLOBAL: CARMA2_HW 0x006b2d9c
@@ -53,6 +54,7 @@ char gS3_working_directory[260];
 
 // GLOBAL: CARMA2_HW 0x006b2da4
 // GLOBAL: CARMA2_SW 0x006ac52c
+// GLOBAL: CARMA2_CHEAT 0x006ba434
 int gPDS3_midi_playing;
 
 // GLOBAL: CARMA2_HW 0x006b2dac
@@ -87,6 +89,7 @@ int gPDS3_Number_of_tracks;
 
 // GLOBAL: CARMA2_HW 0x007a0070
 // GLOBAL: CARMA2_SW 0x00796610
+// GLOBAL: CARMA2_CHEAT 0x007a7710
 MCI_STATUS_PARMS gPDS3_mci_midi_status_parms;
 
 // GLOBAL: CARMA2_HW 0x006b2dc4
@@ -498,9 +501,13 @@ int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel) {
 int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel) {
 
     if (pChannel->type == 0 && pChannel->descriptor != NULL && pChannel->descriptor->type == pChannel->type) {
-        IDirectSoundBuffer* sound_buffer = pChannel->descriptor->pd_handle;
+        IDirectSoundBuffer* sound_buffer;
+        int freq;
+
+        sound_buffer = pChannel->descriptor->pd_handle;
         if (sound_buffer != NULL) {
-            IDirectSoundBuffer_SetFrequency(sound_buffer, MIN(pChannel->rate, 100000));
+            freq = MIN(pChannel->rate, 100000);
+            IDirectSoundBuffer_SetFrequency(sound_buffer, freq);
         }
     }
     return 1;
@@ -527,63 +534,68 @@ int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel) {
 // FUNCTION: CARMA2_SW 0x00565233
 // FUNCTION: CARMA2_CHEAT 0x0056f784
 tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel) {
-    char path[256];
-    MCIERROR err;
-    MCIDEVICEID device;
+    char* name;
+    char path[80];
+    char* element_name;
+    MCIERROR error;
+    MCIDEVICEID midi_device;
 
+    name = pChannel->descriptor->path;
     path[0] = '\0';
-    strcpy(path, pChannel->descriptor->path);
+    strcpy(path, name);
     strcat(path, ".MID");
-    mci_open_params.lpstrElementName = path;
+    element_name = path;
     mci_open_params.lpstrDeviceType = "sequencer";
-    err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&mci_open_params);
-    device = mci_open_params.wDeviceID;
-    if (err != 0) {
+    mci_open_params.lpstrElementName = element_name;
+    error = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&mci_open_params);
+    if (error != 0) {
         return eS3_error_start_song;
     }
+    midi_device = mci_open_params.wDeviceID;
     gPDS3_mci_midi_status_parms.dwItem = MCI_VD_STATUS_FORWARD;
-    err = mciSendCommandA(device, MCI_STATUS, MCI_STATUS_ITEM, (DWORD_PTR)&gPDS3_mci_midi_status_parms);
-    if (err != 0) {
-        mciSendCommandA(device, MCI_CLOSE, 0, 0);
+    error = mciSendCommandA(midi_device, MCI_STATUS, MCI_STATUS_ITEM, (DWORD_PTR)&gPDS3_mci_midi_status_parms);
+    if (error != 0) {
+        mciSendCommandA(midi_device, MCI_CLOSE, 0, 0);
         return eS3_error_start_song;
     }
-    err = mciSendCommandA(device, MCI_PLAY, 0, (DWORD_PTR)&mci_play_parms);
-    if (err != 0) {
-        mciSendCommandA(device, MCI_CLOSE, 0, 0);
+    error = mciSendCommandA(midi_device, MCI_PLAY, 0, (DWORD_PTR)&mci_play_parms);
+    if (error != 0) {
+        mciSendCommandA(midi_device, MCI_CLOSE, 0, 0);
         return eS3_error_start_song;
     }
-    pChannel->mciDevice = device;
+    pChannel->mciDevice = midi_device;
     gPDS3_midi_playing = 1;
     return eS3_error_none;
 }
 
 // FUNCTION: CARMA2_HW 0x00569f92
 // FUNCTION: CARMA2_SW 0x00565632
+// FUNCTION: CARMA2_CHEAT 0x0056fb83
 tS3_error_codes C2_HOOK_FASTCALL PDS3PlayCDAChannel(tS3_channel* pChannel) {
     char* endptr;
 
     PDS3CheckCDAMedia();
-    if (!gPDS3_cda_media_present) {
-        return eS3_error_start_cda;
+    if (gPDS3_cda_media_present) {
+        gPDS3_cda_paused = 0;
+        gPDS3_cda_track = strtoul(pChannel->descriptor->path, &endptr, 10);
+        gPDS3_cda_status_parms.dwItem = MCI_STATUS_MODE;
+        mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_STATUS, MCI_WAIT | MCI_STATUS_ITEM, (DWORD_PTR)&gPDS3_cda_status_parms);
+        if (gPDS3_cda_status_parms.dwReturn != MCI_MODE_NOT_READY
+                && gPDS3_cda_status_parms.dwReturn != MCI_MODE_OPEN) {
+            gPDS3_cda_play_parms.dwFrom = (BYTE)gPDS3_cda_track;
+            if (gPDS3_cda_track + 1 < gPDS3_Number_of_tracks) {
+                gPDS3_cda_play_parms.dwTo = (BYTE)(gPDS3_cda_track + 1);
+                mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_PLAY, MCI_FROM | MCI_TO, (DWORD_PTR)&gPDS3_cda_play_parms);
+            } else {
+                mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_PLAY, MCI_FROM, (DWORD_PTR)&gPDS3_cda_play_parms);
+            }
+            gPDS3_cda_is_playing = 1;
+            return eS3_error_none;
+        }
     }
-    gPDS3_cda_paused = 0;
-    gPDS3_cda_track = strtoul(pChannel->descriptor->path, &endptr, 10);
-    gPDS3_cda_status_parms.dwItem = MCI_STATUS_MODE;
-    mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_STATUS, MCI_WAIT | MCI_STATUS_ITEM, (DWORD_PTR)&gPDS3_cda_status_parms);
-    if (gPDS3_cda_status_parms.dwReturn == MCI_MODE_NOT_READY
-            || gPDS3_cda_status_parms.dwReturn == MCI_MODE_OPEN) {
-        return eS3_error_start_cda;
-    }
-    gPDS3_cda_play_parms.dwFrom = gPDS3_cda_track % 256;
-    if (gPDS3_cda_track + 1 < gPDS3_Number_of_tracks) {
-        gPDS3_cda_play_parms.dwTo = (gPDS3_cda_track + 1) % 256;
-        mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_PLAY, MCI_FROM | MCI_TO, (DWORD_PTR)&gPDS3_cda_play_parms);
-    } else {
-        mciSendCommandA(gPDS3_mci_open_parms.wDeviceID, MCI_PLAY, MCI_FROM, (DWORD_PTR)&gPDS3_cda_play_parms);
-    }
-    gPDS3_cda_is_playing = 1;
-    return eS3_error_none;
+    return eS3_error_start_cda;
 }
+
 
 // FUNCTION: CARMA2_HW 0x0056a28d
 // FUNCTION: CARMA2_SW 0x0056592d

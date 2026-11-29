@@ -51,10 +51,14 @@ typedef LONG LSTATUS;
 #define __debugbreak() __asm int 3
 #endif
 
-// GLOBAL: CARMA2_HW 0x00662200
+#ifdef REC2_SW
 // GLOBAL: CARMA2_SW 0x006a6c54
+int gDefault_spec_index;
+#else
+// GLOBAL: CARMA2_HW 0x00662200
 // GLOBAL: CARMA2_CHEAT 0x00669a68
 int gDefault_spec_index = 1;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00662204
 int gDefault_data_index = 1;
@@ -394,16 +398,19 @@ void C2_HOOK_FASTCALL PDBuildAppPath(char *pThe_path) {
 // FUNCTION: CARMA2_SW 0x005149a0
 // FUNCTION: CARMA2_CHEAT 0x00520690
 void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
+#ifdef REC2_HW
     const char *str1;
     const char *str2;
+#endif
 #ifdef REC2_CHEAT
     time_t now;
     FILE* f;
 #endif
 
     dr_dprintf("FATAL ERROR: %s", pThe_str);
-    str1 = pThe_str;
+#ifdef REC2_HW
     str2 = "";
+    str1 = pThe_str;
     if (str1 == NULL) {
         str1 = "NULL str1";
     }
@@ -412,6 +419,11 @@ void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
     }
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#endif
+#ifdef REC2_SW
+    gIsFatalError = 1;
+    sprintf(gFatalErrorMessage,"%s\n%s", pThe_str, "");
+#endif
 #ifdef REC2_CHEAT
     time(&now);
     f = fopen("Last_Error.TXT", "at");
@@ -728,15 +740,15 @@ int C2_HOOK_FASTCALL PDCheckDriveExists2(const char *pThe_path, const char *pFil
     if (the_path[0] && the_path[1] == ':' && the_path[2] == '\0') {
         strcat(the_path, gDir_separator);
     }
-    if (GetFileAttributesA(pThe_path) == INVALID_FILE_ATTRIBUTES) {
-        return 0;
+    if (GetFileAttributesA(pThe_path) != INVALID_FILE_ATTRIBUTES) {
+        hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile != INVALID_HANDLE_VALUE) {
+            file_size = GetFileSize(hFile, NULL);
+            CloseHandle(hFile);
+        }
+        return file_size >= pMin_size;
     }
-    hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE) {
-        file_size = GetFileSize(hFile, NULL);
-        CloseHandle(hFile);
-    }
-    return file_size >= pMin_size;
+    return 0;
 }
 
 int C2_HOOK_FASTCALL PDReadSourceLocation(tPath_name pPath) {
@@ -852,11 +864,14 @@ tU32 C2_HOOK_FASTCALL PDGetTotalTime(void) {
 #ifdef REC2_HW
     LARGE_INTEGER perfCountValue;
     LARGE_INTEGER delta;
+    DWORDLONG now;
 
     if (gPerformanceCounterInitialized) {
         QueryPerformanceCounter(&perfCountValue);
-        delta.QuadPart = perfCountValue.QuadPart - gPerformanceCounterStart.QuadPart;
-        return (tU32) (delta.QuadPart / gPerformanceCounterFrequency_ms.QuadPart);
+        now = Int64ShllMod32(Int64ShllMod32(perfCountValue.HighPart, 16), 16);
+        now += perfCountValue.LowPart;
+        delta.QuadPart = (now - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_ms.QuadPart;
+        return delta.LowPart;
     }
     return 0;
 #endif
@@ -1360,7 +1375,7 @@ void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
     Win32ServiceMessages();
 }
 
-// FUNCTION: CARMA@_SW 0x005171c0
+// FUNCTION: CARMA2_SW 0x005171c0
 void C2_HOOK_FASTCALL FUN_005171c0(void) {
     void* pixels;
 
@@ -1404,7 +1419,7 @@ void C2_HOOK_FASTCALL PDScreenBufferSwap(int pRendering_area_only) {
         }
         SSDXUnlockAttachedSurface();
         dr_dprintf("Flipping...");
-        if (SSDXFlip()) {
+        if (SSDXBlitOrFlip()) {
             PDFatalError("Problem while flipping...");
         }
         dr_dprintf("Flipped OK.");
