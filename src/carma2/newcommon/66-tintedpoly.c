@@ -611,7 +611,7 @@ void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
 // FUNCTION: CARMA2_CHEAT 0x004dde50
 void C2_HOOK_FASTCALL RenderTintedPolys(void) {
 #ifdef REC2_HW
-    BrZbsSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
 #endif
 }
 
@@ -696,9 +696,6 @@ static void C2_HOOK_FASTCALL UpdatePulsePoly(int pIndex) {
         switch (gTintedPolys[pIndex].subClass) {
         case 1:
             UpdatePolyVertexColours(pIndex);
-            /* fall through */
-        default:
-            red = grn = blu = pIndex;
             break;
         case 0:
             value = (GetTotalTime() >> gTintedPolys[pIndex].colour) & 0x1ff;
