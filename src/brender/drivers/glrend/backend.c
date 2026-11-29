@@ -9,8 +9,11 @@
 #include "backend.h"
 
 #include "device.h"
+#include "drivers/softrend/types.h"
+#include "platform_file.h"
 
 #include <SDL3/SDL_opengl.h>
+#include <stdint.h>
 
 #define GLREND_WIDTH 640
 #define GLREND_HEIGHT 480
@@ -345,12 +348,12 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
     return true;
 }
 
-br_error GLRendRenderBegin(br_primitive_state_glrend *state) {
+br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *block) {
     tGLRendBackend *backend = gBackend;
     const br_device_pixelmap *target = state->out.pixelmap;
     br_buffer_stored_glrend *texture = state->prim.colour_map;
     br_uint_32 flags = state->prim.flags;
-    bool blended = (state->block.flags & 0x8) != 0;
+    bool blended = (block->flags & BR_PRIMF_BLENDED) != 0;
     bool colour_write = (flags & PRIMF_COLOUR_WRITE) != 0;
 
     if (backend == NULL || backend->context == NULL || target == NULL || target->pm_pixels == NULL || target->pm_type != BR_PMT_RGB_565
@@ -406,6 +409,7 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state) {
 }
 
 void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, int count, bool constant_colour) {
+    static bool logged_invalid_vertex;
     tGLRendBackend *backend = gBackend;
     const br_device_pixelmap *target = state->out.pixelmap;
     GLenum mode = count == 3 ? GL_TRIANGLES : count == 2 ? GL_LINES : GL_POINTS;
@@ -413,6 +417,25 @@ void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, i
     bool use_colour = !textured || (state->prim.flags & PRIMF_MODULATE);
     float alpha = state->prim.flags & PRIMF_BLEND ? SDL_clamp(state->prim.alpha_val / 255.0f, 0.0f, 1.0f) : 1.0f;
     int i;
+
+    for (i = 0; i < count; i++) {
+        uintptr_t address = (uintptr_t)vertices[i];
+
+        if (address < 4096 || address > UINTPTR_MAX - sizeof(brp_vertex)
+            || address % _Alignof(brp_vertex) != 0) {
+            if (!logged_invalid_vertex) {
+                FILE *log = PDFileOpen("DIAGNOST.TXT", "a");
+
+                logged_invalid_vertex = true;
+                if (log != NULL) {
+                    fprintf(log, "GLRendDraw: skipped %d-vertex primitive with invalid vertex %d (%p)\n",
+                        count, i, (void *)vertices[i]);
+                    fclose(log);
+                }
+            }
+            return;
+        }
+    }
 
     backend->begin(mode);
     for (i = 0; i < count; i++) {

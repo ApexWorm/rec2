@@ -356,11 +356,7 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_stateCopy(br_primitive_state
         self->out = source->out;
     }
 
-    if ((mask & BR_STATE_CACHE) &&
-           ((self->cache.timestamp_prim != source->cache.timestamp_prim) ||
-            (self->cache.timestamp_out != source->cache.timestamp_out) ||
-            (self->cache.last_type != source->cache.last_type))) {
-
+    if (mask & BR_STATE_CACHE) {
         self->cache = source->cache;
     }
 
