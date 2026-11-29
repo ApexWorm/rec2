@@ -160,6 +160,7 @@ JOYINFOEX gJoy1_info;
 int gJoy2_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac820
+// GLOBAL: CARMA2_SW 0x006a5d70
 // GLOBAL: CARMA2_CHEAT 0x006b3eb0
 JOYINFOEX gJoy2_info;
 
@@ -180,6 +181,7 @@ int gLast_joystick_index = -1;
 tU32 gUINT_006ad094;
 
 // GLOBAL: CARMA2_HW 0x006ad0b8
+// GLOBAL: CARMA2_CHEAT 0x006b4748
 int gINT_006ad0b8;
 
 // GLOBAL: CARMA2_HW 0x0059630c
@@ -1612,9 +1614,11 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 // FUNCTION: CARMA2_CHEAT 0x00522e60
 int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && (gINT_006ad0b8 & 0x2)) {
         return gJoy1_info.dwRpos;
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwXpos;
     }
