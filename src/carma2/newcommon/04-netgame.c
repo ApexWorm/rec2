@@ -1562,7 +1562,7 @@ void C2_HOOK_FASTCALL DoNetScores2(int pOnly_sort_scores) {
         BrMaterialUpdate(gCar_icons_model_actor->material, BR_MATU_COLOURMAP);
         gCar_icons_model_actor->model = gCar_icons[gNet_players[index].car_index].model;
         BrActorAdd(gNetscore_box_camera, gCar_icons_model_actor);
-        BrZbsSceneRender(gNetscore_box_camera, gNetscore_box_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gNetscore_box_camera, gNetscore_box_camera, gBack_screen, gDepth_buffer);
         BrActorRemove(gCar_icons_model_actor);
         PolyFontText(s, 547, y + 18, font, eJust_left, 0);
         y += 40;

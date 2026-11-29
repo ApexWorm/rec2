@@ -654,7 +654,7 @@ inline void C2_HOOK_FASTCALL DoHorizon(br_pixelmap* pRender_buffer, br_pixelmap*
         gHorizon_material->map_transform.m[2][1] = 0.0f;
         BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
         actor->render_style = BR_RSTYLE_FACES;
-        BrZbsSceneRenderAdd(actor);
+        BrZsbSceneRenderAdd(actor);
         actor->render_style = BR_RSTYLE_NONE;
     }
 }

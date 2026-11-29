@@ -162,116 +162,6 @@ tU32 gNet_synch_start;
 // GLOBAL: CARMA2_CHEAT 0x0068e0c8
 tFrontend_slider* gCurrent_frontend_scrollbars;
 
-// GLOBAL: CARMA2_HW 0x005d6410
-// GLOBAL: CARMA2_SW 0x005d1340
-// GLOBAL: CARMA2_CHEAT 0x005dcc90
-tFrontend_spec gFrontend_CHANGE_CAR = {
-    "ChangeCar",
-    0,
-    15,
-    ChangeCarMenuInfunc,
-    ChangeCarMenuOutfunc,
-    NULL /* FIXME: FRONTEND_ChangeCarMenuHandler */,
-    &gFrontend_MAIN,
-    0,
-    0,
-    0,
-    5,
-    0,
-    4,
-    {
-        { 0x402, CarClickPrev, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x402, CarClickNext, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x7, ChangeCarOK, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x8, ChangeCarCancel, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-    },
-};
-
-// GLOBAL: CARMA2_HW 0x0063e528
-// GLOBAL: CARMA2_SW 0x00639458
-// GLOBAL: CARMA2_CHEAT 0x00644da8
-tFrontend_spec gFrontend_GRAPHICS = {
-    "Graphics",
-    0,
-    53,
-    Graphics_Infunc,
-    Graphics_Outfunc,
-    Generic_MenuHandler,
-    &gFrontend_OPTIONS,
-    1,
-    0,
-    0,
-    8,
-    0,
-    0,
-    {
-        { 0xf9, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x7, temp, (tFrontend_spec*)1, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x22, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x34, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x35, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x36, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x37, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x24, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x25, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x23, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x3b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x3c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x3d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x28, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x44, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x45, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x46, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x2a, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x2b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x2c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x2d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x26, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x27, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x29, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x2e, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x2f, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0xf8, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0xe2, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0xe3, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
-    },
-};
-
 // GLOBAL: CARMA2_HW 0x00604730
 // GLOBAL: CARMA2_SW 0x005ff660
 // GLOBAL: CARMA2_CHEAT 0x0060afb0
@@ -1367,9 +1257,9 @@ void C2_HOOK_FASTCALL FUN_00466460(br_actor* pActor, int pX, int pY) {
     pixelmap = BrPixelmapAllocateSub(gBack_screen, pX + 20, pY + 90, 100, 60);
     BrPixelmapFill(gDepth_buffer, 0xffffffff);
     BrPixelmapFill(pixelmap, 0);
-    BrZbsSceneRenderBegin(parent, camera, pixelmap, gDepth_buffer);
-    BrZbsSceneRenderAdd(pActor);
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderBegin(parent, camera, pixelmap, gDepth_buffer);
+    BrZsbSceneRenderAdd(pActor);
+    BrZsbSceneRenderEnd();
     BrActorRemove(camera);
     BrActorFree(camera);
     BrActorRemove(light);
@@ -4411,7 +4301,7 @@ inline int C2_HOOK_FASTCALL FRONTEND_Redraw(void) {
     if (!PDKeyDown(36))
 #endif
     {
-        BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
         FRONTEND_DrawMenu(gCurrent_frontend_spec);
     }
     MaybeDoMouseCursor();
@@ -4527,7 +4417,7 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             }
             BrMaterialUpdate(gFrontend_backdrop_materials[2], BR_MATU_ALL);
         }
-        BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
         if (gCurrent_frontend_spec == &gFrontend_LOAD_GAME
                 || gCurrent_frontend_spec == &gFrontend_NETSYNC
                 || gCurrent_frontend_spec == &gFrontend_NETWORK_SUMMARY) {
@@ -4547,7 +4437,7 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
                 gBack_screen->base_y = 0;
                 gBack_screen->origin_x = 320;
                 gBack_screen->origin_y = 120;
-                BrZbsSceneRender(gFrontend_wrecks_actor, gFrontend_wrecks_camera, gFrontend_wrecks_pixelmap, gDepth_buffer);
+                BrZsbSceneRender(gFrontend_wrecks_actor, gFrontend_wrecks_camera, gFrontend_wrecks_pixelmap, gDepth_buffer);
                 gBack_screen->base_x = back_screen_base_x;
                 gBack_screen->base_y = back_screen_base_y;
                 gBack_screen->origin_x = back_screen_origin_x;
