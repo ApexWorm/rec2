@@ -212,7 +212,7 @@ br_df_material_map_item MaterialMaps[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00663950
-// GLOBAL: CARMA2_SW 0x0065e0e4
+// GLOBAL: CARMA2_SW 0x0065e0e8
 br_file_enum_member actor_type_FM[] = {
     { 0, "BR_ACTOR_NONE" },
     { 1, "BR_ACTOR_MODEL" },
