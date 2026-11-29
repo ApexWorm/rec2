@@ -71,6 +71,8 @@ foreach(edition ${REC2_EDITIONS})
         endif()
     elseif(REC2_PLATFORM_SDL3)
         target_sources(c2_platform_brender${edition} PRIVATE
+            platform_file.h
+            sdl3/path.c
             sdl3/sdl3_br_platform.c
             sdl3/sdl3_br_platform.h
         )

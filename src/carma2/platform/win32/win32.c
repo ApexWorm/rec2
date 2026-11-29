@@ -8,6 +8,11 @@
 
 #include "win32.h"
 
+#ifndef REC2_MATCHING
+#include <sys/types.h>
+#include <sys/stat.h>
+#endif
+
 #include "win32_dinput.h"
 #include "win32_sound.h"
 #include "win32_windows.h"
@@ -783,6 +788,23 @@ int C2_HOOK_FASTCALL PDCheckDriveExists2(const char *pThe_path, const char *pFil
     }
     return 0;
 }
+
+#ifndef REC2_MATCHING
+int PDGetLastModificationTime(const char *path) {
+    struct stat info;
+
+    if (stat(path, &info) != 0) {
+        return 0;
+    }
+    return (int)info.st_mtime;
+}
+
+int PDFileExists(const char *path) {
+    struct stat info;
+
+    return stat(path, &info) == 0;
+}
+#endif
 
 int C2_HOOK_FASTCALL PDReadSourceLocation(tPath_name pPath) {
     HKEY hKey;

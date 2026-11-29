@@ -661,7 +661,12 @@ void* C2_HOOK_FASTCALL S3LoadSoundBankFile(const char* pPath) {
     if (gS3_low_memory_mode) {
 
         gS3_last_error = eS3_error_readfile;
+#ifdef REC2_PLATFORM_SDL3
+        PDExtractFilename(file_name, pPath);
+        snprintf(line, sizeof(line), "DATA/%s/%s", gS3_sound_folder_name, file_name);
+#else
         sprintf(line, "DATA%sSOUNDS%s%s", gS3_path_separator, gS3_path_separator, pPath);
+#endif
         file = S3_low_memory_fopen(line, "rb");
         if (file == NULL) {
             return NULL;
@@ -690,9 +695,17 @@ void* C2_HOOK_FASTCALL S3LoadSoundBankFile(const char* pPath) {
 
             PDExtractFilename(file_name, pPath);
             sprintf(full_path, "%s%s%s", gS3_sound_dirname, gS3_path_separator, file_name);
+#ifdef REC2_PLATFORM_SDL3
+            file_handle = PDFileOpenReadOnly(full_path);
+#else
             file_handle = c2_open(full_path, _O_BINARY);
+#endif
         } else {
+#ifdef REC2_PLATFORM_SDL3
+            file_handle = PDFileOpenReadOnly(pPath);
+#else
             file_handle = c2_open(pPath, _O_BINARY);
+#endif
         }
         if (file_handle == -1) {
             gS3_last_error = eS3_error_readfile;

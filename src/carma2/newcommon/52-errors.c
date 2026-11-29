@@ -295,7 +295,11 @@ void C2_HOOK_FASTCALL OpenDiagnostics(void) {
     if (gDiagnostic_file != NULL) {
         return;
     }
+#ifdef REC2_PLATFORM_SDL3
+    gDiagnostic_file = PDFileOpen("DIAGNOST.TXT", "w");
+#else
     gDiagnostic_file = fopen("DIAGNOST.TXT", "w");
+#endif
     if (gDiagnostic_file == NULL) {
         return;
     }

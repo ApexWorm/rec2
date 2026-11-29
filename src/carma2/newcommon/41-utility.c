@@ -229,6 +229,9 @@ void C2_HOOK_FASTCALL PathCat(char* pDestn_str, const char* pStr_1, const char* 
         strcat(pDestn_str, gDir_separator);
         strcat(pDestn_str, pStr_2);
     }
+#ifdef REC2_PLATFORM_SDL3
+    PDNormalizePathSeparators(pDestn_str);
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00513720
@@ -368,7 +371,11 @@ void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* s
         if (i == 0) {
             break;
         }
+#ifdef REC2_PLATFORM_SDL3
+        if (path[i] == '/' || path[i] == '\\') {
+#else
         if (path[i] == gDir_separator[0]) {
+#endif
             dirLen = i;
             break;
         }

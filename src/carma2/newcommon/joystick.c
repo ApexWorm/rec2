@@ -17,6 +17,12 @@
 #include "globvars.h"
 #include "globvrbm.h"
 #include "platform.h"
+
+#ifdef REC2_PLATFORM_SDL3
+#define OpenJoystickFile PDFileOpen
+#else
+#define OpenJoystickFile fopen
+#endif
 #include "c2_math.h"
 #include "rec2_macros.h"
 
@@ -901,9 +907,9 @@ int C2_HOOK_FASTCALL SaveJoystickPreferences(void) {
 
     original_index = gJoystick_index;
     PathCat(path, gApplication_path, "JOYSTICK.TXT");
-    f = fopen(path, "rt");
+    f = OpenJoystickFile(path, "rt");
     if (f == NULL) {
-        f = fopen(path, "wt");
+        f = OpenJoystickFile(path, "wt");
         if (f != NULL) {
             for (i = 0; i < 16; i++) {
                 if (PDIsJoystickAvailable(i)) {
@@ -978,7 +984,7 @@ int C2_HOOK_FASTCALL SaveJoystickPreferences(void) {
         }
     }
     PathCat(path, gApplication_path, "JOYSTICK.TXT");
-    f = fopen(path, "wt");
+    f = OpenJoystickFile(path, "wt");
     if (f == NULL) {
         sprintf(error, "Cant open %s", path);
         return 0;
@@ -1041,7 +1047,7 @@ int C2_HOOK_FASTCALL LoadJoystickPreferences(void) {
         return 0;
     }
     PathCat(path, gApplication_path, "JOYSTICK.TXT");
-    f = fopen(path, "rt");
+    f = OpenJoystickFile(path, "rt");
     if (f == NULL) {
         return 0;
     }
@@ -1050,7 +1056,11 @@ int C2_HOOK_FASTCALL LoadJoystickPreferences(void) {
         fclose(f);
     } else {
         fclose(f);
+#ifdef REC2_PLATFORM_SDL3
+        PDFileDelete(path, 0);
+#else
         remove(path);
+#endif
     }
     gJoystick_x_steering = info->field_0xd8;
     gJoystick_y_throttle = info->field_0xdc;

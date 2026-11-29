@@ -14,11 +14,13 @@
 #include "rec2_types.h"
 #include <s3/s3.h>
 
-#ifdef __linux__
-#include <stdio.h>
+#ifdef REC2_PLATFORM_SDL3
+#include "platform_file.h"
+#endif
 
-extern const char *PDResolvePath(const char *path, char *resolved, size_t capacity);
-extern FILE *PDFileOpen(const char *path, const char *mode);
+#ifndef REC2_MATCHING
+extern int PDFileExists(const char *path);
+extern int PDGetLastModificationTime(const char *path);
 #endif
 
 extern int gGraf_spec_index;

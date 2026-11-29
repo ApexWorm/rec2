@@ -11,6 +11,9 @@
 #include <zlib.h>
 
 #include "c2_string.h"
+#ifdef REC2_PLATFORM_SDL3
+#include "platform.h"
+#endif
 #include <stdio.h>
 
 // GLOBAL: CARMA2_HW 0x006631c0
@@ -45,6 +48,10 @@ br_uint_32 C2_HOOK_CDECL ZlibFsGetAttributes(void) {
 // FUNCTION: CARMA2_CHEAT 0x00523800
 void* C2_HOOK_CDECL ZlibFsOpenRead(const char* buffer, br_size_t capacity, br_mode_test_cbfn* cbfn, int* type) {
 
+#ifdef REC2_PLATFORM_SDL3
+    char resolved[PD_PATH_CAPACITY];
+    buffer = PDResolvePath(buffer, resolved, sizeof(resolved));
+#endif
     return gzopen(buffer, "rb");
 }
 
@@ -56,6 +63,10 @@ void* C2_HOOK_CDECL ZlibFsOpenWrite(const char* path, int type) {
     if (type != BR_FS_MODE_BINARY) {
         return NULL;
     }
+#ifdef REC2_PLATFORM_SDL3
+    char resolved[PD_PATH_CAPACITY];
+    path = PDResolvePath(path, resolved, sizeof(resolved));
+#endif
     return gzopen(path, "wb");
 }
 

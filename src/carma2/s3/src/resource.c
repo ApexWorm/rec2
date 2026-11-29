@@ -7,6 +7,9 @@
  */
 
 #include "../include/s3/internal/resource.h"
+#ifdef REC2_PLATFORM_SDL3
+#include "platform.h"
+#endif
 
 // FUNCTION: CARMA2_HW 0x00565af7
 // FUNCTION: CARMA2_SW 0x00561197
@@ -29,7 +32,11 @@ void C2_HOOK_FASTCALL S3MemFree(void* p) {
 // FUNCTION: CARMA2_HW 0x005186f0
 // FUNCTION: CARMA2_CHEAT 0x0051e120
 FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode) {
+#ifdef REC2_PLATFORM_SDL3
+    return PDFileOpen(pPath, pMode);
+#else
     return NULL;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00568bdc

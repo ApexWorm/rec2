@@ -927,8 +927,12 @@ void C2_HOOK_FASTCALL EncodeFile(const char* pThe_path) {
     PFfclose(d);
 
     PDFileUnlock(pThe_path);
+#ifdef REC2_PLATFORM_SDL3
+    PDFileReplace(new_file, pThe_path);
+#else
     remove(pThe_path);
     rename(new_file, pThe_path);
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00490b90
@@ -1121,12 +1125,36 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         }
         return PFfopen(source_check, pMode);
     } else {
+#ifdef REC2_PLATFORM_SDL3
+        char filename[256];
+        const char *extension;
+#else
         int len;
+#endif
         char ch;
 
         if (!gDecode_thing) {
             return fp;
         }
+#ifdef REC2_PLATFORM_SDL3
+        PDExtractFilename(filename, pFilename);
+        extension = strrchr(filename, '.');
+        if (pMode[0] != 'r' || strchr(pMode, '+') != NULL
+                || extension == NULL || DRStricmp(extension, ".TXT") != 0
+                || DRStricmp(filename, "DKEYMAP0.TXT") == 0
+                || DRStricmp(filename, "DKEYMAP1.TXT") == 0
+                || DRStricmp(filename, "DKEYMAP2.TXT") == 0
+                || DRStricmp(filename, "DKEYMAP3.TXT") == 0
+                || DRStricmp(filename, "KEYMAP_0.TXT") == 0
+                || DRStricmp(filename, "KEYMAP_1.TXT") == 0
+                || DRStricmp(filename, "KEYMAP_2.TXT") == 0
+                || DRStricmp(filename, "KEYMAP_3.TXT") == 0
+                || DRStricmp(filename, "OPTIONS.TXT") == 0
+                || DRStricmp(filename, "KEYNAMES.TXT") == 0
+                || DRStricmp(filename, "KEYMAP.TXT") == 0
+                || DRStricmp(filename, "PATHS.TXT") == 0
+                || DRStricmp(filename, "PRATCAM.TXT") == 0) {
+#else
         len = strlen(pFilename);
         if (strcmp(&pFilename[len - 4], ".TXT") != 0
                 || strcmp(&pFilename[len - 12], "DKEYMAP0.TXT") == 0
@@ -1142,6 +1170,7 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 || strcmp(&pFilename[len - 10], "KEYMAP.TXT") == 0
                 || strcmp(&pFilename[len - 9], "PATHS.TXT") == 0
                 || strcmp(&pFilename[len - 11], "PRATCAM.TXT") == 0) {
+#endif
             return fp;
         }
         ch = PFfgetc(fp);
@@ -1178,6 +1207,11 @@ FILE* C2_HOOK_FASTCALL DRfopen(const char* pFilename, const char* pMode) {
     FILE *result;
 
     result = OldDRfopen(pFilename, pMode);
+#ifdef REC2_PLATFORM_SDL3
+    if (result == NULL) {
+        dr_dprintf("DRfopen( \"%s\", \"%s\" ) failed", pFilename, pMode);
+    }
+#endif
     if (result == NULL && !gAllow_open_to_fail) {
         char buffer[256];
 
@@ -1190,7 +1224,11 @@ FILE* C2_HOOK_FASTCALL DRfopen(const char* pFilename, const char* pMode) {
                 }
             }
         }
+#ifdef REC2_PLATFORM_SDL3
+        snprintf(buffer, sizeof(buffer), "DRfopen( \"%s\", \"%s\" ) failed", pFilename, pMode);
+#else
         sprintf(buffer, "DRfopen( \"%s\", \"%s\" ) failed", pFilename, pMode);
+#endif
         PDFatalError(buffer);
     }
     return result;

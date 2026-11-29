@@ -7,8 +7,9 @@
  */
 
 #include "himage.h"
-
-#ifdef _WIN32
+#ifdef REC2_PLATFORM_SDL3
+#include "platform_file.h"
+#elif defined(_WIN32)
 #include <windows.h>
 #else
 #include <dlfcn.h>
@@ -19,7 +20,9 @@
 // FUNCTION: CARMA2_CHEAT 0x00545740
 void* C2_HOOK_CDECL HostImageLoad(const char* name) {
 
-#ifdef _WIN32
+#ifdef REC2_PLATFORM_SDL3
+    return PDLoadHostImage(name);
+#elif defined(_WIN32)
     return LoadLibraryA(name);
 #else
     return dlopen(name, RTLD_NOW);
@@ -38,7 +41,9 @@ void C2_HOOK_CDECL HostImageUnload(void* image) {
 // FUNCTION: CARMA2_SW 0x0053b210
 void* C2_HOOK_CDECL HostImageLookupName(void* img, const char* name, br_uint_32 hint) {
 
-#ifdef _WIN32
+#ifdef REC2_PLATFORM_SDL3
+    return PDLookupHostImageSymbol(img, name);
+#elif defined(_WIN32)
     return GetProcAddress((HMODULE)img, name);
 #else
     return dlsym(img, name);

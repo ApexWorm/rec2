@@ -164,6 +164,11 @@ inline void C2_HOOK_FASTCALL SetupFFBValues(void) {
 
     PathCat(the_path, gApplication_path, "FFB.TXT");
     f = DRfopen(the_path, "rt");
+#ifdef REC2_PLATFORM_SDL3
+    if (f == NULL) {
+        FatalError(kFatalError_CantOpen_S, "FFB.TXT");
+    }
+#endif
     GetALineAndDontArgue(f, s);
     sscanf(strtok(s, "\t ,/"), "%f", &gForce_feedback_upper_limit);
     GetALineAndDontArgue(f, s);

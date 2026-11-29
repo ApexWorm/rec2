@@ -7,6 +7,7 @@
  */
 
 #include "crash.h"
+#include "platform.h"
 
 #if !defined(REC2_MATCHING) && defined(_WIN32)
 
@@ -119,7 +120,7 @@ static void CrashReport(EXCEPTION_POINTERS* info, const char* reason) {
     if (file != NULL) {
         CrashLog(file, info, reason);
     } else {
-        file = fopen("DIAGNOST.TXT", "a");
+        file = PDFileOpen("DIAGNOST.TXT", "a");
         if (file != NULL) {
             CrashLog(file, info, reason);
             fclose(file);
@@ -170,14 +171,18 @@ void SDL3InstallCrashCapture(void) {
 #include <execinfo.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <string.h>
 #include <unistd.h>
+
+/* Resolve before installing the handler. Directory lookup can allocate and lock. */
+static char gCrashLogPath[PD_PATH_CAPACITY];
 
 static void CrashSignalHandler(int signal_number) {
     static const char segv[] = "\n===== CRASH (SIGSEGV) =====\n";
     static const char ill[] = "\n===== CRASH (SIGILL) =====\n";
     static const char fpe[] = "\n===== CRASH (SIGFPE) =====\n";
     void* frames[64];
-    int fd = open("DIAGNOST.TXT", O_WRONLY | O_CREAT | O_APPEND, 0666);
+    int fd = open(gCrashLogPath, O_WRONLY | O_CREAT | O_APPEND, 0666);
 
     if (fd >= 0) {
         switch (signal_number) {
@@ -198,6 +203,11 @@ void SDL3InstallCrashCapture(void) {
     void* frame;
     struct sigaction action = { 0 };
 
+    const char *path = PDResolvePath("DIAGNOST.TXT", gCrashLogPath, sizeof(gCrashLogPath));
+
+    if (path != gCrashLogPath) {
+        strcpy(gCrashLogPath, path);
+    }
     backtrace(&frame, 1);
     action.sa_handler = CrashSignalHandler;
     action.sa_flags = SA_RESETHAND;

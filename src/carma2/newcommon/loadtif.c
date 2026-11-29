@@ -21,26 +21,21 @@
 
 #include <tiffio.h>
 
-#include <sys/types.h>
-#include <sys/stat.h>
-
-#ifdef __linux__
+#ifdef REC2_PLATFORM_SDL3
 static TIFF *TiffOpenResolved(const char *path, const char *mode) {
-    char resolved[4096];
+    char resolved[PD_PATH_CAPACITY];
 
     return TIFFOpen(PDResolvePath(path, resolved, sizeof(resolved)), mode);
 }
 
-static int TiffStatResolved(const char *path, struct stat *info) {
-    char resolved[4096];
-
-    return stat(PDResolvePath(path, resolved, sizeof(resolved)), info);
-}
 #else
 #define TiffOpenResolved TIFFOpen
-#define TiffStatResolved stat
 #endif
 
+#ifdef REC2_MATCHING
+#include <sys/types.h>
+#include <sys/stat.h>
+#endif
 // FUNCTION: CARMA2_HW 0x00485130
 // FUNCTION: CARMA2_SW 0x00482270
 // FUNCTION: CARMA2_CHEAT 0x00485450
@@ -222,11 +217,23 @@ br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int
     br_pixelmap* pm;
 
     sprintf(path, "%s%s%s%s%s", pData_dir_path, gDir_separator, "PALETTE", gDir_separator, "DEFAULT.ACT");
+#ifdef REC2_PLATFORM_SDL3
+    f = OldDRfopen(path, "rb");
+#else
     f = DRfopen(path, "rb");
+#endif
     if (f == NULL) {
         *pError_code = 5;
         return NULL;
     }
+#ifdef REC2_PLATFORM_SDL3
+    if (PFfread(buffer, 1, sizeof(buffer), f) != sizeof(buffer)) {
+        PFfclose(f);
+        *pError_code = 5;
+        return NULL;
+    }
+    PFfclose(f);
+#else
     if (fread(buffer, REC2_ASIZE(buffer), 1, f) == 0) {
 #ifdef REC2_FIX_BUGS
         fclose(f);
@@ -235,6 +242,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadDefaultPalette(const char* pData_dir_path, int
         return NULL;
     }
     fclose(f);
+#endif
     if (pFlags & kLoadTextureFlags_PalatteRGB555) {
         br_uint_32* pixel;
 
@@ -493,15 +501,33 @@ int C2_HOOK_FASTCALL ReadFileLink(char* pDest, const char* pPath) {
     FILE* f;
     char s1[256];
     char s2[256];
+#ifndef REC2_PLATFORM_SDL3
     int i;
     size_t len;
     char c;
+#endif
 
+#ifdef REC2_PLATFORM_SDL3
+    /* A link is optional. TIFF and PIX loads have their own error handling. */
+    f = OldDRfopen(pPath, "rt");
+#else
     f = DRfopen(pPath, "rt");
+#endif
     if (f == NULL) {
         return 0;
     }
     GetALineAndDontArgue(f, s1);
+#ifdef REC2_PLATFORM_SDL3
+    PFfclose(f);
+    Uppercaseificate(s2, s1);
+    if (strstr(s2, ".TIF") == NULL && strstr(s2, ".PIX") == NULL) {
+        return 0;
+    }
+    PDNormalizePathSeparators(s1);
+    PathCat(s2, gApplication_path, s1);
+    strcpy(pDest, s2);
+    return 1;
+#else
     s2[0] = '\0';
     if (strstr(s1, ".TIF") != NULL) {
 
@@ -537,23 +563,41 @@ int C2_HOOK_FASTCALL ReadFileLink(char* pDest, const char* pPath) {
         fclose(f);
         return 0;
     }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00486b20
 // FUNCTION: CARMA2_SW 0x00483c60
 // FUNCTION: CARMA2_CHEAT 0x00486e40
 int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pLink_source) {
+#ifdef REC2_PLATFORM_SDL3
+    const char *ptr;
+#else
     char *ptr;
+#endif
     FILE *f;
     int i;
     char rel_dest[256];
+#ifndef REC2_PLATFORM_SDL3
     char s[256];
+#endif
 
     i = 0;
+#ifdef REC2_PLATFORM_SDL3
+    ptr = PDPathSuffix(pLink_dest, gApplication_path);
+    if (ptr == NULL || strlen(ptr) >= sizeof(rel_dest)) {
+        return 1;
+    }
+    for (; *ptr != '\0'; ptr++) {
+#else
     strcpy(s, pLink_dest);
     for (ptr = strstr(s, "DATA") + 5; *ptr != '\0'; ptr++) {
+#endif
         switch (*ptr) {
         case ':':
+#ifdef REC2_PLATFORM_SDL3
+        case '/':
+#endif
         case '\\':
             rel_dest[i++] = '\\';
             break;
@@ -576,10 +620,11 @@ int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pLink_sou
 // FUNCTION: CARMA2_HW 0x00486be0
 // FUNCTION: CARMA2_SW 0x00483d20
 // FUNCTION: CARMA2_CHEAT 0x00486f00
+#ifdef REC2_MATCHING
 int C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath) {
     struct stat statbuf;
 
-    if (TiffStatResolved(pPath, &statbuf) == -1) {
+    if (stat(pPath, &statbuf) == -1) {
         return 0;
     }
     return (int)statbuf.st_mtime;
@@ -591,8 +636,9 @@ int C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath) {
 int C2_HOOK_FASTCALL PDFileExists(const char *pPath) {
     struct stat statbuf;
 
-    return TiffStatResolved(pPath, &statbuf) == 0;
+    return stat(pPath, &statbuf) == 0;
 }
+#endif
 
 // PDmkdir
 

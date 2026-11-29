@@ -14,8 +14,8 @@
 #include <stdio.h>
 #include "c2_string.h"
 
-#ifdef __linux__
-#include "platform.h"
+#ifdef REC2_PLATFORM_SDL3
+#include "platform_file.h"
 #define BrStdioFopen PDFileOpen
 #else
 #define BrStdioFopen fopen

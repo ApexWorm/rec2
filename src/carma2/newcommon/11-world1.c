@@ -20,6 +20,9 @@
 #include "41-utility.h"
 #include "42-input.h"
 #include "49-physics.h"
+#ifdef REC2_PLATFORM_SDL3
+#include "52-errors.h"
+#endif
 #include "53-controls.h"
 #include "55-volume.h"
 #include "59-camera.h"
@@ -441,6 +444,11 @@ void C2_HOOK_FASTCALL DropActor(int pIndex, int pPowerup) {
         }
         PathCat(the_path, gApplication_path, pPowerup ? "POWRSHIT.TXT" : "ACCESSRY.TXT");
         f = DRfopen(the_path, "rt");
+#ifdef REC2_PLATFORM_SDL3
+        if (f == NULL) {
+            FatalError(kFatalError_CantOpen_S, the_path);
+        }
+#endif
         for (i = 0; i <= pIndex; i++) {
             GetAString(f, s);
         }
