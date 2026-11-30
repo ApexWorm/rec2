@@ -473,9 +473,10 @@ char C2_HOOK_FASTCALL PDConvertToASCIILessThan128(char pChar) {
     if (b >= 128) {
         dr_dprintf("PDConvertToASCIILessThan128() Returning %d", (tU8)gExtendedAsciiToNormalAscii[b - 128]);
         return gExtendedAsciiToNormalAscii[b - 128];
+    } else {
+        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
+        return b;
     }
-    dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
-    return b;
 }
 
 // FUNCTION: CARMA2_HW 0x0051b040
