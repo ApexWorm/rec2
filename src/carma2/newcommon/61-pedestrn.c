@@ -566,6 +566,10 @@ inline void C2_HOOK_FASTCALL DisposeAllLoadedMoves(void) {
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
 // ReadRemap
 
 // FUNCTION: CARMA2_HW 0x004046d0
