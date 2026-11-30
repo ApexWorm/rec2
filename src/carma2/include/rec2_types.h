@@ -1243,7 +1243,7 @@ typedef struct tPolyFont {
     br_uint_32 asciiOffset;
     br_uint_32 fontCharacterHeight;
     br_uint_32 widthOfBlank;
-    br_uint_32 fontSize;
+    int fontSize;
     br_uint_32 unknown_0x5c;
     int available;
     tPolyFontGlyph glyphs[256]; /* unsure about offset */
@@ -5714,7 +5714,7 @@ typedef struct {
     undefined4 field_0xc;
     undefined4 field_0x10;
 #ifdef REC2_V101A
-    undefined4 field_extra_v101a; /* FIXME: unknown location (<0x14) */
+    undefined4 checksum_v101a;
 #endif
     undefined2 field_0x14;
     undefined2 field_0x16;
