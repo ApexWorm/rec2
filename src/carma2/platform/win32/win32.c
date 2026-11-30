@@ -556,7 +556,9 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
         }
         dr_dprintf("End of PDShutdownSystem().");
         CloseDiagnostics();
+#ifdef REC2_HW
         PDCloseReplayFile();
+#endif
         ExitProcess(gExit_code);
     }
 #ifdef REC2_HW
