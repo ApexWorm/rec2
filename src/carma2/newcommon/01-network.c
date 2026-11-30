@@ -1434,6 +1434,10 @@ tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
     return result;
 #else
     (void)pMessage;
+
+#ifdef REC2_FIX_BUGS
+    return 0;
+#endif
 #endif
 }
 
