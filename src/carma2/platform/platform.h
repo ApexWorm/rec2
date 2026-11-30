@@ -14,6 +14,9 @@
 #include "rec2_types.h"
 #include <s3/s3.h>
 
+/* Bytes of a platform network address stored in tPD_net_player_info::addr (sizeof(SOCKADDR_IPX) on WIN32) */
+#define PD_NET_ADDRESS_SIZE 14
+
 extern int gGraf_spec_index;
 extern int gNbPixelBits;
 extern tGraf_spec gGraf_specs[2];
@@ -115,6 +118,14 @@ extern tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDe
 
 extern int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress);
 
+extern int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address);
+
+extern tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails);
+
+extern tU32 C2_HOOK_FASTCALL PDNetExtractPlayerID(void);
+
+extern void C2_HOOK_FASTCALL PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address);
+
 extern int C2_HOOK_FASTCALL PDFileUnlock(const char* pThe_path);
 
 extern void C2_HOOK_FASTCALL PDAllocateScreenAndBack(void);
@@ -180,11 +191,13 @@ extern void C2_HOOK_FASTCALL PDExtractDirectory(char* pDest, const char* pPath);
 
 extern void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor);
 
+extern void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc);
+
 extern int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel);
 
 extern tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel);
 
-extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void);
+extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1);
 
 extern int C2_HOOK_FASTCALL PDS3StopMidiChannel(tS3_channel* pChannel);
 
