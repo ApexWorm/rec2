@@ -664,6 +664,20 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     tU32 size;
     char s[256];
 
+    C2_HOOK_BUG_ON(sizeof(tNet_message_headup) != 0x82);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_gameplay) != 0x18);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_start_race) != 0xf6);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_netsynch) != 0x2);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_powerup) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_scores) != 0x38);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_oil_spill) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_car_crush) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_semi_detach_bit) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_bit) != 0x10);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+
     switch (pType) {
     case 0x01:
         size = 0x7c;
@@ -674,14 +688,14 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x03:
         size = 0xe4;
         break;
-    case 0x0c:
-        size = 0xf6;
+    case eNet_message_chunk_type_start_race:
+        size = sizeof(tNet_message_chunk_start_race);
         break;
     case 0x05:
         size = pSize_decider + 4;
         break;
-    case 0x0d:
-        size = 0x82;
+    case eNet_message_chunk_type_headup:
+        size = sizeof(tNet_message_headup);
         break;
     case 0x1a:
         switch (pSize_decider) {
@@ -696,8 +710,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
             break;
         }
         break;
-    case 0x1b:
-        size = 0x18;
+    case eNet_message_chunk_type_gameplay:
+        size = sizeof(tNet_message_chunk_gameplay);
         break;
     case 0x1c:
         size = 0x40;
@@ -709,8 +723,10 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x06:
     case 0x08:
     case 0x09:
-    case 0x0e:
         size = 0x2;
+        break;
+    case eNet_message_chunk_type_netsynch:
+        size = sizeof(tNet_message_chunk_netsynch);
         break;
     case 0x07:
         size = 0xf8;
@@ -718,7 +734,9 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x1e:
         size = 0x94;
         break;
-    case 0x18:
+    case eNet_message_chunk_type_player_scores:
+        size = sizeof(tNet_message_chunk_scores);
+        break;
     case 0x21:
         size = 0x38;
         break;
@@ -728,14 +746,20 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x33:
         size = 0x1c;
         break;
-    case 0x20:
-    case 0x24:
+    case eNet_message_chunk_type_car_crush:
+        size = sizeof(tNet_message_car_crush);
+        break;
+    case eNet_message_chunk_type_semi_detach_bit:
+        size = sizeof(tNet_message_chunk_semi_detach_bit);
+        break;
     case 0x25:
         size = 0x30;
         break;
     case 0x0f:
-    case 0x26:
         size = 0x10;
+        break;
+    case eNet_message_chunk_type_reattach_bit:
+        size = sizeof(tNet_message_chunk_reattach_bit);
         break;
     case 0x28:
         size = 0x3c;
@@ -743,11 +767,17 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x17:
     case 0x19:
     case 0x23:
-    case 0x2b:
         size = 0xc;
         break;
-    case 0x16:
-    case 0x1f:
+    case eNet_message_chunk_type_reattach_all_bits:
+        size = sizeof(tNet_message_chunk_reattach_all_bits);
+        break;
+    case eNet_message_chunk_type_powerup:
+        size = sizeof(tNet_message_chunk_powerup);
+        break;
+    case eNet_message_chunk_type_oil_spill:
+        size = sizeof(tNet_message_chunk_oil_spill);
+        break;
     case 0x2d:
         size = 0x14;
         break;
@@ -759,16 +789,22 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x13:
     case 0x14:
     case 0x15:
-    case 0x2c:
-    case 0x2f:
         size = 0x8;
+        break;
+    case eNet_message_chunk_type_view_car:
+        size = sizeof(tNet_message_chunk_view_car);
+        break;
+    case eNet_message_chunk_type_toggle_doors:
+        size = sizeof(tNet_message_chunk_toggle_doors);
         break;
     case 0x10:
     case 0x11:
     case 0x27:
     case 0x29:
     case 0x2a:
-    case 0x31:
+        size = pSize_decider;
+        break;
+    case eNet_message_chunk_type_mine_explosion:
         size = pSize_decider;
         break;
     case 0x32:
