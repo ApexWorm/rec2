@@ -662,8 +662,8 @@ int C2_HOOK_FASTCALL S3UpdateSourceVectors(void) {
 // FUNCTION: CARMA2_CHEAT 0x0056cd0c
 int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
     float pitch = 1.0f;
-    float velocity;
-    float attenuation;
+    float dist_squared;
+    float attenuation; // amplification really
     float the_pan_value;
     br_vector3 dir_to_listener;
     br_vector3 ear_v;
@@ -680,7 +680,7 @@ int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
         if (src->velocity_ptr != NULL) {
             S3CopyVector3(&pChannel->velocity, src->velocity_ptr, src->brender_vector);
         } else {
-#ifdef REC2_CHEAT
+#ifdef REC2_V101A
             pChannel->velocity.x = (pChannel->position.x - pChannel->prev_position.x) / 1000.0f * gS3_delta_time;
             pChannel->velocity.y = (pChannel->position.y - pChannel->prev_position.y) / 1000.0f * gS3_delta_time;
             pChannel->velocity.z = (pChannel->position.z - pChannel->prev_position.z) / 1000.0f * gS3_delta_time;
@@ -694,9 +694,10 @@ int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
             pChannel->prev_position.z = pChannel->position.z;
         }
     }
-    if ((sqr_dist = (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->position.x - gS3_listener_position_now.v[0])
+    sqr_dist = (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->position.x - gS3_listener_position_now.v[0])
             + (pChannel->position.y - gS3_listener_position_now.v[1]) * (pChannel->position.y - gS3_listener_position_now.v[1])
-            + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->position.z - gS3_listener_position_now.v[2])) < 0.0f) {
+            + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->position.z - gS3_listener_position_now.v[2]);
+    if (sqr_dist < 0.0f) {
         sqr_dist = -sqr_dist;
     }
     if (sqr_dist > pChannel->max_distance_squared) {
@@ -708,9 +709,11 @@ int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
         len = 0.0f;
     }
     if (pAmbient && len != 0.0f) {
-        if ((pitch = 1.0 - (velocity = ((pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->velocity.x - gS3_listener_vel_now.v[0])
-                + (pChannel->position.y - gS3_listener_position_now.v[1]) * (pChannel->velocity.y - gS3_listener_vel_now.v[1])
-                + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->velocity.z - gS3_listener_vel_now.v[2])) / len) / gFLOAT_006b2c68) > 2.0f) {
+        dist_squared = (pChannel->position.x - gS3_listener_position_now.v[0]) * (pChannel->velocity.x - gS3_listener_vel_now.v[0])
+            + (pChannel->position.y - gS3_listener_position_now.v[1]) * (pChannel->velocity.y - gS3_listener_vel_now.v[1])
+            + (pChannel->position.z - gS3_listener_position_now.v[2]) * (pChannel->velocity.z - gS3_listener_vel_now.v[2]);
+        pitch = (float)(1.0 - (dist_squared / len) / gFLOAT_006b2c68);
+        if (pitch > 2.0f) {
             pitch = 2.0f;
         } else if (pitch < 0.5) {
             pitch = 0.5f;
