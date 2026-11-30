@@ -323,7 +323,7 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         bufferSize = 4000000;
     }
     dr_dprintf("Win32AllocateActionReplayBuffer(): We want %d bytes...", bufferSize);
-    if (bufferSize > memory_status.dwAvailPageFile + memory_status.dwAvailPhys) {
+    if ((DWORD)bufferSize > memory_status.dwAvailPageFile + memory_status.dwAvailPhys) {
         bufferSize = memory_status.dwAvailPageFile + memory_status.dwAvailPhys - 0x100000;
         dr_dprintf("Win32AllocateActionReplayBuffer(): ...but there's only %d bytes available...", bufferSize);
     }
