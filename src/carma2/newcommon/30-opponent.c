@@ -274,7 +274,7 @@ void C2_HOOK_FASTCALL ApplyOppoRenderage2(tOpponent_spec* pOpponent_spec, int pR
     if (gAction_replay_mode && ARGetReplayRate() < 0.0f) {
         pRender = !pRender;
     }
-    pOpponent_spec->car_spec->car_master_actor->render_style = !pRender;
+    pOpponent_spec->car_spec->car_master_actor->render_style = pRender ? BR_RSTYLE_DEFAULT : BR_RSTYLE_NONE;
 }
 
 // FUNCTION: CARMA2_HW 0x004aad70
