@@ -51,7 +51,7 @@ extern int C2_HOOK_FASTCALL PDS3DDXInit(void);
 
 extern int C2_HOOK_FASTCALL PDS3InitCDA(void);
 
-extern void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav_buffer);
+extern void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc);
 
 extern void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor);
 
