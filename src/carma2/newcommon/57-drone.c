@@ -137,7 +137,21 @@ int C2_HOOK_FASTCALL ReallyAddDroneToPHIL(tDrone_spec* pDrone) {
 
 // AddDroneToPHIL
 
-// PreprocessDronePaths
+// FUNCTION: CARMA2_HW 0x00451070
+// FUNCTION: CARMA2_SW 0x00450e00
+// FUNCTION: CARMA2_CHEAT 0x004515c0
+void C2_HOOK_FASTCALL PreprocessDronePaths(void) {
+    int i;
+    int j;
+
+    for (i = 0; i < gCount_drone_path_nodes; i++) {
+        for (j = 0; j < gDrone_path_nodes[i].count_sections; j++) {
+            BrVector3Sub(&gDrone_path_nodes[i].sections[j].field_0x04, &gDrone_path_nodes[gDrone_path_nodes[i].sections[j].node1].position, &gDrone_path_nodes[i].position);
+            gDrone_path_nodes[i].sections[j].field_0x1c = BrVector3Length(&gDrone_path_nodes[i].sections[j].field_0x04);
+            BrVector3Normalise(&gDrone_path_nodes[i].sections[j].field_0x10, &gDrone_path_nodes[i].sections[j].field_0x04);
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00450600
 // FUNCTION: CARMA2_SW 0x00450390
@@ -577,22 +591,18 @@ void C2_HOOK_FASTCALL ApplyDroneCornerPos2(int pDrone_id, tU16 pSpeed, tU16 pFie
     drone->field_0xe4 = DRU16ToScalar(pSpeed, -500.0f, 500.0f);
     drone->field_0xe0 = DRU16ToScalar(pField_0x74, 0.0f, 1.0f);
     drone->field_0xe8 = DRU16ToScalar(pRadius, 0.0f, 100.0f);
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[0],
-        DRU16ToScalar(pMatrix->m[0].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[0].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[0].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[1],
-        DRU16ToScalar(pMatrix->m[1].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[1].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[1].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[2],
-        DRU16ToScalar(pMatrix->m[2].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[2].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[2].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[3],
-        DRU16ToScalar(pMatrix->m[3].v[0], -1000.0f, 1000.0f),
-        DRU16ToScalar(pMatrix->m[3].v[1], -1000.0f, 1000.0f),
-        DRU16ToScalar(pMatrix->m[3].v[2], -1000.0f, 1000.0f));
+    drone->actor->t.t.mat.m[0][0] = DRU16ToScalar(pMatrix->m[0].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[0][1] = DRU16ToScalar(pMatrix->m[0].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[0][2] = DRU16ToScalar(pMatrix->m[0].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][0] = DRU16ToScalar(pMatrix->m[1].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][1] = DRU16ToScalar(pMatrix->m[1].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][2] = DRU16ToScalar(pMatrix->m[1].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][0] = DRU16ToScalar(pMatrix->m[2].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][1] = DRU16ToScalar(pMatrix->m[2].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][2] = DRU16ToScalar(pMatrix->m[2].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[3][0] = DRU16ToScalar(pMatrix->m[3].v[0], -1000.0f, 1000.0f);
+    drone->actor->t.t.mat.m[3][1] = DRU16ToScalar(pMatrix->m[3].v[1], -1000.0f, 1000.0f);
+    drone->actor->t.t.mat.m[3][2] = DRU16ToScalar(pMatrix->m[3].v[2], -1000.0f, 1000.0f);
     DoDroneFunkyGroovyThings(drone);
 }
 

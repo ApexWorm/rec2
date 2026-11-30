@@ -51,10 +51,14 @@ typedef LONG LSTATUS;
 #define __debugbreak() __asm int 3
 #endif
 
-// GLOBAL: CARMA2_HW 0x00662200
+#ifdef REC2_SW
 // GLOBAL: CARMA2_SW 0x006a6c54
+int gDefault_spec_index;
+#else
+// GLOBAL: CARMA2_HW 0x00662200
 // GLOBAL: CARMA2_CHEAT 0x00669a68
 int gDefault_spec_index = 1;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00662204
 int gDefault_data_index = 1;
@@ -181,6 +185,7 @@ int gKeyboardBufferLength;
 unsigned char gKeyboardBuffer[20];
 
 // GLOBAL: CARMA2_HW 0x006acc70
+// GLOBAL: CARMA2_SW 0x006a6414
 // GLOBAL: CARMA2_CHEAT 0x006b4300
 int gPerformanceCounterInitialized;
 
@@ -394,16 +399,19 @@ void C2_HOOK_FASTCALL PDBuildAppPath(char *pThe_path) {
 // FUNCTION: CARMA2_SW 0x005149a0
 // FUNCTION: CARMA2_CHEAT 0x00520690
 void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
+#ifdef REC2_HW
     const char *str1;
     const char *str2;
+#endif
 #ifdef REC2_CHEAT
     time_t now;
     FILE* f;
 #endif
 
     dr_dprintf("FATAL ERROR: %s", pThe_str);
-    str1 = pThe_str;
+#ifdef REC2_HW
     str2 = "";
+    str1 = pThe_str;
     if (str1 == NULL) {
         str1 = "NULL str1";
     }
@@ -412,6 +420,11 @@ void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
     }
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#endif
+#ifdef REC2_SW
+    gIsFatalError = 1;
+    sprintf(gFatalErrorMessage,"%s\n%s", pThe_str, "");
+#endif
 #ifdef REC2_CHEAT
     time(&now);
     f = fopen("Last_Error.TXT", "at");
@@ -459,9 +472,8 @@ char C2_HOOK_FASTCALL PDConvertToASCIILessThan128(char pChar) {
     tU8 b = pChar;
 
     if (b >= 128) {
-        b = gExtendedAsciiToNormalAscii[b - 128];
-        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
-        return b;
+        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", (tU8)gExtendedAsciiToNormalAscii[b - 128]);
+        return gExtendedAsciiToNormalAscii[b - 128];
     } else {
         dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
         return b;
@@ -728,15 +740,15 @@ int C2_HOOK_FASTCALL PDCheckDriveExists2(const char *pThe_path, const char *pFil
     if (the_path[0] && the_path[1] == ':' && the_path[2] == '\0') {
         strcat(the_path, gDir_separator);
     }
-    if (GetFileAttributesA(pThe_path) == INVALID_FILE_ATTRIBUTES) {
-        return 0;
+    if (GetFileAttributesA(pThe_path) != INVALID_FILE_ATTRIBUTES) {
+        hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile != INVALID_HANDLE_VALUE) {
+            file_size = GetFileSize(hFile, NULL);
+            CloseHandle(hFile);
+        }
+        return file_size >= pMin_size;
     }
-    hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE) {
-        file_size = GetFileSize(hFile, NULL);
-        CloseHandle(hFile);
-    }
-    return file_size >= pMin_size;
+    return 0;
 }
 
 int C2_HOOK_FASTCALL PDReadSourceLocation(tPath_name pPath) {
@@ -852,11 +864,14 @@ tU32 C2_HOOK_FASTCALL PDGetTotalTime(void) {
 #ifdef REC2_HW
     LARGE_INTEGER perfCountValue;
     LARGE_INTEGER delta;
+    DWORDLONG now;
 
     if (gPerformanceCounterInitialized) {
         QueryPerformanceCounter(&perfCountValue);
-        delta.QuadPart = perfCountValue.QuadPart - gPerformanceCounterStart.QuadPart;
-        return (tU32) (delta.QuadPart / gPerformanceCounterFrequency_ms.QuadPart);
+        now = Int64ShllMod32(Int64ShllMod32(perfCountValue.HighPart, 16), 16);
+        now += perfCountValue.LowPart;
+        delta.QuadPart = (now - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_ms.QuadPart;
+        return delta.LowPart;
     }
     return 0;
 #endif
@@ -871,10 +886,12 @@ tU32 C2_HOOK_FASTCALL PDGetTotalTime(void) {
 int C2_HOOK_FASTCALL PDGetMicroseconds(void) {
     if (gPerformanceCounterInitialized) {
         LARGE_INTEGER perfCountValue;
+        DWORDLONG count;
+
         QueryPerformanceCounter(&perfCountValue);
-        // Is it okay to convert unsigned to int here?
-        return (int) ((perfCountValue.QuadPart - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_us.
-                      QuadPart);
+        count = Int64ShllMod32(Int64ShllMod32(perfCountValue.HighPart, 16), 16) + perfCountValue.LowPart;
+        count = (count - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_us.QuadPart;
+        return (int)count;
     }
     return 0;
 }
@@ -950,48 +967,42 @@ int C2_HOOK_FASTCALL PDFileUnlock(const char *pThe_path) {
 // FUNCTION: CARMA2_HW 0x00486c30
 // FUNCTION: CARMA2_SW 0x00483d70
 // FUNCTION: CARMA2_CHEAT 0x00486f50
-void C2_HOOK_FASTCALL PDEnumPath(const char *path, tEnumPathCallback pCallback, void *data) {
+int C2_HOOK_FASTCALL PDEnumPath(const char *path, tEnumPathCallback pCallback, void *data) {
     char originalCurrentDirectory[MAX_PATH];
     tPath_name filePath;
-    BOOL bSucceeded;
     WIN32_FIND_DATAA findFileData;
     HANDLE hFindFile;
-    size_t lenFilename;
-    size_t lenLnk;
+    int lenFilename;
+    int lenLnk;
+    const char* lnk;
     int callback_res;
 
-    GetCurrentDirectory(REC2_ASIZE(originalCurrentDirectory), originalCurrentDirectory);
-    bSucceeded = SetCurrentDirectoryA(path);
-    if (!bSucceeded) {
-        return;
-    }
-    hFindFile = FindFirstFileA("*.???", &findFileData);
-    if (hFindFile != NULL) {
-        while (1) {
-            if ((findFileData.dwFileAttributes & (
-                     FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN)) == 0) {
-                lenFilename = strlen(findFileData.cFileName);
-                lenLnk = strlen(".lnk");
-                if (lenFilename > lenLnk && PDstricmp(&findFileData.cFileName[lenFilename - lenLnk], ".lnk") == 0) {
-                    memmove(filePath, findFileData.cFileName, lenFilename - lenLnk);
-                    filePath[lenFilename - lenLnk] = '\0';
-                } else {
-                    memmove(filePath, findFileData.cFileName, lenFilename + 1);
+    callback_res = 0;
+    GetCurrentDirectoryA(REC2_ASIZE(originalCurrentDirectory), originalCurrentDirectory);
+    if (SetCurrentDirectoryA(path)) {
+        hFindFile = FindFirstFileA("*.???", &findFileData);
+        if (hFindFile != INVALID_HANDLE_VALUE) {
+            do {
+                if ((findFileData.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_HIDDEN)) == 0) {
+                    lenFilename = strlen(findFileData.cFileName);
+                    lnk = ".lnk";
+                    lenLnk = strlen(lnk);
+                    if (lenFilename >= lenLnk && PDstricmp(&findFileData.cFileName[lenFilename - lenLnk], ".lnk") == 0) {
+                        memmove(filePath, findFileData.cFileName, lenFilename - lenLnk);
+                        filePath[lenFilename - lenLnk] = '\0';
+                    } else {
+                        memmove(filePath, findFileData.cFileName, lenFilename + 1);
+                    }
+                    callback_res = pCallback(filePath, data);
                 }
-                callback_res = pCallback(filePath, data);
-                if (callback_res != 0) {
-                    break;
-                }
-            }
-            bSucceeded = FindNextFileA(hFindFile, &findFileData);
-            if (!bSucceeded) {
-                break;
-            }
+            } while (callback_res == 0 && FindNextFileA(hFindFile, &findFileData));
+            FindClose(hFindFile);
         }
-        FindClose(hFindFile);
+        SetCurrentDirectoryA(originalCurrentDirectory);
     }
-    SetCurrentDirectoryA(originalCurrentDirectory);
+    return callback_res;
 }
+
 
 // FUNCTION: CARMA2_HW 0x00486c20
 // FUNCTION: CARMA2_SW 0x00483d60
@@ -1367,7 +1378,7 @@ void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
     Win32ServiceMessages();
 }
 
-// FUNCTION: CARMA@_SW 0x005171c0
+// FUNCTION: CARMA2_SW 0x005171c0
 void C2_HOOK_FASTCALL FUN_005171c0(void) {
     void* pixels;
 
@@ -1411,7 +1422,7 @@ void C2_HOOK_FASTCALL PDScreenBufferSwap(int pRendering_area_only) {
         }
         SSDXUnlockAttachedSurface();
         dr_dprintf("Flipping...");
-        if (SSDXFlip()) {
+        if (SSDXBlitOrFlip()) {
             PDFatalError("Problem while flipping...");
         }
         dr_dprintf("Flipped OK.");
@@ -1512,28 +1523,39 @@ void C2_HOOK_FASTCALL PDMouseButtons(int *pLeftButtonDown, int *pRightButtonDown
     }
 }
 
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma optimize("", off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x0056a3a9
+// FUNCTION: CARMA2_SW 0x00565a49
 // FUNCTION: CARMA2_CHEAT 0x0056ff91
 void C2_HOOK_FASTCALL PDExtractFilename(char *pDest, const char *pPath) {
-    char dirname[256];
-    char drive[4];
+    char drive_name[4];
     char filename[256];
     char extension[256];
+    char dir[256];
 
-    _splitpath(pPath, drive, dirname, filename, extension);
+    _splitpath(pPath, drive_name, dir, filename, extension);
     sprintf(pDest, "%s%s", filename, extension);
 }
 
 // FUNCTION: CARMA2_HW 0x0056a349
+// FUNCTION: CARMA2_SW 0x005659e9
+// FUNCTION: CARMA2_CHEAT 0x0056ff31
 void C2_HOOK_FASTCALL PDExtractDirectory(char *pDest, const char *pPath) {
-    char dirname[256];
-    char drive[4];
+    char drive_name[4];
     char filename[256];
     char extension[256];
+    char dir[256];
 
-    _splitpath(pPath, drive, dirname, filename, extension);
-    sprintf(pDest, "%s%s", drive, dirname);
+    _splitpath(pPath, drive_name, dir, filename, extension);
+    sprintf(pDest, "%s%s", drive_name, dir);
 }
+
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma optimize("", on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004928a0
 void C2_HOOK_FASTCALL PDPageInMemory(void *pMemory) {
@@ -1590,11 +1612,21 @@ void C2_HOOK_FASTCALL PDFileDelete(const char *pPath, int pIgnore_read_only) {
     DeleteFileA(pPath);
 }
 
-// FUNCTION: CARMA2_SW 0x0047da1b
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x0047d850
+// FUNCTION: CARMA2_SW 0x0047da10
+// FUNCTION: CARMA2_CHEAT 0x0047dbd0
 int C2_HOOK_FASTCALL PDstricmp(const char* str1, const char* str2) {
 
     return strcasecmp(str1, str2);
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0047d860
 // FUNCTION: CARMA2_SW 0x0047da20
