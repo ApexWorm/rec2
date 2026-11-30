@@ -40,6 +40,8 @@ int gJoin_poll_index;
 int gBastard_has_answered;
 
 // GLOBAL: CARMA2_HW 0x0068d984
+// GLOBAL: CARMA2_SW 0x006879dc
+// GLOBAL: CARMA2_CHEAT 0x00695224
 tU32 gAsk_time;
 
 // GLOBAL: CARMA2_HW 0x0068d98c
@@ -461,7 +463,7 @@ void C2_HOOK_FASTCALL NetLeaveGameLowLevel(void) {
     if (gNet_mode == eNet_mode_host) {
         PDNetHostFinishGame(gCurrent_net_game);
     } else {
-        PDNetLeaveGame();
+        PDNetLeaveGame(gCurrent_join_poll_game);
     }
 }
 
@@ -560,6 +562,9 @@ int C2_HOOK_FASTCALL NetSendMessageToAddress(tNet_game_details* pDetails, tNet_m
     }
     pMessage->header.field_0x8 = gLocal_net_ID;
     pMessage->header.field_0x10 = PDGetTotalTime();
+#ifdef REC2_V101A
+    pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
     return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
 }
 
@@ -1409,8 +1414,31 @@ tNet_game_player_info* C2_HOOK_FASTCALL NetPlayerFromCar(tCar_spec* pCar) {
 // FUNCTION: CARMA2_HW 0x004a69f0
 // FUNCTION: CARMA2_SW 0x004a2b70
 // FUNCTION: CARMA2_CHEAT 0x004a7be0
-void C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+#ifdef REC2_V101A
+    tU32 len = pMessage->header.field_0x16;
+    tU32 result = 0;
+    tU8* ptr = (tU8*)pMessage;
+    tU32 i;
+
+    for (i = 0; i != len / sizeof(tU32); i++) {
+        result += *((tU32*)ptr);
+        ptr += sizeof(tU32);
+    }
+    if (sizeof(tU32) * i < len) {
+        for (i = 4 * i; i < len; i++) {
+            result += *ptr;
+            ptr += 1;
+        }
+    }
+    return result;
+#else
     (void)pMessage;
+
+#ifdef REC2_FIX_BUGS
+    return 0;
+#endif
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004a6a00
