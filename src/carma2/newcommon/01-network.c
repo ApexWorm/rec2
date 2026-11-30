@@ -15,6 +15,7 @@
 #include "19-font.h"
 #include "32-spark.h"
 #include "41-utility.h"
+#include "52-errors.h"
 #include "53-controls.h"
 #include "68-timer.h"
 #include "platform.h"
@@ -656,11 +657,169 @@ int C2_HOOK_FASTCALL NetSendMessageToAllPlayers(tNet_game_details* pDetails, tNe
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0049f440
-// STUB: CARMA2_SW 0x0049b5c0
-// STUB: CARMA2_CHEAT 0x0049fce0
+// FUNCTION: CARMA2_HW 0x0049f440
+// FUNCTION: CARMA2_SW 0x0049b5c0
+// FUNCTION: CARMA2_CHEAT 0x0049fce0
 tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
-    NOT_IMPLEMENTED();
+    tU32 size;
+    char s[256];
+
+    C2_HOOK_BUG_ON(sizeof(tNet_message_headup) != 0x82);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_gameplay) != 0x18);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_start_race) != 0xf6);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_netsynch) != 0x2);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_powerup) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_scores) != 0x38);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_oil_spill) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_car_crush) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_semi_detach_bit) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_bit) != 0x10);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+
+    switch (pType) {
+    case 0x01:
+        size = 0x7c;
+        break;
+    case 0x02:
+        size = 0xd8;
+        break;
+    case 0x03:
+        size = 0xe4;
+        break;
+    case eNet_message_chunk_type_start_race:
+        size = sizeof(tNet_message_chunk_start_race);
+        break;
+    case 0x05:
+        size = pSize_decider + 4;
+        break;
+    case eNet_message_chunk_type_headup:
+        size = sizeof(tNet_message_headup);
+        break;
+    case 0x1a:
+        switch (pSize_decider) {
+        case 0:
+            size = 0x18;
+            break;
+        case 1:
+            size = 0x24;
+            break;
+        case 2:
+            size = 0x3c;
+            break;
+        }
+        break;
+    case eNet_message_chunk_type_gameplay:
+        size = sizeof(tNet_message_chunk_gameplay);
+        break;
+    case 0x1c:
+        size = 0x40;
+        break;
+    case 0x1d:
+        size = 0x68;
+        break;
+    case 0x00:
+    case 0x06:
+    case 0x08:
+    case 0x09:
+        size = 0x2;
+        break;
+    case eNet_message_chunk_type_netsynch:
+        size = sizeof(tNet_message_chunk_netsynch);
+        break;
+    case 0x07:
+        size = 0xf8;
+        break;
+    case 0x1e:
+        size = 0x94;
+        break;
+    case eNet_message_chunk_type_player_scores:
+        size = sizeof(tNet_message_chunk_scores);
+        break;
+    case 0x21:
+        size = 0x38;
+        break;
+    case 0x22:
+        size = 0x64;
+        break;
+    case 0x33:
+        size = 0x1c;
+        break;
+    case eNet_message_chunk_type_car_crush:
+        size = sizeof(tNet_message_car_crush);
+        break;
+    case eNet_message_chunk_type_semi_detach_bit:
+        size = sizeof(tNet_message_chunk_semi_detach_bit);
+        break;
+    case 0x25:
+        size = 0x30;
+        break;
+    case 0x0f:
+        size = 0x10;
+        break;
+    case eNet_message_chunk_type_reattach_bit:
+        size = sizeof(tNet_message_chunk_reattach_bit);
+        break;
+    case 0x28:
+        size = 0x3c;
+        break;
+    case 0x17:
+    case 0x19:
+    case 0x23:
+        size = 0xc;
+        break;
+    case eNet_message_chunk_type_reattach_all_bits:
+        size = sizeof(tNet_message_chunk_reattach_all_bits);
+        break;
+    case eNet_message_chunk_type_powerup:
+        size = sizeof(tNet_message_chunk_powerup);
+        break;
+    case eNet_message_chunk_type_oil_spill:
+        size = sizeof(tNet_message_chunk_oil_spill);
+        break;
+    case 0x2d:
+        size = 0x14;
+        break;
+    case 0x2e:
+        size = pSize_decider + 12;
+        break;
+    case 0x0a:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+        size = 0x8;
+        break;
+    case eNet_message_chunk_type_view_car:
+        size = sizeof(tNet_message_chunk_view_car);
+        break;
+    case eNet_message_chunk_type_toggle_doors:
+        size = sizeof(tNet_message_chunk_toggle_doors);
+        break;
+    case 0x10:
+    case 0x11:
+    case 0x27:
+    case 0x29:
+    case 0x2a:
+        size = pSize_decider;
+        break;
+    case eNet_message_chunk_type_mine_explosion:
+        size = pSize_decider;
+        break;
+    case 0x32:
+        size = 0x20;
+        break;
+    default:
+        size = 4;
+        break;
+    }
+    size += size & 1;
+    if (size > 0xff) {
+        sprintf(s, " type %d", pType);
+        FatalError(kFatalError_NetContentsTooBig_S, s);
+    }
+    return size;
 }
 
 #ifdef REC2_MATCHING
