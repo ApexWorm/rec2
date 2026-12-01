@@ -584,7 +584,7 @@ void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, i
     GLenum mode = count == 3 ? GL_TRIANGLES : count == 2 ? GL_LINES : GL_POINTS;
     bool textured = state->prim.colour_map != NULL;
     bool use_colour = !textured || (state->prim.flags & PRIMF_MODULATE);
-    float alpha = state->prim.flags & PRIMF_BLEND ? SDL_clamp(state->prim.alpha_val / 255.0f, 0.0f, 1.0f) : 1.0f;
+    float alpha = state->prim.flags & PRIMF_BLEND ? SDL_clamp(state->prim.alpha_val, 0.0f, 1.0f) : 1.0f;
     int i;
 
     for (i = 0; i < count; i++) {

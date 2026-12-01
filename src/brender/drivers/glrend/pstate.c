@@ -131,7 +131,7 @@ br_primitive_state_glrend* C2_HOOK_CDECL PrimitiveStateGLAllocate(br_primitive_l
     self->prim.map_interpolation = BRT_NONE;
     self->prim.mip_interpolation = BRT_NONE;
     self->prim.fog_type = BRT_NONE;
-    self->prim.alpha_val = 255.0f;
+    self->prim.alpha_val = 1.0f;
     self->prim.fog_min = 0.0f;
     self->prim.fog_max = 1.0f;
     _M_br_primitive_state_glrend_stateDefault(self, BR_STATE_PRIMITIVE | BR_STATE_OUTPUT);
@@ -330,7 +330,7 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_stateDefault(br_primitive_st
     if (mask & BR_STATE_PRIMITIVE) {
         self->prim.flags = PRIMF_COLOUR_WRITE | PRIMF_DEPTH_WRITE;
         self->prim.colour_map = NULL;
-        self->prim.alpha_val = 255.0f;
+        self->prim.alpha_val = 1.0f;
         self->prim.colour_type = BRT_DEFAULT;
 
         self->prim.timestamp = Timestamp();
