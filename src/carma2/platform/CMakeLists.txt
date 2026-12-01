@@ -133,6 +133,7 @@ foreach(edition ${REC2_EDITIONS})
         set_property(SOURCE
             "${CMAKE_CURRENT_SOURCE_DIR}/win32/win32_dinput.c"
             "${CMAKE_CURRENT_SOURCE_DIR}/win32/win32_ssdx.c"
+            "${CMAKE_CURRENT_SOURCE_DIR}/win32/win32_windows.c"
             "${CMAKE_CURRENT_SOURCE_DIR}/win32/win32.c"
             "${CMAKE_CURRENT_SOURCE_DIR}/win32/win32net.c"
             "${CMAKE_CURRENT_SOURCE_DIR}/win32/winmain.c"

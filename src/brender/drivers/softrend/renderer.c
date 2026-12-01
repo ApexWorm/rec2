@@ -102,8 +102,8 @@ br_tv_custom softrend_customPartsConv = {
 br_tv_template_entry rendererTemplateEntries[] = {
     { BRT_IDENTIFIER_CSTR, NULL, offsetof(br_soft_renderer, identifier), 5, 3, 0, 0, },
     { BRT_PARTS_TL, NULL, 0, 5, 2, (uintptr_t)&softrend_customPartsConv, 0, },
-    { BRT_PRIMITIVE_LIBRARY_O, NULL, offsetof(br_soft_renderer, plib), 4, 3, 0, 0 },
-    { BR_NULL_TOKEN, "PRIMITIVE_STATE_O", offsetof(br_soft_renderer, plib), 4, 3, 0, 0 },
+    { BRT_PRIMITIVE_LIBRARY_O, NULL, offsetof(br_soft_renderer, plib), 5, 3, 0, 0 },
+    { BR_NULL_TOKEN, "PRIMITIVE_STATE_O", offsetof(br_soft_renderer, state.pstate), 5, 3, 0, 0 },
 };
 
 // GLOBAL: CARMA2_HW 0x0058bd20
