@@ -419,7 +419,7 @@ inline int C2_HOOK_FASTCALL DoExplosionette(br_actor* pActor, tU32 pStart, tU32 
     explosion->period = pPeriod;
     explosion->field_0x8 = 0xff;
     explosion->count_frames = pCount_frames;
-    explosion->field_0x14 = pScale / 6.9;
+    explosion->field_0x14 = (float)(pScale / WORLD_SCALE_D);
     memcpy(explosion->frames, pFrames, pCount_frames * sizeof(tExplosion_animation_frame));
     explosion->field_0x1c = *pPos;
     explosion->angle = pAngle;
