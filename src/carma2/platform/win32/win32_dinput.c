@@ -64,14 +64,17 @@ IDirectInputA* gDirectInputJoystickHandle;
 
 // GLOBAL: CARMA2_HW 0x0079e060
 // GLOBAL: CARMA2_SW 0x007945c0
+// GLOBAL: CARMA2_CHEAT 0x007a5700
 IDirectInputDevice2A* gDirectInputJoystickDevices[MAX_COUNT_JOYSTICKS];
 
 // GLOBAL: CARMA2_HW 0x0068615c
 // GLOBAL: CARMA2_SW 0x0068089c
+// GLOBAL: CARMA2_CHEAT 0x0068da04
 int gJoystickFFB;
 
 // GLOBAL: CARMA2_HW 0x00686160
 // GLOBAL: CARMA2_SW 0x006808a0
+// GLOBAL: CARMA2_CHEAT 0x0068da08
 int gCountEnumeratedJoystickDinputDevices;
 
 // GLOBAL: CARMA2_HW 0x0079e0a0
@@ -90,6 +93,7 @@ tDirectInputJoystickInfo gDirectInputJoystickInfos[MAX_COUNT_JOYSTICKS];
 
 // GLOBAL: CARMA2_HW 0x00684628
 // GLOBAL: CARMA2_SW 0x0067ed68
+// GLOBAL: CARMA2_CHEAT 0x0068bed0
 tJoystick_force_effect gJoystick_effects[30];
 
 // GLOBAL: CARMA2_HW 0x00686168
@@ -99,24 +103,32 @@ int gForceFeedbackAvailable;
 
 // GLOBAL: CARMA2_HW 0x00595f74
 // GLOBAL: CARMA2_SW 0x00590ed4
+// GLOBAL: CARMA2_CHEAT 0x0059c7f4
 int gBasic_friction_joystick_effect_index = -1;
 
 // GLOBAL: CARMA2_HW 0x00595f78
 // GLOBAL: CARMA2_SW 0x00590ed8
+// GLOBAL: CARMA2_CHEAT 0x0059c7f8
 int gBasic_force_joystick_effect_index = -1;
 
 // GLOBAL: CARMA2_HW 0x00595f80
 // GLOBAL: CARMA2_SW 0x00590ee0
+// GLOBAL: CARMA2_CHEAT 0x0059c800
 int gCollision_force_joystick_effect_index = -1;
 
 // GLOBAL: CARMA2_HW 0x0079e040
+// GLOBAL: CARMA2_SW 0x007945a0
+// GLOBAL: CARMA2_CHEAT 0x007a56e0
 IFR_Project * gIfr_project;
 
 // GLOBAL: CARMA2_HW 0x00686164
 // GLOBAL: CARMA2_SW 0x006808a4
+// GLOBAL: CARMA2_CHEAT 0x0068da0c
 int gCount_joystick_effects;
 
 // GLOBAL: CARMA2_HW 0x00589f38
+// GLOBAL: CARMA2_SW 0x00584f20
+// GLOBAL: CARMA2_CHEAT 0x0058ef40
 const GUID* gJoystick_effect_guids[13] = {
     &GUID_ConstantForce,
     &GUID_RampForce,
@@ -139,6 +151,7 @@ const GUID* gJoystick_effect_guids[13] = {
 int gJoy1_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac7e8
+// GLOBAL: CARMA2_SW 0x006a5d38
 // GLOBAL: CARMA2_CHEAT 0x006b3e78
 JOYINFOEX gJoy1_info;
 
@@ -148,6 +161,7 @@ JOYINFOEX gJoy1_info;
 int gJoy2_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac820
+// GLOBAL: CARMA2_SW 0x006a5d70
 // GLOBAL: CARMA2_CHEAT 0x006b3eb0
 JOYINFOEX gJoy2_info;
 
@@ -165,10 +179,17 @@ int gINT_00595f9c = 1;
 int gLast_joystick_index = -1;
 
 // GLOBAL: CARMA2_HW 0x006ad094
+// GLOBAL: CARMA2_CHEAT 0x006b4724
 tU32 gUINT_006ad094;
 
 // GLOBAL: CARMA2_HW 0x006ad0b8
+// GLOBAL: CARMA2_CHEAT 0x006b4748
 int gINT_006ad0b8;
+
+// GLOBAL: CARMA2_HW 0x0059630c
+// GLOBAL: CARMA2_SW 0x0059126c
+// GLOBAL: CARMA2_CHEAT 0x0059cb8c
+int gCurrent_exclusive_ffb_effect = -1;
 
 static int C2_HOOK_FASTCALL InitDirectInput(void) {
     int i;
@@ -193,19 +214,6 @@ static int C2_HOOK_FASTCALL InitDirectInput(void) {
         gDirectInputJoystickEnumerated = 0;
     }
     return 0;
-}
-
-void C2_HOOK_FASTCALL CloseDirectInput(void) {
-
-    if (gDirectInputDevice != NULL) {
-        IDirectInputDevice_Unacquire(gDirectInputDevice);
-        IDirectInputDevice_Release(gDirectInputDevice);
-        gDirectInputDevice = NULL;
-    }
-    if (gDirectInput != NULL) {
-        IDirectInput_Release(gDirectInput);
-        gDirectInput = NULL;
-    }
 }
 
 static int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {
@@ -579,6 +587,7 @@ void C2_HOOK_FASTCALL PDSetJoystickFFBGain(int pGain) {
 
 // FUNCTION: CARMA2_HW 0x00458020
 // FUNCTION: CARMA2_SW 0x00457db0
+// FUNCTION: CARMA2_CHEAT 0x004584a0
 void C2_HOOK_FASTCALL DownloadDinputFFBEffectAtIndex(int index) {
     IDirectInputEffect* effect = gDirectInputEffects[index];
 
@@ -586,6 +595,25 @@ void C2_HOOK_FASTCALL DownloadDinputFFBEffectAtIndex(int index) {
         IDirectInputEffect_Download(effect);
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00458430
+// FUNCTION: CARMA2_SW 0x004581c0
+// FUNCTION: CARMA2_CHEAT 0x004588b0
+tJoystick_force_effect* C2_HOOK_FASTCALL GetJoystickEffect(int pIndex) {
+
+    if (pIndex >= 0 && pIndex <= gCount_joystick_effects) {
+        return &gJoystick_effects[pIndex];
+    }
+    return NULL;
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -607,6 +635,7 @@ void C2_HOOK_FASTCALL UnloadDinputFFBEffectAtIndex(int index) {
 
 // FUNCTION: CARMA2_HW 0x00457c20
 // FUNCTION: CARMA2_SW 0x004579b0
+// FUNCTION: CARMA2_CHEAT 0x004580a0
 int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_description* description, const char *name) {
     int effect_id = gCount_joystick_effects;
     IDirectInputDevice2A *device = gDirectInputJoystickDevices[joystick_index];
@@ -747,6 +776,7 @@ int C2_HOOK_FASTCALL ReadIforceEffectsNames(const char *path, char **names, size
 
 // FUNCTION: CARMA2_HW 0x00458060
 // FUNCTION: CARMA2_SW 0x00457df0
+// FUNCTION: CARMA2_CHEAT 0x004584e0
 int C2_HOOK_FASTCALL UnloadDinputFFBEfectwithName(const char *name) {
     int i;
 
@@ -782,6 +812,7 @@ int C2_HOOK_FASTCALL ResetForceFeedback(void) {
 
 // FUNCTION: CARMA2_HW 0x00457760
 // FUNCTION: CARMA2_SW 0x004574f0
+// FUNCTION: CARMA2_CHEAT 0x00457be0
 int C2_HOOK_FASTCALL InitForceFeedback(void) {
     tPath_name path;
     int count_effects;
@@ -826,6 +857,7 @@ int C2_HOOK_FASTCALL InitForceFeedback(void) {
 
 // FUNCTION: CARMA2_HW 0x00457ff0
 // FUNCTION: CARMA2_SW 0x00457d80
+// FUNCTION: CARMA2_CHEAT 0x00458470
 void C2_HOOK_FASTCALL ResetDInputJoystickFFB(int pIndex) {
     IDirectInputDevice2A *device;
 
@@ -841,6 +873,7 @@ void C2_HOOK_FASTCALL ResetDInputJoystickFFB(int pIndex) {
 
 // FUNCTION: CARMA2_HW 0x00458520
 // FUNCTION: CARMA2_SW 0x004582b0
+// FUNCTION: CARMA2_CHEAT 0x004589a0
 void C2_HOOK_FASTCALL RegisterJoystickFFBForces(void) {
     tJoystick_effect_description description;
 
@@ -1326,10 +1359,12 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
 // FUNCTION: CARMA2_CHEAT 0x00522dc0
 void C2_HOOK_FASTCALL PDReadJoysticks(void) {
 
+#ifdef REC2_HW
     if (gJoystick_index != -1) {
         gJoy1_valid = 1;
         return;
     }
+#endif
     if (gJoy1_valid) {
         if (joyGetPosEx(0, &gJoy1_info) != JOYERR_NOERROR) {
             gJoy1_valid = 0;
@@ -1445,6 +1480,7 @@ int C2_HOOK_FASTCALL GetDirectInputJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2c0
 // FUNCTION: CARMA2_SW 0x00518bb0
+// FUNCTION: CARMA2_CHEAT 0x00522eb0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
     if (gJoy1_valid) {
@@ -1455,6 +1491,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2e0
 // FUNCTION: CARMA2_SW 0x00518bd0
+// FUNCTION: CARMA2_CHEAT 0x00522ed0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
     if (gJoy1_valid) {
@@ -1465,6 +1502,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d300
 // FUNCTION: CARMA2_SW 0x00518bf0
+// FUNCTION: CARMA2_CHEAT 0x00522ef0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
     if (gJoy1_valid) {
@@ -1475,6 +1513,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d320
 // FUNCTION: CARMA2_SW 0x00518c10
+// FUNCTION: CARMA2_CHEAT 0x00522f10
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
     if (gJoy1_valid) {
@@ -1485,6 +1524,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d230
 // FUNCTION: CARMA2_SW 0x00518b30
+// FUNCTION: CARMA2_CHEAT 0x00522e20
 int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
     if (gJoystick_index != -1) {
@@ -1495,6 +1535,7 @@ int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d250
 // FUNCTION: CARMA2_SW 0x00518b50
+// FUNCTION: CARMA2_CHEAT 0x00522e40
 int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
     if (gJoystick_index != -1) {
@@ -1505,11 +1546,14 @@ int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d340
 // FUNCTION: CARMA2_SW 0x00518c30
+// FUNCTION: CARMA2_CHEAT 0x00522f30
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 5  ) {
         return gJoy1_info.dwButtons & (1 << 4);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 0);
     }
@@ -1518,11 +1562,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d370
 // FUNCTION: CARMA2_SW 0x00518c50
+// FUNCTION: CARMA2_CHEAT 0x00522f60
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 6) {
         return gJoy1_info.dwButtons & (1 << 5);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 1);
     }
@@ -1531,11 +1578,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3a0
 // FUNCTION: CARMA2_SW 0x00518c70
+// FUNCTION: CARMA2_CHEAT 0x00522f90
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 7) {
         return gJoy1_info.dwButtons & (1 << 6);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 2);
     }
@@ -1544,11 +1594,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3d0
 // FUNCTION: CARMA2_SW 0x00518c90
+// FUNCTION: CARMA2_CHEAT 0x00522fc0
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 8) {
         return gJoy1_info.dwButtons & (1 << 7);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 3);
     }
@@ -1556,11 +1609,15 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d270
+// FUNCTION: CARMA2_SW 0x00518b70
+// FUNCTION: CARMA2_CHEAT 0x00522e60
 int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && (gINT_006ad0b8 & 0x2)) {
         return gJoy1_info.dwRpos;
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwXpos;
     }
@@ -1568,6 +1625,8 @@ int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d2a0
+// FUNCTION: CARMA2_SW 0x00518b90
+// FUNCTION: CARMA2_CHEAT 0x00522e90
 int C2_HOOK_FASTCALL PDGetJoy2Y(void) {
 
     if (gJoy2_valid) {
@@ -1599,12 +1658,16 @@ void C2_HOOK_FASTCALL StartDinputEffect(int pIndex) {
 
     effect = gDirectInputEffects[pIndex];
     if (effect != NULL) {
-        IDirectInputEffect_Start(effect, 1, DIES_NODOWNLOAD);
+        IDirectInputEffect_Start(effect, 1, 0);
     }
 }
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
+#endif
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
 #endif
 
 // FUNCTION: CARMA2_HW 0x00457ed0
@@ -1618,6 +1681,10 @@ void C2_HOOK_FASTCALL StopDinputEffect(int pIndex) {
         IDirectInputEffect_Stop(effect);
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0045a070
 // FUNCTION: CARMA2_SW 0x00459e00
@@ -1676,6 +1743,35 @@ void C2_HOOK_FASTCALL PDPlayFFBEffect(const char* effectName) {
     if (gForceFeedbackAvailable) {
         int index = PDFindJoystickEffect(effectName);
         if (index != -1) {
+            StartDinputEffect(index);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0045c6b0
+// FUNCTION: CARMA2_SW 0x0045c0f0
+// FUNCTION: CARMA2_CHEAT 0x0045cb30
+void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
+    int index;
+    tJoystick_force_effect* effect;
+
+    if (gForceFeedbackAvailable) {
+        index = PDFindJoystickEffect(pEffect_name);
+        if (index != -1) {
+            if (gCurrent_exclusive_ffb_effect != -1) {
+                if (gCurrent_exclusive_ffb_effect != index) {
+                    StopDinputEffect(gCurrent_exclusive_ffb_effect);
+                    UnloadDinputFFBEffectAtIndex(gCurrent_exclusive_ffb_effect);
+                    gCurrent_exclusive_ffb_effect = -1;
+                }
+                if (gCurrent_exclusive_ffb_effect != -1) {
+                    effect = GetJoystickEffect(gCurrent_exclusive_ffb_effect);
+                    if (pArg2 == 0 && effect != NULL && effect->di_effect.dwDuration == (DWORD)-1) {
+                        return;
+                    }
+                }
+            }
+            gCurrent_exclusive_ffb_effect = index;
             StartDinputEffect(index);
         }
     }
