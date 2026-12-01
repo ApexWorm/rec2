@@ -36,7 +36,6 @@ struct tGLRendBackend {
     bool full_readback;
     bool verify_readback;
     unsigned int checked_passes, mismatched_passes;
-    bool clear_depth;
     void (APIENTRY *gen_framebuffers)(GLsizei count, GLuint *names);
     void (APIENTRY *bind_framebuffer)(GLenum target, GLuint name);
     GLenum (APIENTRY *check_framebuffer)(GLenum target);
@@ -73,6 +72,9 @@ struct tGLRendBackend {
     void (APIENTRY *pixel_store)(GLenum name, GLint value);
     void (APIENTRY *pixel_zoom)(GLfloat x, GLfloat y);
     void (APIENTRY *draw_pixels)(GLsizei width, GLsizei height, GLenum format, GLenum type, const void *pixels);
+    void (APIENTRY *scissor)(GLint x, GLint y, GLsizei width, GLsizei height);
+    /* From the framebuffer object extension; NULL disables mipmapping */
+    void (APIENTRY *generate_mipmap)(GLenum target);
     void (APIENTRY *fog_i)(GLenum name, GLint value);
     void (APIENTRY *fog_f)(GLenum name, GLfloat value);
     void (APIENTRY *fog_fv)(GLenum name, const GLfloat *values);
@@ -134,6 +136,7 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
     LOAD_GL(bind_texture, glBindTexture);
     LOAD_GL(texture_parameter, glTexParameteri);
     LOAD_GL(texture_image, glTexImage2D);
+    LOAD_GL(scissor, glScissor);
     LOAD_GL(fog_i, glFogi);
     LOAD_GL(fog_f, glFogf);
     LOAD_GL(fog_fv, glFogfv);
@@ -149,6 +152,7 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
         LOAD_GL(bind_renderbuffer, glBindRenderbuffer);
         LOAD_GL(renderbuffer_storage, glRenderbufferStorage);
         LOAD_GL(attach_renderbuffer, glFramebufferRenderbuffer);
+        backend->generate_mipmap = (void *)SDL_GL_GetProcAddress("glGenerateMipmap");
     } else if (SDL_GL_ExtensionSupported("GL_EXT_framebuffer_object")) {
         LOAD_GL(gen_framebuffers, glGenFramebuffersEXT);
         LOAD_GL(bind_framebuffer, glBindFramebufferEXT);
@@ -157,6 +161,7 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
         LOAD_GL(bind_renderbuffer, glBindRenderbufferEXT);
         LOAD_GL(renderbuffer_storage, glRenderbufferStorageEXT);
         LOAD_GL(attach_renderbuffer, glFramebufferRenderbufferEXT);
+        backend->generate_mipmap = (void *)SDL_GL_GetProcAddress("glGenerateMipmapEXT");
     } else {
         SDL_SetError("glrend requires OpenGL framebuffer objects");
         GLRendClose(backend);
@@ -184,7 +189,9 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
         GLRendClose(backend);
         return NULL;
     }
-    backend->clear_depth = true;
+    backend->depth_mask(GL_TRUE);
+    backend->clear_depth_value(1.0);
+    backend->clear(GL_DEPTH_BUFFER_BIT);
     const char *mode = SDL_getenv("REC2_GL_READBACK");
     backend->full_readback = mode != NULL && SDL_strcmp(mode, "full") == 0;
     backend->verify_readback = mode != NULL && SDL_strcmp(mode, "verify") == 0;
@@ -405,10 +412,25 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
     return SDL_GL_SwapWindow(backend->window) ? 0 : 0x1002;
 }
 
-void GLRendClearDepth(void) {
-    if (gBackend != NULL) {
-        gBackend->clear_depth = true;
+/* Clears the depth of the rectangle (clipped, in depth pixelmap coordinates) of a depth pixelmap pHeight rows high.
+ * Rows map to the framebuffer as the colour target's do, and BRender's 16-bit depth 0xffff is the far plane. */
+void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue) {
+    tGLRendBackend *backend = gBackend;
+
+    if (backend == NULL) {
+        return;
     }
+    if (SDL_GL_GetCurrentContext() != backend->context
+        && !SDL_GL_MakeCurrent(backend->window, backend->context)) {
+        return;
+    }
+    backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
+    backend->enable(GL_SCISSOR_TEST);
+    backend->scissor(pRect->x, pHeight - (pRect->y + pRect->h), pRect->w, pRect->h);
+    backend->depth_mask(GL_TRUE);
+    backend->clear_depth_value((pValue & 0xffff) / 65535.0);
+    backend->clear(GL_DEPTH_BUFFER_BIT);
+    backend->disable(GL_SCISSOR_TEST);
 }
 
 void GLRendReleaseTexture(br_buffer_stored_glrend *buffer) {
@@ -476,7 +498,8 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
                 rgba[0] = colour >> 16;
                 rgba[1] = colour >> 8;
                 rgba[2] = colour;
-                rgba[3] = 255;
+                /* Index 0 is transparent: the TIFF loader and the SW frontend's buttons use it for the background */
+                rgba[3] = row[x] != 0 ? 255 : 0;
                 continue;
             }
             SDL_memcpy(&value, row + x * 2, sizeof(value));
@@ -505,6 +528,9 @@ static bool BindTexture(tGLRendBackend *backend, br_buffer_stored_glrend *buffer
     backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
     backend->texture_image(GL_TEXTURE_2D, 0, GL_RGBA, source->pm_width, source->pm_height,
         0, GL_RGBA, GL_UNSIGNED_BYTE, converted);
+    if (backend->generate_mipmap != NULL) {
+        backend->generate_mipmap(GL_TEXTURE_2D);
+    }
     SDL_free(converted);
     buffer->dirty = 0;
     buffer->palette_version = palette_version;
@@ -542,12 +568,6 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
         backend->dirty_right = backend->full_readback ? target->pm_width : 0;
         backend->dirty_bottom = backend->full_readback ? target->pm_height : 0;
     }
-    if (backend->clear_depth) {
-        backend->depth_mask(GL_TRUE);
-        backend->clear_depth_value(1.0);
-        backend->clear(GL_DEPTH_BUFFER_BIT);
-        backend->clear_depth = false;
-    }
     if (state->out.depth != NULL && !(flags & PRIMF_DECAL)) {
         backend->enable(GL_DEPTH_TEST);
         backend->depth_func(GL_LEQUAL);
@@ -567,9 +587,23 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
     }
     if (texture != NULL && BindTexture(backend, texture)) {
         GLint filter = state->prim.map_interpolation == BRT_LINEAR ? GL_LINEAR : GL_NEAREST;
+        GLint min_filter = filter;
 
+        /* BRender: map_antialiasing enables mipmapping, mip_interpolation blends between the levels (d3d/match.c) */
+        if (state->prim.map_antialiasing != BRT_NONE && backend->generate_mipmap != NULL) {
+            if (state->prim.mip_interpolation != BRT_NONE) {
+                min_filter = filter == GL_LINEAR ? GL_LINEAR_MIPMAP_LINEAR : GL_NEAREST_MIPMAP_LINEAR;
+            } else {
+                min_filter = filter == GL_LINEAR ? GL_LINEAR_MIPMAP_NEAREST : GL_NEAREST_MIPMAP_NEAREST;
+            }
+        }
+        /* Indexed textures are cut out at index 0: drop those texels and keep them out of the depth buffer */
+        if (texture->source != NULL && texture->source->pm_type == BR_PMT_INDEX_8 && !blended) {
+            backend->enable(GL_ALPHA_TEST);
+            backend->alpha_func(GL_GREATER, 0.0f);
+        }
         backend->enable(GL_TEXTURE_2D);
-        backend->texture_parameter(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+        backend->texture_parameter(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, min_filter);
         backend->texture_parameter(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
     } else {
         backend->disable(GL_TEXTURE_2D);
@@ -596,7 +630,6 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
 }
 
 void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, int count, bool constant_colour) {
-    static bool logged_invalid_vertex;
     tGLRendBackend *backend = gBackend;
     const br_device_pixelmap *target = state->out.pixelmap;
     GLenum mode = count == 3 ? GL_TRIANGLES : count == 2 ? GL_LINES : GL_POINTS;
@@ -604,20 +637,6 @@ void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, i
     bool use_colour = !textured || (state->prim.flags & PRIMF_MODULATE);
     float alpha = state->prim.flags & PRIMF_BLEND ? SDL_clamp(state->prim.alpha_val / 255.0f * state->prim.material_alpha, 0.0f, 1.0f) : 1.0f;
     int i;
-
-    for (i = 0; i < count; i++) {
-        uintptr_t address = (uintptr_t)vertices[i];
-
-        if (address < 4096 || address > UINTPTR_MAX - sizeof(brp_vertex)
-            || address % _Alignof(brp_vertex) != 0) {
-            if (!logged_invalid_vertex) {
-                logged_invalid_vertex = true;
-                BrWarning("GLRendDraw: skipped %d-vertex primitive with invalid vertex %d (%p)",
-                    count, i, (void *)vertices[i]);
-            }
-            return;
-        }
-    }
 
     backend->begin(mode);
     for (i = 0; i < count; i++) {
