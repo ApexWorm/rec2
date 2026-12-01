@@ -1334,14 +1334,14 @@ void C2_HOOK_FASTCALL CBMovedByPhysics(tPed_character_instance* pCharacter, tPhy
     move_id = pCharacter->personality->form->moves[pCharacter->field_0x7].id;
     if (move_id == 0x5d || move_id == 0x5e || move_id == 0x61) {
         if (speed != 0.0f) {
-            frame_time = 25.0 / speed * FRandomBetween(0.6f, 1.4f);
+            frame_time = (int)(25.0 / speed * FRandomBetween(0.6f, 1.4f));
             if (frame_time < 20) {
                 frame_time = 20;
             } else if (frame_time > 150) {
                 frame_time = 150;
             }
             if (GET_PED_COLLISION_OBJECT(ped)->last_special_volume != NULL && GET_PED_COLLISION_OBJECT(ped)->last_special_volume->gravity_multiplier < 1.0f) {
-                frame_time = frame_time * 1.5;
+                frame_time = (int)(frame_time * 1.5);
             }
         } else {
             frame_time = 0;
