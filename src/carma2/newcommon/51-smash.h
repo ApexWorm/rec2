@@ -362,7 +362,7 @@ extern tPhysics_object* C2_HOOK_FASTCALL GetCollObjFromID(int pID);
 
 extern void C2_HOOK_FASTCALL DoNetSmash(tQueued_net_smash* pSmash);
 
-// ReceivedSmashEnvironment
+extern void C2_HOOK_FASTCALL ReceivedSmashEnvironment(tQueued_net_smash* pSmash);
 
 extern void C2_HOOK_FASTCALL DoQueuedNetSmashes(void);
 
