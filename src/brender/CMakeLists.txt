@@ -223,6 +223,10 @@ foreach(edition ${REC2_EDITIONS})
             c2_hooks
             c2_platform${edition}
     )
+    if(NOT WIN32)
+        # libm, and dlopen for HostImageLoad
+        target_link_libraries(brender-static${edition} PUBLIC m ${CMAKE_DL_LIBS})
+    endif()
 
     add_library(brender_softrendr_float${edition} STATIC
         drivers/softrend/alpha.c
