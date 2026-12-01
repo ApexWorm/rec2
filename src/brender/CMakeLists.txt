@@ -318,6 +318,10 @@ foreach(edition ${REC2_EDITIONS})
     if(REC2_FIX_BUGS)
         target_compile_definitions(brender_softrendr_float${edition} PRIVATE BRENDER_FIX_BUGS)
     endif()
+    if(REC2_PLATFORM_SDL3)
+        # glrend needs the bucket renderer to pass points and lines their own vertex count
+        target_compile_definitions(brender_softrendr_float${edition} PRIVATE BRENDER_GLREND)
+    endif()
     target_link_libraries(brender-static${edition} PRIVATE brender_softrendr_float${edition})
 
     add_library(BRender::BRender${edition} ALIAS brender-static${edition})

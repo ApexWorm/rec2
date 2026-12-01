@@ -147,7 +147,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_buckets_soft_render(br_renderer_state_s
 
 				if (rend.block != NULL) {
                     renderer->state.pstate->dispatch->_renderEnd(renderer->state.pstate, rend.block);
-#ifdef BRENDER_FIX_BUGS
+#if defined(BRENDER_FIX_BUGS) || defined(BRENDER_GLREND) /* glrend relies on these */
                     rend.block = NULL;
 #endif
                 }
@@ -160,7 +160,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_buckets_soft_render(br_renderer_state_s
 				last_state = p->stored;
 
 				if (r != 0) {
-#ifdef BRENDER_FIX_BUGS
+#if defined(BRENDER_FIX_BUGS) || defined(BRENDER_GLREND)
                     /* Later primitives of this state would render through a block that failed to begin */
                     rend.block = NULL;
 #else
@@ -168,7 +168,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_buckets_soft_render(br_renderer_state_s
 #endif
                 }
 			}
-#ifdef BRENDER_FIX_BUGS
+#if defined(BRENDER_FIX_BUGS) || defined(BRENDER_GLREND)
             if (rend.block == NULL) {
                 continue;
             }
