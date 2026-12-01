@@ -295,7 +295,7 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
         gLast_net_auto_increase_credits = PDGetTotalTime();
         gProgram_state.credits += 50;
         if (net_credits + 50 > (gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level])) {
-            gProgram_state.credits -= net_credits - (gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]) + 50.0f;
+            gProgram_state.credits = (int)(gProgram_state.credits - (net_credits - (gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]) + 50.0f));
             net_credits = (int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]);
         } else {
             net_credits += 50;
