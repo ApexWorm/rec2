@@ -22,7 +22,6 @@ extern br_angle gSky_image_underground;
 extern int gTrack_depth_colour_red;
 extern int gTrack_depth_colour_green;
 extern int gTrack_depth_colour_blue;
-extern tU8 gNon_car_spec_indices[100];
 extern br_actor* gAdditional_actors;
 
 extern tBrender_storage* gStorage_for_callbacks;

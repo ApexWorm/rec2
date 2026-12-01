@@ -8,6 +8,7 @@
 
 #include "28-world3.h"
 
+#include "00-car.h"
 #include "05-drmem.h"
 #include "08-loading1.h"
 #include "09-funks.h"
@@ -88,11 +89,6 @@ int gTrack_depth_colour_green;
 // GLOBAL: CARMA2_HW 0x0074cad0
 // GLOBAL: CARMA2_CHEAT 0x00754170
 int gTrack_depth_colour_blue;
-
-// GLOBAL: CARMA2_HW 0x0079ef40
-// GLOBAL: CARMA2_SW 0x007954e0
-// GLOBAL: CARMA2_CHEAT 0x007a65e0
-tU8 gNon_car_spec_indices[100];
 
 // GLOBAL: CARMA2_HW 0x006b75c0
 // GLOBAL: CARMA2_SW 0x006ae2a0
