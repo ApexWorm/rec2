@@ -702,7 +702,14 @@ void C2_HOOK_FASTCALL ProcessDrag2(tPHIL_queued_header* pObject_info, tPhysics_o
             drag = (br_scalar)(drag * 0.5 * (volume->viscosity_multiplier * pObject->water_depth_factor));
         }
     }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     BrVector3Scale(&damping, &pObject->v, drag * 6.9 * BrVector3Length(&pObject->v) / pObject->M);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     DRVector3Diminish(&pObject->v, &damping);
     BrVector3Scale(&damping, &pObject->omega, drag * BrVector3Length(&pObject->omega));
     ApplyDiminishingTorque(pObject, &damping);
