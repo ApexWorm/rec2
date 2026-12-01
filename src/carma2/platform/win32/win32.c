@@ -287,9 +287,10 @@ int gINT_006a6c3c;
 // FUNCTION: CARMA2_CHEAT 0x005210c0
 void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
     MEMORYSTATUS memory_status;
-    unsigned int bufferSize;
+    int bufferSize;
     void *buffer;
 
+    buffer = NULL;
     if (gWin32ActionReplayBufferAllocated) {
         return;
     }
@@ -322,7 +323,7 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         bufferSize = 4000000;
     }
     dr_dprintf("Win32AllocateActionReplayBuffer(): We want %d bytes...", bufferSize);
-    if (memory_status.dwAvailPageFile + memory_status.dwAvailPhys < bufferSize) {
+    if ((DWORD)bufferSize > memory_status.dwAvailPageFile + memory_status.dwAvailPhys) {
         bufferSize = memory_status.dwAvailPageFile + memory_status.dwAvailPhys - 0x100000;
         dr_dprintf("Win32AllocateActionReplayBuffer(): ...but there's only %d bytes available...", bufferSize);
     }
@@ -331,7 +332,7 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         dr_dprintf("Win32AllocateActionReplayBuffer(): ...but we have to have a minimum size of %d bytes...",
                    bufferSize);
     }
-    while (1) {
+    while (bufferSize >= 0x10000) {
         buffer = BrMemAllocate(bufferSize, kMem_action_replay_buffer);
         if (buffer != NULL) {
             break;
@@ -339,11 +340,11 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         bufferSize -= 0x10000;
     }
     gPDActionReplayBuffer = buffer;
-    if (buffer == NULL) {
-        gPDActionReplayBufferSize = 0;
-    } else {
+    if (buffer != NULL) {
         gPDActionReplayBufferSize = bufferSize;
         Sleep(1000);
+    } else {
+        gPDActionReplayBufferSize = 0;
     }
     dr_dprintf("Win32AllocateActionReplayBuffer(): Actually allocated %d bytes.", bufferSize);
     GlobalMemoryStatus(&memory_status);
@@ -471,9 +472,8 @@ char C2_HOOK_FASTCALL PDConvertToASCIILessThan128(char pChar) {
     tU8 b = pChar;
 
     if (b >= 128) {
-        b = gExtendedAsciiToNormalAscii[b - 128];
-        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
-        return b;
+        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", (tU8)gExtendedAsciiToNormalAscii[b - 128]);
+        return gExtendedAsciiToNormalAscii[b - 128];
     } else {
         dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
         return b;
@@ -508,6 +508,19 @@ void C2_HOOK_FASTCALL PDClearKeyboardBuffer(void) {
     gKeyboardBufferLength = 0;
 }
 
+void C2_HOOK_FASTCALL CloseDirectInput(void) {
+
+    if (gDirectInputDevice != NULL) {
+        IDirectInputDevice_Unacquire(gDirectInputDevice);
+        IDirectInputDevice_Release(gDirectInputDevice);
+        gDirectInputDevice = NULL;
+    }
+    if (gDirectInput != NULL) {
+        IDirectInput_Release(gDirectInput);
+        gDirectInput = NULL;
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x0051c110
 // FUNCTION: CARMA2_SW 0x00515ee0
 // FUNCTION: CARMA2_CHEAT 0x005219c0
@@ -518,12 +531,7 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
 #ifdef REC2_HW
     gBack_screen = NULL;
 #endif
-    if (been_here) {
-#ifdef REC2_HW
-        PDCloseReplayFile();
-#endif
-        ExitProcess(702);
-    } else {
+    if (!been_here) {
         been_here = 1;
         dr_dprintf("PDShutdownSystem()...");
         SSDXStop();
@@ -540,18 +548,24 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
         SendMessageA(HWND_BROADCAST, WM_SHOWWINDOW, TRUE, 0);
         if (gIsFatalError) {
             dr_dprintf("Displaying fatal error...");
-            MessageBoxA(NULL, gFatalErrorMessage, "Carmageddon Fatal error", MB_ICONERROR);
+            MessageBoxA(NULL, gFatalErrorMessage, "Carmageddon Fatal Error", MB_ICONERROR);
         }
         if (gHWnd != NULL) {
             dr_dprintf("Destroying window...");
             DestroyWindow(gHWnd);
             gHWnd = NULL;
         }
-        dr_dprintf("End of PDShutdownSystem()");
+        dr_dprintf("End of PDShutdownSystem().");
         CloseDiagnostics();
+#ifdef REC2_HW
         PDCloseReplayFile();
+#endif
         ExitProcess(gExit_code);
     }
+#ifdef REC2_HW
+    PDCloseReplayFile();
+#endif
+    ExitProcess(702);
 }
 
 // FUNCTION: CARMA2_HW 0x0051c2e0
@@ -864,11 +878,14 @@ tU32 C2_HOOK_FASTCALL PDGetTotalTime(void) {
 #ifdef REC2_HW
     LARGE_INTEGER perfCountValue;
     LARGE_INTEGER delta;
+    DWORDLONG now;
 
     if (gPerformanceCounterInitialized) {
         QueryPerformanceCounter(&perfCountValue);
-        delta.QuadPart = perfCountValue.QuadPart - gPerformanceCounterStart.QuadPart;
-        return (tU32) (delta.QuadPart / gPerformanceCounterFrequency_ms.QuadPart);
+        now = Int64ShllMod32(Int64ShllMod32(perfCountValue.HighPart, 16), 16);
+        now += perfCountValue.LowPart;
+        delta.QuadPart = (now - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_ms.QuadPart;
+        return delta.LowPart;
     }
     return 0;
 #endif
@@ -1069,7 +1086,7 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
     char found_path[256];
     WIN32_FIND_DATAA find_data;
     HANDLE hFindFile;
-    char file_filter[6];
+    char file_filter[256];
     char current_dir[260];
 
     GetCurrentDirectoryA(sizeof(current_dir), current_dir);
@@ -1077,10 +1094,13 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
         strcpy(file_filter, "*.???");
         hFindFile = FindFirstFileA(file_filter, &find_data);
         if (hFindFile != INVALID_HANDLE_VALUE) {
-            do {
+            for (;;) {
                 PathCat(found_path, pThe_path, find_data.cFileName);
                 pAction_routine(found_path);
-            } while (FindNextFileA(hFindFile, &find_data) != 0);
+                if (FindNextFileA(hFindFile, &find_data) == 0) {
+                    break;
+                }
+            }
             FindClose(hFindFile);
         }
         SetCurrentDirectoryA(current_dir);
