@@ -763,11 +763,18 @@ inline void C2_HOOK_FASTCALL ExplodeCar(tCar_spec* pCar) {
 
     pCar->collision_info->field_0x49c = 0;
     BrVector3Copy(&tv, &pCar->collision_info->cmpos);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     BrVector3Scale(&v, &pCar->collision_info->v, 6.9);
     tv.v[2] = (pCar->collision_info->bb2.max.v[2] - pCar->collision_info->bb2.min.v[2]) * 0.3 + pCar->collision_info->bb2.min.v[2];
     BrMatrix34ApplyP(&pos, &tv, &pCar->car_master_actor->t.t.mat);
     CreatePuffOfSmoke(&pos, &v, 1.0f, 1.0f, 7);
     tv.v[2] = (pCar->collision_info->bb2.max.v[2] - pCar->collision_info->bb2.min.v[2]) * 0.7 + pCar->collision_info->bb2.min.v[2];
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     BrMatrix34ApplyP(&pos, &tv, &pCar->car_master_actor->t.t.mat);
     CreatePuffOfSmoke(&pos, &v, 1.0f, 1.0f, 7);
     if (pCar->car_crush_spec->field_0x4b8) {
