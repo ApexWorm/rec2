@@ -125,7 +125,7 @@ Media gQuicktime_media;
 // GLOBAL: CARMA2_HW 0x006a0b08
 // GLOBAL: CARMA2_SW 0x0069ab60
 // GLOBAL: CARMA2_CHEAT 0x006a8680
-FSSpec gQuicktime_fs_spec;
+FSSpec gQt_file_spec;
 
 // GLOBAL: CARMA2_HW 0x006a0c10
 // GLOBAL: CARMA2_SW 0x0069ac68
@@ -422,10 +422,10 @@ inline OSErr C2_HOOK_FASTCALL MovieStartNewMovie(void) {
     if (gQuicktime_codec_type == 0 && !GetCompressorTypeFromOptions()) {
         gQuicktime_codec_type = FOUR_CHAR_CODE('r', 'l', 'e', ' ');
     }
-    gQuicktime_fs_spec.vRefNum = 0;
-    gQuicktime_fs_spec.parID = 0;
-    strcpy(gQuicktime_fs_spec.name, gQuick_time_temp_path);
-    c2pstr(gQuicktime_fs_spec.name);
+    gQt_file_spec.vRefNum = 0;
+    gQt_file_spec.parID = 0;
+    strcpy(gQt_file_spec.name, gQuick_time_temp_path);
+    c2pstr(gQt_file_spec.name);
     return noErr;
 }
 
@@ -651,10 +651,10 @@ int C2_HOOK_FASTCALL MovieRecordFrame(br_pixelmap* pScreen, int pFrame_period) {
         gQuicktime_rect.left = 0;
         gQuicktime_rect.right = GetMovieWidth();
         gQuicktime_rect.bottom = GetMovieHeight();
-        if (CreateMovieFile(&gQuicktime_fs_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie) != noErr) {
+        if (CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie) != noErr) {
             PathCat(gQuick_time_temp_path, gApplication_path, "QTTMP");
             PathCat(gQuick_time_movie_path_stub, gApplication_path, "MOVIE");
-            if (CreateMovieFile(&gQuicktime_fs_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie) != noErr) {
+            if (CreateMovieFile(&gQt_file_spec, sigMoviePlayer, smCurrentScript, createMovieFileDeleteCurFile, &gQuicktime_movie_file, &gQuicktime_movie) != noErr) {
                 gNext_replay_record_state = 10;
                 ShowStatusMessage(eMiscString_movie_error, eMiscString_aborting);
                 break;
