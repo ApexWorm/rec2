@@ -47,8 +47,12 @@ static int gNumber_of_broadcast_sockets;
 static NET_Address* gAny_address;
 static tNet_address_cache_entry gAddress_cache[ADDRESS_CACHE_CAPACITY];
 static int gNext_cached_address;
-/* SDL3_net does not tell the port it bound to: the host record is a placeholder, joiners use the address they receive from. */
+/* SDL3_net does not tell the port it bound to, and a host with several interfaces doesn't know which one a
+ * client reaches, so the host's own record is a 0.0.0.0:0 placeholder. Joiners send to it through gJoined_host,
+ * the endpoint they discovered the game at (PDNetSendMessageToAddress). */
 static tPD_net_player_info gLocal_address = { { ENDPOINT_FAMILY_IPV4 } };
+static tPD_net_player_info gJoined_host;
+static bool gJoined_host_valid;
 static tPD_net_player_info gLast_received_address;
 static tU32 gLocal_player_id;
 static tU32 gNext_broadcast_time;
@@ -286,6 +290,9 @@ int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name
 int C2_HOOK_FASTCALL PDNetJoinGame(tNet_game_details* pGame_details, const char* pName) {
 
     dr_dprintf("PDNetJoinGame()");
+    /* The game record holds the endpoint the host's discovery reply came from, which reaches its game socket. */
+    gJoined_host = pGame_details->pd_net_info;
+    gJoined_host_valid = gJoined_host.addr[0] == ENDPOINT_FAMILY_IPV4 && (gJoined_host.addr[2] != 0 || gJoined_host.addr[3] != 0);
     return 0;
 }
 
@@ -299,6 +306,7 @@ void C2_HOOK_FASTCALL PDNetHostFinishGame(tNet_game_details* pDetails) {
 void C2_HOOK_FASTCALL PDNetLeaveGame(tNet_game_details* pDetails) {
 
     dr_dprintf("PDNetLeaveGame()");
+    gJoined_host_valid = false;
 }
 
 tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails) {
@@ -445,6 +453,11 @@ int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet
 
     endpoint = pAddress;
     port = endpoint[2] << 8 | endpoint[3];
+    /* The host's record carries the 0.0.0.0:0 placeholder (see gLocal_address) */
+    if (port == 0 && gJoined_host_valid && endpoint[4] == 0 && endpoint[5] == 0 && endpoint[6] == 0 && endpoint[7] == 0) {
+        endpoint = (const Uint8*)gJoined_host.addr;
+        port = endpoint[2] << 8 | endpoint[3];
+    }
     result = 1;
     if (gSocket != NULL && port != 0 && endpoint[0] == ENDPOINT_FAMILY_IPV4 && endpoint[1] == 0) {
         address = LookupAddress(&endpoint[4]);
