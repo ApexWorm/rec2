@@ -64,7 +64,8 @@ float gCursorPos_LastClick_x;
 float gPD_mouse_position_y;
 float gCursorPos_LastClick_y;
 bool gCursorPos_LastClick_Valid;
-bool gWindowShown;
+bool gWindow_inactive;
+tU32 gTime_app_activated;
 char gFatalErrorMessage[512];
 bool gIsFatalError;
 int gExit_code;
@@ -87,6 +88,30 @@ const char gExtendedAsciiToNormalAscii[128] = {
     'd', '}',  'o',  'o', 'o',  'o', 'o', '/', '0', 'u', 'u', 'u', 'u', 'y', 'b', 'y',
 };
 
+/* Queues typed text as the WIN32 version queues WM_CHAR: Latin-1, no control characters */
+static void QueueText(const char* pText) {
+    char buffer[256];
+    size_t length;
+    Uint32 c;
+
+    length = SDL_strlen(pText);
+    while (length != 0) {
+        c = SDL_StepUTF8(&pText, &length);
+        if (c < 0x20 || c == 0x7f || c > 0xff) {
+            continue;
+        }
+        if (gKeyboardBufferLength >= SDL_arraysize(gKeyboardBuffer)) {
+            memmove(gKeyboardBuffer, &gKeyboardBuffer[1], SDL_arraysize(gKeyboardBuffer) - 1);
+            gKeyboardBufferLength = SDL_arraysize(gKeyboardBuffer) - 1;
+        }
+        gKeyboardBuffer[gKeyboardBufferLength] = (unsigned char)c;
+        gKeyboardBufferLength++;
+        strncpy(buffer, (char*)gKeyboardBuffer, gKeyboardBufferLength);
+        buffer[gKeyboardBufferLength] = '\0';
+        DR_DPRINTF("KEY PRESSED, BUFFER NOW IS: '%s'", buffer);
+    }
+}
+
 void SDL3ServiceMessages(void) {
     SDL_Event event;
 
@@ -101,7 +126,7 @@ void SDL3ServiceMessages(void) {
             PDShutdownSystem();
             abort();
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-            bool pressed = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+            bool pressed = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && !gWindow_inactive;
 
             if (event.button.button == SDL_BUTTON_LEFT) {
                 gMouseLButtonDown = pressed;
@@ -114,21 +139,22 @@ void SDL3ServiceMessages(void) {
                 gPD_mouse_position_y = gCursorPos_LastClick_y = event.button.y;
                 gCursorPos_LastClick_Valid = true;
             }
-        } else if (event.type == SDL_EVENT_KEY_DOWN) {
-            if (event.key.key >= 0x20 && event.key.key < 0x7f) {
-                char buffer[256];
-                if (gKeyboardBufferLength >= SDL_arraysize(gKeyboardBuffer)) {
-                    memmove(gKeyboardBuffer, &gKeyboardBuffer[1], SDL_arraysize(gKeyboardBuffer) - 1);
-                    gKeyboardBufferLength = SDL_arraysize(gKeyboardBuffer) - 1;
-                }
-                gKeyboardBuffer[gKeyboardBufferLength] = event.key.key;
-                gKeyboardBufferLength++;
-                strncpy(buffer, (char*)gKeyboardBuffer, gKeyboardBufferLength);
-                buffer[gKeyboardBufferLength] = '\0';
-                DR_DPRINTF("KEY PRESSED, BUFFER NOW IS: '%s'", buffer);
+        } else if (event.type == SDL_EVENT_TEXT_INPUT) {
+            QueueText(event.text.text);
+        } else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST || event.type == SDL_EVENT_WINDOW_MINIMIZED
+                   || event.type == SDL_EVENT_WINDOW_HIDDEN) {
+            dr_dprintf("Deactivating app");
+            gWindow_inactive = true;
+            gMouseLButtonDown = false;
+            gMouseRButtonDown = false;
+        } else if (event.type == SDL_EVENT_WINDOW_FOCUS_GAINED || event.type == SDL_EVENT_WINDOW_RESTORED
+                   || event.type == SDL_EVENT_WINDOW_SHOWN) {
+            if (gWindow_inactive && (SDL_GetWindowFlags(g_SDL_Window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN | SDL_WINDOW_INPUT_FOCUS)) == SDL_WINDOW_INPUT_FOCUS) {
+                dr_dprintf("Activating app");
+                gWindow_inactive = false;
+                /* As WIN32: the keys are ignored for a second after the window is activated */
+                gTime_app_activated = PDGetTotalTime();
             }
-        } else if (event.type == SDL_EVENT_WINDOW_HIDDEN || event.type == SDL_EVENT_WINDOW_SHOWN) {
-            gWindowShown = event.type == SDL_EVENT_WINDOW_SHOWN;
         } else {
             SDL3HandleGamepadEvent(&event);
         }
@@ -160,11 +186,6 @@ void PDSetFileVariables(void) {
 }
 
 void PDBuildAppPath(char* pThe_path) {
-#ifdef SDL_PLATFORM_WINDOWS
-    GetCurrentDirectoryA(253, pThe_path);
-    GetShortPathNameA(pThe_path, pThe_path, 253);
-    strcat(pThe_path, "\\");
-#else
     char* curdir;
 
     /* SDL_GetCurrentDirectory ends with a path separator */
@@ -175,7 +196,6 @@ void PDBuildAppPath(char* pThe_path) {
         SDL_strlcpy(pThe_path, "./", 256);
     }
     SDL_free(curdir);
-#endif
     dr_dprintf("Application path '%s'", pThe_path);
 }
 
@@ -206,7 +226,7 @@ void PDNonFatalError(const char *pThe_str) {
 }
 
 int PDIsWindowInactive(void) {
-    return !gWindowShown;
+    return gWindow_inactive;
 }
 
 char PDConvertToASCIILessThan128(char pChar) {
@@ -366,9 +386,12 @@ int PDGetMicroseconds(void) {
 
 void PDEnterDebugger(const char *pStr) {
     dr_dprintf("PDEnterDebugger(): %s", pStr);
-    SDL_ShowCursor();
-    SDL_TriggerBreakpoint();
-    SDL_HideCursor();
+    /* The game calls this on recoverable conditions (NaN checks): only break when asked to */
+    if (SDL_getenv("REC2_DEBUG_BREAK") != NULL) {
+        SDL_ShowCursor();
+        SDL_TriggerBreakpoint();
+        SDL_HideCursor();
+    }
 }
 
 int PDFileUnlock(const char *pThe_path) {
@@ -384,14 +407,15 @@ int PDFileUnlock(const char *pThe_path) {
     struct stat s;
     tPath_name resolved;
 
+    /* Nonzero on success, as SetFileAttributesA */
     pThe_path = PDResolvePath(pThe_path, resolved, sizeof(resolved));
     if (stat(pThe_path, &s) != 0) {
-        return 1;
+        return 0;
     }
-    if (chmod(pThe_path, s.st_mode | S_IWUSR | S_IRGRP) != 0) {
-        return 1;
+    if (chmod(pThe_path, s.st_mode | S_IWUSR) != 0) {
+        return 0;
     }
-    return 0;
+    return 1;
 #endif
 }
 
@@ -444,7 +468,7 @@ void MAMSUnlock(void **pPtr) {
     if (mem == NULL) {
         FatalError(kFatalError_OOM_S, "NULL POINTER BEING FREED");
     }
-    SDL_free(mem);
+    BrMemFree(mem);
     *pPtr = NULL;
 }
 
@@ -506,7 +530,7 @@ void C2_HOOK_FASTCALL PDGetCurrentDate(char *pTimeStr) {
 
     /* FIXME: use DL_GetDateTimeLocalePreferences to get the format preference? */
 
-    SDL_snprintf(pTimeStr, 30, "%d-%d-%d", date_time.day, date_time.month, date_time.year);
+    SDL_snprintf(pTimeStr, 30, "%02d-%02d-%d", date_time.day, date_time.month, date_time.year);
 }
 
 void PDGetCurrentTime(char *pTimeStr) {
@@ -518,7 +542,7 @@ void PDGetCurrentTime(char *pTimeStr) {
 
     /* FIXME: use DL_GetDateTimeLocalePreferences to get the format preference? */
 
-    SDL_snprintf(pTimeStr, 30, "%d:%d", date_time.hour, date_time.minute);
+    SDL_snprintf(pTimeStr, 30, "%02d:%02d", date_time.hour, date_time.minute);
 }
 
 int C2_HOOK_FASTCALL PDGetMouseClickPosition(int *pX_coord, int *pY_coord) {
