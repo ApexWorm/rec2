@@ -459,7 +459,7 @@ int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tColli
     if (d > pSphere->radius_squared) {
         return 0;
     }
-    d = sqrt((pSphere->radius_squared - d) / dir_length_squared);
+    d = (br_scalar)sqrt((pSphere->radius_squared - d) / dir_length_squared);
     *pT = t - d;
     if (*pT < 0.0f || *pT > 1.0f) {
         return 0;
@@ -471,7 +471,10 @@ int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tColli
         len = BrVector3Length(pNormal);
         if (len > 2 * BR_SCALAR_EPSILON) {
             s = 1.0 / len;
-            BrVector3Scale(pNormal, pNormal, s);
+            // FIXME: BrVector3Scale(pNormal, pNormal, s) (s is a double here)
+            pNormal->v[0] = (br_scalar)(pNormal->v[0] * s);
+            pNormal->v[1] = (br_scalar)(pNormal->v[1] * s);
+            pNormal->v[2] = (br_scalar)(pNormal->v[2] * s);
         } else {
             BrVector3Set(pNormal, 1.0f, 0.0f, 0.0f);
         }
@@ -507,10 +510,13 @@ int C2_HOOK_FASTCALL LineSphereCollWithSphere(br_vector3* pStart, br_vector3* pE
     if (dist_squared < pSphere->radius_squared) {
         return 0;
     }
-    len = sqrt(dist_squared);
+    len = (br_scalar)sqrt(dist_squared);
     if (len > 2 * BR_SCALAR_EPSILON) {
         s = 1.0 / len;
-        BrVector3Scale(pNormal, pNormal, s);
+        // FIXME: BrVector3Scale(pNormal, pNormal, s) (s is a double here)
+        pNormal->v[0] = (br_scalar)(pNormal->v[0] * s);
+        pNormal->v[1] = (br_scalar)(pNormal->v[1] * s);
+        pNormal->v[2] = (br_scalar)(pNormal->v[2] * s);
     } else {
         BrVector3Set(pNormal, 1.0f, 0.0f, 0.0f);
     }
