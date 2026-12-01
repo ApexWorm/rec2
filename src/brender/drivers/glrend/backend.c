@@ -99,6 +99,10 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
         GLRendClose(backend);
         return NULL;
     }
+    /* Adaptive vsync when the driver has it, plain vsync otherwise */
+    if (!SDL_GL_SetSwapInterval(-1)) {
+        SDL_GL_SetSwapInterval(1);
+    }
     LOAD_GL(disable, glDisable);
     LOAD_GL(viewport, glViewport);
     LOAD_GL(raster_pos, glRasterPos2f);
