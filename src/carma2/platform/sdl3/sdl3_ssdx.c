@@ -188,6 +188,8 @@ void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor) {
 
     if (sample != NULL) {
         DestroySample(sample);
+        /* S3ServiceChannel visits every channel and would read the freed sample through this handle */
+        pSound_descriptor->pd_handle = NULL;
     }
 }
 
