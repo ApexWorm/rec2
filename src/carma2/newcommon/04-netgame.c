@@ -193,7 +193,7 @@ void C2_HOOK_FASTCALL ReceivedNonCar(tNet_message_chunk_non_car* pContents) {
     int i;
     char c;
 
-    if (pContents->ID >= gProgram_state.track_spec.count_non_cars) {
+    if (pContents->ID >= (tU32)gProgram_state.track_spec.count_non_cars) {
         return;
     }
     actor = gProgram_state.track_spec.non_car_list[pContents->ID];
