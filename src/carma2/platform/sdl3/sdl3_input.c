@@ -415,6 +415,16 @@ void C2_HOOK_FASTCALL CloseDirectInput(void) {
     gLast_joystick_index = -1;
 }
 
+/* The win32 version (as the original) only clears slot 0 here, so keys held when focus was lost
+ * stayed pressed until the delay ran out; clear every slot PDSetKeyArray sets. */
+static void ReleaseAllKeys(int *pKeys) {
+    int i;
+
+    for (i = 0; i < 151; i++) {
+        pKeys[i] = 0;
+    }
+}
+
 void C2_HOOK_FASTCALL PDSetKeyArray(int *pKeys, int pMark) {
     const bool *keyboard_state;
     int num_keys;
@@ -423,12 +433,12 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int *pKeys, int pMark) {
     gKeys_pressed = 0;
     SDL3ServiceMessages();
     if (gWindow_inactive) {
-        *pKeys = 0;
+        ReleaseAllKeys(pKeys);
         return;
     }
     if (gTime_app_activated != 0) {
         if (PDGetTotalTime() < gTime_app_activated + 1000) {
-            *pKeys = 0;
+            ReleaseAllKeys(pKeys);
             return;
         }
     }
