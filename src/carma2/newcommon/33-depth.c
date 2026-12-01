@@ -1125,11 +1125,11 @@ void C2_HOOK_FASTCALL MungeSkyModel(br_actor* pCamera, br_model* pModel) {
 
     nbands = 21;
     camera_data = pCamera->type_data;
-    tan_half_fov = Tan(camera_data->field_of_view / 2);
+    tan_half_fov = Tan((br_scalar)(camera_data->field_of_view / 2));
     sky_distance = camera_data->yon_z - 1.0f;
     horizon_half_height = sky_distance * tan_half_fov;
     horizon_half_width = horizon_half_height * camera_data->aspect;
-    horizon_half_diag = sqrt(horizon_half_height * horizon_half_height + horizon_half_width * horizon_half_width);
+    horizon_half_diag = (br_scalar)sqrt(horizon_half_height * horizon_half_height + horizon_half_width * horizon_half_width);
     half_diag_fov = BrRadianToAngle(atan2f(horizon_half_diag, sky_distance));
     edge_u = EdgeU(gSky_image_width, 2 * half_diag_fov, BR_ANGLE_DEG(10));
     narrow_u = edge_u / 2.0f;
@@ -1168,16 +1168,16 @@ void C2_HOOK_FASTCALL MungeSkyModel(br_actor* pCamera, br_model* pModel) {
     for (band = 0; band < 2; band++) {
         angle = min_angle + angle_range * band / 2;
         vertex = 4 * band;
-        pModel->vertices[vertex].p.v[1] = sin(BrAngleToRadian(angle)) * sky_distance;
-        pModel->vertices[vertex].p.v[2] = (-cos(BrAngleToRadian(angle))) * sky_distance;
+        pModel->vertices[vertex].p.v[1] = (br_scalar)(sin(BrAngleToRadian(angle)) * sky_distance);
+        pModel->vertices[vertex].p.v[2] = (br_scalar)((-cos(BrAngleToRadian(angle))) * sky_distance);
     }
     min_angle = -gSky_image_underground;
     angle_range = gSky_image_height;
     for (band = 0; band < 18; band++) {
         angle = min_angle + angle_range * band / 18;
         vertex = 4 * (band + 2);
-        pModel->vertices[vertex].p.v[1] = sin(BrAngleToRadian(angle)) * sky_distance;
-        pModel->vertices[vertex].p.v[2] = (-cos(BrAngleToRadian(angle))) * sky_distance;
+        pModel->vertices[vertex].p.v[1] = (br_scalar)(sin(BrAngleToRadian(angle)) * sky_distance);
+        pModel->vertices[vertex].p.v[2] = (br_scalar)((-cos(BrAngleToRadian(angle))) * sky_distance);
     }
     min_angle = gSky_image_height - gSky_image_underground;
     angle_range = half_diag_fov + BR_ANGLE_DEG(90) - min_angle;
