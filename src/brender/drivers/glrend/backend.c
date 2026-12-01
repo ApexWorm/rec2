@@ -518,6 +518,8 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
             return 0x1002;
         }
         backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
+        /* Presenting set the window-sized viewport, and SeedTarget only sets it when it uploads rows */
+        backend->viewport(0, 0, target->pm_width, target->pm_height);
         SeedTarget(backend, target);
         backend->target = target;
         backend->dirty_left = backend->full_readback ? 0 : target->pm_width;
