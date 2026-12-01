@@ -1567,11 +1567,11 @@ void C2_HOOK_FASTCALL SetCarSuspGiveAndHeight(tCar_spec* pCar, float pFront_give
     pFront_give_factor = pCar->susp_give * pFront_give_factor * WORLD_SCALE;
     pRear_give_factor = pCar->steerable_suspension_give * pRear_give_factor * WORLD_SCALE;
     damping = pCar->damping * pDamping_factor;
-    ratio = fabs((pCar->wpos[0].v[2] - pCar->centre_of_mass_world_scale.v[2]) / (pCar->wpos[2].v[2] - pCar->centre_of_mass_world_scale.v[2]));
-    temp = ratio + 1.0;
+    ratio = (float)fabs((pCar->wpos[0].v[2] - pCar->centre_of_mass_world_scale.v[2]) / (pCar->wpos[2].v[2] - pCar->centre_of_mass_world_scale.v[2]));
+    temp = (float)(ratio + 1.0);
     pCar->sk[0] = (pCar->collision_info->M / temp) * 5.0f / pRear_give_factor;
     pCar->sb[0] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pRear_give_factor);
-    temp = 1.0 + 1.0 / ratio;
+    temp = (float)(1.0 + 1.0 / ratio);
     pCar->sk[1] = (pCar->collision_info->M / temp) * 5.0f / pFront_give_factor;
     pCar->sb[1] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pFront_give_factor);
     pCar->sb[0] *= damping;
