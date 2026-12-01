@@ -32,7 +32,7 @@ extern tU8* gPipe_buffer_oldest;
 extern tU8* gPipe_record_ptr;
 extern tU32 gPipe_sound_start_time;
 extern tU32 gPipe_sound_time_window;
-extern tU32 gOldest_time;
+extern tU32 gPipe_sound_oldest_time;
 extern int gMax_rewind_chunks;
 extern int gDisable_advance;
 extern int gPipe_count_callbacks;

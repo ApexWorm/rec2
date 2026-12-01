@@ -139,7 +139,7 @@ tU32 gPipe_sound_time_window;
 // GLOBAL: CARMA2_HW 0x006768b0
 // GLOBAL: CARMA2_SW 0x00671020
 // GLOBAL: CARMA2_CHEAT 0x0067e160
-tU32 gOldest_time;
+tU32 gPipe_sound_oldest_time;
 
 // GLOBAL: CARMA2_HW 0x0058f1e8
 // GLOBAL: CARMA2_SW 0x0058a1e8
@@ -814,7 +814,7 @@ inline int C2_HOOK_FASTCALL CheckSound(tPipe_chunk* pChunk_ptr, int pChunk_count
         if (temp_ptr->data.sound.pitch > 1) {
             sound_length = (int)((double)sound_length / ((double)temp_ptr->data.sound.pitch / 65536.0));
         }
-        if (pTime + sound_length >= gPipe_sound_start_time && pTime + sound_length < gOldest_time) {
+        if (pTime + sound_length >= gPipe_sound_start_time && pTime + sound_length < gPipe_sound_oldest_time) {
             if (gPipe_callbacks[ePipe_chunk_sound].apply != NULL) {
                 gPipe_callbacks[ePipe_chunk_sound].apply(&temp_ptr);
             }
@@ -842,7 +842,7 @@ void C2_HOOK_FASTCALL ScanAndPlaySoundsToBe(tU8* pPtr, tU32 pOldest_time, tU32 p
     if (!gDisable_piped_sounds) {
         temp_ptr = pPtr;
         gPipe_sound_start_time = pYoungest_time;
-        gOldest_time = pOldest_time;
+        gPipe_sound_oldest_time = pOldest_time;
         gPipe_sound_time_window = (tU32)(fabs(gReplay_rate) * 1500.0);
         ARScanBuffer(&temp_ptr, ePipe_chunk_sound, pOldest_time, CheckSound, SoundTimeout);
     }
