@@ -112,7 +112,7 @@ extern int C2_HOOK_FASTCALL PDNetJoinGame(tNet_game_details* pGame_details, cons
 
 extern void C2_HOOK_FASTCALL PDNetHostFinishGame(tNet_game_details* pDetails);
 
-extern void C2_HOOK_FASTCALL PDNetLeaveGame(void);
+extern void C2_HOOK_FASTCALL PDNetLeaveGame(tNet_game_details* pDetails);
 
 extern tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDetails, void** gRemote_addr);
 
@@ -189,17 +189,15 @@ extern void C2_HOOK_FASTCALL PDExtractFilename(char* pDest, const char* pPath);
 
 extern void C2_HOOK_FASTCALL PDExtractDirectory(char* pDest, const char* pPath);
 
-extern void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav_buffer);
-
 extern void C2_HOOK_FASTCALL PDS3ReleaseSound(tS3_descriptor* pSound_descriptor);
+
+extern void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc);
 
 extern int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel);
 
-extern int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel);
-
 extern tS3_error_codes C2_HOOK_FASTCALL PDS3StartMidiChannel(tS3_channel* pChannel);
 
-extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void);
+extern const char* C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1);
 
 extern int C2_HOOK_FASTCALL PDS3StopMidiChannel(tS3_channel* pChannel);
 
@@ -221,7 +219,7 @@ extern void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVol
 
 extern void C2_HOOK_FASTCALL PDS3ServiceCDA(tS32 pDelta_time);
 
-extern int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel);
+extern int C2_HOOK_FASTCALL S3ServiceChannel(tS3_channel* pChannel);
 
 extern void C2_HOOK_FASTCALL PDPageInProcessMemory(void);
 

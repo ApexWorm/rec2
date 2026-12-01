@@ -12,6 +12,8 @@
 #include "rec2_macros.h"
 
 #include <s3/internal/audio.h>
+#include <s3/internal/resource.h>
+#include <s3/internal/sample.h>
 
 #include <SDL3/SDL.h>
 
@@ -67,7 +69,7 @@ void SSDXStop(void) {
 void SSDXRelease(void) {
 }
 
-const char *C2_HOOK_FASTCALL PDS3GetWorkingDirectory(void) {
+const char *C2_HOOK_FASTCALL PDS3GetWorkingDirectory(int pArg1) {
     return ".";
 }
 
@@ -89,7 +91,7 @@ static void DestroySample(tSDL3_sample* pSample) {
     SDL_free(pSample);
 }
 
-void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav_buffer) {
+static tSDL3_sample* CreateSample(const tS3_wav_info* pWav_info) {
     tSDL3_sample* sample;
 
     if (gAudio_device == 0 || pWav_info->sample_size <= 0 || pWav_info->wav_info_header->type_format != 1) {
@@ -120,6 +122,64 @@ void* C2_HOOK_FASTCALL PDS3CreateSoundBuffer(tS3_wav_info* pWav_info, void* pWav
         DestroySample(sample);
         return NULL;
     }
+    return sample;
+}
+
+void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer_desc) {
+    FILE* f;
+    int size;
+    char leaf[512];
+    char path[512];
+    tS3_wav_file* file_data;
+    tS3_wav_info wav_info;
+    tSDL3_sample* sample;
+
+    if (gS3_low_memory_mode) {
+        sprintf(path, "DATA%sSOUNDS%s%s", gS3_path_separator, gS3_path_separator, pPath);
+#ifdef REC2_V101A
+        f = S3_low_memory_fopen(path);
+#else
+        f = S3_low_memory_fopen(path, "rb");
+#endif
+    } else if (gS3_sound_dirname[0] != '\0') {
+        PDExtractFilename(leaf, pPath);
+        sprintf(path, "%s%s%s", gS3_sound_dirname, gS3_path_separator, leaf);
+        f = fopen(path, "rb");
+    } else {
+        f = fopen(pPath, "rb");
+    }
+    if (f == NULL) {
+        gS3_last_error = eS3_error_readfile;
+        return NULL;
+    }
+    size = S3GetFileSize(f);
+    if (size == 0) {
+        fclose(f);
+        gS3_last_error = eS3_error_readfile;
+        return NULL;
+    }
+    file_data = S3MemAllocate(size, kMem_S3_Windows_95_load_WAV_file);
+    if (file_data == NULL) {
+        fclose(f);
+        gS3_last_error = eS3_error_memory;
+        return NULL;
+    }
+    fread(file_data, 1, size, f);
+    fclose(f);
+    memset(&wav_info, 0, sizeof(wav_info));
+    if (!S3CheckWavHeader(file_data, &wav_info.wav_info_header, &wav_info.samples, &wav_info.sample_size)) {
+        S3MemFree(file_data);
+        gS3_last_error = eS3_error_readfile;
+        return NULL;
+    }
+    pBuffer_desc->field_0x14 = 0;
+    pBuffer_desc->field_0x10 = 0;
+    pBuffer_desc->sample_size = wav_info.sample_size;
+    pBuffer_desc->sample_rate = wav_info.wav_info_header->sample_rate;
+    pBuffer_desc->bytes_per_second = wav_info.wav_info_header->avg_bytes_per_second;
+    pBuffer_desc->count_channels = wav_info.wav_info_header->number_of_channels;
+    sample = CreateSample(&wav_info);
+    S3MemFree(file_data);
     return sample;
 }
 
@@ -211,7 +271,7 @@ int C2_HOOK_FASTCALL PDS3UpdateChannelFrequency(tS3_channel* pChannel) {
     return 1;
 }
 
-int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel) {
+int C2_HOOK_FASTCALL S3PlaySample(tS3_channel* pChannel, tS3_descriptor* pDesc) {
     tSDL3_sample* sample;
 
     sample = ChannelSample(pChannel);
@@ -230,17 +290,24 @@ int C2_HOOK_FASTCALL PDS3PlaySample(tS3_channel* pChannel) {
     return 1;
 }
 
-int C2_HOOK_FASTCALL PDS3IsSamplePlaying(tS3_channel* pChannel) {
+int C2_HOOK_FASTCALL S3ServiceChannel(tS3_channel* pChannel) {
     tSDL3_sample* sample;
 
-    sample = ChannelSample(pChannel);
-    if (sample != NULL) {
-        if (sample->loop || SDL_GetAudioStreamQueued(sample->stream) > 0 || SDL_GetAudioStreamAvailable(sample->stream) > 0) {
-            return 1;
+    if (pChannel->type == 0) {
+        sample = ChannelSample(pChannel);
+        if (sample != NULL) {
+            if (sample->loop || SDL_GetAudioStreamQueued(sample->stream) > 0 || SDL_GetAudioStreamAvailable(sample->stream) > 0) {
+                return 1;
+            }
         }
+        PDS3StopSampleChannel(pChannel);
+        return 0;
+    } else if (pChannel->type == 1) {
+        return !PDS3IsMIDIStopped(pChannel);
+    } else if (pChannel->type == 2) {
+        return PDS3IsCDAPlaying();
     }
-    PDS3StopSampleChannel(pChannel);
-    return 0;
+    return 1;
 }
 
 int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
@@ -275,4 +342,12 @@ void C2_HOOK_FASTCALL PDS3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
 }
 
 void C2_HOOK_FASTCALL PDS3ServiceCDA(tS32 pDelta_time) {
+    tS3_outlet* outlet;
+    tS3_channel* channel;
+
+    for (outlet = gS3_state.outlets; outlet != NULL; outlet = outlet->next) {
+        for (channel = outlet->channel_list; channel != NULL; channel = channel->next) {
+            S3ServiceChannel(channel);
+        }
+    }
 }
