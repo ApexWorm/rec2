@@ -23,6 +23,7 @@
 
 static const char* gMusic_extensions[] = { "ogg", "mp3", "flac", "wav" };
 
+static bool gMix_initialized;
 static MIX_Mixer* gMixer;
 static MIX_Track* gMusic_track;
 static MIX_Audio* gMusic_audio;
@@ -69,6 +70,7 @@ int SDL3MusicInit(void) {
         dr_dprintf("SDL3 music: MIX_Init failed: %s", SDL_GetError());
         return 0;
     }
+    gMix_initialized = true;
     gMixer = MIX_CreateMixerDevice(SDL3AudioDevice(), NULL);
     if (gMixer != NULL) {
         gMusic_track = MIX_CreateTrack(gMixer);
@@ -106,7 +108,11 @@ void SDL3MusicShutdown(void) {
         MIX_DestroyMixer(gMixer);
         gMixer = NULL;
         gMusic_track = NULL;
+    }
+    /* Every successful MIX_Init needs its MIX_Quit, also when creating the mixer failed */
+    if (gMix_initialized) {
         MIX_Quit();
+        gMix_initialized = false;
     }
 }
 
