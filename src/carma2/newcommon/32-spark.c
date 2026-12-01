@@ -410,7 +410,7 @@ int C2_HOOK_FASTCALL DrawLine2D(br_vector3* pStart, br_vector3* pEnd, br_pixelma
     y = y1;
     scr_ptr += x + y * pScreen->row_bytes;
     depth_ptr += x + y * (pDepth->row_bytes / 2);
-    darken_init = (pBrightness - 0.001f) * pShade->height;
+    darken_init = (int)((pBrightness - 0.001f) * pShade->height);
     if (ax > ay) {
         d = ay - ax / 2;
         darken_init = 500 * ax / darken_init;
