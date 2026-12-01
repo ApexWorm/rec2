@@ -13,6 +13,7 @@
 #include "core/fw/diag.h"
 #include "core/fw/object.h"
 #include "core/fw/resource.h"
+#include "core/pixelmap/genclip.h"
 #include "core/pixelmap/pmmem.h"
 
 typedef struct br_front_pixelmap_glrend {
@@ -28,12 +29,22 @@ static br_device_pixelmap_dispatch backDispatch;
 static br_device_pixelmap_dispatch depthDispatch;
 
 static br_error C2_HOOK_CDECL DepthFill(br_device_pixelmap *self, br_uint_32 colour) {
-    GLRendClearDepth();
+    br_rectangle all;
+
+    all.x = 0;
+    all.y = 0;
+    all.w = self->pm_width;
+    all.h = self->pm_height;
+    GLRendClearDepth(&all, self->pm_height, colour);
     return _M_br_device_pixelmap_mem_fill(self, colour);
 }
 
 static br_error C2_HOOK_CDECL DepthRectangleFill(br_device_pixelmap *self, br_rectangle *rect, br_uint_32 colour) {
-    GLRendClearDepth();
+    br_rectangle clipped;
+
+    if (PixelmapRectangleClip(&clipped, rect, (br_pixelmap *)self) != BR_CLIP_REJECT) {
+        GLRendClearDepth(&clipped, self->pm_height, colour);
+    }
     return _M_br_device_pixelmap_mem_rectangleFill(self, rect, colour);
 }
 
