@@ -447,7 +447,7 @@ void C2_HOOK_FASTCALL DropActor(int pIndex, int pPowerup) {
         }
         if (gLast_actor->identifier[0] == '&'
             && gLast_actor->identifier[1] >= '0' && gLast_actor->identifier[1] <= '9'
-            && gNon_car_spec_list[(gLast_actor->identifier[1] - '0') * 10 + (gLast_actor->identifier[2] - '0')] == 0) {
+            && gNon_car_spec_indices[(gLast_actor->identifier[1] - '0') * 10 + (gLast_actor->identifier[2] - '0')] == 0) {
             sprintf(s2, "CAN'T SHIT %s BECAUSE YOU DON'T HAVE A NONCAR.TXT FILE", s);
             NewTextHeadupSlot(4, 0, 2000, -2, s2);
             gLast_actor = NULL;
