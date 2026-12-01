@@ -1274,7 +1274,7 @@ int C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int pArg3,
 
     count = 0;
     form = pPed->character->personality->form;
-    mass_factor = 0.068 / form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info->M;
+    mass_factor = (br_scalar)(0.068 / form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info->M);
     pDamage = (int)(mass_factor * mass_factor * pDamage);
     if (form->non_humanoid && (gPed_dismemberfest || gExploding_pedestrians) && pDamage < 100) {
         pDamage = 100;
