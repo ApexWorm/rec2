@@ -48,6 +48,11 @@ FILE* PDFileOpen(const char* pPath, const char* pMode) {
     return fopen(pPath, pMode);
 }
 
+int PDFileRemove(const char* pPath) {
+
+    return remove(pPath);
+}
+
 const char* PDResolvePath(const char* pPath, char* pResolved, size_t pSize) {
 
     return pPath;

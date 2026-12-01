@@ -18,8 +18,12 @@
  */
 #ifdef REC2_MATCHING
 #define PDFileOpen fopen
+#define PDFileRemove remove
 #else
 extern FILE* PDFileOpen(const char* pPath, const char* pMode);
+
+/* Removes the file PDFileOpen would open for pPath */
+extern int PDFileRemove(const char* pPath);
 
 /* Copies pPath to pResolved as the host file system names it and returns pResolved, or returns pPath when nothing needs mapping */
 extern const char* PDResolvePath(const char* pPath, char* pResolved, size_t pSize);

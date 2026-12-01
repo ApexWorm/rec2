@@ -383,7 +383,7 @@ int C2_HOOK_FASTCALL LoadJoystickPreferences(void) {
         fclose(f);
     } else {
         fclose(f);
-        remove(path);
+        PDFileRemove(path);
     }
     gJoystick_x_steering = info->field_0xd8;
     gJoystick_y_throttle = info->field_0xdc;
