@@ -1432,7 +1432,23 @@ br_material* C2_HOOK_FASTCALL GetSimpleMaterial(char* pName, tRendererShadingTyp
     return gSimple_materials[i];
 }
 
-// ReadShrapnelMaterials
+// FUNCTION: CARMA2_HW 0x00488f00
+// FUNCTION: CARMA2_SW 0x00486120
+// FUNCTION: CARMA2_CHEAT 0x004892e0
+inline void C2_HOOK_FASTCALL ReadShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec) {
+    int i;
+    char s[256];
+
+    pCar_spec->count_shrapnel_materials = GetAnInt(pF);
+    for (i = 0; i < pCar_spec->count_shrapnel_materials; i++) {
+        GetALineAndDontArgue(pF, s);
+        if (pCar_spec != NULL && pCar_spec->driver > eDriver_5) {
+            pCar_spec->shrapnel_materials[i] = GetSimpleMaterial(s, kRendererShadingType_Specular);
+        } else {
+            pCar_spec->shrapnel_materials[i] = GetSimpleMaterial(s, kRendererShadingType_Default);
+        }
+    }
+}
 
 inline void C2_HOOK_FASTCALL SetModelFlags(br_model* pModel, int pOwner) {
 
@@ -1565,24 +1581,6 @@ inline void C2_HOOK_FASTCALL SetUpGraphicalWheelStuff(tCar_spec* pCar_spec) {
     for (i = 0; i < (int)REC2_ASIZE(pCar_spec->pivot_actors); i++) {
         if (pCar_spec->pivot_actors[i] != NULL) {
             PivotizeWheel(pCar_spec->pivot_actors[i]);
-        }
-    }
-}
-
-// FUNCTION: CARMA2_HW 0x00488f00
-// FUNCTION: CARMA2_SW 0x00486120
-// FUNCTION: CARMA2_CHEAT 0x004892e0
-inline void C2_HOOK_FASTCALL LoadCarShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec) {
-    int i;
-    char s[256];
-
-    pCar_spec->count_shrapnel_materials = GetAnInt(pF);
-    for (i = 0; i < pCar_spec->count_shrapnel_materials; i++) {
-        GetALineAndDontArgue(pF, s);
-        if (pCar_spec != NULL && pCar_spec->driver > eDriver_5) {
-            pCar_spec->shrapnel_materials[i] = GetSimpleMaterial(s, kRendererShadingType_Specular);
-        } else {
-            pCar_spec->shrapnel_materials[i] = GetSimpleMaterial(s, kRendererShadingType_Default);
         }
     }
 }
@@ -2120,7 +2118,7 @@ void C2_HOOK_FASTCALL LoadCar(const char* pCar_name, tDriver pDriver, tCar_spec*
     NewReadMechanicsData(f, pCar_spec, s);
     PossibleService();
     /* Materials for shrapnel */
-    LoadCarShrapnelMaterials(f, pCar_spec);
+    ReadShrapnelMaterials(f, pCar_spec);
 
     model = pCar_spec->car_actor->model;
     count_vertices = 0;
