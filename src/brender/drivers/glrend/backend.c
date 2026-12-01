@@ -44,6 +44,7 @@ struct tGLRendBackend {
     void (APIENTRY *renderbuffer_storage)(GLenum target, GLenum format, GLsizei width, GLsizei height);
     void (APIENTRY *attach_renderbuffer)(GLenum target, GLenum attachment, GLenum type, GLuint name);
     const GLubyte *(APIENTRY *get_string)(GLenum name);
+    void (APIENTRY *get_boolean)(GLenum name, GLboolean *value);
     void (APIENTRY *read_pixels)(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, void *pixels);
     void (APIENTRY *enable)(GLenum cap);
     void (APIENTRY *depth_mask)(GLboolean enabled);
@@ -120,6 +121,7 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
     LOAD_GL(draw_pixels, glDrawPixels);
     LOAD_GL(read_pixels, glReadPixels);
     LOAD_GL(enable, glEnable);
+    LOAD_GL(get_boolean, glGetBooleanv);
     LOAD_GL(depth_mask, glDepthMask);
     LOAD_GL(depth_func, glDepthFunc);
     LOAD_GL(clear_depth_value, glClearDepth);
@@ -433,6 +435,7 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
  * Rows map to the framebuffer as the colour target's do, and BRender's 16-bit depth 0xffff is the far plane. */
 void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue) {
     tGLRendBackend *backend = gBackend;
+    GLboolean depth_write;
 
     if (backend == NULL) {
         return;
@@ -444,9 +447,12 @@ void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue)
     backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
     backend->enable(GL_SCISSOR_TEST);
     backend->scissor(pRect->x, pHeight - (pRect->y + pRect->h), pRect->w, pRect->h);
+    /* A clear between primitive submissions must preserve the material's depth-write state. */
+    backend->get_boolean(GL_DEPTH_WRITEMASK, &depth_write);
     backend->depth_mask(GL_TRUE);
     backend->clear_depth_value((pValue & 0xffff) / 65535.0);
     backend->clear(GL_DEPTH_BUFFER_BIT);
+    backend->depth_mask(depth_write);
     backend->disable(GL_SCISSOR_TEST);
 }
 
