@@ -501,7 +501,10 @@ int C2_HOOK_FASTCALL LineBoxCollWithSphere(br_vector3* pStart, br_vector3* pEnd,
         len = BrVector3Length(pNormal);
         if (len > 2 * BR_SCALAR_EPSILON) {
             scale = 1.0 / len;
-            BrVector3Scale(pNormal, pNormal, scale);
+            // FIXME: BrVector3Scale(pNormal, pNormal, scale) (scale is a double here)
+            pNormal->v[0] = (br_scalar)(pNormal->v[0] * scale);
+            pNormal->v[1] = (br_scalar)(pNormal->v[1] * scale);
+            pNormal->v[2] = (br_scalar)(pNormal->v[2] * scale);
         } else {
             BrVector3Set(pNormal, 1.0f, 0.0f, 0.0f);
         }
