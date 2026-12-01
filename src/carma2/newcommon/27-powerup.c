@@ -2053,7 +2053,14 @@ int C2_HOOK_FASTCALL HitMine(tPowerup* pPowerup, tCar_spec* pCar) {
             pCar->collision_info->omega.v[2] = (br_scalar)(pCar->collision_info->omega.v[2] + (FRandomPosNeg(pPowerup->float_params[2]) * TAU) / pCar->collision_info->M);
             pCar->collision_info->omega.v[0] = (br_scalar)(pCar->collision_info->omega.v[0] + (FRandomPosNeg(pPowerup->float_params[3]) * TAU) / pCar->collision_info->M);
             if (pCar != NULL && pCar->driver > eDriver_5) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
                 softness = pCar->softness_factor / 0.7;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 if (!pCar->invulnerable_no_damage) {
                     for (i = 0; i < 12; i++) {
                         DamageUnit(pCar, i, IRandomBetween(0, (int)(25.0f * softness)));
