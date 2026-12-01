@@ -1485,7 +1485,12 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
             if (!tv1->v.u32 != !tv2->v.u32) {
                 return 0;
             }
+#ifdef BRENDER_FIX_BUGS
+            /* Truth has several representations (the parser stores T_TRUE, drivers store 1): compare it only. */
+            break;
+#else
             /* fall through */
+#endif
         case BRT_INT_8:
         case BRT_UINT_8:
             if (!tv1->v.u8 != !tv2->v.u8) {
