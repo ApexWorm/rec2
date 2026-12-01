@@ -83,13 +83,17 @@ int gSmoke_flags;
 // GLOBAL: CARMA2_SW 0x006a3fe4
 int gSmoke_num;
 
+// GLOBAL: CARMA2_HW 0x006a8760
+tBRender_smoke* gBR_smoke_pointers[35];
+
+// GLOBAL: CARMA2_HW 0x006a87f0
+// GLOBAL: CARMA2_CHEAT 0x006b0368
+tBRender_smoke gBR_smoke_structs[35] = { 0 };
+
 // GLOBAL: CARMA2_HW 0x006a8ce0
 // GLOBAL: CARMA2_SW 0x006a2730
 // GLOBAL: CARMA2_CHEAT 0x006b0858
-tSmoke gSmoke[25];
-
-// GLOBAL: CARMA2_HW 0x006a8760
-tBRender_smoke* gBR_smoke_pointers[35];
+tSmoke gSmoke[25] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x006aa388
 // GLOBAL: CARMA2_SW 0x006a3dd8
@@ -108,18 +112,6 @@ int gN_BR_smoke_structs;
 // GLOBAL: CARMA2_SW 0x006a3fc0
 // GLOBAL: CARMA2_CHEAT 0x006b20ec
 int gReplay_splash_flags;
-
-// GLOBAL: CARMA2_HW 0x006a8638
-// GLOBAL: CARMA2_SW 0x006a2698
-// GLOBAL: CARMA2_CHEAT 0x006b01b0
-br_pixelmap* gFlame_map[20] = { 0 };
-
-#ifdef REC2_MATCHING
-// GLOBAL: CARMA2_HW 0x006a8688
-// GLOBAL: CARMA2_SW 0x006a26e8
-// GLOBAL: CARMA2_CHEAT 0x006b0200
-int gINT_006a8688 = 0;
-#endif
 
 // GLOBAL: CARMA2_HW 0x006a9180
 // GLOBAL: CARMA2_SW 0x006a2bd0
@@ -208,6 +200,18 @@ int gNum_splash_types;
 // GLOBAL: CARMA2_CHEAT 0x006afe30
 tSplash gSplash[32] = { 0 };
 
+// GLOBAL: CARMA2_HW 0x006a8638
+// GLOBAL: CARMA2_SW 0x006a2698
+// GLOBAL: CARMA2_CHEAT 0x006b01b0
+br_pixelmap* gFlame_map[20] = { 0 };
+
+#ifdef REC2_MATCHING
+// GLOBAL: CARMA2_HW 0x006a8688
+// GLOBAL: CARMA2_SW 0x006a26e8
+// GLOBAL: CARMA2_CHEAT 0x006b0200
+undefined4 gDAT_006a8688 = 0;
+#endif
+
 // GLOBAL: CARMA2_HW 0x006aa570
 // GLOBAL: CARMA2_SW 0x006a3fbc
 // GLOBAL: CARMA2_CHEAT 0x006b20e8
@@ -253,7 +257,7 @@ int C2_HOOK_FASTCALL DrawLine3D(const br_vector3* pStart, const br_vector3* pEnd
         BrVector3Copy(&gLine_model->vertices[0].p, pStart);
         BrVector3Copy(&gLine_model->vertices[1].p, pEnd);
         BrModelUpdate(gLine_model, BR_MODU_VERTEX_POSITIONS);
-        BrZbsSceneRenderAdd(gLine_actor);
+        BrZsbSceneRenderAdd(gLine_actor);
         return 999;
     }
     BrVector3Copy(&start, pStart);
@@ -769,10 +773,101 @@ int C2_HOOK_CDECL CmpSmokeZ(const void* p1, const void* p2) {
     }
 }
 
-// STUB: CARMA2_HW 0x004f9fc0
-// STUB: CARMA2_CHEAT 0x004ffc60
+// FUNCTION: CARMA2_HW 0x004f9fc0
+// FUNCTION: CARMA2_CHEAT 0x004ffc60
 void C2_HOOK_FASTCALL InitSmokeStuff(void) {
-    NOT_IMPLEMENTED();
+
+    int i;
+    br_pixelmap* smoke_pm;
+    char s[256];
+    // GLOBAL: CARMA2_HW 0x00660148
+    // GLOBAL: CARMA2_CHEAT 0x00667990
+    static br_token_value fadealpha[3] = {
+        { BRT_BLEND_B, { 1 } },
+        { BRT_OPACITY_X, { BR_FIXED_INT(75) } },
+        { 0 },
+    };
+
+    gBlend_model = BrModelAllocate("gBlend_model", 4, 2);
+    gBlend_model2 = BrModelAllocate("gBlend_model2", 6, 4);
+    gBlend_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+    for (i = 0; i < (int)REC2_ASIZE(gBR_smoke_structs); i++) {
+        gBR_smoke_structs[i].material = BrMaterialAllocate("some smoke");
+        if (gBR_smoke_structs[i].material == NULL) {
+            break;
+        }
+    }
+    if (gBlend_model == NULL || i != (int)REC2_ASIZE(gBR_smoke_structs) || gBlend_actor == NULL) {
+        FatalError(kFatalError_OOM_S);
+    }
+    gBlend_actor->identifier = "gBlend_actor";
+    gBlend_actor->model = gBlend_model;
+
+    gBlend_model->faces[0].vertices[0] = 0;
+    gBlend_model->faces[0].vertices[1] = 1;
+    gBlend_model->faces[0].vertices[2] = 2;
+    gBlend_model->faces[1].vertices[0] = 2;
+    gBlend_model->faces[1].vertices[1] = 3;
+    gBlend_model->faces[1].vertices[2] = 0;
+
+    gBlend_model2->faces[0].vertices[0] = 0;
+    gBlend_model2->faces[0].vertices[1] = 1;
+    gBlend_model2->faces[0].vertices[2] = 2;
+    gBlend_model2->faces[1].vertices[0] = 2;
+    gBlend_model2->faces[1].vertices[1] = 3;
+    gBlend_model2->faces[1].vertices[2] = 0;
+    gBlend_model2->faces[2].vertices[0] = 1;
+    gBlend_model2->faces[2].vertices[1] = 5;
+    gBlend_model2->faces[2].vertices[2] = 2;
+    gBlend_model2->faces[3].vertices[0] = 1;
+    gBlend_model2->faces[3].vertices[1] = 4;
+    gBlend_model2->faces[3].vertices[2] = 5;
+
+    BrVector3Set(&gBlend_model->vertices[0].p, -1.0f,  1.0f, 0.0f);
+    BrVector3Set(&gBlend_model->vertices[1].p, -1.0f, -1.0f, 0.0f);
+    BrVector3Set(&gBlend_model->vertices[2].p,  1.0f, -1.0f, 0.0f);
+    BrVector3Set(&gBlend_model->vertices[3].p,  1.0f,  1.0f, 0.0f);
+
+    BrVector3Set(&gBlend_model2->vertices[0].p, -1.0f, 1.0f, 0.0f);
+    BrVector3Set(&gBlend_model2->vertices[1].p, -1.0f, 0.0f, 0.0f);
+    BrVector3Set(&gBlend_model2->vertices[2].p,  1.0f, 0.0f, 0.0f);
+    BrVector3Set(&gBlend_model2->vertices[3].p,  1.0f, 1.0f, 0.0f);
+    BrVector3Set(&gBlend_model2->vertices[4].p, -1.0f, -0.25f, 0.0f);
+    BrVector3Set(&gBlend_model2->vertices[5].p,  1.0f, -0.25f, 0.0f);
+    gBlend_model->flags |= BR_MODF_KEEP_ORIGINAL;
+    gBlend_model2->flags |= BR_MODF_KEEP_ORIGINAL;
+
+    strcpy(s, "SMOKE.PIX");
+    smoke_pm = LoadPixelmap(s);
+    if (smoke_pm == NULL) {
+        FatalError(kFatalError_CantLoadPixelmapFile_S, s);
+    }
+    smoke_pm->map = gRender_palette;
+    BrMapAdd(smoke_pm);
+
+    for (i = 0; i < (int)REC2_ASIZE(gBR_smoke_structs); i++) {
+        gBR_smoke_structs[i].material->flags = BR_MATF_LIGHT | BR_MATF_PRELIT | BR_MATF_SMOOTH | BR_MATF_PERSPECTIVE;
+        gBR_smoke_structs[i].material->extra_prim = fadealpha;
+        gBR_smoke_structs[i].material->colour_map = smoke_pm;
+        BrMaterialAdd(gBR_smoke_structs[i].material);
+    }
+
+    BrVector2Set(&gBlend_model->vertices[0].map, 0.0f, 1.0f - 1.0f / (float)smoke_pm->height);
+    BrVector2Set(&gBlend_model->vertices[1].map, 0.0f, 0.0f);
+    BrVector2Set(&gBlend_model->vertices[2].map, 1.0f - 1.0f / (float)smoke_pm->width, 0.0f);
+    BrVector2Set(&gBlend_model->vertices[3].map, 1.0f - 1.0f / (float)smoke_pm->width, 1.0f - 1.0f / (float)smoke_pm->height);
+
+    BrVector2Set(&gBlend_model2->vertices[0].map, 0.0f, 1.0f - 1.0f / (float)smoke_pm->height);
+    BrVector2Set(&gBlend_model2->vertices[1].map, 0.0f, 0.5f);
+    BrVector2Set(&gBlend_model2->vertices[2].map, 1.0f - 1.0f / (float)smoke_pm->width, 0.5f);
+    BrVector2Set(&gBlend_model2->vertices[3].map, 1.0f - 1.0f / (float)smoke_pm->width, 1.0f - 1.0f / (float)smoke_pm->height);
+    BrVector2Set(&gBlend_model2->vertices[4].map, 0.0f, 0.0f);
+    BrVector2Set(&gBlend_model2->vertices[5].map, 1.0f - 1.0f / (float)smoke_pm->width, 0.0f);
+
+    BrModelAdd(gBlend_model);
+    BrModelAdd(gBlend_model2);
+
+    BrActorAdd(gDont_render_actor, gBlend_actor);
 }
 
 // FUNCTION: CARMA2_HW 0x004fa8d0
@@ -820,7 +915,7 @@ void C2_HOOK_FASTCALL RenderRecordedSmokeCircles(void) {
         }
         BrModelUpdate(model, BR_MODU_VERTEX_COLOURS);
         gBlend_actor->model = model;
-        BrZbsSceneRenderAdd(gBlend_actor);
+        BrZsbSceneRenderAdd(gBlend_actor);
     }
 }
 
