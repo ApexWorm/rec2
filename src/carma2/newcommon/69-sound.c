@@ -208,7 +208,7 @@ br_vector3 gOld_camera_position;
 
 // GLOBAL: CARMA2_HW 0x0079ea60
 // GLOBAL: CARMA2_SW 0x00794fc0
-// GLOBAL: CARMA2_CHEAT 0x007a57c0
+// GLOBAL: CARMA2_CHEAT 0x007a6100
 br_vector3 gCamera_velocity;
 
 // GLOBAL: CARMA2_HW 0x00684540
