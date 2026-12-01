@@ -16,6 +16,7 @@
 #include "19-font.h"
 #include "25-grafdata.h"
 #include "41-utility.h"
+#include "52-errors.h"
 #include "53-controls.h"
 #include "62-graphics3.h"
 #include "63-loading3.h"
@@ -311,6 +312,11 @@ void C2_HOOK_FASTCALL InitHeadups(void) {
 
 #ifdef REC2_HW
     gPowerbar = LoadPixelmap("powerbar.tif");
+#ifdef REC2_FIX_BUGS
+    if (gPowerbar == NULL) {
+        FatalError(kFatalError_CantLoadPixelmapFile_S, "powerbar.tif");
+    }
+#endif
 
     gArmour_colour_map = BrPixelmapAllocate(BR_PMT_RGBA_4444,
         gPowerbar->width, gPowerbar->height,

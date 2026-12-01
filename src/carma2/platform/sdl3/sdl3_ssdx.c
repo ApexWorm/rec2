@@ -15,6 +15,7 @@
 
 #include "platform.h"
 #include "52-errors.h"
+#include "platform_file.h"
 
 /* Samples keep their WAV PCM (U8 or native S16, mono or stereo). They are fed to their
  * stream as float stereo in small blocks, so the play position is known (reverse) and
@@ -89,6 +90,7 @@ static void LogAudioDrivers(void) {
 }
 
 int C2_HOOK_FASTCALL PDS3Init(void) {
+    char resolved[1024];
     SDL_AudioSpec spec;
     SDL_PathInfo info;
     const char *name;
@@ -121,7 +123,7 @@ int C2_HOOK_FASTCALL PDS3Init(void) {
     } else {
         dr_dprintf("SDL3 audio: opened '%s' (format unknown: %s)", name != NULL ? name : "(unnamed)", SDL_GetError());
     }
-    if (!SDL_GetPathInfo("DATA/SOUND/SOUND.TXT", &info)) {
+    if (!SDL_GetPathInfo(PDResolvePath("DATA/SOUND/SOUND.TXT", resolved, sizeof(resolved)), &info)) {
         dr_dprintf("SDL3 audio: DATA/SOUND/SOUND.TXT not found, S3 will have no sound bank");
     }
     gPD_S3_config.free_direct_sound = 1;
@@ -273,6 +275,7 @@ void *C2_HOOK_FASTCALL PDS3BufferWav(const char *pPath, tS3_buffer_desc *pBuffer
     SDL_AudioSpec stream_format;
     char path[768];
     char filename[256];
+    char resolved[1024];
     tSDL3_sample *sample;
 
     if (gS3_low_memory_mode) {
@@ -290,7 +293,7 @@ void *C2_HOOK_FASTCALL PDS3BufferWav(const char *pPath, tS3_buffer_desc *pBuffer
         gS3_last_error = eS3_error_memory;
         return NULL;
     }
-    if (!SDL_LoadWAV(pPath, &sample->format, &sample->data, &sample->length)) {
+    if (!SDL_LoadWAV(PDResolvePath(pPath, resolved, sizeof(resolved)), &sample->format, &sample->data, &sample->length)) {
         dr_dprintf("SDL3 audio: cannot load sample '%s': %s", pPath, SDL_GetError());
         gS3_last_error = eS3_error_readfile;
         FreeSample(sample);
