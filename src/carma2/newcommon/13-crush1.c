@@ -1004,8 +1004,15 @@ void C2_HOOK_FASTCALL SetUpShapeLimitingStuff(tCar_crush_spec* pCar_crush, tCar_
         }
     }
     for (i = 0; i < 3; i++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         wheel_bounds.min.v[i] = wheel_bounds.min.v[i] / WORLD_SCALE_D;
         wheel_bounds.max.v[i] = wheel_bounds.max.v[i] / WORLD_SCALE_D;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     }
     for (i = 0; i < (int)REC2_ASIZE(pCar_spec->wheel_actors); i++) {
         wheel_actor = pCar_spec->wheel_actors[i];
