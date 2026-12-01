@@ -450,7 +450,7 @@ void C2_HOOK_FASTCALL CreateShrapnelShower2(const br_vector3* pPosition, const b
         }
         gShrapnel_flags |= 1 << gNext_shrapnel;
         BrVector3Copy(&gShrapnel[gNext_shrapnel].actor->t.t.translate.t, pPosition);
-        BrVector3SetFloat(&tv, FRandomBetween(-rnd, rnd), FRandomBetween(-vel.v[1] + 0.3, rnd), FRandomBetween(-rnd, rnd));
+        BrVector3SetFloat(&tv, FRandomBetween(-rnd, rnd), FRandomBetween((float)(-vel.v[1] + 0.3), rnd), FRandomBetween(-rnd, rnd));
         ts2 = BrVector3Dot(pDirection, &tv);
         tv2.v[0] = pDirection->v[0] * ts2;
         tv2.v[1] = pDirection->v[1] * ts2;
