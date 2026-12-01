@@ -167,6 +167,12 @@ br_device_pixelmap* C2_HOOK_STDCALL DevicePixelmapMemAllocate(br_uint_8 type, br
     if ((8 * pm->pm_row_bytes % tip->bits) == 0) {
         pm->pm_flags |= BR_PMF_ROW_WHOLEPIXELS;
     }
+#ifdef BRENDER_FIX_BUGS
+    /* Rows padded out to tip->align are not contiguous, so the map is only linear without padding. */
+    if (pm->pm_width * tip->bits / 8 != pm->pm_row_bytes) {
+        pm->pm_flags &= ~BR_PMF_LINEAR;
+    }
+#endif
     if (!(flags & BR_PMAF_NO_PIXELS)) {
         if (pixels != NULL) {
             pm->pm_pixels = pixels;
