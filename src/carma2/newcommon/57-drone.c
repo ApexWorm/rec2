@@ -595,7 +595,7 @@ int C2_HOOK_FASTCALL MyDroneHathCollideth(tPhysics_object* pObject, tPhysics_obj
     PHILMakeObjectActive(pObject, NULL, NULL, 1);
     PHILSetObjectProperty(pObject, 3, 0);
     if ((pOther != NULL && pOther->owner != NULL && pOther->flags_0x238 == 1)
-            || (pOther->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gDAT_00705b70 < 7500))) {
+            || (pOther->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gMutant_tail_cut_off_time < 7500))) {
         ((tDrone_spec*)pObject->owner)->field_0x5d4 = pOther->owner;
     } else if (pOther != NULL && pOther->flags_0x238 == 0x40) {
         ((tDrone_spec*)pObject->owner)->field_0x5d4 = ((tNon_car_spec*)pOther->owner)->field_0x30;
