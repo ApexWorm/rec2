@@ -54,7 +54,6 @@ Uint64 g_PerformanceFrequency;
 Uint64 gPerformanceCounterFrequency_ms;
 Uint64 gPerformanceCounterFrequency_us;
 SDL_Window *g_SDL_Window;
-SDL_Palette *g_SDL_Palette;
 void *gPDActionReplayBuffer;
 int gPDActionReplayBufferSize;
 int gKeyboardBufferLength;
@@ -100,11 +99,10 @@ void SDL3ServiceMessages(void) {
             gPD_mouse_position_x = event.motion.x;
             gPD_mouse_position_y = event.motion.y;
         } else if (event.type == SDL_EVENT_QUIT) {
-            SDL_DestroyWindow(g_SDL_Window);
-            g_SDL_Window = NULL;
-            gHWnd = NULL;
+            if (gBr_initialized) {
+                DRBrEnd();
+            }
             PDShutdownSystem();
-            abort();
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN || event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
             bool doubleclicked = false;
             switch (event.button.button) {
@@ -266,10 +264,6 @@ C2_NORETURN void PDShutdownSystem(void) {
             dr_dprintf("Resizing main window...");
             SDL_SetWindowFullscreen(g_SDL_Window, false);
         }
-        dr_dprintf("Servicing messages...");
-        SDL3ServiceMessages();
-        dr_dprintf("Sending WM_SHOWWINDOW broadcast message...");
-        SDL_ShowWindow(g_SDL_Window);
         if (gIsFatalError) {
             dr_dprintf("Displaying fatal error...");
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Carmageddon Fatal error", gFatalErrorMessage, g_SDL_Window);
@@ -289,9 +283,15 @@ C2_NORETURN void PDShutdownSystem(void) {
 }
 
 void PDLockRealBackScreen(void) {
+    if (gBack_screen != NULL) {
+        BrPixelmapDirectLock(gBack_screen, 1);
+    }
 }
 
 void PDUnlockRealBackScreen(void) {
+    if (gBack_screen != NULL) {
+        BrPixelmapDirectUnlock(gBack_screen);
+    }
 }
 
 int PDGetASCIIFromKey(int pKey) {
@@ -330,21 +330,9 @@ int PDDoWeLeadAnAustereExistance(void) {
 }
 
 void PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colour, int pCount) {
-    int i;
-    SDL_Color colours[256];
-    tU32* pixels = pPalette->pixels;
+    br_colour *colours = pPalette->pixels;
 
-    for (i = 0; i < pCount; i++) {
-        tU32 c;
-
-        c = pixels[pFirst_colour + i];
-        colours[i].a = 0;
-        colours[i].r = c >> 16;
-        colours[i].g = c >> 8;
-        colours[i].b = c >> 0;
-    }
-    SDL_SetPaletteColors(g_SDL_Palette, colours, pFirst_colour, pCount);
-    BrPixelmapDoubleBuffer(gScreen, gBack_screen);
+    BrPixelmapPaletteEntrySetMany(gScreen, pFirst_colour, pCount, colours + pFirst_colour);
 }
 
 void PDSetPalette(br_pixelmap *pixelmap) {
