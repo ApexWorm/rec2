@@ -73,6 +73,12 @@ struct tGLRendBackend {
     void (APIENTRY *pixel_store)(GLenum name, GLint value);
     void (APIENTRY *pixel_zoom)(GLfloat x, GLfloat y);
     void (APIENTRY *draw_pixels)(GLsizei width, GLsizei height, GLenum format, GLenum type, const void *pixels);
+    void (APIENTRY *fog_i)(GLenum name, GLint value);
+    void (APIENTRY *fog_f)(GLenum name, GLfloat value);
+    void (APIENTRY *fog_fv)(GLenum name, const GLfloat *values);
+    /* OpenGL 1.4 or EXT_fog_coord; without it materials are drawn without fog */
+    void (APIENTRY *fog_coord)(GLfloat coord);
+    bool fog;
 };
 
 static tGLRendBackend *gBackend;
@@ -128,6 +134,13 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
     LOAD_GL(bind_texture, glBindTexture);
     LOAD_GL(texture_parameter, glTexParameteri);
     LOAD_GL(texture_image, glTexImage2D);
+    LOAD_GL(fog_i, glFogi);
+    LOAD_GL(fog_f, glFogf);
+    LOAD_GL(fog_fv, glFogfv);
+    backend->fog_coord = (void *)SDL_GL_GetProcAddress("glFogCoordf");
+    if (backend->fog_coord == NULL && SDL_GL_ExtensionSupported("GL_EXT_fog_coord")) {
+        backend->fog_coord = (void *)SDL_GL_GetProcAddress("glFogCoordfEXT");
+    }
     if (SDL_GL_ExtensionSupported("GL_ARB_framebuffer_object")) {
         LOAD_GL(gen_framebuffers, glGenFramebuffers);
         LOAD_GL(bind_framebuffer, glBindFramebuffer);
@@ -211,6 +224,7 @@ static void UploadPixels(tGLRendBackend *backend, const br_device_pixelmap *sour
     backend->disable(GL_BLEND);
     backend->disable(GL_ALPHA_TEST);
     backend->disable(GL_TEXTURE_2D);
+    backend->disable(GL_FOG);
     backend->colour_mask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
     backend->pixel_store(GL_UNPACK_ROW_LENGTH, source->pm_row_bytes / 2);
@@ -235,6 +249,7 @@ static void SeedRows(tGLRendBackend *backend, const br_device_pixelmap *target, 
     backend->disable(GL_BLEND);
     backend->disable(GL_ALPHA_TEST);
     backend->disable(GL_TEXTURE_2D);
+    backend->disable(GL_FOG);
     backend->colour_mask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
     backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
     backend->pixel_store(GL_UNPACK_ROW_LENGTH, target->pm_row_bytes / 2);
@@ -559,6 +574,24 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
     } else {
         backend->disable(GL_TEXTURE_2D);
     }
+    /* Linear fog over the view depth, as the Glide driver's fog table: fog_min/fog_max are view distances */
+    backend->fog = state->prim.fog_type != BRT_NONE && backend->fog_coord != NULL && state->prim.fog_max > state->prim.fog_min;
+    if (backend->fog) {
+        GLfloat fog_colour[4];
+
+        fog_colour[0] = BR_RED(state->prim.fog_colour) / 255.0f;
+        fog_colour[1] = BR_GRN(state->prim.fog_colour) / 255.0f;
+        fog_colour[2] = BR_BLU(state->prim.fog_colour) / 255.0f;
+        fog_colour[3] = 1.0f;
+        backend->enable(GL_FOG);
+        backend->fog_i(GL_FOG_MODE, GL_LINEAR);
+        backend->fog_i(GL_FOG_COORDINATE_SOURCE, GL_FOG_COORDINATE);
+        backend->fog_f(GL_FOG_START, state->prim.fog_min);
+        backend->fog_f(GL_FOG_END, state->prim.fog_max);
+        backend->fog_fv(GL_FOG_COLOR, fog_colour);
+    } else {
+        backend->disable(GL_FOG);
+    }
     return 0;
 }
 
@@ -608,6 +641,9 @@ void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, i
         }
         if (!backend->full_readback && (state->prim.flags & PRIMF_COLOUR_WRITE)) {
             IncludeVertex(backend, target, v[C_SX] - target->pm_base_x, v[C_SY] - target->pm_base_y);
+        }
+        if (backend->fog) {
+            backend->fog_coord(v[C_W]);
         }
         backend->vertex(x * w, y * w, z * w, w);
     }
