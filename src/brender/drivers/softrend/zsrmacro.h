@@ -54,11 +54,11 @@ enum {
 #define INSERT_PRIMITIVE_HEAD(ot, prim, depth) do {         \
         int bucket;                                         \
         (depth)=(depth)-(ot)->min_z;                        \
-        if ((depth) < 0.f) {                                \
+        if ((depth) < 0.0f) {                               \
             bucket = 0;                                     \
         } else {                                            \
             bucket = (int)((ot)->scale * (depth));          \
-            if (bucket < 0) {                               \
+            if (bucket < 0) {                             \
                 bucket = 0;                                 \
             } else if (bucket >= (ot)->size) {              \
                 bucket = (ot)->size - 1;                    \
