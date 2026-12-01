@@ -627,7 +627,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
         gSwing_camera_fast = 1;
     }
     omega_y = pOmega->v[0] * pM1->m[0][1] + pOmega->v[1] * pM1->m[1][1] + pOmega->v[2] * pM1->m[2][1];
-    abs_omega_y = fabs(omega_y);
+    abs_omega_y = (br_scalar)fabs(omega_y);
     alpha = BrRadianToAngle((float)pTime * (abs_omega_y + 0.08726646f) / 1000.0f);
     if (!(gSwing_camera_omega == 0 && cos_dtheta > 0.0f && BrRadianToAngle(asin((float)fabs(sin_dtheta))) < alpha) && !gCar_flying && !manual_swing) {
         if (gSwing_camera_omega == 0) {
@@ -642,11 +642,11 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
                 omega = -omega;
             }
             if (sin_dtheta > 0.0f) {
-                pVn->v[0] = sin(BrAngleToRadian(omega)) * gView_direction.v[2] + cos(BrAngleToRadian(omega)) * gView_direction.v[0];
-                pVn->v[2] = cos(BrAngleToRadian(omega)) * gView_direction.v[2] - sin(BrAngleToRadian(omega)) * gView_direction.v[0];
+                pVn->v[0] = (br_scalar)(sin(BrAngleToRadian(omega)) * gView_direction.v[2] + cos(BrAngleToRadian(omega)) * gView_direction.v[0]);
+                pVn->v[2] = (br_scalar)(cos(BrAngleToRadian(omega)) * gView_direction.v[2] - sin(BrAngleToRadian(omega)) * gView_direction.v[0]);
             } else {
-                pVn->v[0] = cos(BrAngleToRadian(omega)) * gView_direction.v[0] - sin(BrAngleToRadian(omega)) * gView_direction.v[2];
-                pVn->v[2] = sin(BrAngleToRadian(omega)) * gView_direction.v[0] + cos(BrAngleToRadian(omega)) * gView_direction.v[2];
+                pVn->v[0] = (br_scalar)(cos(BrAngleToRadian(omega)) * gView_direction.v[0] - sin(BrAngleToRadian(omega)) * gView_direction.v[2]);
+                pVn->v[2] = (br_scalar)(sin(BrAngleToRadian(omega)) * gView_direction.v[0] + cos(BrAngleToRadian(omega)) * gView_direction.v[2]);
             }
             gSwing_camera_omega += BrDegreeToAngle((int)pTime * (gSwing_camera_fast ? 0.06 : 0.04));
             if (gSwing_camera_omega > BrDegreeToAngle(gSwing_camera_fast ? 40.0 : 10.0)) {
