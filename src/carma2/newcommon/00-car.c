@@ -51,6 +51,11 @@
 // GLOBAL: CARMA2_CHEAT 0x007a6440
 tNon_car_spec* gActive_non_car_list[99];
 
+// GLOBAL: CARMA2_HW 0x0079ef40
+// GLOBAL: CARMA2_SW 0x007954e0
+// GLOBAL: CARMA2_CHEAT 0x007a65e0
+tS8 gNon_car_spec_indices[100];
+
 // GLOBAL: CARMA2_HW 0x0067939c
 // GLOBAL: CARMA2_SW 0x00673b0c
 // GLOBAL: CARMA2_CHEAT 0x00680c4c
@@ -99,11 +104,6 @@ br_vector3 gZero_v__car;  // FIXME: make const?
 // GLOBAL: CARMA2_HW 0x006793a0
 // GLOBAL: CARMA2_SW 0x00673b10
 int gFreeze_mechanics;
-
-// GLOBAL: CARMA2_HW 0x0079ef40
-// GLOBAL: CARMA2_SW 0x007954e0
-// GLOBAL: CARMA2_CHEAT 0x007a65e0
-char gNon_car_spec_list[100];
 
 // GLOBAL: CARMA2_HW 0x006793dc
 // GLOBAL: CARMA2_SW 0x00673b4c
