@@ -44,7 +44,11 @@ static const char* FindName(const tDirectory_listing* pListing, const char* pNam
         if (SDL_strcmp(pListing->names[i], pName) == 0) {
             return pListing->names[i];
         }
-        if (match == NULL && SDL_strcasecmp(pListing->names[i], pName) == 0) {
+        /* MatchDirectoryEntry replaces the name in place, and Unicode case folding can match a name of a
+         * different UTF-8 length (sharp s and capital sharp s), so only take matches of the same length.
+         * The game's file names are ASCII. */
+        if (match == NULL && SDL_strlen(pListing->names[i]) == SDL_strlen(pName)
+            && SDL_strcasecmp(pListing->names[i], pName) == 0) {
             match = pListing->names[i];
         }
     }
@@ -141,4 +145,10 @@ FILE* PDFileOpen(const char* pPath, const char* pMode) {
     char path[1024];
 
     return fopen(PDResolvePath(pPath, path, sizeof(path)), pMode);
+}
+
+int PDFileRemove(const char* pPath) {
+    char path[1024];
+
+    return remove(PDResolvePath(pPath, path, sizeof(path)));
 }
