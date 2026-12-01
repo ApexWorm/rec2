@@ -441,7 +441,14 @@ void C2_HOOK_FASTCALL ApplyInitialMovement(tMovement_spec* pSpeed_info, br_vecto
     pVelocity->v[1] += FRandomBetween(0.0f, pSpeed_info->random_up_velocity_max);
     distance = BrVector3Length(pNormal);
     if (distance > BR_SCALAR_EPSILON * 2) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         BrVector3Scale(&tv, pNormal, 1.0 / distance);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     } else {
         BrVector3Set(&tv, 1.0f, 0.0f, 0.0f);
     }
@@ -451,7 +458,14 @@ void C2_HOOK_FASTCALL ApplyInitialMovement(tMovement_spec* pSpeed_info, br_vecto
     BrVector3Accumulate(pVelocity, &tv);
     distance = BrVector3Length(pOmega);
     if (distance > BR_SCALAR_EPSILON * 2) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         BrVector3Scale(pOmega, pOmega, 1.0 / distance);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     } else {
         BrVector3Set(pOmega, 1.0f, 0.0f, 0.0f);
     }
