@@ -1352,7 +1352,7 @@ void C2_HOOK_FASTCALL SetLastHitter(tPedestrian* pPed, tPhysics_object* pObject)
         pPed->field_0x0c->field_0xc0 = ((tPed_character_instance*)pObject->owner)->ped->field_0x0c->field_0xc0;
     }
     if ((pObject->owner != NULL && pObject->flags_0x238 == 1)
-            || (pObject->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gDAT_00705b70 < 7500))
+            || (pObject->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gMutant_tail_cut_off_time < 7500))
             || pObject->flags_0x238 == 0x40
             || pObject->flags_0x238 == 0x10) {
         if (pObject->flags_0x238 == 0x40) {
@@ -1447,7 +1447,7 @@ int C2_HOOK_FASTCALL CBPassiveCollision(tPed_character_instance* pCharacter, tPh
         &pCharacter->field_0xc0, &pCharacter->field_0xcc, &pCharacter->field_0x8c);
     if (was_alive) {
         if ((pOther_object != NULL && pOther_object->owner != NULL && pOther_object->flags_0x238 == 1 && ((tCar_spec*)pOther_object->owner)->driver == eDriver_local_human)
-                || (pOther_object->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gDAT_00705b70 < 7500))) {
+                || (pOther_object->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gMutant_tail_cut_off_time < 7500))) {
             PipeSinglePedIncident(ped, pOther_object->actor);
         }
     }
