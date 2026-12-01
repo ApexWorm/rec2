@@ -57,7 +57,7 @@ int gExplosives_on = 1;
 // GLOBAL: CARMA2_HW 0x0065d7d4
 // GLOBAL: CARMA2_SW 0x0065810c
 // GLOBAL: CARMA2_CHEAT 0x00664e8c
-int gGoreLevel = 1;
+int gGoreLevel = 2;
 
 // GLOBAL: CARMA2_HW 0x0065e4d8
 // GLOBAL: CARMA2_SW 0x00658e10
@@ -971,11 +971,19 @@ void C2_HOOK_FASTCALL DoPostElectricution(tPedestrian* pPed, tU32 pTime, float p
     }
     object = pPed->character->personality->form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info;
     if (object != NULL) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#pragma warning(disable : 4305) // '*=' : truncation from 'double' to 'float'
+#endif
         pSpeed *= .7;
         object->v.v[0] = SRandomPosNeg(pSpeed);
         object->v.v[1] = SRandomBetween(0.0f, pSpeed);
         object->v.v[2] = SRandomPosNeg(pSpeed);
         spin = pSpin * 4.0;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         object->omega.v[0] = SRandomPosNeg(spin);
         object->omega.v[1] = SRandomPosNeg(spin);
         object->omega.v[2] = SRandomPosNeg(spin);
@@ -1730,7 +1738,7 @@ void C2_HOOK_FASTCALL RenderLimbs(void) {
             }
         }
     }
-    BrZbsSceneRenderAdd(gLimbs_actor);
+    BrZsbSceneRenderAdd(gLimbs_actor);
     while (gLimbs_actor->children != NULL) {
         BrActorRemove(gLimbs_actor->children);
     }
