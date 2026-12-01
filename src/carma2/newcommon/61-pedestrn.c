@@ -1395,16 +1395,16 @@ int C2_HOOK_FASTCALL SetCharacterMove(tPed_character_instance* pPed, int pMove_a
         pPed->field_0xbc->field_0x20 = original_ped_move->field_0x40;
         sum = 0.0f;
         if (original_speed != 0 && original_ped_move->field_0x2a == 0) {
-            pPed->field_0xbc->field_0x8.v[0] = pPed->field_0xbc->field_0x20.v[0] / (double)(original_ped_move->count_frames * original_speed);
-            pPed->field_0xbc->field_0x8.v[1] = pPed->field_0xbc->field_0x20.v[1] / (double)(original_ped_move->count_frames * original_speed);
-            pPed->field_0xbc->field_0x8.v[2] = pPed->field_0xbc->field_0x20.v[2] / (double)(original_ped_move->count_frames * original_speed);
+            pPed->field_0xbc->field_0x8.v[0] = (br_scalar)(pPed->field_0xbc->field_0x20.v[0] / (double)(original_ped_move->count_frames * original_speed));
+            pPed->field_0xbc->field_0x8.v[1] = (br_scalar)(pPed->field_0xbc->field_0x20.v[1] / (double)(original_ped_move->count_frames * original_speed));
+            pPed->field_0xbc->field_0x8.v[2] = (br_scalar)(pPed->field_0xbc->field_0x20.v[2] / (double)(original_ped_move->count_frames * original_speed));
         } else {
             BrVector3Set(&pPed->field_0xbc->field_0x8, 0.0f, 0.0f, 0.0f);
         }
         if (speed != 0 && ped_move->field_0x2a == 0) {
-            pPed->field_0xbc->field_0x14.v[0] = ped_move->field_0x34.v[0] / (double)(ped_move->count_frames * speed);
-            pPed->field_0xbc->field_0x14.v[1] = ped_move->field_0x34.v[1] / (double)(ped_move->count_frames * speed);
-            pPed->field_0xbc->field_0x14.v[2] = ped_move->field_0x34.v[2] / (double)(ped_move->count_frames * speed);
+            pPed->field_0xbc->field_0x14.v[0] = (br_scalar)(ped_move->field_0x34.v[0] / (double)(ped_move->count_frames * speed));
+            pPed->field_0xbc->field_0x14.v[1] = (br_scalar)(ped_move->field_0x34.v[1] / (double)(ped_move->count_frames * speed));
+            pPed->field_0xbc->field_0x14.v[2] = (br_scalar)(ped_move->field_0x34.v[2] / (double)(ped_move->count_frames * speed));
         } else {
             BrVector3Set(&pPed->field_0xbc->field_0x14, 0.0f, 0.0f, 0.0f);
         }
@@ -1428,7 +1428,14 @@ int C2_HOOK_FASTCALL SetCharacterMove(tPed_character_instance* pPed, int pMove_a
         }
         pPed->field_0xbc->field_0x2c = (pArg4 & 0x40000000) != 0;
         pPed->field_0xbc->field_0x0 = 0.0f;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         pPed->field_0xbc->field_0x4 = 1.0 / (sum / (form->count_bones * 3.0) * (float)(pArg4 & ~0x40000000) / 64.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         pPed->field_0x24 = 0;
     }
     if (gPed_retain_root_mode) {
