@@ -917,7 +917,10 @@ void C2_HOOK_FASTCALL PDEnterDebugger(const char *pStr) {
     dr_dprintf("PDEnterDebugger(): %s", pStr);
     ShowCursor(TRUE);
 #ifndef REC2_MATCHING
-    __debugbreak();
+    /* Without a debugger attached, the breakpoint is an unhandled exception that ends the game. */
+    if (IsDebuggerPresent()) {
+        __debugbreak();
+    }
 #endif
     ShowCursor(FALSE);
 }
