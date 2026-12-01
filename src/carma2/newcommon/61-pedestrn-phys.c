@@ -1425,11 +1425,11 @@ int C2_HOOK_FASTCALL CBPassiveCollision(tPed_character_instance* pCharacter, tPh
         energy *= 10.0f;
     }
     if (gExploding_pedestrians) {
-        damage = gPed_severing_damage * 5;
+        damage = (float)(gPed_severing_damage * 5);
     } else {
         damage = energy / gPed_max_survivable_impact * 100.0f;
     }
-    DamagePedestrian(ped, damage, 0x5a, energy < 10.0 ? 0x5b : 0x5c, pOther_object);
+    DamagePedestrian(ped, (int)damage, 0x5a, energy < 10.0 ? 0x5b : 0x5c, pOther_object);
     if (ped->hit_points <= 0) {
         MakePedNoise(ped, damage > 200.0f ? 2 : 1, 0, pOther_object);
         SetPedMove(ped, 0x5e, -1, 0, 0, time, ePed_action_dead);
