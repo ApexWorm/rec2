@@ -77,7 +77,7 @@ foreach(edition ${REC2_EDITIONS})
             sdl3/sdl3_ssdx.c
             sdl3/sdl3_ssdx.h
         )
-        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 stb::vorbis)
+        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 SDL3_mixer::SDL3_mixer)
         if(WIN32)
             target_link_libraries(c2_platform${edition} PRIVATE ws2_32)
         endif()
@@ -87,6 +87,7 @@ foreach(edition ${REC2_EDITIONS})
 
     if(REC2_PLATFORM_SDL3)
         find_package(SDL3 REQUIRED CONFIG)
+        find_package(SDL3_mixer 3.2 REQUIRED CONFIG)
     endif()
 
     target_include_directories(c2_platform${edition}
