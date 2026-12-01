@@ -1132,6 +1132,11 @@ FILE* C2_HOOK_FASTCALL DRfopen(const char* pFilename, const char* pMode) {
     FILE *result;
 
     result = OldDRfopen(pFilename, pMode);
+#ifndef REC2_MATCHING
+    if (result == NULL) {
+        dr_dprintf("DRfopen( \"%s\", \"%s\" ) failed", pFilename, pMode);
+    }
+#endif
     if (result == NULL && !gAllow_open_to_fail) {
         char buffer[256];
 

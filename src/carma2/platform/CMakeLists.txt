@@ -12,6 +12,7 @@ foreach(edition ${REC2_EDITIONS})
 
     add_library(c2_platform_brender${edition} STATIC
         platform.h
+        platform_file.h
     )
 
     if(REC2_PLATFORM_WIN32)
@@ -61,6 +62,7 @@ foreach(edition ${REC2_EDITIONS})
         target_sources(c2_platform_brender${edition} PRIVATE
             sdl3/sdl3_br_platform.c
             sdl3/sdl3_br_platform.h
+            sdl3/sdl3_path.c
         )
         target_link_libraries(c2_platform_brender${edition} PRIVATE SDL3::SDL3)
         target_sources(c2_platform${edition} PRIVATE

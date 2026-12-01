@@ -9,6 +9,7 @@
 #include "sdl3_ssdx.h"
 
 #include "platform.h"
+#include "platform_file.h"
 #include "rec2_macros.h"
 
 #include <s3/internal/audio.h>
@@ -144,9 +145,9 @@ void* C2_HOOK_FASTCALL PDS3BufferWav(const char* pPath, tS3_buffer_desc* pBuffer
     } else if (gS3_sound_dirname[0] != '\0') {
         PDExtractFilename(leaf, pPath);
         sprintf(path, "%s%s%s", gS3_sound_dirname, gS3_path_separator, leaf);
-        f = fopen(path, "rb");
+        f = PDFileOpen(path, "rb");
     } else {
-        f = fopen(pPath, "rb");
+        f = PDFileOpen(pPath, "rb");
     }
     if (f == NULL) {
         gS3_last_error = eS3_error_readfile;
