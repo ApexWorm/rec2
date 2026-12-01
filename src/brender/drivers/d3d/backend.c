@@ -853,6 +853,10 @@ void C2_HOOK_CDECL d3d_read_registry(void) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wreturn-type"
 #endif
+#if !defined(REC2_FIX_BUGS) && defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4715)
+#endif
 // FUNCTION: D3D 0x10005080
 int C2_HOOK_CDECL DetectD3DDevices(void) {
     int i;
@@ -910,6 +914,9 @@ int C2_HOOK_CDECL DetectD3DDevices(void) {
 }
 #if !defined(REC2_FIX_BUGS) && defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
+#if !defined(REC2_FIX_BUGS) && defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
 #endif
 
 // FUNCTION: D3D 0x10002460
