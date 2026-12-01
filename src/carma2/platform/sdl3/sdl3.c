@@ -199,6 +199,8 @@ static void SDL3WindowToScreen(float pX, float pY, float* pScreen_x, float* pScr
     *pScreen_y = SDL_clamp(y, 0.0f, (float)(screen_height - 1));
 }
 
+bool gFullscreen_return_held;
+
 void SDL3ServiceMessages(void) {
     SDL_Event event;
 
@@ -208,6 +210,7 @@ void SDL3ServiceMessages(void) {
         } else if (event.type == SDL_EVENT_KEY_DOWN && event.key.scancode == SDL_SCANCODE_RETURN
                    && (event.key.mod & SDL_KMOD_ALT) && !event.key.repeat) {
             SDL3SetFullscreen(!SDL3GetFullscreen());
+            gFullscreen_return_held = true;
         } else if (event.type == SDL_EVENT_QUIT) {
             if (gBr_initialized) {
                 DRBrEnd();
