@@ -535,8 +535,8 @@ void C2_HOOK_FASTCALL InitBoner(tPedForms_vtable* pTable) {
     memset(gPed_remaps, 0, sizeof(gPed_remaps));
     ClearOutMorphs();
     for (i = 0; i < 256; i++) {
-        s = sin((i << 8) * (2 * 3.141592653589793 / 65536.0));
-        c = cos((i << 8) * (2 * 3.141592653589793 / 65536.0));
+        s = (float)sin((i << 8) * (2 * 3.141592653589793 / 65536.0));
+        c = (float)cos((i << 8) * (2 * 3.141592653589793 / 65536.0));
         gPed_sin_table[i] = s;
         gPed_cos_table[i] = c;
     }
