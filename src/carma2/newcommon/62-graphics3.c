@@ -63,7 +63,7 @@ br_vector3 y_unit_vector = { { 0.0f, 1.0f, 0.0f } };
 // GLOBAL: CARMA2_HW 0x00655dfc
 // GLOBAL: CARMA2_SW 0x00650ce4
 // GLOBAL: CARMA2_CHEAT 0x0065c67c
-int gMini_map_visible = 2;
+int gMini_map_visible = 1;
 
 // GLOBAL: CARMA2_HW 0x0074a780
 // GLOBAL: CARMA2_CHEAT 0x00751e20
@@ -231,11 +231,6 @@ int gMap_render_width_i;
 // GLOBAL: CARMA2_CHEAT 0x00694f84
 br_pixelmap* gCheckpoint_numbers;
 
-// GLOBAL: CARMA2_HW 0x0068d884
-// GLOBAL: CARMA2_SW 0x006878dc
-// GLOBAL: CARMA2_CHEAT 0x00695124
-br_pixelmap* gSmashy_dot;
-
 // GLOBAL: CARMA2_HW 0x0068d88c
 // GLOBAL: CARMA2_SW 0x006878e4
 // GLOBAL: CARMA2_CHEAT 0x0069512c
@@ -301,7 +296,12 @@ int flash_state;
 // GLOBAL: CARMA2_HW 0x0068d6f8
 // GLOBAL: CARMA2_SW 0x00687750
 // GLOBAL: CARMA2_CHEAT 0x00694f98
-tOppo_status_messages gOppo_status_messages[9];
+tOppo_status_messages gOppo_status_messages[9] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x0068d884
+// GLOBAL: CARMA2_SW 0x006878dc
+// GLOBAL: CARMA2_CHEAT 0x00695124
+br_pixelmap* gSmashy_dot = NULL;
 
 // GLOBAL: CARMA2_HW 0x0074abe0
 // GLOBAL: CARMA2_SW 0x0074128c
@@ -431,6 +431,8 @@ void C2_HOOK_FASTCALL ToggleMapTransparency(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x004948a0
+// FUNCTION: CARMA2_SW 0x00491ba0
+// FUNCTION: CARMA2_CHEAT 0x00494ad0
 void C2_HOOK_FASTCALL InitTargetLock(void) {
 
     gTarget_lock_enabled = 0;
@@ -924,6 +926,7 @@ void C2_HOOK_FASTCALL InitMap(void) {
 
 #ifdef REC2_HW
 // FUNCTION: CARMA2_HW 0x004973b0
+// FUNCTION: CARMA2_CHEAT 0x00497760
 void C2_HOOK_FASTCALL ConvertCarIcons(br_pixelmap* pMap) {
     int i;
     int j;
@@ -1041,6 +1044,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
 
 // FUNCTION: CARMA2_HW 0x004977e0
 // FUNCTION: CARMA2_SW 0x00494410
+// FUNCTION: CARMA2_CHEAT 0x00497b90
 void C2_HOOK_FASTCALL InitSmashTargets(void) {
     gCount_smashable_race_targets = 0;
 }
