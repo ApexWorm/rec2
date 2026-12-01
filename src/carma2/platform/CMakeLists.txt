@@ -65,6 +65,7 @@ foreach(edition ${REC2_EDITIONS})
         target_link_libraries(c2_platform_brender${edition} PRIVATE SDL3::SDL3)
         target_sources(c2_platform${edition} PRIVATE
             sdl3/main.c
+            sdl3/sdl3_cda.c
             sdl3/sdl3.c
             sdl3/sdl3.h
             sdl3/sdl3_input.c
@@ -74,7 +75,7 @@ foreach(edition ${REC2_EDITIONS})
             sdl3/sdl3_ssdx.c
             sdl3/sdl3_ssdx.h
         )
-        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3)
+        target_link_libraries(c2_platform${edition} PRIVATE SDL3::SDL3 stb::vorbis)
         if(WIN32)
             target_link_libraries(c2_platform${edition} PRIVATE ws2_32)
         endif()
