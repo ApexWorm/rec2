@@ -93,7 +93,10 @@ typedef struct br_primitive_state_glrend {
         br_colour fog_colour;
         float fog_min;
         float fog_max;
+        /* BRT_OPACITY_X, 0..255: the game's own translucency (BR_FIXED_INT(0x80) is 50%) */
         float alpha_val;
+        /* BRT_OPACITY_F, 0..1: material opacity (prepmatl.c scales br_material.opacity by 1/255) */
+        float material_alpha;
     } prim;
     struct {
         br_uint_32 timestamp;
