@@ -496,7 +496,7 @@ inline int C2_HOOK_FASTCALL AllowForDecel(tOpponent_spec* pOpponent_spec, int pS
     br_scalar distance;
     br_vector3 tv;
 
-    decel_distance = (100.0f - BrVector3LengthSquared(&pOpponent_spec->car_spec->collision_info->v)) / -16.0f / WORLD_SCALE_D;
+    decel_distance = (br_scalar)((100.0f - BrVector3LengthSquared(&pOpponent_spec->car_spec->collision_info->v)) / -16.0f / WORLD_SCALE_D);
     if (decel_distance > 0.0f) {
         BrVector3Sub(&tv, &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[pSection_index].node_indices[pOpponent_spec->next_sections[pSection_index].direction]].pos, pPos);
         distance = BrVector3Length(&tv);
