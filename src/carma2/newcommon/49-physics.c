@@ -579,7 +579,14 @@ void C2_HOOK_FASTCALL GetUniversalRotationAngle(br_matrix34* pMat_1, br_matrix34
     BrVector3Add(pAxis, &tv2, pV2);
     length = BrVector3Length(pAxis);
     if (length > 2.3841858e-7f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         BrVector3Scale(pAxis, pAxis, 1.0 / length);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     } else {
         BrVector3Set(pAxis, 1.0f, 0.0f, 0.0f);
     }
