@@ -58,7 +58,7 @@ enum {
             bucket = 0;                                     \
         } else {                                            \
             bucket = (int)((ot)->scale * (depth));          \
-            if (bucket < 0) {                             \
+            if (bucket < 0) {                               \
                 bucket = 0;                                 \
             } else if (bucket >= (ot)->size) {              \
                 bucket = (ot)->size - 1;                    \
