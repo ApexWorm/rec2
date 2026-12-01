@@ -250,7 +250,7 @@ int C2_HOOK_FASTCALL PDS3UpdateChannelVolume(tS3_channel* pChannel) {
     sample = ChannelSample(pChannel);
     if (sample != NULL) {
         /* The DirectSound scale of the WIN32 version: hundredths of a decibel */
-        volume = (int)(pChannel->owner_outlet->volume / 255.f * pChannel->volume_multiplier * 11.76470588235294f);
+        volume = (int)(pChannel->owner_outlet->volume / 255.0f * pChannel->volume_multiplier * 11.76470588235294f);
         attenuation = volume - 3000;
         attenuation = MAX(attenuation, -9999);
         attenuation = MIN(attenuation, 0);
