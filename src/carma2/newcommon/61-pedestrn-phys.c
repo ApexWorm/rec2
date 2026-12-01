@@ -919,11 +919,19 @@ void C2_HOOK_FASTCALL DoPostElectricution(tPedestrian* pPed, tU32 pTime, float p
     }
     object = pPed->character->personality->form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info;
     if (object != NULL) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#pragma warning(disable : 4305) // '*=' : truncation from 'double' to 'float'
+#endif
         pSpeed *= .7;
         object->v.v[0] = SRandomPosNeg(pSpeed);
         object->v.v[1] = SRandomBetween(0.0f, pSpeed);
         object->v.v[2] = SRandomPosNeg(pSpeed);
         spin = pSpin * 4.0;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         object->omega.v[0] = SRandomPosNeg(spin);
         object->omega.v[1] = SRandomPosNeg(spin);
         object->omega.v[2] = SRandomPosNeg(spin);
