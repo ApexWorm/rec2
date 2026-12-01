@@ -1036,7 +1036,14 @@ void C2_HOOK_FASTCALL DoGiblets(tPedestrian* pPed, tPhysics_object* pObject, tPh
         } else {
             object = pObject;
         }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         BrVector3Scale(&v, &object->v, 6.9);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         DoGibShower(gNext_gib_shower_id, time, seed, pForce, pStart_size, &pPed->pos, pPos, &v);
         PipeSingleGibShower(gNext_gib_shower_id, time, seed, pForce, pStart_size, &pPed->pos, pPos, &v);
         gNext_gib_shower_id--;
