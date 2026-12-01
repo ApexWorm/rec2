@@ -1955,8 +1955,8 @@ inline void C2_HOOK_FASTCALL PipeNonCars(void) {
 // FUNCTION: CARMA2_CHEAT 0x00420620
 void C2_HOOK_FASTCALL CheckForDeAttachmentOfNonCars(tU32 pTime) {
     // GLOBAL: CARMA2_HW 0x00679418
-    // GLOBAL: CARMA2_SW 0x00673b4c
-    // GLOBAL: CARMA2_CHEAT 0x00680c8c
+    // GLOBAL: CARMA2_SW 0x00673b88
+    // GLOBAL: CARMA2_CHEAT 0x00680cc8
     static tU32 total_time;
     int new_count;
     int i;
