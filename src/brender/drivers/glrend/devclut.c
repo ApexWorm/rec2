@@ -104,8 +104,10 @@ br_error C2_HOOK_CDECL _M_br_device_clut_glrend_entrySet(br_device_clut *self, b
     if (index < 0 || index >= CLUT_SIZE) {
         return 0x1004;
     }
-    clut->entries[index] = entry;
-    clut->palette_version++;
+    if (clut->entries[index] != entry) {
+        clut->entries[index] = entry;
+        clut->palette_version++;
+    }
     return 0;
 }
 
@@ -127,6 +129,9 @@ br_error C2_HOOK_CDECL _M_br_device_clut_glrend_entrySetMany(br_device_clut *sel
     }
     if (count < 0 || count > CLUT_SIZE - index) {
         return 0x1004;
+    }
+    if (count == 0 || memcmp(&clut->entries[index], entries, count * sizeof(*entries)) == 0) {
+        return 0;
     }
     for( i = 0; i < count; i++) {
         clut->entries[index + i] = entries[i];
