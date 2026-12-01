@@ -184,12 +184,10 @@ int gINT_006a80f4 = 0;
 // GLOBAL: CARMA2_CHEAT 0x006afc70
 tDecal gDecals[50] = { 0 };
 
-#ifdef REC2_MATCHING
 // GLOBAL: CARMA2_HW 0x006a8288
 // GLOBAL: CARMA2_SW 0x006a22e8
 // GLOBAL: CARMA2_CHEAT 0x006afe00
 int gCount_track_smashable_environment_specs_2 = 0;
-#endif
 
 // GLOBAL: CARMA2_HW 0x006a828c
 // GLOBAL: CARMA2_SW 0x006a22ec
