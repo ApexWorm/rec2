@@ -2054,7 +2054,7 @@ void C2_HOOK_FASTCALL AddNonCar(tNon_car_spec* pNon_car, const tDriver* pDriver)
 
 // FUNCTION: CARMA2_HW 0x00433350
 // FUNCTION: CARMA2_SW 0x00433380
-// FUNCTION: CARMA2_CHEAT 0x00433530
+// FUNCTION: CARMA2_CHEAT 0x00433520
 tPhysics_object* C2_HOOK_FASTCALL DetachBit(tCar_spec* pCar, br_actor* pActor, br_bounds3* pBounds) {
     tUser_crush_data* user_crush;
     tUser_crush_data* parent_user_crush;
