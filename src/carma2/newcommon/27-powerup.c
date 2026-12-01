@@ -712,7 +712,11 @@ inline void C2_HOOK_FASTCALL DrawPowerupIcons2(tU32 pTime, tHeadup_icon* pHeadup
             if (the_icon->fizzle_stage > 4) {
                 the_icon->fizzle_stage = 4;
             } else if (the_icon->fizzle_stage < 0) {
+#ifdef REC2_FIX_BUGS
+                memmove(the_icon, the_icon + 1, sizeof(tHeadup_icon) * (*pCount_icons - i - 1));
+#else
                 memcpy(the_icon, the_icon + 1, sizeof(tHeadup_icon) * (*pCount_icons - i - 1));
+#endif
                 (*pCount_icons)--;
                 continue;
             }
