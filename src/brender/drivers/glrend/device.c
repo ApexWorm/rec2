@@ -41,8 +41,8 @@ static br_error C2_HOOK_CDECL DeviceFind(br_object_container *self, br_object **
     }
     query = match;
     for (item = tv; item->t != BR_NULL_TOKEN; item++) {
-        /* The window handle is a creation argument, independent of the video mode. */
-        if (item->t != BRT_WINDOW_HANDLE_H) {
+        /* The window handle and fullscreen are creation arguments, independent of the video mode. */
+        if (item->t != BRT_WINDOW_HANDLE_H && item->t != BRT_WINDOW_FULLSCREEN_B) {
             *query++ = *item;
         }
     }
