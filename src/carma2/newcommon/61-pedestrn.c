@@ -1346,8 +1346,15 @@ void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacte
                 f = -10.0f;
             }
             t = pCharacter->field_0x1c + (f + pCharacter->field_0x18);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float '/'int ', possible loss of data
+#endif
             pCharacter->field_0x18 = t - floor(t);
             frames = floor(t) - pCharacter->field_0x1c;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             if (0 < frames) {
                 for (i = 0; i < frames; i++) {
                     pCharacter->field_0x1c++;
@@ -1397,9 +1404,16 @@ void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacte
     pCharacter->field_0x24 = pTime;
     if (frames != 0) {
         BrVector3Sub(&pCharacter->field_0xd8, (br_vector3*)mat->m[3], &old_pos);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '/=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         pCharacter->field_0xd8.v[0] /= pCharacter->field_0x1e * (float)frames * 0.001;
         pCharacter->field_0xd8.v[1] /= pCharacter->field_0x1e * (float)frames * 0.001;
         pCharacter->field_0xd8.v[2] /= (float)frames * pCharacter->field_0x1e * 0.001;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     } else if (!pCharacter->field_0x1e) {
         BrVector3Set(&pCharacter->field_0xd8, 0.0, 0.0f, 0.0f);
     }
