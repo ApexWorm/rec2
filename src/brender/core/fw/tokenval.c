@@ -1403,139 +1403,37 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
     if (tv1 == NULL || tv2 == NULL) {
         return 0;
     }
-    for (; tv1->t == tv2->t; tv1++, tv2++) {
+    for (;; tv1++, tv2++) {
+        if (tv1->t != tv2->t) {
+            return 0;
+        }
         if (tv1->t == BR_NULL_TOKEN) {
             return 1;
         }
         switch (BrTokenType(tv1->t)) {
-        case BRT_BOOLEAN:
-            if (!tv1->v.b != !tv2->v.b) {
-                return 0;
-            }
-            break;
-        case BRT_INT_8:
-        case BRT_UINT_8:
-            if (tv1->v.u8 != tv2->v.u8) {
-                return 0;
-            }
-            break;
-        case BRT_INT_16:
-        case BRT_UINT_16:
-            if (tv1->v.u16 != tv2->v.u16) {
-                return 0;
-            }
-            break;
-        case BRT_INT_32:
-        case BRT_UINT_32:
-        case BRT_COLOUR_RGB:
-            if (tv1->v.u32 != tv2->v.u32) {
-                return 0;
-            }
-            break;
-        case BRT_FIXED:
-            if (tv1->v.x != tv2->v.x) {
-                return 0;
-            }
-            break;
-        case BRT_FLOAT:
-        case BRT_ANGLE:
-            if (tv1->v.f != tv2->v.f) {
-                return 0;
-            }
-            break;
-        case BRT_OBJECT:
-            if (tv1->v.o != tv2->v.o) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_INTEGER:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(int)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR2_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 2 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR3_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_VECTOR4_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 3 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX23_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 6 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX34_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 12 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX4_FIXED:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 16 * sizeof(br_fixed_ls)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX23_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 6 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX34_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 12 * sizeof(float)) != 0) {
-                return 0;
-            }
-            break;
-        case BRT_MATRIX4_FLOAT:
-            if (BrMemCpy(tv1->v.p, tv2->v.p, 16 * sizeof(float)) != 0) {
-                return 0;
-            }
+        case BRT_NONE:
             break;
         case BRT_STRING:
         case BRT_CONSTANT_STRING:
-            if (BrStrCmp(tv1->v.cstr, tv1->v.cstr) != 0) {
+            if (BrStrCmp(tv1->v.cstr, tv2->v.cstr) != 0) {
                 return 0;
             }
             break;
         case BRT_OBJECT_LIST:
+        case BRT_TOKEN_LIST:
         case BRT_POINTER_LIST:
             for (i = 0;; i++) {
-#if 1
+#ifdef BRENDER_FIX_BUGS
                 if (tv1->v.pl[i] != tv2->v.pl[i]) {
 #else
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wtautological-compare"
+#endif
                 if (tv1->v.pl[i] != tv1->v.pl[i]) {
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
 #endif
                     return 0;
                 }
@@ -1544,28 +1442,69 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
                 }
             }
             break;
-        case BRT_TOKEN_LIST:
-            for (i = 0;; i++) {
-#if 1
-                if (tv1->v.tl[i] != tv2->v.tl[i]) {
-#else
-                if (tv1->v.tl[i] != tv1->v.tl[i]) {
-#endif
-                    return 0;
-                }
-                if (tv1->v.tl[i] == BR_NULL_TOKEN) {
-                    break;
-                }
+        case BRT_VECTOR2_INTEGER:
+        case BRT_VECTOR2_FLOAT:
+        case BRT_VECTOR2_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 2 * sizeof(br_int_32)) != 0) {
+                return 0;
             }
             break;
+        case BRT_VECTOR3_INTEGER:
+        case BRT_VECTOR3_FLOAT:
+        case BRT_VECTOR3_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 3 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_VECTOR4_INTEGER:
+        case BRT_VECTOR4_FLOAT:
+        case BRT_VECTOR4_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 4 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX23_FLOAT:
+        case BRT_MATRIX23_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 6 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX34_FLOAT:
+        case BRT_MATRIX34_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 12 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_MATRIX4_FLOAT:
+        case BRT_MATRIX4_FIXED:
+            if (BrMemCmp(tv1->v.p, tv2->v.p, 16 * sizeof(br_int_32)) != 0) {
+                return 0;
+            }
+            break;
+        case BRT_BOOLEAN:
+            if (!tv1->v.u32 != !tv2->v.u32) {
+                return 0;
+            }
+            /* fall through */
+        case BRT_INT_8:
+        case BRT_UINT_8:
+            if (!tv1->v.u8 != !tv2->v.u8) {
+                return 0;
+            }
+            /* fall through */
+        case BRT_INT_16:
+        case BRT_UINT_16:
+            if (!tv1->v.u16 != !tv2->v.u16) {
+                return 0;
+            }
+            /* fall through */
         default:
-            if (tv1->v.p != tv2->v.p) {
+            if (tv1->v.u32 != tv2->v.u32) {
                 return 0;
             }
             break;
         }
     }
-    return 0;
 }
 
 br_error C2_HOOK_CDECL BrTokenValueDup(br_token_value** dstp, br_token_value* src) {
