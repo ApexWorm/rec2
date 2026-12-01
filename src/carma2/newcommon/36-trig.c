@@ -436,7 +436,7 @@ void C2_HOOK_FASTCALL DRMatrix34Rotate(br_matrix34* mat, br_angle r, br_vector3*
 
     s = FastScalarSinAngle(r);
     c = FastScalarCosAngle(r);
-    t = 1.0 - c;
+    t = (br_scalar)(1.0 - c);
     txz = t * a->v[0] * a->v[2];
     sy = a->v[1] * s;
     tyz = t * a->v[1] * a->v[2];
