@@ -3627,35 +3627,35 @@ inline void C2_HOOK_FASTCALL DoRigidJoints(tPhysics_joint_force* pForces, int pC
     tPhysics_object* object;
     int i;
 
-    for (i = 0; i < pCount; i++) {
-        object = pForces[i].object_a;
-        while ((pForces[i].object_a->flags & 0x400) != 0) {
-            pForces[i].object_a = pForces[i].object_a->parent;
+    for (i = 0; i < pCount; i++, pForces++) {
+        object = pForces->object_a;
+        while ((pForces->object_a->flags & 0x400) != 0) {
+            pForces->object_a = pForces->object_a->parent;
         }
-        if (object != pForces[i].object_a) {
-            BrVector3Accumulate(&pForces[i].point_a, &object->cmpos);
-            BrMatrix34ApplyP(&tv, &pForces[i].point_a, &object->transform_matrix);
-            DrMatrix34ApplyLPInverse(&pForces[i].point_a, &tv, &pForces[i].object_a->transform_matrix);
-            BrVector3Sub(&pForces[i].point_a, &pForces[i].point_a, &pForces[i].object_a->cmpos);
-            BrMatrix34ApplyV(&tv, &pForces[i].direction_a, &object->transform_matrix);
-            BrMatrix34TApplyV(&pForces[i].direction_a, &tv, &pForces[i].object_a->transform_matrix);
+        if (object != pForces->object_a) {
+            BrVector3Accumulate(&pForces->point_a, &object->cmpos);
+            BrMatrix34ApplyP(&tv, &pForces->point_a, &object->transform_matrix);
+            DrMatrix34ApplyLPInverse(&pForces->point_a, &tv, &pForces->object_a->transform_matrix);
+            BrVector3Sub(&pForces->point_a, &pForces->point_a, &pForces->object_a->cmpos);
+            BrMatrix34ApplyV(&tv, &pForces->direction_a, &object->transform_matrix);
+            BrMatrix34TApplyV(&pForces->direction_a, &tv, &pForces->object_a->transform_matrix);
         }
-        object = pForces[i].object_b;
+        object = pForces->object_b;
         if (object != NULL) {
-            while ((pForces[i].object_b->flags & 0x400) != 0) {
-                pForces[i].object_b = pForces[i].object_b->parent;
+            while ((pForces->object_b->flags & 0x400) != 0) {
+                pForces->object_b = pForces->object_b->parent;
             }
 #ifdef REC2_FIX_BUGS
-            if (object != pForces[i].object_b) {
+            if (object != pForces->object_b) {
 #else
-            if (object != pForces[i].object_a) {
+            if (object != pForces->object_a) {
 #endif
-                BrVector3Accumulate(&pForces[i].point_b, &object->cmpos);
-                BrMatrix34ApplyP(&tv, &pForces[i].point_b, &object->transform_matrix);
-                DrMatrix34ApplyLPInverse(&pForces[i].point_b, &tv, &pForces[i].object_b->transform_matrix);
-                BrVector3Sub(&pForces[i].point_b, &pForces[i].point_b, &pForces[i].object_b->cmpos);
-                BrMatrix34ApplyV(&tv, &pForces[i].direction_b, &object->transform_matrix);
-                BrMatrix34TApplyV(&pForces[i].direction_b, &tv, &pForces[i].object_b->transform_matrix);
+                BrVector3Accumulate(&pForces->point_b, &object->cmpos);
+                BrMatrix34ApplyP(&tv, &pForces->point_b, &object->transform_matrix);
+                DrMatrix34ApplyLPInverse(&pForces->point_b, &tv, &pForces->object_b->transform_matrix);
+                BrVector3Sub(&pForces->point_b, &pForces->point_b, &pForces->object_b->cmpos);
+                BrMatrix34ApplyV(&tv, &pForces->direction_b, &object->transform_matrix);
+                BrMatrix34TApplyV(&pForces->direction_b, &tv, &pForces->object_b->transform_matrix);
             }
         }
     }
@@ -3683,7 +3683,6 @@ int C2_HOOK_FASTCALL DoInterGroupCollisions(tPhysics_object** pObject_list, tPhy
     br_vector3 moment;
     tPhysics_object* object;
     tPhysics_object* next;
-    tPhysics_joint* joint;
     tForce_group* workspace;
     br_scalar* force_impulses;
     br_scalar limit;
@@ -3709,7 +3708,7 @@ int C2_HOOK_FASTCALL DoInterGroupCollisions(tPhysics_object** pObject_list, tPhy
         count = FindObjectCollisions(object, *pObject_list, pForces, count, pCallbacks);
         if (gNet_mode == eNet_mode_host && object->field_0xf0 == 1 && count > previous) {
             BrVector3Sub(&distance, (br_vector3*)object->transform_matrix.m[3], (br_vector3*)object->field_0xbc.m[3]);
-            if (BrVector3Length(&object->v) + 0.5 < BrVector3Length(&distance) * 25.0f) {
+            if (BrVector3Length(&distance) * 25.0f > BrVector3Length(&object->v) + 0.5) {
                 object->flags |= 0x1000;
                 object->field_0xf0 = 0;
                 RepositionObjectGroup(pObject_list, pObject, pCallbacks);
@@ -3748,24 +3747,23 @@ int C2_HOOK_FASTCALL DoInterGroupCollisions(tPhysics_object** pObject_list, tPhy
         broken = 0;
         object = pObject;
         do {
-            joint = object->physics_joint2;
-            if (joint != NULL && object->field_0x1e0 != 0) {
-                for (i = 0; i < joint->count_limits; i++) {
-                    if (joint->limits[i].type == eJoint_limit_10) {
+            if (object->physics_joint2 != NULL && object->field_0x1e0 != 0) {
+                for (i = 0; i < object->physics_joint2->count_limits; i++) {
+                    if (object->physics_joint2->limits[i].type == eJoint_limit_10) {
                         break;
                     }
                 }
-                if (i != joint->count_limits) {
-                    limit = joint->limits[i].value;
+                if (i != object->physics_joint2->count_limits) {
+                    limit = object->physics_joint2->limits[i].value;
                     BrVector3SetFloat(&torque, 0.0f, 0.0f, 0.0f);
                     for (j = 0; j < total; j++) {
                         if (pForces[j].object_a == object) {
-                            BrVector3Sub(&offset, &pForces[j].point_a, &joint->field_0x08);
+                            BrVector3Sub(&offset, &pForces[j].point_a, &object->physics_joint2->field_0x08);
                             BrVector3Cross(&moment, &offset, &pForces[j].direction_a);
                             BrVector3Scale(&moment, &moment, force_impulses[j]);
                             BrVector3Accumulate(&torque, &moment);
                         } else if (pForces[j].object_b == object) {
-                            BrVector3Sub(&offset, &pForces[j].point_b, &joint->field_0x08);
+                            BrVector3Sub(&offset, &pForces[j].point_b, &object->physics_joint2->field_0x08);
                             BrVector3Cross(&moment, &offset, &pForces[j].direction_b);
                             BrVector3Scale(&moment, &moment, -force_impulses[j]);
                             BrVector3Accumulate(&torque, &moment);
@@ -4616,6 +4614,7 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
     br_vector3 velocity;
     br_vector3 other;
     tPhysics_joint_force* force;
+    tPhysics_object* object;
     int separating;
     int i;
 
@@ -4628,10 +4627,12 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
     }
     for (i = 0; i < pCount; i++) {
         force = pForces[i];
+        object = force->object_a;
         if (force->type == 11) {
-            pVelocities[i] = -BrVector3Dot(&force->object_a->omega, &force->direction_a);
-            if (force->object_b != NULL) {
-                pVelocities[i] += BrVector3Dot(&force->object_b->omega, &force->direction_b);
+            pVelocities[i] = -BrVector3Dot(&object->omega, &force->direction_a);
+            object = force->object_b;
+            if (object != NULL) {
+                pVelocities[i] += BrVector3Dot(&object->omega, &force->direction_b);
             }
             if (pVelocities[i] < 0.001) {
                 pVelocities[i] = 0.001f;
@@ -4639,13 +4640,14 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
                 separating = 1;
             }
         } else {
-            BrVector3Cross(&velocity, &force->object_a->omega, &force->point_a);
-            BrVector3Add(&velocity, &force->object_a->velocity_car_space, &velocity);
-            pVelocities[i] = -BrVector3Dot(&force->direction_a, &velocity);
-            if (force->object_b != NULL) {
-                BrVector3Cross(&velocity, &force->object_b->omega, &force->point_b);
-                BrVector3Add(&velocity, &force->object_b->velocity_car_space, &velocity);
-                pVelocities[i] += BrVector3Dot(&force->direction_b, &velocity);
+            BrVector3Cross(&world, &object->omega, &force->point_a);
+            BrVector3Add(&world, &object->velocity_car_space, &world);
+            pVelocities[i] = -BrVector3Dot(&force->direction_a, &world);
+            object = force->object_b;
+            if (object != NULL) {
+                BrVector3Cross(&world, &object->omega, &force->point_b);
+                BrVector3Add(&world, &object->velocity_car_space, &world);
+                pVelocities[i] += BrVector3Dot(&force->direction_b, &world);
             }
             if (pVelocities[i] < 0.0f) {
                 pVelocities[i] = 0.0f;
@@ -4659,29 +4661,28 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
         return 0;
     }
     for (i = 0; i < pCount; i++) {
-        force = pForces[i];
-        if (force->type == 11) {
-            pVelocities[i] = (0.001 - force->field_0x0) * 25.0;
-        } else if (force->object_b != NULL) {
-            BrVector3Add(&point, &force->object_a->cmpos, &force->point_a);
-            BrMatrix34ApplyP(&world, &point, &force->object_a->transform_matrix);
-            DrMatrix34ApplyLPInverse(&velocity, &world, &force->object_b->transform_matrix);
-            BrMatrix34ApplyP(&world, &point, &force->object_a->actor->t.t.mat);
-            DrMatrix34ApplyLPInverse(&other, &world, &force->object_b->actor->t.t.mat);
+        if (pForces[i]->type == 11) {
+            pVelocities[i] = (0.001 - pForces[i]->field_0x0) * 25.0;
+        } else if (pForces[i]->object_b != NULL) {
+            BrVector3Add(&point, &pForces[i]->object_a->cmpos, &pForces[i]->point_a);
+            BrMatrix34ApplyP(&world, &point, &pForces[i]->object_a->transform_matrix);
+            DrMatrix34ApplyLPInverse(&velocity, &world, &pForces[i]->object_b->transform_matrix);
+            BrMatrix34ApplyP(&world, &point, &pForces[i]->object_a->actor->t.t.mat);
+            DrMatrix34ApplyLPInverse(&other, &world, &pForces[i]->object_b->actor->t.t.mat);
             BrVector3Sub(&velocity, &other, &velocity);
-            if (force->type == 5) {
-                BrMatrix34ApplyV(&world, &force->direction_b, &force->object_b->transform_matrix);
-                BrMatrix34TApplyV(&other, &world, &force->object_b->actor->t.t.mat);
+            if (pForces[i]->type == 5) {
+                BrMatrix34ApplyV(&world, &pForces[i]->direction_b, &pForces[i]->object_b->transform_matrix);
+                BrMatrix34TApplyV(&other, &world, &pForces[i]->object_b->actor->t.t.mat);
                 pVelocities[i] = -(BrVector3Dot(&other, &velocity) * 25.0f);
             } else {
-                pVelocities[i] = -(BrVector3Dot(&force->direction_b, &velocity) * 25.0f);
+                pVelocities[i] = -(BrVector3Dot(&pForces[i]->direction_b, &velocity) * 25.0f);
             }
         } else {
-            BrVector3Add(&point, &force->object_a->cmpos, &force->point_a);
-            BrMatrix34ApplyP(&world, &point, &force->object_a->actor->t.t.mat);
-            DrMatrix34ApplyLPInverse(&velocity, &world, &force->object_a->transform_matrix);
+            BrVector3Add(&point, &pForces[i]->object_a->cmpos, &pForces[i]->point_a);
+            BrMatrix34ApplyP(&world, &point, &pForces[i]->object_a->actor->t.t.mat);
+            DrMatrix34ApplyLPInverse(&velocity, &world, &pForces[i]->object_a->transform_matrix);
             BrVector3Sub(&velocity, &velocity, &point);
-            pVelocities[i] = 0.01 - BrVector3Dot(&force->direction_a, &velocity) * 25.0f;
+            pVelocities[i] = 0.01 - BrVector3Dot(&pForces[i]->direction_a, &velocity) * 25.0f;
         }
         if (pVelocities[i] < 0.01) {
             pVelocities[i] = 0.01f;
