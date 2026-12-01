@@ -1291,13 +1291,13 @@ void C2_HOOK_FASTCALL CrushAndDamageCar(tCar_spec* pCar, br_vector3* pPosition, 
             fudge_multiplier = (br_scalar)(gArmour_starting_value[pCar->power_up_levels[0]] * 1.2) * fudge_multiplier;
         }
         if (pCar2->driver >= eDriver_net_human) {
-            fudge_multiplier = fudge_multiplier * (gOffensive_starting_value[pCar2->power_up_levels[2]] * 0.9 * pCar2->damage_multiplier * (gNet_mode != eNet_mode_none ? gCar_car_damage_multiplier.initial_network[gCurrent_net_game->type] : gCar_car_damage_multiplier.initial[gProgram_state.skill_level]));
+            fudge_multiplier = (br_scalar)(fudge_multiplier * (gOffensive_starting_value[pCar2->power_up_levels[2]] * 0.9 * pCar2->damage_multiplier * (gNet_mode != eNet_mode_none ? gCar_car_damage_multiplier.initial_network[gCurrent_net_game->type] : gCar_car_damage_multiplier.initial[gProgram_state.skill_level])));
         }
         if (pCar->driver == eDriver_oppo && pCar2->driver == eDriver_oppo) {
             fudge_multiplier *= 0.2f;
         }
         if (pCar2->driver > eDriver_5) {
-            fudge_multiplier /= (pCar2->softness_factor + 0.7) / 0.7;
+            fudge_multiplier = (br_scalar)(fudge_multiplier / ((pCar2->softness_factor + 0.7) / 0.7));
         } else {
             pCar2 = NULL;
         }
