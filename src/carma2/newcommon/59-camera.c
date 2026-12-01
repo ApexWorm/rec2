@@ -479,7 +479,7 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
     } else {
         time_step = GetTotalTime() - time;
     }
-    time_step *= SRandomBetween(0.8f, 1.5f);
+    time_step = (tU32)(time_step * SRandomBetween(0.8f, 1.5f));
     if (BrVector3LengthSquared(&dir) < .01 || time == 0) {
         BrVector3Negate(&dir, (br_vector3*)m1->m[2]);
         BrVector3Copy(&car_centre, &c->pos);
@@ -496,7 +496,14 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
     if (ts < 0.1f) {
         return;
     }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     ts = 2.0 / ts;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     ts *= SRandomBetween(0.33333334f, 1.0f);
     BrVector3Scale(&perp, &perp, ts);
     ts = SRandomBetween(0.33333334f, 1.0f) * 2.0f;
