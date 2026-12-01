@@ -185,10 +185,17 @@ void C2_HOOK_FASTCALL RecachePedestrian(tPedestrian* pPed, br_vector3* pPos, tU3
     bounds_mat.m[3][2] = mat->m[3][2];
     bounds.mat = &bounds_mat;
     bounds.original_bounds.min.v[0] = -0.43478259f;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     bounds.original_bounds.min.v[1] = -.36231884057971014 - pPed->character->personality->jump_height;
     bounds.original_bounds.min.v[2] = -0.28985506f;
     bounds.original_bounds.max.v[0] = 0.43478259f;
     bounds.original_bounds.max.v[1] = pPed->character->personality->jump_height - -.36231884057971014;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     bounds.original_bounds.max.v[2] = 1.4492754f;
     FillInBounds(&bounds);
     bounds.original_bounds.min.v[0] = bounds.real_bounds.min.v[0];
