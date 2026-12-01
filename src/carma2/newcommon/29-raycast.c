@@ -325,8 +325,8 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
             if (alpha < 0.0 || beta < 0.0 || beta + alpha > 1.0) {
                 continue;
             }
-            s_alpha = alpha;
-            s_beta = beta;
+            s_alpha = (br_scalar)alpha;
+            s_beta = (br_scalar)beta;
             BrVector2Scale(&map, &V11MODEL(pModel)->groups[group].vertices[fp->vertices[1]].map, s_alpha);
             DRVector2AccumulateScale__raycast(&map, &V11MODEL(pModel)->groups[group].vertices[fp->vertices[2]].map, s_beta);
             DRVector2AccumulateScale__raycast(&map, &V11MODEL(pModel)->groups[group].vertices[fp->vertices[0]].map, 1.0f - (s_alpha + s_beta));
