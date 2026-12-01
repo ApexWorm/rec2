@@ -1082,7 +1082,14 @@ void C2_HOOK_FASTCALL DoSpurt(br_matrix34* pMat, br_vector3* pPos, br_vector3* p
     time = GetTotalTime();
     BrMatrix34ApplyP(&pos, pPos, pMat);
     BrMatrix34ApplyV(&normal, pNormal, pMat);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     BrVector3Scale(&velocity, pVelocity, 6.9);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     seed = (int)pos.v[0] ^ (int)pos.v[1] ^ (int)pos.v[2] ^ time;
     DoBloodSpurt(gNext_blood_spurt_id, time, seed, &pos, &velocity, &normal);
     PipeSingleBloodSpurt(gNext_blood_spurt_id, time, seed, &pos, &velocity, &normal);
