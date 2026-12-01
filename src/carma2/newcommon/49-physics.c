@@ -1001,6 +1001,10 @@ void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callba
         }
         BrVector3Scale(&tv, &pObject->v, 0.12f);
         for (i = 0; i < 3; i++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
             bnds.original_bounds.min.v[i] = pObject->field_0x10c.min.v[i] - 0.15;
             bnds.original_bounds.max.v[i] = pObject->field_0x10c.max.v[i] + 0.15;
             if (tv.v[i] < 0.0f) {
@@ -1010,6 +1014,9 @@ void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callba
             }
             pObject->field_0x124.min.v[i] = bnds.original_bounds.min.v[i] + 0.005;
             pObject->field_0x124.max.v[i] = bnds.original_bounds.max.v[i] - 0.005;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         }
         bnds.mat = &inv_mat;
         BrMatrix34Identity(&inv_mat);
