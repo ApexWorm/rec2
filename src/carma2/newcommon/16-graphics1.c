@@ -952,7 +952,7 @@ void C2_HOOK_FASTCALL RenderAFrame(int pDepth_mask_on) {
     }
 #ifdef REC2_SW
     if (gHeadup_detail_level == 1 || gHeadup_detail_level == 4) {
-        DRPixelmapText(gBack_screen, 280 - DRTextWidth(&gFonts[2], gSW_debug_text), 2, &gFonts[2], gSW_debug_text, 319);
+        DRPixelmapText(gBack_screen, 280 - DRTextWidth(&gFonts[2], gHeadup_oppo_ped_text), 2, &gFonts[2], gHeadup_oppo_ped_text, 319);
     }
 #else
     if (gMap_view != 2 && (!gAction_replay_mode || gAR_fudge_headups)) {
