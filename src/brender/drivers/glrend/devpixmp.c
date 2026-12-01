@@ -35,7 +35,7 @@ static br_error C2_HOOK_CDECL DepthFill(br_device_pixelmap *self, br_uint_32 col
     all.y = 0;
     all.w = self->pm_width;
     all.h = self->pm_height;
-    GLRendClearDepth(&all, self->pm_height, colour);
+    GLRendClearDepth(self, &all, colour);
     return _M_br_device_pixelmap_mem_fill(self, colour);
 }
 
@@ -43,9 +43,18 @@ static br_error C2_HOOK_CDECL DepthRectangleFill(br_device_pixelmap *self, br_re
     br_rectangle clipped;
 
     if (PixelmapRectangleClip(&clipped, rect, (br_pixelmap *)self) != BR_CLIP_REJECT) {
-        GLRendClearDepth(&clipped, self->pm_height, colour);
+        GLRendClearDepth(self, &clipped, colour);
     }
     return _M_br_device_pixelmap_mem_rectangleFill(self, rect, colour);
+}
+
+static br_error C2_HOOK_CDECL DepthAllocateSub(br_device_pixelmap *self, br_device_pixelmap **newpm, br_rectangle *rect) {
+    br_error result = _M_br_device_pixelmap_mem_allocateSub(self, newpm, rect);
+
+    if (result == 0) {
+        (*newpm)->dispatch = self->dispatch;
+    }
+    return result;
 }
 
 static br_error C2_HOOK_CDECL BackLock(br_device_pixelmap *self, br_boolean block) {
@@ -62,6 +71,7 @@ static br_error C2_HOOK_CDECL GLMatch(br_device_pixelmap *self, br_device_pixelm
         depthDispatch = *(*matched)->dispatch;
         depthDispatch._fill = DepthFill;
         depthDispatch._rectangleFill = DepthRectangleFill;
+        depthDispatch._allocateSub = DepthAllocateSub;
         (*matched)->dispatch = &depthDispatch;
     } else if ((*matched)->pm_type == BR_PMT_RGB_565) {
         backDispatch = *(*matched)->dispatch;

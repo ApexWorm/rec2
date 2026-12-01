@@ -19,7 +19,7 @@ void GLRendClose(tGLRendBackend *backend);
 br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source);
 
 br_error GLRendFlush(void);
-void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue);
+void GLRendClearDepth(const br_device_pixelmap *depth, const br_rectangle *rect, br_uint_32 value);
 br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *block);
 void GLRendDraw(const br_primitive_state_glrend *state, brp_vertex **vertices, int count, bool constant_colour);
 void GLRendReleaseTexture(br_buffer_stored_glrend *buffer);
