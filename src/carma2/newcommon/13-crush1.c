@@ -1394,9 +1394,16 @@ inline void C2_HOOK_FASTCALL CheckWheelPositions(tCar_spec* pCar_spec) {
         wheel_outside_all_shapes = 1;
         for (shape = pCar_spec->collision_info->shape; shape != NULL; shape = shape->common.next) {
             if (shape->common.type == kCollisionShapeType_Polyhedron) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                 wpos.v[0] = pCar_spec->wpos[i].v[0] / WORLD_SCALE_D;
                 wpos.v[1] = pCar_spec->wpos[i].v[1] / WORLD_SCALE_D;
                 wpos.v[2] = pCar_spec->wpos[i].v[2] / WORLD_SCALE_D;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 wheel_outside_shape = 1;
                 for (j = 0; j < shape->polyhedron.polyhedron.count_planes; j++) {
                     if (((shape->polyhedron.polyhedron.planes[j].v[0]) * (wpos.v[0]) + ((shape->polyhedron.polyhedron.planes[j].v[1]) * (wpos.v[1]) + (shape->polyhedron.polyhedron.planes[j].v[2]) * (wpos.v[2]))) + shape->polyhedron.polyhedron.planes[j].v[3] < 0.0f) {
