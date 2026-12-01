@@ -1571,7 +1571,14 @@ void C2_HOOK_FASTCALL SetCarSuspGiveAndHeight(tCar_spec* pCar, float pFront_give
     temp = (float)(ratio + 1.0);
     pCar->sk[0] = (pCar->collision_info->M / temp) * 5.0f / pRear_give_factor;
     pCar->sb[0] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pRear_give_factor);
-    temp = (float)(1.0 + 1.0 / ratio);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
+    temp = 1.0 + 1.0 / ratio;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     pCar->sk[1] = (pCar->collision_info->M / temp) * 5.0f / pFront_give_factor;
     pCar->sb[1] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pFront_give_factor);
     pCar->sb[0] *= damping;
