@@ -84,7 +84,7 @@ extern void C2_HOOK_FASTCALL LinkCarModelsToActor(br_actor* pActor, br_model** p
 
 extern br_material* C2_HOOK_FASTCALL GetSimpleMaterial(char* pName, tRendererShadingType pShading_type);
 
-// ReadShrapnelMaterials
+extern void C2_HOOK_FASTCALL ReadShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL SetModelFlags(br_model* pModel, int pOwner);
 
@@ -103,8 +103,6 @@ extern void C2_HOOK_FASTCALL CentreModel(br_actor* pActor);
 extern void C2_HOOK_FASTCALL PivotizeWheel(br_actor* pActor);
 
 extern void C2_HOOK_FASTCALL SetUpGraphicalWheelStuff(tCar_spec* pCar_spec);
-
-extern void C2_HOOK_FASTCALL LoadCarShrapnelMaterials(FILE* pF, tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL LoadCar(const char* pCar_name, tDriver pDriver, tCar_spec* pCar_spec, int pOwner, const char* pDriver_name, tBrender_storage* pStorage_space);
 
