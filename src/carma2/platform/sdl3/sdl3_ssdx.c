@@ -75,26 +75,9 @@ static void SDL3ReverseFrames(void *pData, int pFrames, int pFrame_size) {
     }
 }
 
-static void LogAudioDrivers(void) {
-    char drivers[160];
-    int i;
-
-    drivers[0] = '\0';
-    for (i = 0; i < SDL_GetNumAudioDrivers(); i++) {
-        if (i != 0) {
-            SDL_strlcat(drivers, ", ", sizeof(drivers));
-        }
-        SDL_strlcat(drivers, SDL_GetAudioDriver(i), sizeof(drivers));
-    }
-    dr_dprintf("SDL3 audio: compiled drivers: %s", drivers[0] != '\0' ? drivers : "(none)");
-}
-
 int C2_HOOK_FASTCALL PDS3Init(void) {
     char resolved[1024];
-    SDL_AudioSpec spec;
     SDL_PathInfo info;
-    const char *name;
-    int frames;
 
     SDL_strlcpy(gS3_path_separator, "/", sizeof(gS3_path_separator));
     SDL_strlcpy(gS3_sound_folder_name, "SOUND", sizeof(gS3_sound_folder_name));
@@ -102,26 +85,16 @@ int C2_HOOK_FASTCALL PDS3Init(void) {
     if (!SDL_WasInit(SDL_INIT_AUDIO)) {
         if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
             dr_dprintf("SDL3 audio: SDL_InitSubSystem(SDL_INIT_AUDIO) failed: %s", SDL_GetError());
-            LogAudioDrivers();
             return 0;
         }
         gAudio_subsystem_started = true;
     }
-    LogAudioDrivers();
-    dr_dprintf("SDL3 audio: using driver '%s'", SDL_GetCurrentAudioDriver() != NULL ? SDL_GetCurrentAudioDriver() : "(none)");
     if (gAudioDevice == 0) {
         gAudioDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, NULL);
     }
     if (gAudioDevice == 0) {
         dr_dprintf("SDL3 audio: cannot open the default playback device: %s", SDL_GetError());
         return 0;
-    }
-    name = SDL_GetAudioDeviceName(gAudioDevice);
-    if (SDL_GetAudioDeviceFormat(gAudioDevice, &spec, &frames)) {
-        dr_dprintf("SDL3 audio: opened '%s', %d Hz, %d channels, %s, %d sample frames",
-            name != NULL ? name : "(unnamed)", spec.freq, spec.channels, SDL_GetAudioFormatName(spec.format), frames);
-    } else {
-        dr_dprintf("SDL3 audio: opened '%s' (format unknown: %s)", name != NULL ? name : "(unnamed)", SDL_GetError());
     }
     if (!SDL_GetPathInfo(PDResolvePath("DATA/SOUND/SOUND.TXT", resolved, sizeof(resolved)), &info)) {
         dr_dprintf("SDL3 audio: DATA/SOUND/SOUND.TXT not found, S3 will have no sound bank");
