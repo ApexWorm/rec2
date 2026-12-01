@@ -30,6 +30,7 @@ struct tGLRendBackend {
     br_uint_16 *shadow;
     const br_uint_8 *shadow_pixels;
     int shadow_width, shadow_height, shadow_row_bytes;
+    int shadow_base_x, shadow_base_y;
     bool shadow_valid;
     /* Half-open bounds in top-down target pixel coordinates. */
     int dirty_left, dirty_top, dirty_right, dirty_bottom;
@@ -248,12 +249,20 @@ static const br_uint_8 *TargetPixels(const br_device_pixelmap *target) {
     return (const br_uint_8 *)target->pm_pixels + target->pm_base_y * target->pm_row_bytes + target->pm_base_x * 2;
 }
 
+/* Colour targets and depth rectangles share the fixed framebuffer's top-down pixel grid. */
+static void TargetScissor(tGLRendBackend *backend, const br_device_pixelmap *target) {
+    backend->enable(GL_SCISSOR_TEST);
+    backend->scissor(target->pm_base_x, GLREND_HEIGHT - target->pm_base_y - target->pm_height,
+        target->pm_width, target->pm_height);
+}
+
 /* Seed rows [first, first + count) of the bound framebuffer from the target pixelmap. */
 static void SeedRows(tGLRendBackend *backend, const br_device_pixelmap *target, int first, int count) {
     const br_uint_8 *pixels = TargetPixels(target);
     int y;
 
-    backend->viewport(0, 0, target->pm_width, target->pm_height);
+    backend->viewport(target->pm_base_x, GLREND_HEIGHT - target->pm_base_y - target->pm_height,
+        target->pm_width, target->pm_height);
     backend->disable(GL_DEPTH_TEST);
     backend->disable(GL_BLEND);
     backend->disable(GL_ALPHA_TEST);
@@ -284,12 +293,15 @@ static void SeedTarget(tGLRendBackend *backend, const br_device_pixelmap *target
 
     if (backend->full_readback || !backend->shadow_valid || backend->shadow_pixels != pixels
         || backend->shadow_width != target->pm_width || backend->shadow_height != target->pm_height
-        || backend->shadow_row_bytes != target->pm_row_bytes) {
+        || backend->shadow_row_bytes != target->pm_row_bytes
+        || backend->shadow_base_x != target->pm_base_x || backend->shadow_base_y != target->pm_base_y) {
         SeedRows(backend, target, 0, target->pm_height);
         backend->shadow_pixels = pixels;
         backend->shadow_width = target->pm_width;
         backend->shadow_height = target->pm_height;
         backend->shadow_row_bytes = target->pm_row_bytes;
+        backend->shadow_base_x = target->pm_base_x;
+        backend->shadow_base_y = target->pm_base_y;
         backend->shadow_valid = !backend->full_readback;
         return;
     }
@@ -328,7 +340,8 @@ static void VerifyReadback(tGLRendBackend *backend, const br_device_pixelmap *ta
     int y;
     bool mismatch = false;
 
-    backend->read_pixels(0, 0, target->pm_width, target->pm_height,
+    backend->read_pixels(target->pm_base_x, GLREND_HEIGHT - target->pm_base_y - target->pm_height,
+        target->pm_width, target->pm_height,
         GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
     for (y = 0; y < target->pm_height; y++) {
         const br_uint_16 *reference = backend->readback + (target->pm_height - 1 - y) * target->pm_width;
@@ -375,7 +388,8 @@ br_error GLRendFlush(void) {
     int width = right - left;
 
     if (width > 0 && bottom > top) {
-        backend->read_pixels(left, target->pm_height - bottom, width, bottom - top,
+        backend->read_pixels(target->pm_base_x + left, GLREND_HEIGHT - target->pm_base_y - bottom,
+            width, bottom - top,
             GL_RGB, GL_UNSIGNED_SHORT_5_6_5, backend->readback);
         for (y = top; y < bottom; y++) {
             SDL_memcpy(pixels + y * target->pm_row_bytes + left * sizeof(*backend->readback),
@@ -389,6 +403,7 @@ br_error GLRendFlush(void) {
     if (backend->verify_readback) {
         VerifyReadback(backend, target, pixels);
     }
+    backend->disable(GL_SCISSOR_TEST);
     backend->target = NULL;
     return 0;
 }
@@ -414,13 +429,27 @@ br_error GLRendPresent(tGLRendBackend *backend, const br_device_pixelmap *source
     return SDL_GL_SwapWindow(backend->window) ? 0 : 0x1002;
 }
 
-/* Clears the depth of the rectangle (clipped, in depth pixelmap coordinates) of a depth pixelmap pHeight rows high.
- * Rows map to the framebuffer as the colour target's do, and BRender's 16-bit depth 0xffff is the far plane. */
-void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue) {
+/* The rectangle is clipped to the depth pixelmap and has already had its origin applied, but not its base.
+ * Map it into the shared framebuffer independently of the current colour target; 0xffff is the far plane. */
+void GLRendClearDepth(const br_device_pixelmap *depth, const br_rectangle *rect, br_uint_32 value) {
     tGLRendBackend *backend = gBackend;
     GLboolean depth_write;
+    int left;
+    int top;
+    int width;
+    int height;
 
-    if (backend == NULL) {
+    if (backend == NULL || backend->context == NULL || depth == NULL || rect == NULL
+        || rect->x < 0 || rect->y < 0 || rect->w <= 0 || rect->h <= 0
+        || rect->w > depth->pm_width - rect->x || rect->h > depth->pm_height - rect->y) {
+        return;
+    }
+    left = depth->pm_base_x + rect->x;
+    top = depth->pm_base_y + rect->y;
+    /* ScreenSmaller shifts the depth base without shrinking its logical width. Clear the overlap. */
+    width = SDL_min(rect->w, GLREND_WIDTH - left);
+    height = SDL_min(rect->h, GLREND_HEIGHT - top);
+    if (width <= 0 || height <= 0) {
         return;
     }
     if (SDL_GL_GetCurrentContext() != backend->context
@@ -429,14 +458,18 @@ void GLRendClearDepth(const br_rectangle *pRect, int pHeight, br_uint_32 pValue)
     }
     backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
     backend->enable(GL_SCISSOR_TEST);
-    backend->scissor(pRect->x, pHeight - (pRect->y + pRect->h), pRect->w, pRect->h);
+    backend->scissor(left, GLREND_HEIGHT - top - height, width, height);
     /* A clear between primitive submissions must preserve the material's depth-write state. */
     backend->get_boolean(GL_DEPTH_WRITEMASK, &depth_write);
     backend->depth_mask(GL_TRUE);
-    backend->clear_depth_value((pValue & 0xffff) / 65535.0);
+    backend->clear_depth_value((value & 0xffff) / 65535.0);
     backend->clear(GL_DEPTH_BUFFER_BIT);
     backend->depth_mask(depth_write);
-    backend->disable(GL_SCISSOR_TEST);
+    if (backend->target != NULL) {
+        TargetScissor(backend, backend->target);
+    } else {
+        backend->disable(GL_SCISSOR_TEST);
+    }
 }
 
 void GLRendReleaseTexture(br_buffer_stored_glrend *buffer) {
@@ -552,7 +585,8 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
     bool colour_write = (flags & PRIMF_COLOUR_WRITE) != 0;
 
     if (backend == NULL || backend->context == NULL || target == NULL || target->pm_pixels == NULL || target->pm_type != BR_PMT_RGB_565
-        || target->pm_width > GLREND_WIDTH || target->pm_height > GLREND_HEIGHT
+        || target->pm_base_x + target->pm_width > GLREND_WIDTH
+        || target->pm_base_y + target->pm_height > GLREND_HEIGHT
         || target->pm_width == 0 || target->pm_height == 0 || target->pm_row_bytes <= 0) {
         return 0x1002;
     }
@@ -566,7 +600,10 @@ br_error GLRendRenderBegin(br_primitive_state_glrend *state, const brp_block *bl
         }
         backend->bind_framebuffer(GL_FRAMEBUFFER, backend->framebuffer);
         /* Presenting set the window-sized viewport, and SeedTarget only sets it when it uploads rows */
-        backend->viewport(0, 0, target->pm_width, target->pm_height);
+        backend->viewport(target->pm_base_x, GLREND_HEIGHT - target->pm_base_y - target->pm_height,
+            target->pm_width, target->pm_height);
+        /* Viewport edges alone do not confine point and line rasterization to the target. */
+        TargetScissor(backend, target);
         SeedTarget(backend, target);
         backend->target = target;
         backend->dirty_left = backend->full_readback ? 0 : target->pm_width;
