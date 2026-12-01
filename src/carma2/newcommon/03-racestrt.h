@@ -27,6 +27,8 @@ extern int C2_HOOK_FASTCALL UpClickRace(int* pCurrent_choice, int* pCurrent_mode
 
 extern int C2_HOOK_FASTCALL DownClickRace(int* pCurrent_choice, int* pCurrent_mode, int pX_offset, int pY_offset);
 
+extern void C2_HOOK_FASTCALL StartChangeRace(void);
+
 extern int C2_HOOK_FASTCALL ChangeCarGoAhead(int* pCurrent_choice, int* pCurrent_mode);
 
 extern int C2_HOOK_CDECL SortGridFunction(const void* pFirst_one, const void* pSecond_one);

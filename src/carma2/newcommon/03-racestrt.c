@@ -108,20 +108,17 @@ int C2_HOOK_FASTCALL DownClickRace(int* pCurrent_choice, int* pCurrent_mode, int
     return 0;
 }
 
-#ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x004e2280
 // FUNCTION: CARMA2_SW 0x004de600
 // FUNCTION: CARMA2_CHEAT 0x004e7e10
-void C2_HOOK_FASTCALL FUN_004e2280(void) {
+void C2_HOOK_FASTCALL StartChangeRace(void) {
     tS32 start_time;
     tS32 the_time;
 
-    /* Unused */
     start_time = PDGetTotalTime();
     for (the_time = PDGetTotalTime(); the_time < start_time + 400; the_time = PDGetTotalTime()) {
     }
 }
-#endif
 
 // FUNCTION: CARMA2_HW 0x004e2890
 // FUNCTION: CARMA2_SW 0x004dec10
