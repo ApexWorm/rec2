@@ -24,11 +24,6 @@ int gShow_timers; /* FIXME: CHEAT-only, name unknown (toggled by a debug key in 
 // GLOBAL: CARMA2_CHEAT 0x00693110
 int gApplicationDataTwtMounted;
 
-#ifdef REC2_CHEAT
-// GLOBAL: CARMA2_CHEAT 0x00769580
-int gDebug_speedo_value; /* FIXME: CHEAT-only, name unknown (set in DoRace) */
-#endif
-
 // GLOBAL: CARMA2_HW 0x0075ba60
 // GLOBAL: CARMA2_SW 0x00751fc0
 // GLOBAL: CARMA2_CHEAT 0x00763100
@@ -872,6 +867,8 @@ int gCheckpoint_count;
 int gCountdown;
 
 // GLOBAL: CARMA2_HW 0x00761ee0
+// GLOBAL: CARMA2_SW 0x00758440
+// GLOBAL: CARMA2_CHEAT 0x00769580
 int gFrame_rate;
 //int gNumber_of_racers;
 
