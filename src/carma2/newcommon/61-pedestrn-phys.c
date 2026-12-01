@@ -1475,7 +1475,14 @@ inline void C2_HOOK_FASTCALL PossiblePedSmear(tPedestrian* pPed) {
     cache = pPed->field_0x0c;
     if (cache != NULL) {
         if ((cache->field_0xc4 & 0x2) && cache->field_0xca >= 2) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
             BrVector3Scale(&pos, &cache->field_0xe4, 1.0 / cache->field_0xca);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             if (!(cache->field_0xc4 & 0x1)) {
                 cache->field_0xc4 |= 0x1;
                 cache->field_0xc8 = -1;
