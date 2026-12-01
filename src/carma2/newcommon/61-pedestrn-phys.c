@@ -768,7 +768,14 @@ void C2_HOOK_FASTCALL SetPedXZDirection(tPedestrian* pPed, br_vector3* pDir, flo
     DRVector3SafeCross(&dir, &side, &face_cache->field_0x30->normal);
     length = BrVector3Length(&dir);
     if (length > 2.3841858e-07f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         length = 1.0 / length;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         BrVector3Scale(&dir, &dir, length);
     } else {
         BrVector3Set(&dir, 1.0f, 0.0f, 0.0f);
@@ -786,7 +793,14 @@ void C2_HOOK_FASTCALL SetPedXZDirection(tPedestrian* pPed, br_vector3* pDir, flo
                 turn_time = 0.5f;
             }
             pPed->field_0x0c->field_0x6c = pTime;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'br_scalar ' to 'tU32 ', possible loss of data
+#endif
             pPed->field_0x0c->field_0x70 = pTime - turn_time * -1000.0f;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             pPed->field_0x0c->field_0x60.v[0] = pPed->character->field_0xc0.v[0];
             pPed->field_0x0c->field_0x60.v[1] = pPed->character->field_0xc0.v[1];
             pPed->field_0x0c->field_0x60.v[2] = pPed->character->field_0xc0.v[2];
