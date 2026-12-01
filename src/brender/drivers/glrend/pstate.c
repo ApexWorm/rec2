@@ -58,7 +58,7 @@ br_tv_template_entry primitiveGLTemplateEntries[] = {
     { BRT_FOG_MIN_F,            0, offsetof(br_primitive_state_glrend, prim.fog_min),            0x7,    0x3, },
     { BRT_FOG_MAX_F,            0, offsetof(br_primitive_state_glrend, prim.fog_max),            0x7,    0x3, },
     { BRT_OPACITY_X,            0, offsetof(br_primitive_state_glrend, prim.alpha_val),          0x7,    0xe, },
-    { BRT_OPACITY_F,            0, offsetof(br_primitive_state_glrend, prim.alpha_val),          0x7,    0x3, },
+    { BRT_OPACITY_F,            0, offsetof(br_primitive_state_glrend, prim.material_alpha),     0x7,    0x3, },
     { BRT_MAP_ANTIALIASING_T,   0, offsetof(br_primitive_state_glrend, prim.map_antialiasing),   0x7,    0x3, },
     { BRT_MAP_INTERPOLATION_T,  0, offsetof(br_primitive_state_glrend, prim.map_interpolation),  0x7,    0x3, },
     { BRT_MIP_INTERPOLATION_T,  0, offsetof(br_primitive_state_glrend, prim.mip_interpolation),  0x7,    0x3, },
@@ -132,6 +132,7 @@ br_primitive_state_glrend* C2_HOOK_CDECL PrimitiveStateGLAllocate(br_primitive_l
     self->prim.mip_interpolation = BRT_NONE;
     self->prim.fog_type = BRT_NONE;
     self->prim.alpha_val = 255.0f;
+    self->prim.material_alpha = 1.0f;
     self->prim.fog_min = 0.0f;
     self->prim.fog_max = 1.0f;
     _M_br_primitive_state_glrend_stateDefault(self, BR_STATE_PRIMITIVE | BR_STATE_OUTPUT);
@@ -331,6 +332,7 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_stateDefault(br_primitive_st
         self->prim.flags = PRIMF_COLOUR_WRITE | PRIMF_DEPTH_WRITE;
         self->prim.colour_map = NULL;
         self->prim.alpha_val = 255.0f;
+        self->prim.material_alpha = 1.0f;
         self->prim.colour_type = BRT_DEFAULT;
 
         self->prim.timestamp = Timestamp();

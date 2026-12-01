@@ -78,6 +78,10 @@ br_error C2_HOOK_CDECL _M_br_primitive_state_glrend_renderBegin(br_primitive_sta
     if (flags & PRIMF_BLEND) {
         block_flags |= BR_PRIMF_BLENDED;
     }
+    if (self->prim.fog_type != BRT_NONE) {
+        /* The fog coordinate is the view depth */
+        vertex |= CM_W;
+    }
     if (!textured || (flags & PRIMF_MODULATE)) {
         if (flags & PRIMF_SMOOTH) {
             vertex |= CM_R | CM_G | CM_B;
