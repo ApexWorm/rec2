@@ -51,6 +51,7 @@ struct tGLRendBackend {
     void (APIENTRY *depth_func)(GLenum func);
     void (APIENTRY *clear_depth_value)(GLdouble value);
     void (APIENTRY *clear)(GLbitfield mask);
+    void (APIENTRY *clear_colour)(GLfloat r, GLfloat g, GLfloat b, GLfloat a);
     void (APIENTRY *colour_mask)(GLboolean r, GLboolean g, GLboolean b, GLboolean a);
     void (APIENTRY *blend_func)(GLenum src, GLenum dst);
     void (APIENTRY *alpha_func)(GLenum func, GLfloat ref);
@@ -115,6 +116,7 @@ tGLRendBackend *GLRendOpen(SDL_Window *window) {
     LOAD_GL(depth_func, glDepthFunc);
     LOAD_GL(clear_depth_value, glClearDepth);
     LOAD_GL(clear, glClear);
+    LOAD_GL(clear_colour, glClearColor);
     LOAD_GL(colour_mask, glColorMask);
     LOAD_GL(blend_func, glBlendFunc);
     LOAD_GL(alpha_func, glAlphaFunc);
@@ -200,8 +202,11 @@ void GLRendClose(tGLRendBackend *backend) {
     SDL_free(backend);
 }
 
+/* Draws the source into the largest 4:3 area of the window, centred, with black bars around it. */
 static void UploadPixels(tGLRendBackend *backend, const br_device_pixelmap *source, int width, int height) {
     const br_uint_8 *pixels;
+    int view_x;
+    int view_y;
 
     pixels = (const br_uint_8 *)source->pm_pixels
         + source->pm_base_y * source->pm_row_bytes + source->pm_base_x * 2;
@@ -212,6 +217,18 @@ static void UploadPixels(tGLRendBackend *backend, const br_device_pixelmap *sour
     backend->disable(GL_ALPHA_TEST);
     backend->disable(GL_TEXTURE_2D);
     backend->colour_mask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    backend->clear_colour(0.0f, 0.0f, 0.0f, 1.0f);
+    backend->clear(GL_COLOR_BUFFER_BIT);
+    if (width * 3 > height * 4) {
+        view_x = (width - height * 4 / 3) / 2;
+        view_y = 0;
+        width = height * 4 / 3;
+    } else {
+        view_x = 0;
+        view_y = (height - width * 3 / 4) / 2;
+        height = width * 3 / 4;
+    }
+    backend->viewport(view_x, view_y, width, height);
     backend->pixel_store(GL_UNPACK_ALIGNMENT, 1);
     backend->pixel_store(GL_UNPACK_ROW_LENGTH, source->pm_row_bytes / 2);
     backend->raster_pos(-1.0f, 1.0f);

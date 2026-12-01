@@ -32,6 +32,14 @@ extern int gScale_mouse;
 extern tJoystick_info g_Joystick_infos[16];
 extern int g_Count_Joystick_infos;
 
+extern bool SDL3GetFullscreen(void);
+
+extern void SDL3SetFullscreen(bool pFullscreen);
+
+extern bool SDL3GetVsyncWanted(void);
+
+extern void SDL3SetVsync(bool pEnabled);
+
 extern void PDInitialiseSystem(void);
 
 extern void PDSetFileVariables(void);

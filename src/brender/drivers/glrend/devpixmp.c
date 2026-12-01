@@ -107,6 +107,7 @@ static br_error C2_HOOK_CDECL FrontDoubleBuffer(br_device_pixelmap *self, br_dev
 br_error C2_HOOK_CDECL DevicePixelmapGLAllocateMode(br_device_glrend *dev,
     br_output_facility_glrend *facility, br_device_pixelmap **newpm, br_token_value *tv) {
     SDL_Window *window = NULL;
+    bool fullscreen = false;
     tGLRendBackend *backend;
     br_front_pixelmap_glrend *front;
     br_device_pixelmap *memory;
@@ -117,6 +118,8 @@ br_error C2_HOOK_CDECL DevicePixelmapGLAllocateMode(br_device_glrend *dev,
     for (; tv != NULL && tv->t != BR_NULL_TOKEN; tv++) {
         if (tv->t == BRT_WINDOW_HANDLE_H) {
             window = tv->v.p;
+        } else if (tv->t == BRT_WINDOW_FULLSCREEN_B) {
+            fullscreen = tv->v.b != 0;
         }
     }
     if (window == NULL) {
@@ -126,6 +129,10 @@ br_error C2_HOOK_CDECL DevicePixelmapGLAllocateMode(br_device_glrend *dev,
     if (backend == NULL) {
         BrWarning("Could not initialize glrend: %s", SDL_GetError());
         return 0xa002;
+    }
+    /* Desktop fullscreen: the 640x480 screen is letterboxed into it when it is presented */
+    if (!SDL_SetWindowFullscreen(window, fullscreen)) {
+        BrWarning("glrend: cannot change the fullscreen state: %s", SDL_GetError());
     }
     memory = DevicePixelmapMemAllocate(BR_PMT_RGB_565, facility->width, facility->height, NULL, BR_PMAF_NO_PIXELS);
     frontDispatch = *memory->dispatch;
