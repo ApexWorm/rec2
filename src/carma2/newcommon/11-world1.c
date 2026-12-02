@@ -475,7 +475,14 @@ void C2_HOOK_FASTCALL DropActor(int pIndex, int pPowerup) {
                 if (gLast_actor->identifier[0] == '&'
                     && gLast_actor->identifier[1] >= '0' && gLast_actor->identifier[1] <= '9'
                     && gLast_actor->model->bounds.min.v[1] < 0.001) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                     nearest_bastard += gLast_actor->model->bounds.min.v[1] - 0.001;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 }
                 ts = -nearest_bastard;
                 gLast_actor->t.t.mat.m[3][0] = the_list[face_bastard].normal.v[0] * ts + gOur_pos->v[0];
