@@ -1909,7 +1909,7 @@ int C2_HOOK_FASTCALL FUN_004c2db0(br_scalar** pA, int pCount_rows, int pCount_co
             h = rv1[k];
             f = ((y - z) * (y + z) + (g - h) * (g + h)) / (2.0f * h * y);
             PYTHAGORAS(g, f, 1.0);
-            f = ((x - z) * (x + z) + h * (y / (f + (f > 0.0 ? fabs(g) : -fabs(g))) - h)) / x;
+            f = (br_scalar)(((x - z) * (x + z) + h * (y / (f + (f > 0.0 ? fabs(g) : -fabs(g))) - h)) / x);
             c = 1.0f;
             s = 1.0f;
             for (j = l; j <= nm; j++) {
