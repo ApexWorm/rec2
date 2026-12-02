@@ -740,8 +740,15 @@ inline void C2_HOOK_FASTCALL DoDelayedNonCar(tU32 pTime, tDelayed_non_car* pDela
                     } else {
                         ApplyInitialMovement(pDelayed_non_car->field_0x18, &pDelayed_non_car->field_0x0, &speed, &omega, 1.0f,
                             &gZero_vector__smash, &pDelayed_non_car->field_0xc, &read_action->actor->t.t.translate.t);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&non_car->collision_info->v, &speed, 1.0 / WORLD_SCALE_D);
                         BrVector3Scale(&non_car->collision_info->omega, &omega, REC2_TAU / 65.536);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     }
                     non_car->collision_info->disable_move_rotate = 0;
                 }
@@ -1061,7 +1068,14 @@ tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhys
                     }
                     gQueued_smashes[gCount_queued_smashes].field_0x44 = pArg9;
                     if (pObject != NULL && pObject->owner != NULL && pObject->flags_0x238 == 1) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&gQueued_smashes[gCount_queued_smashes].velocity, &pObject->field_0x1b4, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     } else {
                         BrVector3Set(&gQueued_smashes[gCount_queued_smashes].velocity, 0.0f, 0.0f, 0.0f);
                     }
@@ -1079,9 +1093,12 @@ tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhys
 #pragma auto_inline(on)
 #endif
 
-inline void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10) {
+// FUNCTION: CARMA2_HW 0x004ee250
+// FUNCTION: CARMA2_SW 0x004e9f20
+// FUNCTION: CARMA2_CHEAT 0x004f3ef0
+inline void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9) {
     gINT_006a3334 = 0;
-    QueueSmashIfNecessary3(pCar, pObject, pPosition, pNormal, pActor, pArg6, pSmashable, pMagnitude, pArg9, pArg10);
+    QueueSmashIfNecessary3(pCar, pObject, pPosition, pNormal, pActor, pArg6, pSmashable, pMagnitude, pArg9, 0);
 }
 
 // AllocateSmashLevels
@@ -2782,7 +2799,7 @@ intptr_t C2_HOOK_CDECL SmashEverythingCB(br_actor* pActor, void* pContext) {
     }
     for (i = 0; i < crush_data->count_smashables; i++) {
         car = pContext;
-        QueueSmashIfNecessary2(car, car->collision_info, &car->pos, NULL, pActor, 0, &crush_data->smashables[i], 1000.0f, 0, 0);
+        QueueSmashIfNecessary2(car, car->collision_info, &car->pos, NULL, pActor, 0, &crush_data->smashables[i], 1000.0f, 0);
     }
     return 0;
 }
