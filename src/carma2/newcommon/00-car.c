@@ -1562,6 +1562,10 @@ void C2_HOOK_FASTCALL FlyCar(tCar_spec* pCar, float pDelta_time) {
         key1_down = 0;
     }
     old_axis = axis;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     if (gProgram_state.current_car.keys.acc || gProgram_state.current_car.joystick.acc > 0) {
         axis = 2;
         vel += 10.0f * pDelta_time / WORLD_SCALE_D;
@@ -1585,6 +1589,9 @@ void C2_HOOK_FASTCALL FlyCar(tCar_spec* pCar, float pDelta_time) {
     } else {
         vel -= vel / fabs(vel) * pDelta_time * 3.0f;
     }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     if (axis != old_axis) {
         vel = 0.0f;
     }
