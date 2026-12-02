@@ -699,8 +699,15 @@ inline void C2_HOOK_FASTCALL DoDelayedNonCar(tU32 pTime, tDelayed_non_car* pDela
                     } else {
                         ApplyInitialMovement(pDelayed_non_car->field_0x18, &pDelayed_non_car->field_0x0, &speed, &omega, 1.0f,
                             &gZero_vector__smash, &pDelayed_non_car->field_0xc, &read_action->actor->t.t.translate.t);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&non_car->collision_info->v, &speed, 1.0 / WORLD_SCALE_D);
                         BrVector3Scale(&non_car->collision_info->omega, &omega, REC2_TAU / 65.536);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     }
                     non_car->collision_info->disable_move_rotate = 0;
                 }
