@@ -36,15 +36,15 @@ typedef struct {
     int field_0x24;
     int width;
     int height;
-    undefined4 field_0x30;
+    void* field_0x30;
 } tStruct_1001dcc0;
 typedef struct {
     int type;
     uintptr_t value;
 } tDraw_d3d_10037ce0;
 typedef struct {
-    LPDIRECTDRAWSURFACE surface;
     LPDIRECT3DTEXTURE2 texture;
+    LPDIRECTDRAWSURFACE surface;
     undefined4 field_0x8;
     undefined4 field_0xc;
     undefined4 field_0x10;
@@ -64,9 +64,9 @@ typedef struct {
 } tStruct_100385e0;
 
 typedef struct {
-    undefined4 field_0x0;
-    undefined4 field_0x4;
-    undefined4 field_0x8;
+    int field_0x0;
+    int field_0x4;
+    int field_0x8;
     int width;
     int height;
     int count;
@@ -90,6 +90,8 @@ extern WORD gQueued_vertices_indices[100];
 extern int gCount_queued_vertices;
 extern int gCount_queued_vertices_indices;
 extern D3DPRIMITIVETYPE gPrimitive_type;
+extern int gLast_queued_vertex;
+extern br_colour gCOLOUR_1001dc24;
 extern int gINT_1001bbc4;
 extern int gINT_1001bba4;
 extern void* gDAT_1001dc50;
@@ -103,6 +105,14 @@ extern int gINT_1001dc54;
 extern int gINT_1001dc30;
 extern br_colour gCOLOUR_100156e8;
 extern int gLock_count;
+extern void* gDevice_pixels;
+extern int gINT_1001bb98;
+extern int gDirty_min_x;
+extern int gDirty_min_y;
+extern int gDirty_max_x;
+extern int gDirty_max_y;
+extern int gAttached_surface_pixelformat;
+extern LPDIRECT3DDEVICE2 gD3DDevice2;
 extern int gINT_1001bb94;
 
 
@@ -114,12 +124,14 @@ int C2_HOOK_CDECL InitD3D(void);
 
 void C2_HOOK_CDECL CloseD3D(void);
 
+void C2_HOOK_CDECL ApplyD3DRenderStateQueue(void);
+
 void C2_HOOK_CDECL DoD3DOperation(int operation);
 
 int C2_HOOK_CDECL d3d_load(render_buffer_d3d* buffer, int arg2);
 
 void C2_HOOK_CDECL FUN_10007140(void);
 
-void C2_HOOK_CDECL FUN_10004780(void* arg1, int stride);
+void C2_HOOK_CDECL FUN_10004780(void* arg1, int stride, int width, int height);
 
 #endif /* D3D_BACKEND_H */
