@@ -130,6 +130,8 @@ int gFunkotronics_array_size;
 // GLOBAL: CARMA2_CHEAT 0x006930fc
 br_actor* gGroove_by_proxy_actor;
 
+#define NO_OWNER -999
+
 inline int C2_HOOK_FASTCALL CalculateTextureBitsValue(tFunk_texturebits* pTexturebits) {
     int i;
     int value;
@@ -229,11 +231,54 @@ inline tFunkotronic_spec* C2_HOOK_FASTCALL AddNewFunkotronic(void) {
     return &gFunkotronics_array[gFunkotronics_array_size - 16];
 }
 
-// STUB: CARMA2_HW 0x00474950
-// STUB: CARMA2_SW 0x00473eb0
-// STUB: CARMA2_CHEAT 0x00474cd0
+// FUNCTION: CARMA2_HW 0x00474950
+// FUNCTION: CARMA2_SW 0x00473eb0
+// FUNCTION: CARMA2_CHEAT 0x00474cd0
 void C2_HOOK_FASTCALL DisposeFunkotronics(int pOwner) {
-    NOT_IMPLEMENTED();
+    tFunkotronic_spec* the_funk;
+    int i;
+
+    if (gFunkotronics_array != NULL) {
+        the_funk = gFunkotronics_array;
+        for (i = 0; i < gFunkotronics_array_size; the_funk++, i++) {
+            PossibleService();
+            if (the_funk->owner == pOwner) {
+                the_funk->owner = NO_OWNER;
+                if (the_funk->proximity_array != NULL) {
+                    BrMemFree(the_funk->proximity_array);
+                }
+                if (the_funk->texture_animation_type == eTexture_animation_frames && the_funk->texture_animation_data.frames_info.mode == eMove_texturebits) {
+                    BrMemFree(the_funk->texture_animation_data.frames_info.texture_info.data);
+                }
+                if (the_funk->texture_animation_type == eTexture_animation_flic) {
+                    BrMemFree(the_funk->texture_animation_data.flic_info.flic_data);
+                    EndFlic(&the_funk->texture_animation_data.flic_info.flic_descriptor);
+                    BrMemFree(the_funk->material->colour_map->pixels);
+                    the_funk->material->colour_map->pixels = NULL;
+                    BrPixelmapFree(the_funk->material->colour_map);
+                    the_funk->material->colour_map = NULL;
+                } else if (the_funk->texture_animation_type == eTexture_animation_camera) {
+#ifdef REC2_FIX_BUGS
+                    /* Don't re-use "i" for inner loop */
+#define i j
+                    int j;
+#endif
+                    for (i = 0; i < the_funk->texture_animation_data.camera_info.count; i++) {
+                        BrActorRemove(the_funk->texture_animation_data.camera_info.actors[i]);
+                        BrActorFree(the_funk->texture_animation_data.camera_info.actors[i]);
+                    }
+#ifdef REC2_FIX_BUGS
+#undef i
+#endif
+                } else if (the_funk->texture_animation_type == eTexture_animation_mirror) {
+                    if (the_funk->texture_animation_data.mirror_info.actor != NULL) {
+                        BrActorRemove(the_funk->texture_animation_data.mirror_info.actor);
+                        BrActorFree(the_funk->texture_animation_data.mirror_info.actor);
+                    }
+                }
+            }
+        }
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x004761e0
@@ -777,7 +822,7 @@ void C2_HOOK_FASTCALL DisposeGroovidelics(int pOwner) {
         for (i = 0, the_groove = gGroovidelics_array; i < gGroovidelics_array_size; i++, the_groove++) {
             PossibleService();
             if (the_groove->owner == pOwner) {
-                the_groove->owner = -999;
+                the_groove->owner = NO_OWNER;
             }
         }
     }
@@ -1016,7 +1061,7 @@ void C2_HOOK_FASTCALL KillGroovadelic(int pOwner) {
                 && the_groove[i].path_mode != eMove_absolute
                 && the_groove[i].object_mode != eMove_controlled
                 && the_groove[i].object_mode != eMove_absolute) {
-                the_groove[i].owner = -999;
+                the_groove[i].owner = NO_OWNER;
             }
         }
     }
@@ -1039,7 +1084,7 @@ void C2_HOOK_FASTCALL KillFunkotronic(int pOwner) {
                 && ((the_funk[i].texture_animation_data.frames_info.mode != eMove_controlled
                         && the_funk[i].texture_animation_data.frames_info.mode != eMove_texturebits)
                     || the_funk[i].texture_animation_type != eTexture_animation_frames)) {
-                the_funk[i].owner = -999;
+                the_funk[i].owner = NO_OWNER;
             }
         }
     }
@@ -1695,7 +1740,7 @@ void C2_HOOK_FASTCALL GrooveThoseDelics(void) {
         gPrevious_groove_times[1] = gPrevious_groove_times[0];
         gPrevious_groove_times[0] = (tU32)f_the_time;
         for (i = 0, the_groove = gGroovidelics_array; i < gGroovidelics_array_size; i++, the_groove++) {
-            if (the_groove->owner != -999 && !the_groove->done_this_frame) {
+            if (the_groove->owner != NO_OWNER && !the_groove->done_this_frame) {
                 GrooveThisDelic(the_groove, (tU32)f_the_time, 0);
             }
         }
@@ -1793,7 +1838,7 @@ intptr_t C2_HOOK_CDECL DelGrooveRef(br_actor* pActor, void* pArg) {
 
     for (i = 0, the_groove = gGroovidelics_array; i < gGroovidelics_array_size; i++, the_groove++) {
         if (pActor == the_groove->actor) {
-            the_groove->owner = -999;
+            the_groove->owner = NO_OWNER;
         }
     }
     return 0;
