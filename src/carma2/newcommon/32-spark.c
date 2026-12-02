@@ -756,6 +756,7 @@ void C2_HOOK_FASTCALL RestoreCarPixelmaps(tCar_spec* pCar_spec) {
 // MungeShrapnel
 
 // FUNCTION: CARMA2_HW 0x004f9e80
+// FUNCTION: CARMA2_SW 0x004f5500
 // FUNCTION: CARMA2_CHEAT 0x004ffb20
 void C2_HOOK_FASTCALL DrMatrix34Rotate(br_matrix34* mat, br_angle r, const br_vector3* a) {
     br_scalar t;
