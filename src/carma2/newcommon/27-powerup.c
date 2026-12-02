@@ -795,9 +795,19 @@ void C2_HOOK_FASTCALL ToggleInventory(void) {
     }
 }
 
-// RightInventory
+// STUB: CARMA2_HW 0x004daa00
+// STUB: CARMA2_SW 0x004d6ed0
+// STUB: CARMA2_CHEAT 0x004e05c0
+void C2_HOOK_FASTCALL RightInventory(void) {
+    NOT_IMPLEMENTED();
+}
 
-// LeftInventory
+// STUB: CARMA2_HW 0x004dab80
+// STUB: CARMA2_SW 0x004d7050
+// STUB: CARMA2_CHEAT 0x004e0740
+void C2_HOOK_FASTCALL LeftInventory(void) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004dad00
 // FUNCTION: CARMA2_SW 0x004d71d0
@@ -2689,10 +2699,6 @@ br_actor* C2_HOOK_FASTCALL CreateBillBoard(br_pixelmap* pTexture) {
     br_model* model;
     int width;
     int height;
-    br_scalar left;
-    br_scalar right;
-    br_scalar top;
-    br_scalar bottom;
 
     width = pTexture->width;
     height = pTexture->height;
@@ -2711,14 +2717,17 @@ br_actor* C2_HOOK_FASTCALL CreateBillBoard(br_pixelmap* pTexture) {
     model->faces[1].vertices[2] = 0;
     model->faces[0].material = NULL;
     model->faces[1].material = NULL;
-    left = (float)-(width / 2);
-    top = (float)+(height / 2);
-    BrVector3Set(&model->vertices[0].p, left,  top, -2.0f);
-    bottom = (float)-(height / 2);
-    BrVector3Set(&model->vertices[1].p, left, bottom, -2.0f);
-    right = (float)+(width / 2);
-    BrVector3Set(&model->vertices[2].p, right, bottom, -2.0f);
-    BrVector3Set(&model->vertices[3].p, right,  top, -2.0f);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'int ' to 'br_scalar ', possible loss of data
+#endif
+    BrVector3Set(&model->vertices[0].p, -(width / 2), height / 2, -2.0f);
+    BrVector3Set(&model->vertices[1].p, -(width / 2), -(height / 2), -2.0f);
+    BrVector3Set(&model->vertices[2].p, width / 2, -(height / 2), -2.0f);
+    BrVector3Set(&model->vertices[3].p, width / 2, height / 2, -2.0f);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     BrVector2Set(&model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&model->vertices[2].map, 1.0f, 1.0f);
@@ -2829,6 +2838,7 @@ void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar) {
 }
 
 // FUNCTION: CARMA2_HW 0x004e0de0
+// FUNCTION: CARMA2_SW 0x004dd100
 // FUNCTION: CARMA2_CHEAT 0x004e69a0
 void C2_HOOK_FASTCALL PeriodicCloaking(void) {
     int i;
@@ -2839,4 +2849,11 @@ void C2_HOOK_FASTCALL PeriodicCloaking(void) {
             DoCamouflageThing(gCloaked_cars[i]);
         }
     }
+}
+
+// FUNCTION: CARMA2_HW 0x004e0e20
+// FUNCTION: CARMA2_SW 0x004dd140
+// FUNCTION: CARMA2_CHEAT 0x004e69e0
+void C2_HOOK_FASTCALL FUN_004e0e20(void) {
+
 }
