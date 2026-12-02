@@ -83,6 +83,7 @@ int gMirror_on__graphics;
 
 // GLOBAL: CARMA2_HW 0x0065cf30
 // GLOBAL: CARMA2_SW 0x00657848
+// GLOBAL: CARMA2_CHEAT 0x00664528
 br_colour gRGB_colours[9] = {
     0x000000,   0xffffff,   0xff0000,   0x00ff00,
     0x0000ff,   0xffff00,   0x00ffff,   0xff00ff,
@@ -193,18 +194,16 @@ void C2_HOOK_FASTCALL ProcessModelFaceMaterials(br_model* pModel, tPMFMCB* pCall
 // FUNCTION: CARMA2_SW 0x004493f0
 // FUNCTION: CARMA2_CHEAT 0x004494e0
 void C2_HOOK_FASTCALL ProcessModelFaceMaterials2(br_model* pModel, material_cbfn* pCallback) {
-    tU32 i;
-    tU32 j;
+    tU16 i;
+    tU16 j;
 
-    if (pModel->faces == NULL) {
-        if (pModel->prepared != NULL) {
-            for (i = 0; i < pModel->prepared->ngroups; i++) {
+    if (pModel->faces == NULL && pModel->prepared != NULL) {
+        for (i = 0; i < pModel->prepared->ngroups; i++) {
 
-                /* FIXME: can this inner loop be removed? */
-                for (j = 0; j < pModel->prepared->groups[i].nfaces; j++) {
-                    if (*pModel->prepared->groups[i].face_colours.materials != NULL) {
-                        pCallback(*pModel->prepared->groups[i].face_colours.materials);
-                    }
+            /* FIXME: can this inner loop be removed? */
+            for (j = 0; j < pModel->prepared->groups[i].nfaces; j++) {
+                if (*pModel->prepared->groups[i].face_colours.materials != NULL) {
+                    pCallback(*pModel->prepared->groups[i].face_colours.materials);
                 }
             }
         }
@@ -652,6 +651,7 @@ intptr_t C2_HOOK_CDECL ProcessMaterials(br_actor* pActor, void* pContext) {
 
 // FUNCTION: CARMA2_HW 0x004b4ed0
 // FUNCTION: CARMA2_SW 0x004b1040
+// FUNCTION: CARMA2_CHEAT 0x004ba7a0
 void C2_HOOK_FASTCALL BuildColourTable(br_pixelmap* pPalette) {
     int i;
     int j;
@@ -664,7 +664,7 @@ void C2_HOOK_FASTCALL BuildColourTable(br_pixelmap* pPalette) {
     double sum;
 
     for (i = 0; i < (int)REC2_ASIZE(gRGB_colours); i++) {
-        nearest_distance = 196608.f;
+        nearest_distance = (float)(3 * REC2_SQR(256));
         red = (gRGB_colours[i] >> 16) & 0xFF;
         green = (gRGB_colours[i] >> 8) & 0xFF;
         blue = gRGB_colours[i] & 0xFF;
