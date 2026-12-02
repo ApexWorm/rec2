@@ -182,7 +182,7 @@ void C2_HOOK_FASTCALL FreeTrack(tTrack_spec* pTrack_spec) {
     }
     PossibleService();
     non_car = gProgram_state.non_cars;
-    for (i = 0; i < 40; i++, non_car++) {
+    for (i = 0; i < 40; i++, non_car++) { /* FIXME: magic number */
         non_car->collision_info->shape = NULL;
         non_car->collision_info->physics_joint1 = NULL;
         non_car->collision_info->physics_joint2 = NULL;
