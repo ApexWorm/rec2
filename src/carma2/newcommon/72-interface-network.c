@@ -21,7 +21,7 @@ tFrontend_spec gFrontend_NETWORK = {
     "Network",
     0,
     31,
-    NULL /* FIXME: NetworkJoinMenuInfunc */,
+    NetworkJoinMenuInfunc,
     NetworkJoinMenuOutfunc,
     NULL /* FIXME: FRONTEND_NetworkJoinMenuHandler */,
     &gFrontend_MAIN,
