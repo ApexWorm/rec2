@@ -1207,7 +1207,14 @@ inline void C2_HOOK_FASTCALL DoDirectionFinderStuff(br_pixelmap* pMap) {
         distance = (br_scalar)sqrt(distance) - (float)gCurrent_graf_data->field_0x51c;
         BrVector2Normalise(&dir, &dir);
         if (fabs(distance * dir.v[0]) > gINT_0074abd4) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             distance *= gINT_0074abd4 / fabs(distance * dir.v[0]);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         }
         if (gMini_map_visible || gMap_view == 2) {
             FancyDrawLine(pMap,
