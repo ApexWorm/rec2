@@ -15,7 +15,6 @@
 #include "19-font.h"
 #include "32-spark.h"
 #include "41-utility.h"
-#include "47-win95net.h"
 #include "52-errors.h"
 #include "53-controls.h"
 #include "68-timer.h"
@@ -30,8 +29,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <winsock.h>
-#include <wsipx.h>
 
 // GLOBAL: CARMA2_HW 0x0068d95c
 // GLOBAL: CARMA2_SW 0x006879b4
@@ -44,6 +41,8 @@ int gJoin_poll_index;
 int gBastard_has_answered;
 
 // GLOBAL: CARMA2_HW 0x0068d984
+// GLOBAL: CARMA2_SW 0x006879dc
+// GLOBAL: CARMA2_CHEAT 0x00695224
 tU32 gAsk_time;
 
 // GLOBAL: CARMA2_HW 0x0068d98c
@@ -465,7 +464,7 @@ void C2_HOOK_FASTCALL NetLeaveGameLowLevel(void) {
     if (gNet_mode == eNet_mode_host) {
         PDNetHostFinishGame(gCurrent_net_game);
     } else {
-        PDNetLeaveGame();
+        PDNetLeaveGame(gCurrent_join_poll_game);
     }
 }
 
@@ -564,6 +563,9 @@ int C2_HOOK_FASTCALL NetSendMessageToAddress(tNet_game_details* pDetails, tNet_m
     }
     pMessage->header.field_0x8 = gLocal_net_ID;
     pMessage->header.field_0x10 = PDGetTotalTime();
+#ifdef REC2_V101A
+    pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
     return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
 }
 
@@ -662,6 +664,20 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     tU32 size;
     char s[256];
 
+    C2_HOOK_BUG_ON(sizeof(tNet_message_headup) != 0x82);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_gameplay) != 0x18);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_start_race) != 0xf6);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_netsynch) != 0x2);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_powerup) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_scores) != 0x38);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_oil_spill) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_car_crush) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_semi_detach_bit) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_bit) != 0x10);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+
     switch (pType) {
     case 0x01:
         size = 0x7c;
@@ -672,14 +688,14 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x03:
         size = 0xe4;
         break;
-    case 0x0c:
-        size = 0xf6;
+    case eNet_message_chunk_type_start_race:
+        size = sizeof(tNet_message_chunk_start_race);
         break;
     case 0x05:
         size = pSize_decider + 4;
         break;
-    case 0x0d:
-        size = 0x82;
+    case eNet_message_chunk_type_headup:
+        size = sizeof(tNet_message_headup);
         break;
     case 0x1a:
         switch (pSize_decider) {
@@ -694,8 +710,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
             break;
         }
         break;
-    case 0x1b:
-        size = 0x18;
+    case eNet_message_chunk_type_gameplay:
+        size = sizeof(tNet_message_chunk_gameplay);
         break;
     case 0x1c:
         size = 0x40;
@@ -707,8 +723,10 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x06:
     case 0x08:
     case 0x09:
-    case 0x0e:
         size = 0x2;
+        break;
+    case eNet_message_chunk_type_netsynch:
+        size = sizeof(tNet_message_chunk_netsynch);
         break;
     case 0x07:
         size = 0xf8;
@@ -716,7 +734,9 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x1e:
         size = 0x94;
         break;
-    case 0x18:
+    case eNet_message_chunk_type_player_scores:
+        size = sizeof(tNet_message_chunk_scores);
+        break;
     case 0x21:
         size = 0x38;
         break;
@@ -726,14 +746,20 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x33:
         size = 0x1c;
         break;
-    case 0x20:
-    case 0x24:
+    case eNet_message_chunk_type_car_crush:
+        size = sizeof(tNet_message_car_crush);
+        break;
+    case eNet_message_chunk_type_semi_detach_bit:
+        size = sizeof(tNet_message_chunk_semi_detach_bit);
+        break;
     case 0x25:
         size = 0x30;
         break;
     case 0x0f:
-    case 0x26:
         size = 0x10;
+        break;
+    case eNet_message_chunk_type_reattach_bit:
+        size = sizeof(tNet_message_chunk_reattach_bit);
         break;
     case 0x28:
         size = 0x3c;
@@ -741,11 +767,17 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x17:
     case 0x19:
     case 0x23:
-    case 0x2b:
         size = 0xc;
         break;
-    case 0x16:
-    case 0x1f:
+    case eNet_message_chunk_type_reattach_all_bits:
+        size = sizeof(tNet_message_chunk_reattach_all_bits);
+        break;
+    case eNet_message_chunk_type_powerup:
+        size = sizeof(tNet_message_chunk_powerup);
+        break;
+    case eNet_message_chunk_type_oil_spill:
+        size = sizeof(tNet_message_chunk_oil_spill);
+        break;
     case 0x2d:
         size = 0x14;
         break;
@@ -757,16 +789,22 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x13:
     case 0x14:
     case 0x15:
-    case 0x2c:
-    case 0x2f:
         size = 0x8;
+        break;
+    case eNet_message_chunk_type_view_car:
+        size = sizeof(tNet_message_chunk_view_car);
+        break;
+    case eNet_message_chunk_type_toggle_doors:
+        size = sizeof(tNet_message_chunk_toggle_doors);
         break;
     case 0x10:
     case 0x11:
     case 0x27:
     case 0x29:
     case 0x2a:
-    case 0x31:
+        size = pSize_decider;
+        break;
+    case eNet_message_chunk_type_mine_explosion:
         size = pSize_decider;
         break;
     case 0x32:
@@ -1389,7 +1427,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gGuarantee_list) != 200);
     C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
-    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != 14);
+    C2_HOOK_BUG_ON(PD_NET_ADDRESS_SIZE > sizeof(gGuarantee_list[0].pd_address));
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_raw, data, 2);
 
     if (pMessage->header.field_0x14 != 0xff) {
@@ -1417,7 +1455,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         gGuarantee_list[gNext_guarantee].next_resend_time = gGuarantee_list[gNext_guarantee].send_time + 100;
         gGuarantee_list[gNext_guarantee].resend_period = 100;
         if (pAddress != NULL) {
-            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, sizeof(SOCKADDR_IPX));
+            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, PD_NET_ADDRESS_SIZE);
             gGuarantee_list[gNext_guarantee].field_0x30 = 1;
         } else {
             gGuarantee_list[gNext_guarantee].field_0x30 = 0;
@@ -1535,8 +1573,31 @@ tNet_game_player_info* C2_HOOK_FASTCALL NetPlayerFromCar(tCar_spec* pCar) {
 // FUNCTION: CARMA2_HW 0x004a69f0
 // FUNCTION: CARMA2_SW 0x004a2b70
 // FUNCTION: CARMA2_CHEAT 0x004a7be0
-void C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+#ifdef REC2_V101A
+    tU32 len = pMessage->header.field_0x16;
+    tU32 result = 0;
+    tU8* ptr = (tU8*)pMessage;
+    tU32 i;
+
+    for (i = 0; i != len / sizeof(tU32); i++) {
+        result += *((tU32*)ptr);
+        ptr += sizeof(tU32);
+    }
+    if (sizeof(tU32) * i < len) {
+        for (i = 4 * i; i < len; i++) {
+            result += *ptr;
+            ptr += 1;
+        }
+    }
+    return result;
+#else
     (void)pMessage;
+
+#ifdef REC2_FIX_BUGS
+    return 0;
+#endif
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004a6a00
