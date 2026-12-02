@@ -296,7 +296,7 @@ extern int C2_HOOK_FASTCALL InsertQuad(tSmash_quad_mapping* pMapping, br_actor* 
 
 // DistanceFromFaceND
 
-// PointInFace
+extern int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2);
 
 // FindFaceWithPoint
 
@@ -368,7 +368,7 @@ extern tPhysics_object* C2_HOOK_FASTCALL GetCollObjFromID(int pID);
 
 extern void C2_HOOK_FASTCALL DoNetSmash(tQueued_net_smash* pSmash);
 
-// ReceivedSmashEnvironment
+extern void C2_HOOK_FASTCALL ReceivedSmashEnvironment(tQueued_net_smash* pSmash);
 
 extern void C2_HOOK_FASTCALL DoQueuedNetSmashes(void);
 

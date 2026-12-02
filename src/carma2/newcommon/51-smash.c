@@ -792,8 +792,15 @@ inline void C2_HOOK_FASTCALL DoDelayedNonCar(tU32 pTime, tDelayed_non_car* pDela
                     } else {
                         ApplyInitialMovement(pDelayed_non_car->field_0x18, &pDelayed_non_car->field_0x0, &speed, &omega, 1.0f,
                             &gZero_vector__smash, &pDelayed_non_car->field_0xc, &read_action->actor->t.t.translate.t);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&non_car->collision_info->v, &speed, 1.0 / WORLD_SCALE_D);
                         BrVector3Scale(&non_car->collision_info->omega, &omega, REC2_TAU / 65.536);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     }
                     non_car->collision_info->disable_move_rotate = 0;
                 }
@@ -1302,7 +1309,14 @@ tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhys
                     }
                     gQueued_smashes[gCount_queued_smashes].field_0x44 = pArg9;
                     if (pObject != NULL && pObject->owner != NULL && pObject->flags_0x238 == 1) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&gQueued_smashes[gCount_queued_smashes].velocity, &pObject->field_0x1b4, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     } else {
                         BrVector3Set(&gQueued_smashes[gCount_queued_smashes].velocity, 0.0f, 0.0f, 0.0f);
                     }
@@ -2132,12 +2146,19 @@ void C2_HOOK_FASTCALL DoFragMovement(tSmash_vertex* pFragment, tU32 pTime, float
     f_dt = pDelta_time / 1000.0f;
     if (f_dt != 0.0f && pFragment->field_0x34 == 0) {
         move.v[0] = pFragment->v.v[0] * f_dt;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         move.v[1] = pFragment->v.v[1] * f_dt - 4.9 * gGravity_multiplier * f_dt * f_dt;
         move.v[2] = pFragment->v.v[2] * f_dt;
         pFragment->actor->t.t.translate.t.v[0] += move.v[0] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[1] += move.v[1] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[2] += move.v[2] / WORLD_SCALE_D;
         pFragment->v.v[1] -= f_dt * gGravity_multiplier * 9.8;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         VerySimpleRotate(f_dt, &pFragment->actor->t.t.mat, &pFragment->omega);
     }
     if (pTime >= pFragment->field_0x10) {
