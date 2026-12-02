@@ -36,10 +36,12 @@ extern int gCancel_recover;
 extern tRace_over_reason gRace_over_reason;
 extern tU32 gPalette_fade_time;
 extern tEdit_func* gEdit_funcs[eEdit_mode_count][18][8];
+extern tToggle_element gToggle_array[];
+extern const char* gEdit_mode_names[12];
 
 extern void C2_HOOK_FASTCALL CompleteRace(void);
 
-extern void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend);
+extern void C2_HOOK_FASTCALL AbortRace(void);
 
 extern void C2_HOOK_FASTCALL F4Key(void);
 
@@ -119,9 +121,11 @@ extern void C2_HOOK_FASTCALL TDamageRRBrake(void);
 
 extern void C2_HOOK_FASTCALL TDamageRRWheel(void);
 
+extern void C2_HOOK_FASTCALL FUN_004420d0(void);
+
 extern void C2_HOOK_FASTCALL ToggleMiniMap(void);
 
-// CheckToggles
+extern void C2_HOOK_FASTCALL CheckToggles(int pRacing);
 
 extern int C2_HOOK_FASTCALL CarWorldOffFallenCheckThingy(tCar_spec* pCar, int pCheck_around);
 
@@ -149,7 +153,7 @@ extern void C2_HOOK_FASTCALL SetRecovery(void);
 
 extern int C2_HOOK_FASTCALL TradeInAPO(int pCost);
 
-// CheckOtherRacingKeys
+extern void C2_HOOK_FASTCALL CheckOtherRacingKeys(void);
 
 extern int C2_HOOK_FASTCALL CheckRecoverCost(void);
 
@@ -187,11 +191,13 @@ extern void C2_HOOK_FASTCALL EarnDosh(void);
 
 extern void C2_HOOK_FASTCALL LoseDosh(void);
 
-extern void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg);
+extern void C2_HOOK_FASTCALL ToggleHeadupMap(void);
 
 extern void C2_HOOK_FASTCALL HackyMapFixForMac3dfx(void);
 
 extern void C2_HOOK_FASTCALL ToggleMap(void);
+
+extern void C2_HOOK_FASTCALL ToggleArrow(void);
 
 extern int C2_HOOK_FASTCALL GetRecoverVoucherCount(void);
 

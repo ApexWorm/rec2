@@ -25,6 +25,10 @@ extern int gQueued_wasted_messages[5];
 extern int gQueued_wasted_messages_count;
 extern tU32 gLast_wasted_message_start;
 
+extern void C2_HOOK_FASTCALL ToggleInfo(void);
+
+extern void C2_HOOK_FASTCALL FUN_004925b0(void);
+
 // CalculateFrameRate
 
 extern void C2_HOOK_FASTCALL LoseOldestWastedMassage(void);
