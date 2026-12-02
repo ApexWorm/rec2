@@ -2974,8 +2974,15 @@ void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_
         if (pObject->field_0xf4.max.v[i] < bounds.max.v[i]) {
             pObject->field_0xf4.max.v[i] = bounds.max.v[i];
         }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4305) // '-=' : truncation from 'double ' to 'br_scalar '
+#endif
         pObject->field_0xf4.min.v[i] -= 0.0025;
         pObject->field_0xf4.max.v[i] -= -0.0025;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     }
     pObject->field_0x10c = pObject->field_0xf4;
     GetWorldBoundingBoxForObjects(pObject->child, &pObject->field_0x10c);
