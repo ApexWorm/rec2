@@ -572,7 +572,14 @@ void C2_HOOK_FASTCALL PollActionReplayControls(tU32* pFrame_period, tU32* pAvera
             ARSetReplayRate(-1.2f);
         }
         if (gUINT_006a23d0 != 0) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // 'function' : conversion from 'double ' to 'float ', possible loss of data
+#endif
             ARSetReplayRate(ARGetReplayRate() - (the_time - gUINT_006a23d0) * 0.002);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         }
         if (ARGetReplayRate() < -8.0f) {
             ARSetReplayRate(-8.0f);
@@ -582,7 +589,14 @@ void C2_HOOK_FASTCALL PollActionReplayControls(tU32* pFrame_period, tU32* pAvera
             ARSetReplayRate(1.2f);
         }
         if (gUINT_006a23d0 != 0) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // 'function' : conversion from 'double ' to 'float ', possible loss of data
+#endif
             ARSetReplayRate(ARGetReplayRate() - (the_time - gUINT_006a23d0) * -0.002);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         }
         if (ARGetReplayRate() > 8.0f) {
             ARSetReplayRate(8.0f);
