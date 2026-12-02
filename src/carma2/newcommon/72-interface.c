@@ -1070,9 +1070,9 @@ void C2_HOOK_FASTCALL FUN_00466460(br_actor* pActor, int pX, int pY) {
     pixelmap = BrPixelmapAllocateSub(gBack_screen, pX + 20, pY + 90, 100, 60);
     BrPixelmapFill(gDepth_buffer, 0xffffffff);
     BrPixelmapFill(pixelmap, 0);
-    BrZbsSceneRenderBegin(parent, camera, pixelmap, gDepth_buffer);
-    BrZbsSceneRenderAdd(pActor);
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderBegin(parent, camera, pixelmap, gDepth_buffer);
+    BrZsbSceneRenderAdd(pActor);
+    BrZsbSceneRenderEnd();
     BrActorRemove(camera);
     BrActorFree(camera);
     BrActorRemove(light);
