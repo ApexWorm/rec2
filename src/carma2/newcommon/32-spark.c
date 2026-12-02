@@ -1505,7 +1505,7 @@ void C2_HOOK_FASTCALL PipeInstantUnSmudge(tCar_spec* pCar) {
             for (v = 0; v < model->prepared->groups[group].nvertices; v++) {
                 if ((model->prepared->groups[group].vertex_colours[v] >> 24) != 0) {
                     data[n].vertex_index = j;
-                    data[n].light_index = -(model->prepared->groups[group].vertex_colours[v] >> 24);
+                    data[n].light_index = -(int)(model->prepared->groups[group].vertex_colours[v] >> 24);
                     n += 1;
                     model->prepared->groups[group].vertex_colours[v] = 0;
                     if ((model->flags & BR_MODF_UPDATEABLE) != 0) {
