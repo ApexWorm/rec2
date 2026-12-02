@@ -4110,12 +4110,19 @@ float C2_HOOK_FASTCALL ProcessTexture(tPhysics_object* pObject, br_material* pMa
     for (i = 0; i < 4; i++) {
         if (i != pArg11 && outside[i]) {
             BrVector3Add(&mid, &quad[edge_start[i]].p, &quad[edge_end[i]].p);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             BrVector3Scale(&mid, &mid, 0.5);
             opposite = (i + 2) % 4;
             BrVector3Add(&tv, &quad[edge_end[opposite]].p, &quad[edge_start[opposite]].p);
             BrVector3Scale(&tv, &tv, 0.5);
             BrVector3Sub(&tv, &mid, &tv);
             BrVector3Scale(&tv, &tv, 0.001);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             BrVector3Accumulate(&mid, &tv);
             if (FindFaceWithPoint(pFace, &mid, &next_face, 0)) {
                 MARK_EDGE(i);
