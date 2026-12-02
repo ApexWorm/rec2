@@ -853,7 +853,14 @@ void C2_HOOK_FASTCALL SelectClosestDrone(void) {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat-extra-args"
 #endif
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4474) // 'sprintf' : too many arguments passed for format string
+#endif
         sprintf(gDrone_edit_message, "Selected drone #%d", nearest, nearest_distance_squared);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
