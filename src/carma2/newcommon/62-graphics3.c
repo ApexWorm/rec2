@@ -63,7 +63,7 @@ br_vector3 y_unit_vector = { { 0.0f, 1.0f, 0.0f } };
 // GLOBAL: CARMA2_HW 0x00655dfc
 // GLOBAL: CARMA2_SW 0x00650ce4
 // GLOBAL: CARMA2_CHEAT 0x0065c67c
-int gMini_map_visible = 2;
+int gMini_map_visible = 1;
 
 // GLOBAL: CARMA2_HW 0x0074a780
 // GLOBAL: CARMA2_CHEAT 0x00751e20
@@ -926,6 +926,7 @@ void C2_HOOK_FASTCALL InitMap(void) {
 
 #ifdef REC2_HW
 // FUNCTION: CARMA2_HW 0x004973b0
+// FUNCTION: CARMA2_CHEAT 0x00497760
 void C2_HOOK_FASTCALL ConvertCarIcons(br_pixelmap* pMap) {
     int i;
     int j;
