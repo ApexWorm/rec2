@@ -3301,7 +3301,7 @@ inline int C2_HOOK_FASTCALL FRONTEND_Redraw(void) {
     if (!PDKeyDown(36))
 #endif
     {
-        BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
         FRONTEND_DrawMenu(gCurrent_frontend_spec);
     }
     MaybeDoMouseCursor();
@@ -3417,7 +3417,7 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             }
             BrMaterialUpdate(gFrontend_backdrop_materials[2], BR_MATU_ALL);
         }
-        BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
         if (gCurrent_frontend_spec == &gFrontend_LOAD_GAME
                 || gCurrent_frontend_spec == &gFrontend_NETSYNC
                 || gCurrent_frontend_spec == &gFrontend_NETWORK_SUMMARY) {
@@ -3437,7 +3437,7 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
                 gBack_screen->base_y = 0;
                 gBack_screen->origin_x = 320;
                 gBack_screen->origin_y = 120;
-                BrZbsSceneRender(gFrontend_wrecks_actor, gFrontend_wrecks_camera, gFrontend_wrecks_pixelmap, gDepth_buffer);
+                BrZsbSceneRender(gFrontend_wrecks_actor, gFrontend_wrecks_camera, gFrontend_wrecks_pixelmap, gDepth_buffer);
                 gBack_screen->base_x = back_screen_base_x;
                 gBack_screen->base_y = back_screen_base_y;
                 gBack_screen->origin_x = back_screen_origin_x;
