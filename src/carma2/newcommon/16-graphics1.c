@@ -697,7 +697,7 @@ void C2_HOOK_FASTCALL ResetScreenWobble(void) {
 
 inline void C2_HOOK_FASTCALL ProcessNonTrackActors(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world) {
 
-    BrZbsSceneRenderAdd(gNon_track_actor);
+    BrZsbSceneRenderAdd(gNon_track_actor);
 }
 
 inline int C2_HOOK_FASTCALL ConditionallyFillWithSky(br_pixelmap* pPixelmap) {
@@ -741,7 +741,7 @@ inline void C2_HOOK_FASTCALL FoxyStuff(br_matrix34* pMat34, br_actor* pCamera, b
 
     count = 0;
     if (gNet_mode != eNet_mode_none && (gCurrent_net_game->type == eNet_game_type_6 || gCurrent_net_game->type == eNet_game_type_foxy)) {
-        BrZbsSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
+        BrZsbSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
         for (i = 0; i < gNumber_of_net_players; i++) {
             if ((gNet_players[i].field_0x80 || i == gIt_or_fox) && !IsCarCloaked(gNet_players[i].car)) {
                 fox_car = gNet_players[i].car;
@@ -752,11 +752,11 @@ inline void C2_HOOK_FASTCALL FoxyStuff(br_matrix34* pMat34, br_actor* pCamera, b
                             fox_car->wheel_actors[j]->render_style = BR_RSTYLE_NONE;
                         }
                     }
-                    BrZbsSceneRenderAdd(fox_car->car_master_actor);
+                    BrZsbSceneRenderAdd(fox_car->car_master_actor);
                 }
             }
         }
-        BrZbsSceneRenderEnd();
+        BrZsbSceneRenderEnd();
         if (count != 0) {
             if (gHud_tinted4 == -1) {
                 gHud_tinted4 = CreateTintedPoly(0, 0, 640, 480, 3, 2, 0, 0);
@@ -765,7 +765,7 @@ inline void C2_HOOK_FASTCALL FoxyStuff(br_matrix34* pMat34, br_actor* pCamera, b
             ProcessTintedPoly(gHud_tinted4);
             RenderTintedPolys();
             TurnTintedPolyOff(gHud_tinted4);
-            BrZbsSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
+            BrZsbSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
             for (i = 0; i < gNumber_of_net_players; i++) {
                 if (gNet_players[i].field_0x80 || i == gIt_or_fox) {
                     fox_car = gNet_players[i].car;
@@ -773,13 +773,13 @@ inline void C2_HOOK_FASTCALL FoxyStuff(br_matrix34* pMat34, br_actor* pCamera, b
                         for (j = 0; j < (int)REC2_ASIZE(fox_car->wheel_actors); j++) {
                             if (fox_car->wheel_actors[j] != NULL) {
                                 fox_car->wheel_actors[j]->render_style = BR_RSTYLE_DEFAULT;
-                                BrZbsSceneRenderAdd(fox_car->wheel_actors[j]);
+                                BrZsbSceneRenderAdd(fox_car->wheel_actors[j]);
                             }
                         }
                     }
                 }
             }
-            BrZbsSceneRenderEnd();
+            BrZsbSceneRenderEnd();
             fox_car->car_master_actor->render_style = BR_RSTYLE_NONE;
         }
     }
@@ -810,19 +810,19 @@ void C2_HOOK_FASTCALL DoARenderPass(br_matrix34* pMat34, br_actor* pCamera, br_p
         sky_pixelmap = gBack_screen;
     }
     if (!ConditionallyFillWithSky(sky_pixelmap)) {
-        BrZbsSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
+        BrZsbSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
         DepthEffectSky(pColour, pDepth, pCamera, pMat34);
-        BrZbsSceneRenderEnd();
+        BrZsbSceneRenderEnd();
     }
     DoSpecialCameraEffect(pCamera, pMat34);
     if (pShadows) {
         RenderShadows(gUniverse_actor, &gProgram_state.track_spec, pCamera, pMat34);
     }
-    BrZbsSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
+    BrZsbSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
     for (i = REC2_ASIZE(gOther_selfs); i > 0; i--) {
         if (i != 2) {
             BrSetScreenZOffset(i);
-            BrZbsSceneRenderAdd(gOther_selfs[i - 1]);
+            BrZsbSceneRenderAdd(gOther_selfs[i - 1]);
         }
     }
     BrSetScreenZOffset(0);
@@ -842,7 +842,7 @@ void C2_HOOK_FASTCALL DoARenderPass(br_matrix34* pMat34, br_actor* pCamera, br_p
         RenderSmoke(pColour, pDepth, pCamera, pMat34, gFrame_period);
         RenderElectroBastardRays(pColour, pDepth, pCamera, pMat34, gFrame_period);
     }
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderEnd();
     camera_data->yon_z = original_yon;
 }
 #else
@@ -865,16 +865,16 @@ void C2_HOOK_FASTCALL DoARenderPass(br_matrix34* pMat34, br_actor* pCamera, br_p
     if (pShadows) {
         RenderShadows(gUniverse_actor, &gProgram_state.track_spec, pCamera, pMat34);
     }
-    BrZbsSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
+    BrZsbSceneRenderBegin(gUniverse_actor, pCamera, pColour, pDepth);
     for (i = REC2_ASIZE(gOther_selfs); i > 0; i--) {
         if (i != 2) {
             BrSetScreenZOffset(i);
-            BrZbsSceneRenderAdd(gOther_selfs[i - 1]);
+            BrZsbSceneRenderAdd(gOther_selfs[i - 1]);
         }
     }
     BrSetScreenZOffset(0);
     ProcessTrack(gUniverse_actor, &gProgram_state.track_spec, pCamera, pMat34);
-    BrZbsSceneRenderAdd(gNon_track_actor);
+    BrZsbSceneRenderAdd(gNon_track_actor);
     RenderLimbs();
     DepthEffect(pColour, pDepth, pCamera, pMat34);
     if (gAction_replay_camera_mode == kActionReplayCameraMode_Internal) {
@@ -885,7 +885,7 @@ void C2_HOOK_FASTCALL DoARenderPass(br_matrix34* pMat34, br_actor* pCamera, br_p
         RenderSmoke(pColour, pDepth, pCamera, pMat34, gFrame_period);
         RenderElectroBastardRays(pColour, pDepth, pCamera, pMat34, gFrame_period);
     }
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderEnd();
     camera_data->yon_z = original_yon;
 }
 #endif
