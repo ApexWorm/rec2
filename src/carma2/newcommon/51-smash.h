@@ -160,7 +160,7 @@ extern void C2_HOOK_FASTCALL FlushSmashQueue(int pFlush_powerups);
 
 extern tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10);
 
-extern void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10);
+extern void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, int pArg6, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9);
 
 extern void C2_HOOK_FASTCALL AllocateSmashLevels(tSmashable_level** pSmashable_levels, int pCount_smashable_levels);
 
@@ -294,7 +294,7 @@ extern int C2_HOOK_FASTCALL InsertQuad(tSmash_quad_mapping* pMapping, br_actor* 
 
 // DistanceFromFaceND
 
-// PointInFace
+extern int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2);
 
 // FindFaceWithPoint
 
@@ -366,7 +366,7 @@ extern tPhysics_object* C2_HOOK_FASTCALL GetCollObjFromID(int pID);
 
 extern void C2_HOOK_FASTCALL DoNetSmash(tQueued_net_smash* pSmash);
 
-// ReceivedSmashEnvironment
+extern void C2_HOOK_FASTCALL ReceivedSmashEnvironment(tQueued_net_smash* pSmash);
 
 extern void C2_HOOK_FASTCALL DoQueuedNetSmashes(void);
 
