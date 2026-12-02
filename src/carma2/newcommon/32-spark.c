@@ -1430,9 +1430,16 @@ void C2_HOOK_FASTCALL MungeSmokeColumn(tU32 pTime) {
             if (gSmoke_column[i].core.collision_info != NULL) {
                 BrVector3Cross(&v, &object->omega, &car_pos);
                 BrMatrix34ApplyV(&car_pos, &v, &object->actor->t.t.mat);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244 4305) // conversion and truncation from 'double' to 'br_scalar'
+#endif
                 BrVector3Scale(&v, &object->v, WORLD_SCALE_D);
                 BrVector3Accumulate(&v, &car_pos);
                 v.v[1] += 20.0 / WORLD_SCALE_D;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             } else {
                 BrVector3SetFloat(&v, 0.0f, 20.0f / WORLD_SCALE, 0.0f);
             }
