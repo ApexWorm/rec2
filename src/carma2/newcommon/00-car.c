@@ -1726,7 +1726,14 @@ void C2_HOOK_FASTCALL CalcForce(tCar_spec* c, br_scalar dt) {
     if (normnum != 0) {
         SmashFacesWithWheels(c, face_refs, force, wheel_pos);
         BrVector3Scale(&vcs, &c->collision_info->velocity_car_space, WORLD_SCALE);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         BrVector3NormaliseQuick(&c->road_normal, &c->road_normal);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         ts = c->road_normal.v[0] * mat->m[0][1] + c->road_normal.v[1] * mat->m[1][1] + c->road_normal.v[2] * mat->m[2][1];
         if (c != NULL && c->driver > eDriver_5 && c->wall_climber_mode) {
             ts = 1.0f;
