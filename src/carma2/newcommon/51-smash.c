@@ -3376,7 +3376,14 @@ float C2_HOOK_FASTCALL SmashEnvironment(tPhysics_object* pObject, tFace_ref* pFa
     gINT_006a3334 = 0;
     smashed = 0;
     seed = (int)pForce->v[2] ^ (int)pForce->v[1] ^ (int)pForce->v[0];
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     BrVector3Scale(&velocity, &pObject->field_0x1b4, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     actor = pFace->a;
     if (actor != NULL && actor->identifier != NULL && actor->identifier[1] == (char)0xa3) {
         if (actor->render_style != BR_RSTYLE_NONE) {
