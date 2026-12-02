@@ -153,7 +153,7 @@ tFrontend_spec gFrontend_CHANGE_CAR = {
     15,
     ChangeCarMenuInfunc,
     ChangeCarMenuOutfunc,
-    NULL /* FIXME: FRONTEND_ChangeCarMenuHandler */,
+    FRONTEND_ChangeCarMenuHandler,
     &gFrontend_MAIN,
     0,
     0,
