@@ -288,7 +288,14 @@ void C2_HOOK_FASTCALL FrozenCamera(tCar_spec* pCar, tU32 pTime) {
             BrVector3Add(&centre,
                 &gAction_replay_manual_camera_target_ped->character->personality->bb.min,
                 &gAction_replay_manual_camera_target_ped->character->personality->bb.max);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             BrVector3Scale(&centre, &centre, 0.5);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             BrMatrix34ApplyP(pos, &centre, &gAction_replay_manual_camera_target_actor->t.t.mat);
         }
         break;
@@ -1218,7 +1225,14 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
         if (loop_done) {
             break;
         }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         delta_hither = cos_coll / 1.25 + hither - cos_coll * ts;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         if (delta_hither <= 0.0f) {
             break;
         }
@@ -1244,7 +1258,14 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
         d = -(hither / BrVector3Dot(&delta, &nor));
         ts -= d;
         if (ts * dist < 1.0f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             ts = MIN(ts + d - 0.001, 1.0f / dist);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         }
         if (ts > 0.8) {
             ts = 0.8f;
@@ -1262,7 +1283,14 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
             b = BrVector3Dot(&tv, &delta);
             discr = b * b - 4.0f * (a * (BrVector3LengthSquared(&delta) - REC2_SQR(gMin_camera_car_distance)));
             if (discr >= 0.0f && a != 0.0f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                 BrVector3Scale(&tv, &tv, (-b + (br_scalar)sqrt(discr)) / (2.0 * a));
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 FindFace(pCam_pos, &tv, &nor, &ts, &material);
                 if (ts < 1.0f) {
                     BrVector3Scale(&tv, &tv, ts);
@@ -1538,10 +1566,17 @@ void C2_HOOK_FASTCALL MouseClickInActionReplay(int pX_coord, int pY_coord, int p
     camera_ptr = gCamera->type_data;
     if (gAction_replay_camera_mode == kActionReplayCameraMode_Manual && pUnknown == 0) {
         BrVector3Scale(&dir, (br_vector3*)gCamera->t.t.mat.m[2], -camera_ptr->yon_z);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         ts = (br_scalar)(camera_ptr->yon_z * tan(BrAngleToRadian(camera_ptr->field_of_view / 2))) * ((240 - pY_coord) / 240.0);
         BrVector3Scale(&tv, (br_vector3*)gCamera->t.t.mat.m[1], ts);
         BrVector3Accumulate(&dir, &tv);
         ts = (br_scalar)(camera_ptr->yon_z * tan(BrAngleToRadian(camera_ptr->field_of_view / 2))) * ((pX_coord - 320) / 240.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         BrVector3Scale(&tv, (br_vector3*)gCamera->t.t.mat.m[0], ts);
         BrVector3Accumulate(&dir, &tv);
         ActorFindFace(&gCamera->t.t.translate.t, &dir, gTrack_actor, &normal, &t, &material, &actor);
