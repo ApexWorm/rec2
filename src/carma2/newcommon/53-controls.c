@@ -68,12 +68,22 @@ float gMap_render_y = 6.f;
 // GLOBAL: CARMA2_HW 0x00659b34
 // GLOBAL: CARMA2_SW 0x0065451c
 // GLOBAL: CARMA2_CHEAT 0x0066044c
-float gMap_render_width = 128.f;
+float gMap_render_width =
+#ifdef REC2_SW
+    64.0f;
+#else
+    128.0f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00659b38
 // GLOBAL: CARMA2_SW 0x00654520
 // GLOBAL: CARMA2_CHEAT 0x00660450
-float gMap_render_height = 80.f;
+float gMap_render_height =
+#ifdef REC2_SW
+    40.0f;
+#else
+    80.0f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068d8d4
 // GLOBAL: CARMA2_SW 0x0068792c
@@ -149,10 +159,14 @@ int gHad_auto_recover;
 // GLOBAL: CARMA2_CHEAT 0x00683d14
 tU32 gLast_repair_time;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00597888
+int gAllow_car_flying = 1;
+#else
 // GLOBAL: CARMA2_HW 0x0067c46c
 // GLOBAL: CARMA2_SW 0x00676be4
-// GLOBAL: CARMA2_CHEAT 0x00597888
 int gAllow_car_flying;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0067c470
 // GLOBAL: CARMA2_SW 0x00676be8
@@ -1816,7 +1830,7 @@ void C2_HOOK_FASTCALL EnterUserMessage(void) {
         return;
     }
     if (the_key == last_key) {
-        if (next_time < PDGetTotalTime()) {
+        if (PDGetTotalTime() > next_time) {
             next_time += 100;
         } else {
             the_key = -1000;
@@ -1860,7 +1874,7 @@ void C2_HOOK_FASTCALL EnterUserMessage(void) {
         }
         break;
     default:
-        if (gKey_mapping[71] == the_key) {
+        if (the_key == gKey_mapping[71]) {
             about_to_die = 1;
             break;
         }
