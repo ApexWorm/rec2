@@ -15,7 +15,7 @@
 #include "52-errors.h"
 #include "globvars.h"
 #include "40-main.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 
 int main(int argc, char *argv[]) {
     int i;

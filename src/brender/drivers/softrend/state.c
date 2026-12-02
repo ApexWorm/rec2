@@ -17,8 +17,8 @@
 
 // GLOBAL: CARMA2_HW 0x0058c0d0
 br_tv_template_entry partCullTemplateEntries[] = {
-    { BRT_TYPE_T,   NULL,   offsetof(soft_state_all, cull.type),    7,  3,  0x1001, },
-    { BRT_SPACE_T,  NULL,   offsetof(soft_state_all, cull.space),   7,  3,  0x1001, },
+    { BRT_TYPE_T,   NULL,   offsetof(soft_state_all, cull.type),    7,  3,  0,  0x10001, },
+    { BRT_SPACE_T,  NULL,   offsetof(soft_state_all, cull.space),   7,  3,  0,  0x10001, },
 };
 
 // GLOBAL: CARMA2_HW 0x0058c100
