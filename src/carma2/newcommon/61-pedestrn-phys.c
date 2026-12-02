@@ -1438,8 +1438,15 @@ int C2_HOOK_FASTCALL RepulseIt(tPedestrian* pPed, tCar_spec* pCar, float pDistan
         SetCharacterPhysicsLevelAR(pPed->character, 5);
     }
     BrVector3Sub(&dir, &pPed->pos, &pCar->pos);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     factor = (params->v[3] - pDistance_squared) / params->v[3] * 0.068
         / pPed->character->personality->form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info->M;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     BrVector3Normalise(&dir, &dir);
     if (fabs(dir.v[1]) < 0.1) {
         dir.v[1] = params->v[2];
