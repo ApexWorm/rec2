@@ -738,8 +738,15 @@ void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar) {
 
 void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, double pFactor) {
 
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '*=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     pCar->collision_info->M *= pFactor;
     BrVector3Scale(&pCar->collision_info->I, &pCar->collision_info->I, pFactor);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00415ef0
