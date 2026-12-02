@@ -1286,13 +1286,13 @@ inline void C2_HOOK_FASTCALL NewAddFrictionObjectObject(tPhysics_joint_force* pF
     object_b = pForce->object_b;
     object_a->collision_flag |= 0x2;
     object_b->collision_flag |= 0x2;
-    BrVector3Cross(&tv, &object_b->omega, &pForce->point_b);
-    BrVector3Add(&velocity_b, &tv, &object_b->velocity_car_space);
+    BrVector3Cross(&tv2, &object_a->omega, &pForce->point_a);
+    BrVector3Add(&velocity, &tv2, &object_a->velocity_car_space);
+    BrVector3Cross(&velocity_b, &object_b->omega, &pForce->point_b);
+    BrVector3Accumulate(&velocity_b, &object_b->velocity_car_space);
     BrMatrix34ApplyV(&tv, &velocity_b, &object_b->actor->t.t.mat);
     BrMatrix34TApplyV(&velocity_b, &tv, &object_a->actor->t.t.mat);
-    BrVector3Cross(&tv, &object_a->omega, &pForce->point_a);
-    BrVector3Accumulate(&tv, &object_a->velocity_car_space);
-    BrVector3Sub(&velocity, &tv, &velocity_b);
+    BrVector3Sub(&velocity, &velocity, &velocity_b);
     BrMatrix34ApplyV(&tv, &pForce->direction_a, &object_a->transform_matrix);
     BrMatrix34TApplyV(&normal, &tv, &object_a->actor->t.t.mat);
     d = BrVector3Dot(&velocity, &normal);
