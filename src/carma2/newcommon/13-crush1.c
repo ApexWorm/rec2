@@ -1020,7 +1020,7 @@ void C2_HOOK_FASTCALL SetFlapCheckVertices(tCar_crush_flap_data* pFlap_data, con
     for (i = 0; i < pModel->nvertices; i++) {
         dist = PointEdgeDistSq(&pModel->vertices[i].p, &pModel->vertices[pFlap_data->hinge0].p, &pModel->vertices[pFlap_data->hinge1].p);
         side = BrVector3Dot(&hinge_normal, &pModel->vertices[i].p) - d;
-        if (dist > REC2_SQR(1 / WORLD_SCALE / 100.0f) && side > 1 / WORLD_SCALE / 100.0f) {
+        if (dist > REC2_SQR(1 / (10.0f * WORLD_SCALE)) && side > 1 / (100.0f * WORLD_SCALE)) {
             pVertex_data[i].flags |= 0x2;
         } else {
             pVertex_data[i].flags &= ~0x2;
