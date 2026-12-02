@@ -1457,7 +1457,7 @@ void C2_HOOK_FASTCALL QueueCarCrush(tCar_spec* pCar_spec, int pCount_points, con
     if (pCar_spec->car_crush_spec == NULL || pCar_spec->invulnerable_no_crushage || pCar_spec->car_crush_spec->field_0x4b8) {
         return;
     }
-    magnitude = sqrt(BrVector3LengthSquared(pForce));
+    magnitude = (float)sqrt(BrVector3LengthSquared(pForce));
     force = magnitude * pCar_spec->softness_factor;
     if (force <= gMin_crush_force) {
         return;

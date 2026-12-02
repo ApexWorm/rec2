@@ -2305,13 +2305,13 @@ void C2_HOOK_FASTCALL CrushAndDamageCar(tCar_spec* pCar, br_vector3* pPosition, 
             fudge_multiplier = (br_scalar)(gArmour_starting_value[pCar->power_up_levels[0]] * 1.2) * fudge_multiplier;
         }
         if (pCar2->driver >= eDriver_net_human) {
-            fudge_multiplier = fudge_multiplier * (gOffensive_starting_value[pCar2->power_up_levels[2]] * 0.9 * pCar2->damage_multiplier * (gNet_mode != eNet_mode_none ? gCar_car_damage_multiplier.initial_network[gCurrent_net_game->type] : gCar_car_damage_multiplier.initial[gProgram_state.skill_level]));
+            fudge_multiplier = (br_scalar)(fudge_multiplier * (gOffensive_starting_value[pCar2->power_up_levels[2]] * 0.9 * pCar2->damage_multiplier * (gNet_mode != eNet_mode_none ? gCar_car_damage_multiplier.initial_network[gCurrent_net_game->type] : gCar_car_damage_multiplier.initial[gProgram_state.skill_level])));
         }
         if (pCar->driver == eDriver_oppo && pCar2->driver == eDriver_oppo) {
             fudge_multiplier *= 0.2f;
         }
         if (pCar2->driver > eDriver_5) {
-            fudge_multiplier /= (pCar2->softness_factor + 0.7) / 0.7;
+            fudge_multiplier = (br_scalar)(fudge_multiplier / ((pCar2->softness_factor + 0.7) / 0.7));
         } else {
             pCar2 = NULL;
         }
@@ -2534,7 +2534,14 @@ inline int C2_HOOK_FASTCALL DoEnvironmentSmashes(tPhysics_joint_force* pForces, 
                 BrMatrix34ApplyV(&world_vel, &vel, &object->transform_matrix);
                 BrMatrix34ApplyV(&world_force, &force_v, &object->transform_matrix);
                 BrMatrix34ApplyP(&world_pos, &pos, &object->transform_matrix);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                 BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 result = BashObject(object, object->actor, pImpulses[i], &world_pos, &world_vel, &world_force, 0, 0);
                 if (result != -1.0f && threshold == -1.0f) {
                     threshold = result;
@@ -2701,6 +2708,10 @@ int C2_HOOK_FASTCALL ProcessForcesCallback(tPhysics_joint_force* pForces, br_sca
                     BrVector3Scale(&world_vel, &world_vel, 0.5f);
                     BrMatrix34ApplyV(&world_force, &force_a, &object_a->transform_matrix);
                     BrMatrix34ApplyP(&world_pos, &pos_a, &object_a->transform_matrix);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                     BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
                     force_in_world = 1;
                     CreateSparkShower(&world_pos, &world_vel, &world_force, car_a, car_b);
@@ -2771,6 +2782,9 @@ int C2_HOOK_FASTCALL ProcessForcesCallback(tPhysics_joint_force* pForces, br_sca
             if (!force_in_world) {
                 BrMatrix34ApplyV(&world_force, &force_a, &object_a->transform_matrix);
                 BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             }
             pinball_v.v[0] = world_force.v[0] * gPinball_factor / object_a->M * gFLOAT_0058f6a8;
             pinball_v.v[1] = world_force.v[1] * gPinball_factor / object_a->M * gFLOAT_0058f6a8;
