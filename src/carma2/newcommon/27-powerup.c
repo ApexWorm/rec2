@@ -2838,6 +2838,7 @@ void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar) {
 }
 
 // FUNCTION: CARMA2_HW 0x004e0de0
+// FUNCTION: CARMA2_SW 0x004dd100
 // FUNCTION: CARMA2_CHEAT 0x004e69a0
 void C2_HOOK_FASTCALL PeriodicCloaking(void) {
     int i;
@@ -2848,4 +2849,11 @@ void C2_HOOK_FASTCALL PeriodicCloaking(void) {
             DoCamouflageThing(gCloaked_cars[i]);
         }
     }
+}
+
+// FUNCTION: CARMA2_HW 0x004e0e20
+// FUNCTION: CARMA2_SW 0x004dd140
+// FUNCTION: CARMA2_CHEAT 0x004e69e0
+void C2_HOOK_FASTCALL FUN_004e0e20(void) {
+
 }

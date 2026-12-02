@@ -20,6 +20,7 @@
 #include "17-world2.h"
 #include "18b-graphics2.h"
 #include "19-font.h"
+#include "21-mainloop.h"
 #include "24-loadsave.h"
 #include "25-grafdata.h"
 #include "27-powerup.h"
@@ -184,15 +185,23 @@ tU32 gPalette_fade_time;
 
 // GLOBAL: CARMA2_HW 0x005900a0
 // GLOBAL: CARMA2_SW 0x0058b098
-tToggle_element gToggle_array[44] = {
+// GLOBAL: CARMA2_CHEAT 0x00595220
+tToggle_element gToggle_array[] = {
+#ifdef REC2_CHEAT
+    {35, 8, 0, 1, 0,  FUN_004420d0 },
+    {36, -2, 1, 1, 0,  FUN_004e0e20 },
+    {51, -2, 1, 1, 0,  LookLeft },
+    {52, -2, 1, 1, 0,  LookForward },
+    {53, -2, 1, 1, 0,  LookRight },
+#endif
     { 35, -2, 1, 1, 0, ToggleMiniMap },
     { 74, -2, 1, 1, 0, ToggleFlaps },
     { 57, -2, 1, 1, 0, ToggleMap },
-    { 57, 8, 1, 1, 0, (void (C2_HOOK_FASTCALL*)(void))ToggleHeadupMap },
+    { 57, 8, 1, 1, 0, ToggleHeadupMap },
     { 57, 7, 1, 1, 0, CycleMapOptions },
     { 57, 9, 1, 1, 0, ToggleMapTransparency },
     { 60, -2, 1, 1, 0, SetRecovery },
-    { 4, 7, 1, 0, 0, (void (C2_HOOK_FASTCALL*)(void))AbortRace },
+    { 4, 7, 1, 0, 0, AbortRace },
     { 37, -2, 0, 1, 0, ToggleSoundEnable },
     { 5, 8, 0, 1, 0, PrintScreen },
     { 76, -2, 1, 0, 0, ToggleHeadupLevel },
@@ -229,12 +238,21 @@ tToggle_element gToggle_array[44] = {
     { 64, -2, 1, 0, 0, RightInventory },
     { 75, -2, 1, 0, 0, ChangeCameraTypeInGame },
     { 46, -2, 1, 0, 0, ToggleCockpit },
+#ifdef REC2_CHEAT
+    { 55, -2, 1, 0, 0, ToggleEdges },
+    { 10, 7, 1, 1, 0, FUN_0041e570 },
+    { 26, -2, 1, 1, 0, ToggleArrow },
+    { 27, -2, 1, 1, 0, ToggleInfo },
+    { 27, 8, 1, 1, 0, ToggleInfo },
+    { 27, 7, 1, 1, 0, ToggleInfo },
+    { 27, 9, 1, 1, 0, FUN_004925b0 },
+#endif
 };
 
 // GLOBAL: CARMA2_HW 0x005904c0
 // GLOBAL: CARMA2_SW 0x0058b4b8
 // GLOBAL: CARMA2_CHEAT 0x00595768
-char* gEdit_mode_names[12] = {
+const char* gEdit_mode_names[12] = {
     "Options",
     "Cheat",
     "Accessories",
@@ -272,7 +290,7 @@ void C2_HOOK_FASTCALL CompleteRace(void) {
 // FUNCTION: CARMA2_HW 0x00441490
 // FUNCTION: CARMA2_SW 0x00441570
 // FUNCTION: CARMA2_CHEAT 0x00441740
-void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend) {
+void C2_HOOK_FASTCALL AbortRace(void) {
 
     if (!gRace_finished) {
 #ifdef REC2_CHEAT
@@ -667,6 +685,13 @@ void C2_HOOK_FASTCALL TDamageRRWheel(void) {
     DamageRRWheel(21);
 }
 
+// FUNCTION: CARMA2_HW 0x004420d0
+// FUNCTION: CARMA2_SW 0x004421b0
+// FUNCTION: CARMA2_CHEAT 0x004421f0
+void C2_HOOK_FASTCALL FUN_004420d0(void) {
+
+}
+
 // FUNCTION: CARMA2_HW 0x004420e0
 // FUNCTION: CARMA2_SW 0x004421c0
 // FUNCTION: CARMA2_CHEAT 0x00442200
@@ -696,7 +721,7 @@ inline void C2_HOOK_FASTCALL CheckToggles(int pRacing) {
             continue;
         }
         new_state = (gToggle_array[i].key1 == -2 || KeyIsDownNoMouldiness(gToggle_array[i].key1))
-            && ((gToggle_array[i].key2 == -2 && gToggle_array[i].exact_modifiers) ? (!PDKeyDown(0) && !PDKeyDown(1) && !PDKeyDown(2) && !PDKeyDown(3)) : KeyIsDown(gToggle_array[i].key2));
+            && ((gToggle_array[i].key2 == -2 && gToggle_array[i].exact_modifiers) ? !(PDKeyDown(0) || PDKeyDown(1) || PDKeyDown(2) || PDKeyDown(3)) : KeyIsDown(gToggle_array[i].key2));
         if (gToggle_array[i].on_last_time != new_state) {
             gToggle_array[i].on_last_time = new_state;
             if (new_state) {
@@ -1279,7 +1304,7 @@ void C2_HOOK_FASTCALL LoseDosh(void) {
 // FUNCTION: CARMA2_HW 0x00444600
 // FUNCTION: CARMA2_SW 0x004446e0
 // FUNCTION: CARMA2_CHEAT 0x00444720
-void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg) {
+void C2_HOOK_FASTCALL ToggleHeadupMap(void) {
 
 }
 
@@ -1315,6 +1340,16 @@ void C2_HOOK_FASTCALL ToggleMap(void) {
         }
     }
     AdjustRenderScreenSize();
+}
+
+// FUNCTION: CARMA2_HW 0x004446e0
+// FUNCTION: CARMA2_SW 0x004447c0
+// STUB: CARMA2_CHEAT 0x00444800
+void C2_HOOK_FASTCALL ToggleArrow(void) {
+
+#ifdef REC2_CHEAT
+    NOT_IMPLEMENTED();
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004446f0

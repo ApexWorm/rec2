@@ -446,6 +446,8 @@ extern int C2_HOOK_FASTCALL IsCarCloaked(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PeriodicCloaking
+extern void C2_HOOK_FASTCALL PeriodicCloaking(void);
+
+extern void C2_HOOK_FASTCALL FUN_004e0e20(void);
 
 #endif // GUARD_27_POWERUP_H
