@@ -410,11 +410,11 @@ void C2_HOOK_FASTCALL SphereBoxFaceCollide(const tCollision_shape_sphere_data* p
     *pCollision_t = 100.0f;
     radius = pSphere->radius;
     for (i = 0; i < 3; i++) {
-        limit = pBox->common.bb.max.v[i] + radius + 0.002;
+        limit = (br_scalar)(pBox->common.bb.max.v[i] + radius + 0.002);
         if (pStart->v[i] > limit && pEnd->v[i] > limit) {
             return;
         }
-        limit = pBox->common.bb.min.v[i] - radius - 0.002;
+        limit = (br_scalar)(pBox->common.bb.min.v[i] - radius - 0.002);
         if (pStart->v[i] < limit && pEnd->v[i] < limit) {
             return;
         }
