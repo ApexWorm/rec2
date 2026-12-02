@@ -151,6 +151,7 @@ const GUID* gJoystick_effect_guids[13] = {
 int gJoy1_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac7e8
+// GLOBAL: CARMA2_SW 0x006a5d38
 // GLOBAL: CARMA2_CHEAT 0x006b3e78
 JOYINFOEX gJoy1_info;
 
@@ -160,6 +161,7 @@ JOYINFOEX gJoy1_info;
 int gJoy2_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac820
+// GLOBAL: CARMA2_SW 0x006a5d70
 // GLOBAL: CARMA2_CHEAT 0x006b3eb0
 JOYINFOEX gJoy2_info;
 
@@ -177,9 +179,11 @@ int gINT_00595f9c = 1;
 int gLast_joystick_index = -1;
 
 // GLOBAL: CARMA2_HW 0x006ad094
+// GLOBAL: CARMA2_CHEAT 0x006b4724
 tU32 gUINT_006ad094;
 
 // GLOBAL: CARMA2_HW 0x006ad0b8
+// GLOBAL: CARMA2_CHEAT 0x006b4748
 int gINT_006ad0b8;
 
 // GLOBAL: CARMA2_HW 0x0059630c
@@ -210,22 +214,6 @@ static int C2_HOOK_FASTCALL InitDirectInput(void) {
         gDirectInputJoystickEnumerated = 0;
     }
     return 0;
-}
-
-// FUNCTION: CARMA2_HW 0x0051d170
-// FUNCTION: CARMA2_SW 0x00518a80
-// FUNCTION: CARMA2_CHEAT 0x00522d60
-void C2_HOOK_FASTCALL CloseDirectInput(void) {
-
-    if (gDirectInputDevice != NULL) {
-        IDirectInputDevice_Unacquire(gDirectInputDevice);
-        IDirectInputDevice_Release(gDirectInputDevice);
-        gDirectInputDevice = NULL;
-    }
-    if (gDirectInput != NULL) {
-        IDirectInput_Release(gDirectInput);
-        gDirectInput = NULL;
-    }
 }
 
 static int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {
@@ -1399,10 +1387,12 @@ void C2_HOOK_FASTCALL UnacquireKeyboard(void) {
 // FUNCTION: CARMA2_CHEAT 0x00522dc0
 void C2_HOOK_FASTCALL PDReadJoysticks(void) {
 
+#ifdef REC2_HW
     if (gJoystick_index != -1) {
         gJoy1_valid = 1;
         return;
     }
+#endif
     if (gJoy1_valid) {
         if (joyGetPosEx(0, &gJoy1_info) != JOYERR_NOERROR) {
             gJoy1_valid = 0;
@@ -1518,6 +1508,7 @@ int C2_HOOK_FASTCALL GetDirectInputJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2c0
 // FUNCTION: CARMA2_SW 0x00518bb0
+// FUNCTION: CARMA2_CHEAT 0x00522eb0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
     if (gJoy1_valid) {
@@ -1528,6 +1519,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2e0
 // FUNCTION: CARMA2_SW 0x00518bd0
+// FUNCTION: CARMA2_CHEAT 0x00522ed0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
     if (gJoy1_valid) {
@@ -1538,6 +1530,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d300
 // FUNCTION: CARMA2_SW 0x00518bf0
+// FUNCTION: CARMA2_CHEAT 0x00522ef0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
     if (gJoy1_valid) {
@@ -1548,6 +1541,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d320
 // FUNCTION: CARMA2_SW 0x00518c10
+// FUNCTION: CARMA2_CHEAT 0x00522f10
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
     if (gJoy1_valid) {
@@ -1558,6 +1552,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d230
 // FUNCTION: CARMA2_SW 0x00518b30
+// FUNCTION: CARMA2_CHEAT 0x00522e20
 int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
     if (gJoystick_index != -1) {
@@ -1568,6 +1563,7 @@ int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d250
 // FUNCTION: CARMA2_SW 0x00518b50
+// FUNCTION: CARMA2_CHEAT 0x00522e40
 int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
     if (gJoystick_index != -1) {
@@ -1578,11 +1574,14 @@ int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d340
 // FUNCTION: CARMA2_SW 0x00518c30
+// FUNCTION: CARMA2_CHEAT 0x00522f30
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 5  ) {
         return gJoy1_info.dwButtons & (1 << 4);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 0);
     }
@@ -1591,11 +1590,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d370
 // FUNCTION: CARMA2_SW 0x00518c50
+// FUNCTION: CARMA2_CHEAT 0x00522f60
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 6) {
         return gJoy1_info.dwButtons & (1 << 5);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 1);
     }
@@ -1604,11 +1606,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3a0
 // FUNCTION: CARMA2_SW 0x00518c70
+// FUNCTION: CARMA2_CHEAT 0x00522f90
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 7) {
         return gJoy1_info.dwButtons & (1 << 6);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 2);
     }
@@ -1617,11 +1622,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3d0
 // FUNCTION: CARMA2_SW 0x00518c90
+// FUNCTION: CARMA2_CHEAT 0x00522fc0
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 8) {
         return gJoy1_info.dwButtons & (1 << 7);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 3);
     }
@@ -1629,11 +1637,15 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d270
+// FUNCTION: CARMA2_SW 0x00518b70
+// FUNCTION: CARMA2_CHEAT 0x00522e60
 int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && (gINT_006ad0b8 & 0x2)) {
         return gJoy1_info.dwRpos;
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwXpos;
     }
@@ -1641,6 +1653,8 @@ int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d2a0
+// FUNCTION: CARMA2_SW 0x00518b90
+// FUNCTION: CARMA2_CHEAT 0x00522e90
 int C2_HOOK_FASTCALL PDGetJoy2Y(void) {
 
     if (gJoy2_valid) {
@@ -1672,7 +1686,7 @@ void C2_HOOK_FASTCALL StartDinputEffect(int pIndex) {
 
     effect = gDirectInputEffects[pIndex];
     if (effect != NULL) {
-        IDirectInputEffect_Start(effect, 1, DIES_NODOWNLOAD);
+        IDirectInputEffect_Start(effect, 1, 0);
     }
 }
 
