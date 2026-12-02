@@ -69,7 +69,14 @@ int gNext_gib_shower_id = -1;
 // GLOBAL: CARMA2_HW 0x0065d7d4
 // GLOBAL: CARMA2_SW 0x0065810c
 // GLOBAL: CARMA2_CHEAT 0x00664e8c
-int gGoreLevel = 1;
+int gGoreLevel = 2;
+
+// GLOBAL: CARMA2_HW 0x0065e4e4
+// GLOBAL: CARMA2_SW 0x00658e1c
+// GLOBAL: CARMA2_CHEAT 0x00665b9c
+const tPed_anim_seq gCalm_ped_anim_sequence = {
+    2, { 0, 99 },
+};
 
 // GLOBAL: CARMA2_HW 0x0065e4e4
 // GLOBAL: CARMA2_SW 0x00658e1c
@@ -1751,7 +1758,7 @@ void C2_HOOK_FASTCALL RenderLimbs(void) {
             }
         }
     }
-    BrZbsSceneRenderAdd(gLimbs_actor);
+    BrZsbSceneRenderAdd(gLimbs_actor);
     while (gLimbs_actor->children != NULL) {
         BrActorRemove(gLimbs_actor->children);
     }
