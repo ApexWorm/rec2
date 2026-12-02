@@ -1102,7 +1102,14 @@ void C2_HOOK_FASTCALL GetUniversalRotationAngle(br_matrix34* pMat_1, br_matrix34
     BrVector3Add(pAxis, &tv2, pV2);
     length = BrVector3Length(pAxis);
     if (length > 2.3841858e-7f) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
         BrVector3Scale(pAxis, pAxis, 1.0 / length);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     } else {
         BrVector3Set(pAxis, 1.0f, 0.0f, 0.0f);
     }
@@ -1133,6 +1140,8 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
     tPhysics_object* parent;
     tPhysics_joint_limit* limit;
     tPhysics_joint_force* force;
+    br_vector3 current_axis;
+    br_vector3 trial_axis;
     br_vector3 tv;
     br_vector3 current;
     br_vector3 trial;
@@ -1152,20 +1161,20 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
             limit = &pObject->physics_joint1->limits[i];
             switch (limit->type) {
             case eJoint_limit_plane:
-                BrMatrix34ApplyV(&tv, &limit->child, &pObject->actor->t.t.mat);
+                BrMatrix34ApplyV(&tv, &pObject->physics_joint1->limits[i].child, &pObject->actor->t.t.mat);
                 BrMatrix34TApplyV(&current, &tv, &parent->actor->t.t.mat);
-                current_dot = BrVector3Dot(&current, &limit->parent);
+                current_dot = BrVector3Dot(&current, &pObject->physics_joint1->limits[i].parent);
                 if (current_dot < 0.001) {
-                    BrMatrix34ApplyV(&tv, &limit->child, &pObject->transform_matrix);
+                    BrMatrix34ApplyV(&tv, &pObject->physics_joint1->limits[i].child, &pObject->transform_matrix);
                     BrMatrix34TApplyV(&trial, &tv, &parent->transform_matrix);
-                    trial_dot = BrVector3Dot(&trial, &limit->parent);
+                    trial_dot = BrVector3Dot(&trial, &pObject->physics_joint1->limits[i].parent);
                     if (trial_dot >= 0.0f && (trial_dot >= 0.001 || pObject->field_0xf0 != 0)) {
                         force = &pForces[pCount];
                         force->field_0x0 = current_dot - trial_dot;
                         force->type = 11;
                         force->object_a = pObject;
                         force->object_b = parent;
-                        BrVector3Cross(&cross, &trial, &limit->parent);
+                        BrVector3Cross(&cross, &trial, &pObject->physics_joint1->limits[i].parent);
                         length = BrVector3Length(&cross);
                         if (length > 1e-6) {
                             BrVector3InvScale(&force->direction_b, &cross, length);
@@ -1185,19 +1194,19 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
                 break;
             case eJoint_limit_universal:
                 GetUniversalRotationAngle(&pObject->actor->t.t.mat, &parent->actor->t.t.mat,
-                    &limit->child, &limit->parent,
+                    &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
                     &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
-                    &current, &cross);
-                current_dot = BrVector3Dot(&current, &pObject->physics_joint1->limits[i + 1].parent);
-                if (current_dot < limit->value + 0.001) {
+                    &current_axis, &cross);
+                current_dot = BrVector3Dot(&current_axis, &pObject->physics_joint1->limits[i + 1].parent);
+                if (current_dot < pObject->physics_joint1->limits[i].value + 0.001) {
                     force = &pForces[pCount];
                     GetUniversalRotationAngle(&pObject->transform_matrix, &parent->transform_matrix,
-                        &limit->child, &limit->parent,
+                        &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
                         &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
-                        &trial, &force->direction_b);
-                    trial_dot = BrVector3Dot(&trial, &pObject->physics_joint1->limits[i + 1].parent);
-                    if (trial_dot > limit->value) {
-                        BrVector3Cross(&cross, &current, &trial);
+                        &trial_axis, &force->direction_b);
+                    trial_dot = BrVector3Dot(&trial_axis, &pObject->physics_joint1->limits[i + 1].parent);
+                    if (trial_dot > pObject->physics_joint1->limits[i].value) {
+                        BrVector3Cross(&cross, &current_axis, &trial_axis);
                         if (BrVector3Dot(&cross, &force->direction_b) < 0.0f) {
                             BrVector3Negate(&force->direction_b, &force->direction_b);
                         }
@@ -1219,8 +1228,7 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
     }
     if (pObject->physics_joint2 != NULL) {
         for (i = 0; i < pObject->physics_joint2->count_limits; i++) {
-            limit = &pObject->physics_joint2->limits[i];
-            switch (limit->type) {
+            switch (pObject->physics_joint2->limits[i].type) {
             case eJoint_limit_10:
                 if (pObject->field_0x1e0 != 0) {
                     gJoint_limit_10_hit = 1;
@@ -1251,8 +1259,8 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
                 }
                 break;
             case eJoint_limit_plane:
-                BrMatrix34ApplyV(&current, &limit->child, &pObject->actor->t.t.mat);
-                current_dot = BrVector3Dot(&current, &limit->parent);
+                BrMatrix34ApplyV(&current, &pObject->physics_joint2->limits[i].child, &pObject->actor->t.t.mat);
+                current_dot = BrVector3Dot(&current, &pObject->physics_joint2->limits[i].parent);
                 if (current_dot < 0.001) {
                     if (pCount == pMax_count) {
                         return pCount;
@@ -1262,7 +1270,7 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
                     force->type = 11;
                     force->object_a = pObject;
                     force->object_b = NULL;
-                    BrVector3Cross(&cross, &current, &limit->parent);
+                    BrVector3Cross(&cross, &current, &pObject->physics_joint2->limits[i].parent);
                     length = BrVector3Length(&cross);
                     if (length > 1e-6) {
                         BrVector3InvScale(&force->direction_b, &cross, length);
@@ -1273,7 +1281,7 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
                 BrMatrix34ApplyV(&tv, &pObject->physics_joint2->hinge_axis, &pObject->transform_matrix);
                 lower = BrVector3Dot(&tv, &pObject->field_0x17c);
                 current_dot = BrVector3Dot(&tv, &pObject->actor->t.t.translate.t);
-                upper = lower + limit->value;
+                upper = lower + pObject->physics_joint2->limits[i].value;
                 trial_dot = BrVector3Dot(&tv, (br_vector3*)pObject->transform_matrix.m[3]);
                 if (current_dot > upper && trial_dot < upper + 0.001) {
                     if (pCount == pMax_count) {
@@ -1463,7 +1471,7 @@ void C2_HOOK_FASTCALL TranslateAndRotateJointedObject(tPhysics_object* pObject, 
             BrVector3Accumulate(&object->parent->actor->t.t.translate.t, &pos);
             object = object->field_0x230;
         } while (object->field_0x230 != NULL);
-        WriteNewPositions(pObject);
+        TrialPositionChildren(pObject);
     }
 }
 
@@ -1610,34 +1618,7 @@ void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_i
 
 // CheckPointVelocities
 
-// FUNCTION: CARMA2_HW 0x004c2a10
-// FUNCTION: CARMA2_SW 0x004bf140
-void C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject) {
-    tPhysics_object* child;
-    tPhysics_object* root;
-    br_vector3 parent_point;
-    br_vector3 child_point;
-
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPhysics_object, field_0x1e8, 0x1e8);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPhysics_object, field_0x230, 0x230);
-
-    root = pObject;
-    child = pObject->child;
-    if (pObject->flags & 0x400) {
-        root = pObject->field_0x230;
-    }
-    for (; child != NULL; child = child->next) {
-        if (!(pObject->flags & 0x400)) {
-            BrMatrix34ApplyP(&parent_point, &child->physics_joint1->field_0x14, &pObject->actor->t.t.mat);
-            BrMatrix34ApplyP(&child_point, &child->physics_joint1->field_0x08, &child->actor->t.t.mat);
-            BrVector3Sub(&parent_point, &parent_point, &child_point);
-            BrVector3Accumulate((br_vector3*)child->actor->t.t.mat.m[3], &parent_point);
-        } else {
-            BrMatrix34Mul(&pObject->actor->t.t.mat, &pObject->field_0x1e8, &root->actor->t.t.mat);
-        }
-        WriteNewPositions(child);
-    }
-}
+// WriteNewPositions
 
 // FUNCTION: CARMA2_HW 0x004b9eb0
 // FUNCTION: CARMA2_SW 0x004b65d0
@@ -1718,6 +1699,7 @@ void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004bd9b0
 // FUNCTION: CARMA2_SW 0x004ba0d0
+// FUNCTION: CARMA2_CHEAT 0x004c34e0
 void C2_HOOK_FASTCALL SetObjectTrialPositionType(tPhysics_object* pObject, int pType) {
     tPhysics_object* child;
 
@@ -2002,12 +1984,12 @@ tPhysics_object* C2_HOOK_FASTCALL SetUpTorqueHingePartners(br_vector3* pAngular,
     br_scalar factor;
     int i;
 
-    if (!(pObject->flags & 0x800)) {
+    if (pObject->flags & 0x800) {
+        BrVector3Set(pAngular, 0.0f, 0.0f, 0.0f);
+    } else {
         for (i = 0; i < 3; i++) {
             pAngular->v[i] = pTorque->v[i] / pObject->I.v[i];
         }
-    } else {
-        BrVector3Set(pAngular, 0.0f, 0.0f, 0.0f);
     }
     if (pObject->field_0x1e4 == NULL) {
         BrVector3SetFloat(pLinear, 0.0f, 0.0f, 0.0f);
@@ -2392,6 +2374,7 @@ void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callba
 
 // FUNCTION: CARMA2_HW 0x004c25a0
 // FUNCTION: CARMA2_SW 0x004becd0
+// FUNCTION: CARMA2_CHEAT 0x004c80c0
 void C2_HOOK_FASTCALL ResetObjectAndChildren(tPhysics_object* pObject) {
     tPhysics_object* child;
 
@@ -2410,6 +2393,7 @@ void C2_HOOK_FASTCALL ResetObjectAndChildren(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004c2600
 // FUNCTION: CARMA2_SW 0x004bed30
+// FUNCTION: CARMA2_CHEAT 0x004c8120
 void C2_HOOK_FASTCALL ResetObjectList(tPhysics_object* pObjects) {
 
     while (pObjects != NULL) {
@@ -2440,6 +2424,7 @@ void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject) {
 
 // FUNCTION: CARMA2_HW 0x004c2970
 // FUNCTION: CARMA2_SW 0x004bf0a0
+// FUNCTION: CARMA2_CHEAT 0x004c8490
 void C2_HOOK_FASTCALL ApplyGravity(tPhysics_object* pObject) {
 
     for (; pObject != NULL; pObject = pObject->next) {
@@ -2458,7 +2443,35 @@ void C2_HOOK_FASTCALL SetGravityDeltaV(tPhysics_object* pObject, br_vector3* pIm
     }
 }
 
-// TrialPositionChildren
+// FUNCTION: CARMA2_HW 0x004c2a10
+// FUNCTION: CARMA2_SW 0x004bf140
+// FUNCTION: CARMA2_CHEAT 0x004c8530
+void C2_HOOK_FASTCALL TrialPositionChildren(tPhysics_object* pObject) {
+    tPhysics_object* child;
+    tPhysics_object* root;
+    br_vector3 parent_point;
+    br_vector3 child_point;
+
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPhysics_object, field_0x1e8, 0x1e8);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPhysics_object, field_0x230, 0x230);
+
+    root = pObject;
+    child = pObject->child;
+    if (pObject->flags & 0x400) {
+        root = pObject->field_0x230;
+    }
+    for (; child != NULL; child = child->next) {
+        if (!(pObject->flags & 0x400)) {
+            BrMatrix34ApplyP(&parent_point, &child->physics_joint1->field_0x14, &pObject->actor->t.t.mat);
+            BrMatrix34ApplyP(&child_point, &child->physics_joint1->field_0x08, &child->actor->t.t.mat);
+            BrVector3Sub(&parent_point, &parent_point, &child_point);
+            BrVector3Accumulate((br_vector3*)child->actor->t.t.mat.m[3], &parent_point);
+        } else {
+            BrMatrix34Mul(&pObject->actor->t.t.mat, &pObject->field_0x1e8, &root->actor->t.t.mat);
+        }
+        TrialPositionChildren(child);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c2b20
 // FUNCTION: CARMA2_SW 0x004bf250
