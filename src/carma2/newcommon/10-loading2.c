@@ -1153,7 +1153,14 @@ inline void C2_HOOK_FASTCALL NewReadMechanicsData(FILE* pF, tCar_spec* c, char* 
     c->mu.v[1] *= (br_scalar)sqrt(mass_factor * ((c->wpos[0].v[2] - c->collision_info->cmpos.v[2]) / (c->wpos[0].v[2] - c->wpos[2].v[2])));
     c->mu.v[2] *= (br_scalar)sqrt(mass_factor * ((c->wpos[2].v[2] - c->collision_info->cmpos.v[2]) / (c->wpos[2].v[2] - c->wpos[0].v[2])));
     for (i = 0; i < (int)REC2_ASIZE(c->wpos); i++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         BrVector3Scale(&c->wpos[i], &c->wpos[i], WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         c->wpos[i].v[1] = c->ride_height;
     }
     /* Number of sub-parts */

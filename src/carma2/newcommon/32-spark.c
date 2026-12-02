@@ -113,18 +113,6 @@ int gN_BR_smoke_structs;
 // GLOBAL: CARMA2_CHEAT 0x006b20ec
 int gReplay_splash_flags;
 
-// GLOBAL: CARMA2_HW 0x006a8638
-// GLOBAL: CARMA2_SW 0x006a2698
-// GLOBAL: CARMA2_CHEAT 0x006b01b0
-br_pixelmap* gFlame_map[20] = { 0 };
-
-#ifdef REC2_MATCHING
-// GLOBAL: CARMA2_HW 0x006a8688
-// GLOBAL: CARMA2_SW 0x006a26e8
-// GLOBAL: CARMA2_CHEAT 0x006b0200
-int gINT_006a8688 = 0;
-#endif
-
 // GLOBAL: CARMA2_HW 0x006a9180
 // GLOBAL: CARMA2_SW 0x006a2bd0
 // GLOBAL: CARMA2_CHEAT 0x006b0cf8
@@ -212,6 +200,18 @@ int gNum_splash_types;
 // GLOBAL: CARMA2_CHEAT 0x006afe30
 tSplash gSplash[32] = { 0 };
 
+// GLOBAL: CARMA2_HW 0x006a8638
+// GLOBAL: CARMA2_SW 0x006a2698
+// GLOBAL: CARMA2_CHEAT 0x006b01b0
+br_pixelmap* gFlame_map[20] = { 0 };
+
+#ifdef REC2_MATCHING
+// GLOBAL: CARMA2_HW 0x006a8688
+// GLOBAL: CARMA2_SW 0x006a26e8
+// GLOBAL: CARMA2_CHEAT 0x006b0200
+undefined4 gDAT_006a8688 = 0;
+#endif
+
 // GLOBAL: CARMA2_HW 0x006aa570
 // GLOBAL: CARMA2_SW 0x006a3fbc
 // GLOBAL: CARMA2_CHEAT 0x006b20e8
@@ -257,7 +257,7 @@ int C2_HOOK_FASTCALL DrawLine3D(const br_vector3* pStart, const br_vector3* pEnd
         BrVector3Copy(&gLine_model->vertices[0].p, pStart);
         BrVector3Copy(&gLine_model->vertices[1].p, pEnd);
         BrModelUpdate(gLine_model, BR_MODU_VERTEX_POSITIONS);
-        BrZbsSceneRenderAdd(gLine_actor);
+        BrZsbSceneRenderAdd(gLine_actor);
         return 999;
     }
     BrVector3Copy(&start, pStart);
@@ -915,7 +915,7 @@ void C2_HOOK_FASTCALL RenderRecordedSmokeCircles(void) {
         }
         BrModelUpdate(model, BR_MODU_VERTEX_COLOURS);
         gBlend_actor->model = model;
-        BrZbsSceneRenderAdd(gBlend_actor);
+        BrZsbSceneRenderAdd(gBlend_actor);
     }
 }
 
