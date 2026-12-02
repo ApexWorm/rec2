@@ -1121,7 +1121,7 @@ void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone) {
     float delta_time;
     float angle;
 
-    delta_time = gAction_replay_mode ? gFrame_period / 1000. : gDrone_delta_time;
+    delta_time = (float)(gAction_replay_mode ? gFrame_period / 1000.0 : gDrone_delta_time);
     position = gAction_replay_mode ? pDrone->field_0xe0 : pDrone->field_0x74;
     speed = gAction_replay_mode ? pDrone->field_0xe4 : pDrone->field_0x48;
     if (gAction_replay_mode) {
