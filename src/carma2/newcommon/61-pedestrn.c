@@ -1453,27 +1453,27 @@ inline float C2_HOOK_FASTCALL CalcBoundsRadius(const br_bounds3* pBounds) {
     float v;
 
     r = 0.0f;
-    v = fabs(pBounds->min.v[0]);
+    v = (float)fabs(pBounds->min.v[0]);
     if (v > r) {
         r = v;
     }
-    v = fabs(pBounds->min.v[1]);
+    v = (float)fabs(pBounds->min.v[1]);
     if (v > r) {
         r = v;
     }
-    v = fabs(pBounds->min.v[2]);
+    v = (float)fabs(pBounds->min.v[2]);
     if (v > r) {
         r = v;
     }
-    v = fabs(pBounds->max.v[0]);
+    v = (float)fabs(pBounds->max.v[0]);
     if (v > r) {
         r = v;
     }
-    v = fabs(pBounds->max.v[1]);
+    v = (float)fabs(pBounds->max.v[1]);
     if (v > r) {
         r = v;
     }
-    v = fabs(pBounds->max.v[2]);
+    v = (float)fabs(pBounds->max.v[2]);
     if (v > r) {
         r = v;
     }
