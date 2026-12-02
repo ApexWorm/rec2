@@ -252,8 +252,11 @@ int gINT_1001bbe4;
 // GLOBAL: D3D 0x1001bbf0
 int gINT_1001bbf0;
 
+// GLOBAL: D3D 0x1001bcd8
+D3DTLVERTEX gQueued_vertices[D3D_QUEUED_VERTICES_CAPACITY] = { 0 };
+
 // GLOBAL: D3D 0x1001d258
-WORD gQueued_vertices_indices[D3D_QUEUED_VERTICES_INDICES_CAPACITY];
+WORD gQueued_vertices_indices[D3D_QUEUED_VERTICES_INDICES_CAPACITY] = { 0 };
 
 // GLOBAL: D3D 0x1001d77c
 int gCount_queued_vertices;
@@ -275,9 +278,6 @@ int gINT_1001bbc4;
 
 // GLOBAL: D3D 0x1001bba4
 int gINT_1001bba4;
-
-// GLOBAL: D3D 0x1001bcd8
-D3DTLVERTEX gQueued_vertices[D3D_QUEUED_VERTICES_CAPACITY];
 
 // GLOBAL: D3D 0x1001dc50
 void* gDAT_1001dc50;
