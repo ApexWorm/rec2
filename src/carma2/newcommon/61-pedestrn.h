@@ -40,9 +40,9 @@ extern int gPed_retain_root_mode;
 
 extern tPed_move* gPed_moves[250];
 extern br_material* gPedestrian_character_cloned_materials[50];
+extern tPed_morph gPed_morphs[20];
 extern int gCount_pedestrian_personality_cloned_materials;
 extern float gFLOAT_00677728;
-extern tPed_morph gPed_morphs[20];
 
 extern const char* gPed_form_collision_type_names[9];
 extern const char* gPed_form_bone_joint_type_names[10];

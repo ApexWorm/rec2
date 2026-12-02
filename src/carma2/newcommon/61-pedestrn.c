@@ -617,8 +617,8 @@ void C2_HOOK_FASTCALL InitBoner(tPedForms_vtable* pTable) {
     memset(gPed_remaps, 0, sizeof(gPed_remaps));
     ClearOutMorphs();
     for (i = 0; i < 256; i++) {
-        s = sin((i << 8) * (2 * 3.141592653589793 / 65536.0));
-        c = cos((i << 8) * (2 * 3.141592653589793 / 65536.0));
+        s = (float)sin((i << 8) * (2 * 3.141592653589793 / 65536.0));
+        c = (float)cos((i << 8) * (2 * 3.141592653589793 / 65536.0));
         gPed_sin_table[i] = s;
         gPed_cos_table[i] = c;
     }
@@ -664,6 +664,10 @@ void C2_HOOK_FASTCALL ScaleModelXYZ(br_model* pModel, br_scalar pScale_x, br_sca
     BrModelUpdate(pModel, BR_MODU_VERTEX_POSITIONS);
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004042f0
 // FUNCTION: CARMA2_SW 0x004042f0
 // FUNCTION: CARMA2_CHEAT 0x004042f0
@@ -698,6 +702,10 @@ inline void C2_HOOK_FASTCALL DisposeAllLoadedMoves(void) {
         }
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00404410
 // FUNCTION: CARMA2_SW 0x00404410
@@ -2956,8 +2964,8 @@ void C2_HOOK_FASTCALL MungeAllCharacterObjects(void (C2_HOOK_FASTCALL *pCallback
     int j;
     int k;
 
-    for (i = 0, form = gPed_forms; i < (int)REC2_ASIZE(gPed_forms); i++, form++) {
-
+    for (i = 0; i < (int)REC2_ASIZE(gPed_forms); i++) {
+        form = &gPed_forms[i];
         if (*form != NULL) {
             for (j = 0; j < (*form)->max_boned_physicing_at_once; j++) {
                 for (k = 0; k < (*form)->count_bones; k++) {
