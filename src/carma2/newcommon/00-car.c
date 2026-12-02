@@ -1599,7 +1599,14 @@ inline int C2_HOOK_FASTCALL DoEnvironmentSmashes(tPhysics_joint_force* pForces, 
                 BrMatrix34ApplyV(&world_vel, &vel, &object->transform_matrix);
                 BrMatrix34ApplyV(&world_force, &force_v, &object->transform_matrix);
                 BrMatrix34ApplyP(&world_pos, &pos, &object->transform_matrix);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                 BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                 result = BashObject(object, object->actor, pImpulses[i], &world_pos, &world_vel, &world_force, 0, 0);
                 if (result != -1.0f && threshold == -1.0f) {
                     threshold = result;
@@ -1766,6 +1773,10 @@ int C2_HOOK_FASTCALL ProcessForcesCallback(tPhysics_joint_force* pForces, br_sca
                     BrVector3Scale(&world_vel, &world_vel, 0.5f);
                     BrMatrix34ApplyV(&world_force, &force_a, &object_a->transform_matrix);
                     BrMatrix34ApplyP(&world_pos, &pos_a, &object_a->transform_matrix);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                     BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
                     force_in_world = 1;
                     CreateSparkShower(&world_pos, &world_vel, &world_force, car_a, car_b);
@@ -1836,6 +1847,9 @@ int C2_HOOK_FASTCALL ProcessForcesCallback(tPhysics_joint_force* pForces, br_sca
             if (!force_in_world) {
                 BrMatrix34ApplyV(&world_force, &force_a, &object_a->transform_matrix);
                 BrVector3Scale(&world_force, &world_force, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             }
             pinball_v.v[0] = world_force.v[0] * gPinball_factor / object_a->M * gFLOAT_0058f6a8;
             pinball_v.v[1] = world_force.v[1] * gPinball_factor / object_a->M * gFLOAT_0058f6a8;
