@@ -340,12 +340,8 @@ void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* 
 #endif
 
 inline br_scalar C2_HOOK_FASTCALL Tan(br_scalar pAngle) {
-    br_scalar s;
-    br_scalar c;
 
-    s = (br_scalar)sin(BrAngleToRadian(pAngle));
-    c = (br_scalar)cos(BrAngleToRadian(pAngle));
-    return s / c;
+    return sinf(BrAngleToRadian(pAngle)) / cosf(BrAngleToRadian(pAngle));
 }
 
 // EdgeU
@@ -473,7 +469,7 @@ void C2_HOOK_FASTCALL ExternalSky(br_pixelmap* pRender_buffer, br_pixelmap* pDep
     dst_x = 0;
     col_map = gHorizon_material->colour_map;
     camera = (br_camera*)pCamera->type_data;
-    tan_half_fov = Tan(camera->field_of_view / 2);
+    tan_half_fov = Tan((br_scalar)(camera->field_of_view / 2));
     tan_half_hori_fov = tan_half_fov * camera->aspect;
 
     tan_half_hori_sky = col_map->width * tan_half_hori_fov / pRender_buffer->width;
