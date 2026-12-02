@@ -956,7 +956,14 @@ tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhys
                     }
                     gQueued_smashes[gCount_queued_smashes].field_0x44 = pArg9;
                     if (pObject != NULL && pObject->owner != NULL && pObject->flags_0x238 == 1) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                         BrVector3Scale(&gQueued_smashes[gCount_queued_smashes].velocity, &pObject->field_0x1b4, WORLD_SCALE_D);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     } else {
                         BrVector3Set(&gQueued_smashes[gCount_queued_smashes].velocity, 0.0f, 0.0f, 0.0f);
                     }
