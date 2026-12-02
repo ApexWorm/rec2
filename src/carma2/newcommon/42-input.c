@@ -106,29 +106,43 @@ int gCurrent_position;
 tU32 gLast_poll_keys;
 
 // GLOBAL: CARMA2_HW 0x006621e4
+// GLOBAL: CARMA2_SW 0x0065cadc
 // GLOBAL: CARMA2_CHEAT 0x00669a50
 int gINT_006621e4 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621e8
+// GLOBAL: CARMA2_SW 0x0065cae0
 // GLOBAL: CARMA2_CHEAT 0x00669a54
 int gINT_006621e8 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621ec
+// GLOBAL: CARMA2_SW 0x0065cae4
+// GLOBAL: CARMA2_CHEAT 0x00669a58
 int gINT_006621ec = 1;
 
 // GLOBAL: CARMA2_HW 0x006621f0
+// GLOBAL: CARMA2_SW 0x0065cae8
+// GLOBAL: CARMA2_CHEAT 0x00669a5c
 int gINT_006621f0 = 1;
 
 // GLOBAL: CARMA2_HW 0x0068be44
+// GLOBAL: CARMA2_SW 0x00685e8c
+// GLOBAL: CARMA2_CHEAT 0x006936e4
 int gJoy1_x;
 
 // GLOBAL: CARMA2_HW 0x0068c13c
+// GLOBAL: CARMA2_SW 0x00686184
+// GLOBAL: CARMA2_CHEAT 0x006939dc
 int gJoy1_y;
 
 // GLOBAL: CARMA2_HW 0x0068be40
+// GLOBAL: CARMA2_SW 0x00685e88
+// GLOBAL: CARMA2_CHEAT 0x006936e0
 int gJoy2_x;
 
 // GLOBAL: CARMA2_HW 0x0068becc
+// GLOBAL: CARMA2_SW 0x00685f14
+// GLOBAL: CARMA2_CHEAT 0x0069376c
 int gJoy2_y;
 
 // GLOBAL: CARMA2_HW 0x0065720c
@@ -144,7 +158,7 @@ int gModifiers_down;
 // FUNCTION: CARMA2_HW 0x00482770
 // FUNCTION: CARMA2_SW 0x0047f8b0
 // FUNCTION: CARMA2_CHEAT 0x00482a90
-void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
+inline void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
     int i;
 
     for (i = 0; i < 44; i++) {
@@ -538,17 +552,16 @@ int C2_HOOK_FASTCALL KeyIsDown(int pKey_index) {
     int i;
 
     CheckKeysForMouldiness();
-    switch (pKey_index) {
-    case -2:
+    if (pKey_index == -2) {
         return 1;
-    case -1:
+    } else if (pKey_index == -1) {
         for (i = 0; i < REC2_ASIZE(gGo_ahead_keys); i++) {
             if (gKey_array[gGo_ahead_keys[i]]) {
                 return 1;
             }
         }
         return 0;
-    default:
+    } else {
         return gKey_array[gKey_mapping[pKey_index]];
     }
 }
