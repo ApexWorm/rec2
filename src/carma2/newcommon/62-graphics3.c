@@ -1023,7 +1023,7 @@ void C2_HOOK_FASTCALL DrawOffsetCheckpoint(br_pixelmap* pMap, int pCheckpoint, t
 // FUNCTION: CARMA2_CHEAT 0x00496080
 void C2_HOOK_FASTCALL DoMapOverlays(br_pixelmap* pScreen) {
     tU32 the_time;
-    tVehicle_type category;
+    int category; /* int, not tVehicle_type: the loop below counts down past eVehicle_self, and GCC makes this enum unsigned */
     int car_count;
     tCar_spec* car;
     int count;
