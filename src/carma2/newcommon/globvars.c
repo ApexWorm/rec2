@@ -390,16 +390,16 @@ br_model* gLine_model;
 br_material* gLine_material;
 
 // GLOBAL: CARMA2_HW 0x0074cf30
+// GLOBAL: CARMA2_CHEAT 0x007545d0
 br_model* gBlend_model;
 
 // GLOBAL: CARMA2_HW 0x0074cf94
+// GLOBAL: CARMA2_CHEAT 0x00754634
 br_model* gBlend_model2;
 
 // GLOBAL: CARMA2_HW 0x0074caac
+// GLOBAL: CARMA2_CHEAT 0x0075414c
 br_actor* gBlend_actor;
-
-// GLOBAL: CARMA2_HW 0x006a87f0
-tBRender_smoke gBR_smoke_structs[35];
 
 
 // GLOBAL: CARMA2_HW 0x00655dc0
@@ -593,10 +593,14 @@ br_scalar gYon_multiplier = 1.f;
 //VFILE* gDiagnostic_file;
 //br_vector3 gDisabled_vector;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x0065c680
+tU32 gI_am_cheating = 0x564e78b9;
+#else
 // GLOBAL: CARMA2_HW 0x0068b8e0
 // GLOBAL: CARMA2_SW 0x00685e40
-// GLOBAL: CARMA2_CHEAT 0x0065c680
 tU32 gI_am_cheating;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068b8e4
 // GLOBAL: CARMA2_SW 0x00685e44
