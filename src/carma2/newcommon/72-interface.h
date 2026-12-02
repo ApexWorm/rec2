@@ -59,6 +59,8 @@ extern float gFrontend_wreck_bought_car_dz;
 extern int gFrontend_wrecks_pending_hscroll;
 extern int gFrontend_wrecks_rotate_prev_x;
 extern int gFrontend_wrecks_rotate_prev_y;
+extern tFrontend_spec gFrontend_CHANGE_CAR;
+extern tFrontend_spec gFrontend_GRAPHICS;
 
 extern int gFrontend_controls_count_keys;
 extern int gINT_00688748;
