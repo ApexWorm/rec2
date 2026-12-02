@@ -55,7 +55,7 @@ LPDIRECTDRAW2 gDirectDraw2;
 HMODULE gModule_ddraw;
 
 // GLOBAL: D3D 0x1001dcc0
-tStruct_1001dcc0 gBuffered_textures[128]; /* FIXME: unknown size */
+tStruct_1001dcc0 gBuffered_textures[D3D_TEXTURE_CACHE_CAPACITY];
 
 // GLOBAL: D3D 0x10038900
 tDirectDrawCreate* gDirectDrawCreate;
@@ -1470,8 +1470,7 @@ int C2_HOOK_CDECL StartTextureCache(void) {
             gStruct_10015898_ARRAY[i].width,
             gStruct_10015898_ARRAY[i].height);
     }
-    /* FIXME: magic 2048 */
-    d3d_debug_printf("Texture cache has %d off %d Entries", gSize_texture_cache, 2048);
+    d3d_debug_printf("Texture cache has %d off %d Entries", gSize_texture_cache, D3D_TEXTURE_CACHE_CAPACITY);
     return 0;
 }
 

@@ -17,6 +17,8 @@
 #include <ddraw.h>
 #include <d3d.h>
 
+#define D3D_TEXTURE_CACHE_CAPACITY 2048
+
 #define QUEUE_RENDER_STATE(TYPE, VALUE) do {                                  \
         gQueued_render_states[gCount_queued_render_states].type = (TYPE);     \
         gQueued_render_states[gCount_queued_render_states].value = (VALUE);   \
@@ -73,7 +75,7 @@ typedef struct {
 } tStruct_10015898;
 
 extern LPDIRECTDRAWSURFACE gAttached_surface;
-extern tStruct_1001dcc0 gBuffered_textures[128];
+extern tStruct_1001dcc0 gBuffered_textures[D3D_TEXTURE_CACHE_CAPACITY];
 extern DDPIXELFORMAT gAttached_surface_pixel_format;
 extern int gCount_queued_render_states;
 extern DWORD gRegister_flags;
