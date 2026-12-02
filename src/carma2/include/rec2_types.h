@@ -4359,6 +4359,11 @@ typedef struct tCrush_net_semi_detach_bit_list_item {
     float value;
 } tCrush_net_semi_detach_bit_list_item;
 
+typedef struct {
+    tU8 id;
+    br_actor* actor;
+} tFindBitWithID_context;
+
 typedef struct tCrush_net_full_detach_bit_list_item {
     tCar_spec* car;
     tPhysics_object* object;
@@ -5476,6 +5481,7 @@ typedef enum {
     eNet_message_chunk_type_toggle_doors = 0x2c,
     eNet_message_chunk_type_view_car = 0x2f,
     eNet_message_chunk_type_mine_explosion = 0x31,
+    eNet_message_chunk_type_detach_bit = 0x33,
 } tNet_message_chunk_type;
 
 typedef struct {
@@ -5538,6 +5544,15 @@ typedef struct {
     tCompressed_vector3 bounds_max;
     tU16 value;
 } tNet_message_chunk_semi_detach_bit;
+
+typedef struct {
+    tNet_message_chunk_header header;
+    tPlayer_ID player;
+    tU8 id;
+    tU32 time;
+    tCompressed_vector3 bounds_min;
+    tCompressed_vector3 bounds_max;
+} tNet_message_chunk_detach_bit;
 
 typedef struct {
     tNet_message_chunk_header header;
@@ -5734,6 +5749,7 @@ typedef union {
     tNet_message_chunk_view_car view_car; /* type = 0x2f */
     tNet_message_chunk_mine_explode mine_explode; /* type = 0x31 */
     tNet_message_chunk_recover recover;
+    tNet_message_chunk_detach_bit detach_bit; /* type = 0x33 */
 } tNet_message_chunk;
 
 typedef struct {
