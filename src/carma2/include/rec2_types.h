@@ -1243,7 +1243,7 @@ typedef struct tPolyFont {
     br_uint_32 asciiOffset;
     br_uint_32 fontCharacterHeight;
     br_uint_32 widthOfBlank;
-    br_uint_32 fontSize;
+    int fontSize;
     br_uint_32 unknown_0x5c;
     int available;
     tPolyFontGlyph glyphs[256]; /* unsure about offset */
@@ -4804,8 +4804,8 @@ typedef struct {
 typedef struct tPed_movement_spec{
     tU32 min_time_between;
     tU32 max_time_between;
-    float min_walk_speed_factor;
-    float max_walk_speed_factor;
+    int min_walk_speed_factor;
+    int max_walk_speed_factor;
     br_angle max_random_angle;
     tU8 padding_0x12[2];
 } tPed_movement_spec;
@@ -5447,6 +5447,7 @@ typedef struct {
 } tRepair_animation;
 
 typedef enum {
+    // FIXME: complete NetGetContentsSize when adding a new member
     eNet_message_chunk_type_5 = 0x5,
     eNet_message_chunk_poll_car_details = 0x6,
     eNet_message_chunk_type_race_over = 0xa,
@@ -5466,7 +5467,6 @@ typedef enum {
     eNet_message_chunk_type_toggle_doors = 0x2c,
     eNet_message_chunk_type_view_car = 0x2f,
     eNet_message_chunk_type_mine_explosion = 0x31,
-    eNet_message_chunk_type_detach_bit = 0x33,
 } tNet_message_chunk_type;
 
 typedef struct {
@@ -5531,15 +5531,6 @@ typedef struct {
 } tNet_message_chunk_semi_detach_bit;
 
 typedef struct {
-    int ID;
-    tU8 field_0x4;
-    undefined field_0x5[0x8 - 0x5];
-    tU32 field_0x8;
-    tCompressed_vector3 bounds_min;
-    tCompressed_vector3 bounds_max;
-} tNet_message_chunk_detach_bit;
-
-typedef struct {
     tNet_message_chunk_header header;
     tPlayer_ID player;
     tU8 uid;
@@ -5587,6 +5578,10 @@ typedef struct {
     int param_3;
     int param_4;
 } tNet_message_chunk_gameplay;
+
+typedef struct {
+    tNet_message_chunk_header header;
+} tNet_message_chunk_netsynch;
 
 typedef struct {
     tNet_message_chunk_header header;
@@ -5710,6 +5705,7 @@ typedef struct {
 } tNet_message_chunk_recover;
 
 typedef union {
+    // FIXME: complete NetGetContentsSize when adding a new member
     tNet_message_chunk_raw raw;
     tNet_message_chunk_race_over race_over; /* type = 0xa */
     tNet_message_chunk_start_race start_race; /* type = 0xc */
@@ -5728,7 +5724,6 @@ typedef union {
     tNet_message_chunk_view_car view_car; /* type = 0x2f */
     tNet_message_chunk_mine_explode mine_explode; /* type = 0x31 */
     tNet_message_chunk_recover recover;
-    tNet_message_chunk_detach_bit detach_bit; /* type = 0x33 */
 } tNet_message_chunk;
 
 typedef struct {
@@ -5738,7 +5733,7 @@ typedef struct {
     undefined4 field_0xc;
     undefined4 field_0x10;
 #ifdef REC2_V101A
-    undefined4 field_extra_v101a; /* FIXME: unknown location (<0x14) */
+    undefined4 checksum_v101a;
 #endif
     undefined2 field_0x14;
     undefined2 field_0x16;
