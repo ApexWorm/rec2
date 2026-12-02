@@ -2106,11 +2106,45 @@ void C2_HOOK_FASTCALL SplitCar(tCar_spec* pCar, const tSplit_info* pSplit_info, 
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00434f60
-// STUB: CARMA2_SW 0x00434f90
-// STUB: CARMA2_CHEAT 0x00435150
+// FUNCTION: CARMA2_HW 0x00434f60
+// FUNCTION: CARMA2_SW 0x00434f90
+// FUNCTION: CARMA2_CHEAT 0x00435150
 void C2_HOOK_FASTCALL BendPoint(br_vector3* pPoint, const tBend_point_context* pContext) {
-    NOT_IMPLEMENTED();
+    br_vector3 tv;
+    br_scalar x;
+    br_scalar y;
+    br_scalar z;
+    br_scalar xy;
+    br_scalar sx;
+    br_scalar sy;
+    br_scalar sz;
+    int flag;
+
+    flag = pContext->field_0x34->field_0x74;
+    z = pPoint->v[2] - pContext->field_0x34->field_0x20;
+    if ((flag && z <= 0.0f) || (!flag && z >= 0.0f)) {
+        BrMatrix34ApplyP(&tv, pPoint, &pContext->field_0x4);
+        BrVector3Copy(pPoint, &tv);
+        return;
+    }
+    BrVector3Sub(&tv, pPoint, &pContext->field_0x34->field_0x24);
+    if ((flag && tv.v[2] <= 0.0f) || (!flag && tv.v[2] >= 0.0f)) {
+        sx = pContext->field_0x34->field_0x30.v[0];
+        sy = pContext->field_0x34->field_0x30.v[1];
+        sz = pContext->field_0x34->field_0x30.v[2];
+        x = tv.v[0] / sx;
+        y = tv.v[1] / sy;
+        z = tv.v[2] / sz;
+        xy = y * x;
+        tv.v[0] = pContext->field_0x34->field_0x44.v[0] * xy + pContext->field_0x34->field_0x50.v[0] * x + pContext->field_0x34->field_0x5c.v[0] * y;
+        tv.v[1] = pContext->field_0x34->field_0x44.v[1] * xy + pContext->field_0x34->field_0x50.v[1] * x + pContext->field_0x34->field_0x5c.v[1] * y;
+        tv.v[2] = pContext->field_0x34->field_0x44.v[2] * xy + pContext->field_0x34->field_0x50.v[2] * x + pContext->field_0x34->field_0x5c.v[2] * y;
+        BrVector3Accumulate(&tv, &pContext->field_0x34->field_0x68);
+        tv.v[0] = z * tv.v[0];
+        tv.v[1] = z * tv.v[1];
+        tv.v[2] = z * tv.v[2];
+        BrVector3Accumulate(pPoint, &tv);
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -3111,15 +3145,15 @@ void C2_HOOK_FASTCALL CopyBendInMessage(tCar_spec* pCar) {
     crush = pCar->car_crush_spec;
     if (crush->field_0x144) {
         object = pCar->collision_info;
-        if (((object->field_0x481 & 0x1) && crush->field_0x174 == crush->bend_z_min)
-                || (!(object->field_0x481 & 0x1) && crush->field_0x174 == crush->bend_z_max)) {
+        if (((object->field_0x481 & 0x1) && crush->field_0x154.field_0x20 == crush->bend_z_min)
+                || (!(object->field_0x481 & 0x1) && crush->field_0x154.field_0x20 == crush->bend_z_max)) {
             same_z = 1;
         } else {
             same_z = 0;
         }
-        if (((object->field_0x481 & 0x2) && crush->field_0x190[0] == object->field_0x482)
-                || ((object->field_0x481 & 0x4) && crush->field_0x190[1] == object->field_0x482)
-                || ((object->field_0x481 & 0x8) && crush->field_0x190[2] == object->field_0x482)) {
+        if (((object->field_0x481 & 0x2) && crush->field_0x154.field_0x3c[0] == object->field_0x482)
+                || ((object->field_0x481 & 0x4) && crush->field_0x154.field_0x3c[1] == object->field_0x482)
+                || ((object->field_0x481 & 0x8) && crush->field_0x154.field_0x3c[2] == object->field_0x482)) {
             same_angle = 1;
         } else {
             same_angle = 0;
