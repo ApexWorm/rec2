@@ -4664,7 +4664,7 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
             } else if (pVelocities[i] > 0.01) {
                 separating = 1;
             }
-            pVelocities[i] = pVelocities[i] * 1.001 + 0.01;
+            pVelocities[i] = (br_scalar)(pVelocities[i] * 1.001 + 0.01);
         }
     }
     if (separating != 0) {
@@ -4672,7 +4672,7 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
     }
     for (i = 0; i < pCount; i++) {
         if (pForces[i]->type == 11) {
-            pVelocities[i] = (0.001 - pForces[i]->field_0x0) * 25.0;
+            pVelocities[i] = (br_scalar)((0.001 - pForces[i]->field_0x0) * 25.0);
         } else if (pForces[i]->object_b != NULL) {
             BrVector3Add(&point, &pForces[i]->object_a->cmpos, &pForces[i]->point_a);
             BrMatrix34ApplyP(&world, &point, &pForces[i]->object_a->transform_matrix);
@@ -4692,7 +4692,7 @@ inline int C2_HOOK_FASTCALL MakeVelocitiesVector(br_scalar* pVelocities, tPhysic
             BrMatrix34ApplyP(&world, &point, &pForces[i]->object_a->actor->t.t.mat);
             DrMatrix34ApplyLPInverse(&velocity, &world, &pForces[i]->object_a->transform_matrix);
             BrVector3Sub(&velocity, &velocity, &point);
-            pVelocities[i] = 0.01 - BrVector3Dot(&pForces[i]->direction_a, &velocity) * 25.0f;
+            pVelocities[i] = (br_scalar)(0.01 - BrVector3Dot(&pForces[i]->direction_a, &velocity) * 25.0f);
         }
         if (pVelocities[i] < 0.01) {
             pVelocities[i] = 0.01f;
