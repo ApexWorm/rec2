@@ -1021,8 +1021,15 @@ inline void C2_HOOK_FASTCALL DoNonCarShrapnel(tShrapnel_spec* pShrapnel, br_vect
         }
         old_seed = rand();
         ApplyInitialMovement(&pShrapnel->initial_speed, pVelocity, &v, &omega, scale, &gZero_vector__smash, pSource_position, &clone->t.t.translate.t);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         BrVector3Scale(&non_car->collision_info->v, &v, 1.0 / WORLD_SCALE_D);
         BrVector3Scale(&non_car->collision_info->omega, &omega, REC2_TAU);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         non_car->collision_info->disable_move_rotate = 0;
         srand(seed);
         MungeSmokeFire(clone, non_car, &pShrapnel->type_info.noncar.smoke_fire_change);
@@ -1051,19 +1058,17 @@ void C2_HOOK_FASTCALL DoShrapnel(tCar_crush_smashable_part* pSmashable, tShrapne
     br_matrix34 mat;
     br_vector3 tv;
 
-    if (!gAction_replay_mode) {
-        if ((pShrapnel->type == kShrapnelType_GhostParts || pShrapnel->type == kShrapnelType_NonCars)
-                && pShrapnel->initial_pos.type == kInitialSmashablePosition_ActorBased
-                && gINT_006a3334) {
-            BrVector3Sub(&tv, &gVector3_006b78a0[1], &gVector3_006b78a0[0]);
-            BrVector3Normalise((br_vector3*)mat.m[0], &tv);
-            BrVector3Sub(&tv, &gVector3_006b78a0[2], &gVector3_006b78a0[0]);
-            BrVector3Normalise((br_vector3*)mat.m[1], &tv);
-            BrVector3Normalise((br_vector3*)mat.m[2], &gVector3_006a4688);
-            BrVector3Copy((br_vector3*)mat.m[3], &gVector3_006b78a0[1]);
-        }
-    } else {
+    if (gAction_replay_mode) {
         BrMatrix34Copy(&mat, pMat);
+    } else if ((pShrapnel->type == kShrapnelType_GhostParts || pShrapnel->type == kShrapnelType_NonCars)
+            && pShrapnel->initial_pos.type == kInitialSmashablePosition_ActorBased
+            && gINT_006a3334) {
+        BrVector3Sub(&tv, &gVector3_006b78a0[1], &gVector3_006b78a0[0]);
+        BrVector3Normalise((br_vector3*)mat.m[0], &tv);
+        BrVector3Sub(&tv, &gVector3_006b78a0[2], &gVector3_006b78a0[0]);
+        BrVector3Normalise((br_vector3*)mat.m[1], &tv);
+        BrVector3Normalise((br_vector3*)mat.m[2], &gVector3_006a4688);
+        BrVector3Copy((br_vector3*)mat.m[3], &gVector3_006b78a0[1]);
     }
     switch (pShrapnel->type) {
     case kShrapnelType_Abstract:
