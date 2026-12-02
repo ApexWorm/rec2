@@ -159,9 +159,9 @@ extern void C2_HOOK_FASTCALL DoSmudge(tPipe_chunk** pChunk, int pDir);
 
 extern void C2_HOOK_FASTCALL DoOilSpillAR(tPipe_chunk** pChunk, tU32 pStop_time);
 
-// CheckCar
+extern int C2_HOOK_FASTCALL CheckCar(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime);
 
-// CarTimeout
+extern int C2_HOOK_FASTCALL CarTimeout(tU32 pTime);
 
 // ScanCarsPositions
 
