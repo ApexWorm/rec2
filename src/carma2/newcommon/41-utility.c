@@ -129,6 +129,7 @@ int C2_HOOK_FASTCALL CheckQuit(void) {
 
 // FUNCTION: CARMA2_HW 0x00513510
 // FUNCTION: CARMA2_SW 0x0050e950
+// FUNCTION: CARMA2_CHEAT 0x00518f00
 double C2_HOOK_FASTCALL sqr(double pN) {
 
     return pN * pN;
@@ -234,6 +235,7 @@ float C2_HOOK_STDCALL tandeg(float pAngle) {
 
 // FUNCTION: CARMA2_SW 0x0050ebd0
 // FUNCTION: CARMA2_HW 0x00513790
+// FUNCTION: CARMA2_CHEAT 0x00519180
 tU32 C2_HOOK_FASTCALL GetFileLength(FILE* pF) {
     tU32 the_size;
 
@@ -452,15 +454,15 @@ void C2_HOOK_FASTCALL WaitFor(tU32 pDelay) {
 // FUNCTION: CARMA2_HW 0x005146f0
 // FUNCTION: CARMA2_SW 0x0050fb30
 // FUNCTION: CARMA2_CHEAT 0x0051a0e0
-intptr_t C2_HOOK_FASTCALL DRActorEnumRecurse(br_actor* pActor, br_actor_enum_cbfn* callback, void* arg) {
+intptr_t C2_HOOK_FASTCALL DRActorEnumRecurse(br_actor* pActor, br_actor_enum_cbfn* callback, void* pContext) {
     intptr_t result;
 
-    result = callback(pActor, arg);
+    result = callback(pActor, pContext);
     if (result != 0) {
         return result;
     }
     for (pActor = pActor->children; pActor != NULL; pActor = pActor->next) {
-        result = DRActorEnumRecurse(pActor, callback, arg);
+        result = DRActorEnumRecurse(pActor, callback, pContext);
         if (result != 0) {
             return result;
         }
@@ -1387,6 +1389,7 @@ br_scalar C2_HOOK_FASTCALL DistanceFromFace(const br_vector3* pPoint, const tFac
 }
 
 // FUNCTION: CARMA2_HW 0x005160c0
+// FUNCTION: CARMA2_SW 0x00511530
 // FUNCTION: CARMA2_CHEAT 0x0051bae0
 void C2_HOOK_FASTCALL DRBoundsCopy(br_bounds3* pDest, const br_bounds3* pSrc) {
 
@@ -1640,9 +1643,6 @@ int C2_HOOK_FASTCALL PossibleUnlock(int pValue) {
 // FUNCTION: CARMA2_CHEAT 0x0051ca00
 tU16 C2_HOOK_FASTCALL PaletteEntry16Bit(br_pixelmap* pPal, int pEntry) {
     tU32* src_entry;
-    int red;
-    int green;
-    int blue;
 
     src_entry = pPal->pixels;
     switch (gBack_screen->type) {
@@ -1650,15 +1650,9 @@ tU16 C2_HOOK_FASTCALL PaletteEntry16Bit(br_pixelmap* pPal, int pEntry) {
         BrFailure("Unsupported back buffer type.");
         return 0;
     case BR_PMT_RGB_565:
-        red = (src_entry[pEntry] >> 8) & 0xf800;
-        green = (src_entry[pEntry] >> 5) & 0x07e0;
-        blue = (src_entry[pEntry] >> 3) & 0x001f;
-        return red | green | blue;
+        return ((src_entry[pEntry] >> 8) & 0xf800) | ((src_entry[pEntry] >> 5) & 0x7e0) | ((src_entry[pEntry] >> 3) & 0x1f);
     case BR_PMT_RGB_555:
-        red = (src_entry[pEntry] >> 9) & 0x7c00;
-        green = (src_entry[pEntry] >> 6) & 0x03e0;
-        blue = (src_entry[pEntry] >> 3) & 0x001f;
-        return red | green | blue;
+        return ((src_entry[pEntry] >> 9) & 0x7c00) | ((src_entry[pEntry] >> 6) & 0x3e0) | ((src_entry[pEntry] >> 3) & 0x1f);
     }
 }
 
@@ -1693,7 +1687,7 @@ br_pixelmap* C2_HOOK_FASTCALL PaletteOf16Bits(br_pixelmap* pSrc) {
     if (!gPalette_changed || gPalette_source != pSrc) {
         dst_entry = g16bit_palette->pixels;
         for (i = 0; i < 256; i++) {
-            *dst_entry++ = PaletteEntry16Bit(pSrc, i);
+            dst_entry[i] = PaletteEntry16Bit(pSrc, i);
         }
         gPalette_changed = 1;
         gPalette_source = pSrc;
@@ -2122,6 +2116,7 @@ const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor) {
 
 // STUB: CARMA2_HW 0x00518d60
 // STUB: CARMA2_SW 0x00512820
+// STUB: CARMA2_CHEAT 0x0051e750
 tU32 C2_HOOK_FASTCALL FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(br_pixelmap* pm, tU32 red, tU32 grn, tU32 blu, tU32 alp) {
     NOT_IMPLEMENTED();
 }
@@ -2161,18 +2156,18 @@ int C2_HOOK_FASTCALL GetBlenficatiousnessOfMaterial(br_material* pMaterial) {
 char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
     // GLOBAL: CARMA2_HW 0x006b5f20
     // GLOBAL: CARMA2_SW 0x006acc00
+    // GLOBAL: CARMA2_CHEAT 0x006bd5c0
     static char result_buffer[32];
     char buffer[32];
     int len;
     int get_pos;
     int put_pos;
-    int remaining;
 
     sprintf(buffer, "%i", pValue);
     len = (int)strlen(buffer);
-    for (get_pos = 0, put_pos = 0, remaining = len; get_pos < len; get_pos++, put_pos++, remaining--) {
+    for (get_pos = 0, put_pos = 0; get_pos < len; get_pos++, put_pos++) {
 
-        if (remaining % 3 == 0 && get_pos != 0) {
+        if ((len - get_pos) % 3 == 0 && get_pos != 0) {
             result_buffer[put_pos] = gMisc_strings[294][0];
             put_pos++;
         }
@@ -2185,9 +2180,9 @@ char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
 // FUNCTION: CARMA2_HW 0x00518fa0
 // FUNCTION: CARMA2_CHEAT 0x0051e9b0
 void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* pRepl) {
+    int i;
     int len_text;
     int len_repl;
-    int i;
 
     len_text = strlen(pText);
     len_repl = strlen(pRepl);

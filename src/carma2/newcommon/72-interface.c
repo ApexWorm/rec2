@@ -144,6 +144,116 @@ tU32 gNet_synch_start;
 // GLOBAL: CARMA2_CHEAT 0x0068e0c8
 tFrontend_slider* gCurrent_frontend_scrollbars;
 
+// GLOBAL: CARMA2_HW 0x005d6410
+// GLOBAL: CARMA2_SW 0x005d1340
+// GLOBAL: CARMA2_CHEAT 0x005dcc90
+tFrontend_spec gFrontend_CHANGE_CAR = {
+    "ChangeCar",
+    0,
+    15,
+    ChangeCarMenuInfunc,
+    ChangeCarMenuOutfunc,
+    NULL /* FIXME: FRONTEND_ChangeCarMenuHandler */,
+    &gFrontend_MAIN,
+    0,
+    0,
+    0,
+    5,
+    0,
+    4,
+    {
+        { 0x402, CarClickPrev, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x402, CarClickNext, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x7, ChangeCarOK, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x8, ChangeCarCancel, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+    },
+};
+
+// GLOBAL: CARMA2_HW 0x0063e528
+// GLOBAL: CARMA2_SW 0x00639458
+// GLOBAL: CARMA2_CHEAT 0x00644da8
+tFrontend_spec gFrontend_GRAPHICS = {
+    "Graphics",
+    0,
+    53,
+    Graphics_Infunc,
+    Graphics_Outfunc,
+    Generic_MenuHandler,
+    &gFrontend_OPTIONS,
+    1,
+    0,
+    0,
+    8,
+    0,
+    0,
+    {
+        { 0xf9, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x7, temp, (tFrontend_spec*)1, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x22, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x34, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x35, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x36, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x37, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x24, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x25, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x23, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x3b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x3c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x3d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x28, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x44, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x45, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x46, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2a, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x2b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x26, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x27, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x29, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2e, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2f, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xf8, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xe2, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xe3, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+    },
+};
+
 // GLOBAL: CARMA2_HW 0x00604730
 // GLOBAL: CARMA2_SW 0x005ff660
 // GLOBAL: CARMA2_CHEAT 0x0060afb0
@@ -199,6 +309,13 @@ int gOriginal_joystick_fbb;
 // GLOBAL: CARMA2_SW 0x00682c70
 // GLOBAL: CARMA2_CHEAT 0x0068ffb8
 int gOriginal_joystick_dpad;
+
+// GLOBAL: CARMA2_HW 0x00604900
+// GLOBAL: CARMA2_SW 0x005ff830
+// GLOBAL: CARMA2_CHEAT 0x0060b180
+int gFrontend_controls_indices[15] = {
+    12, 13, 17, 18, 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
+};
 
 // GLOBAL: CARMA2_HW 0x00686f68
 // GLOBAL: CARMA2_SW 0x006816a8
@@ -397,6 +514,7 @@ int gCredits_total_height;
 
 // GLOBAL: CARMA2_HW 0x006886d0
 // GLOBAL: CARMA2_SW 0x00682c30
+// GLOBAL: CARMA2_CHEAT 0x0068ff78
 double gFrontend_throb_factor;
 
 // GLOBAL: CARMA2_HW 0x00688b10
@@ -500,6 +618,7 @@ tWreck_gallery_sell_info gWreck_gallery_sell_infos[32];
 br_actor* gFrontend_actor;
 
 // GLOBAL: CARMA2_HW 0x00686f10
+// GLOBAL: CARMA2_SW 0x00681650
 // GLOBAL: CARMA2_CHEAT 0x0068e7b8
 br_material* gFrontend_backdrop_materials[3];
 
@@ -770,9 +889,49 @@ void C2_HOOK_FASTCALL DisposeJoinList(int pException) {
     }
 }
 
-// AddToJoinList
+// FUNCTION: CARMA2_HW 0x004681d0
+// FUNCTION: CARMA2_SW 0x00467f50
+// FUNCTION: CARMA2_CHEAT 0x004685f0
+void C2_HOOK_FASTCALL AddToJoinList(tNet_game_details* pGame) {
+    int i;
+    int slot_to_use;
+    tU32 this_game_ID;
 
-// FillInRaceDescription
+    slot_to_use = -1;
+    this_game_ID = NetExtractGameID(pGame);
+    for (i = 0; i < (int)REC2_ASIZE(gGames_to_join); i++) {
+        if (gGames_to_join[i].game != NULL) {
+            if (NetExtractGameID(gGames_to_join[i].game) == this_game_ID) {
+                DisposeJoinableGame(i);
+                slot_to_use = i;
+                break;
+            }
+        }
+    }
+    if (slot_to_use < 0) {
+        for (i = 0; i < (int)REC2_ASIZE(gGames_to_join); i++) {
+            if (gGames_to_join[i].game == NULL) {
+                slot_to_use = i;
+                break;
+            }
+        }
+    }
+    if (slot_to_use >= 0) {
+        gGames_to_join[slot_to_use].game = pGame;
+        gGames_to_join[slot_to_use].time = PDGetTotalTime();
+    }
+}
+
+void C2_HOOK_FASTCALL FillInRaceDescription(char* pText, int pRace_index) {
+    const tRace_list_spec* race;
+
+    race = &gRace_list[pRace_index];
+
+    strcpy(pText, gRace_list[pRace_index].description);
+    MungeMetaCharactersChar(pText, 'R', '\r');
+    MungeMetaCharactersNum(pText, 'O', race->count_explicit_opponents);
+    MungeMetaCharactersNum(pText, 'L', race->count_laps);
+}
 
 // FUNCTION: CARMA2_HW 0x00466450
 // FUNCTION: CARMA2_SW 0x004661e0
@@ -828,10 +987,12 @@ static void C2_HOOK_FASTCALL SetLevelBar(tFrontend_spec* pFrontend, int pLevel_i
 // FUNCTION: CARMA2_CHEAT 0x00467ce0
 void C2_HOOK_FASTCALL ToggleSelection(tFrontend_spec* pFrontend) {
     int i;
+    int group;
 
-    if (pFrontend->items[gFrontend_selected_item_index].group != 0) {
+    group = pFrontend->items[gFrontend_selected_item_index].group;
+    if (group != 0) {
         for (i = 0; i < pFrontend->count_items; i++) {
-            if (pFrontend->items[i].group == pFrontend->items[gFrontend_selected_item_index].group && pFrontend->items[gFrontend_selected_item_index].selectable != kFrontendSelectableButton) {
+            if (pFrontend->items[i].group == group && pFrontend->items[gFrontend_selected_item_index].selectable != kFrontendSelectableButton) {
                 pFrontend->items[i].radioButton_selected = 0;
             }
         }
@@ -1235,7 +1396,18 @@ int C2_HOOK_FASTCALL FindPrevActiveItem(tFrontend_spec* pFrontend, int pStart_in
     return FindPrevActiveItem(pFrontend, pFrontend->count_items);
 }
 
-// RaceIndex
+int C2_HOOK_FASTCALL RaceIndex(const char* pName) {
+    int i;
+
+    for (i = 0; i < gNumber_of_races; i++) {
+        if (DRStricmp(pName, gRace_list[i].name) == 0) {
+            return i;
+        }
+    }
+#ifndef REC2_MATCHING
+    return 0;
+#endif
+}
 
 // FUNCTION: CARMA2_HW 0x00466bb0
 // FUNCTION: CARMA2_SW 0x00466940
@@ -1253,7 +1425,7 @@ int C2_HOOK_FASTCALL FuckingMakeTheFuckingRaceAndGroupsDisplayHaveTheRightCuntin
         pFrontend->items[7].enabled = kFrontendItemEnabled_enabled;
     }
 #endif
-    div(race_index, 4);
+    (void)div(race_index, 4);
     return 0;
 }
 
@@ -1264,14 +1436,15 @@ void C2_HOOK_FASTCALL RefreshRacesScroller(tFrontend_spec* pFrontend) {
     char group_text[12];
     int group;
     int i;
+    int race_i;
 
-    group = (gCurrent_race_group - gRace_groups) % 10;
-    sprintf(group_text, "%s %d", IString_Get(78), group + 1);
+    group = (gCurrent_race_group - gRace_groups) % 10 + 1;
+    sprintf(group_text, "%s %d", IString_Get(78), group);
     strcpy(pFrontend->items[2].text, group_text);
 
-    for (i = pFrontend->scrollers[0].indexFirstScrollableItem; i <= pFrontend->scrollers[0].indexLastScrollableItem; i++) {
+    race_i = 4 * (group - 1);
+    for (i = pFrontend->scrollers[0].indexFirstScrollableItem; i <= pFrontend->scrollers[0].indexLastScrollableItem; i++, race_i++) {
         tFrontend_item_spec* item = &pFrontend->items[i];
-        int race_i = 4 * group + i;
 
         strcpy(item->text, gRace_list[race_i].name);
         if (race_i == gProgram_state.current_race_index) {
@@ -1651,7 +1824,61 @@ void C2_HOOK_FASTCALL MenuSetDriverImage(int pOpponent_index, int pFrontend_inde
     BrModelUpdate(gFrontend_brender_items[pFrontend_index].model, BR_MODU_VERTEX_POSITIONS);
 }
 
-// MainMenuInfunc
+// FUNCTION: CARMA2_HW 0x00469a40
+// FUNCTION: CARMA2_SW 0x004697a0
+// FUNCTION: CARMA2_CHEAT 0x00469e60
+int C2_HOOK_FASTCALL MainMenuInfunc(tFrontend_spec* pFrontend) {
+    char group_name[12];
+    br_camera* camera;
+    tFrontend_item_spec* item;
+    int group;
+    int race_index;
+    int i;
+
+    DefaultInfunc(pFrontend);
+    ResetInterfaceTimeout();
+    group = (gCurrent_race_group - gRace_groups) % 10 + 1;
+    sprintf(group_name, "%s %d", IString_Get(eInterfaceString_mission), group);
+    strcpy(pFrontend->items[2].text, group_name);
+    for (race_index = 4 * (group - 1), i = pFrontend->scrollers[0].indexFirstScrollableItem; i <= pFrontend->scrollers[0].indexLastScrollableItem; race_index++, i++) {
+        item = &pFrontend->items[i];
+        strcpy(item->text, gRace_list[race_index].name);
+        if (race_index == gProgram_state.current_race_index) {
+            item->radioButton_selected = 1;
+        } else {
+            item->radioButton_selected = 0;
+        }
+        if (gRace_list[race_index].is_boundary) {
+            item->unlitFont = 2;
+            item->highFont = 3;
+        } else {
+            item->unlitFont = 0;
+            item->highFont = 1;
+        }
+    }
+    FuckingMakeTheFuckingRaceAndGroupsDisplayHaveTheRightCuntingStuffInIt(pFrontend);
+    FillInRaceDescription(pFrontend->items[22].text, gProgram_state.current_race_index);
+    strcpy(pFrontend->items[18].text, gProgram_state.player_name);
+    strcpy(pFrontend->items[20].text, gOpponents[gProgram_state.current_car_index].car_name);
+    strcpy(pFrontend->items[23].text, MungeCommas(gProgram_state.credits));
+    gFrontend_car_image_outdated = 1;
+    pFrontend->isPreviousSomeOtherMenu = 1;
+    gMouse_in_use = 0;
+    gFrontend_menu_camera = BrActorAllocate(BR_ACTOR_CAMERA, NULL);
+    camera = gFrontend_menu_camera->type_data;
+    camera->type = BR_CAMERA_PARALLEL;
+    camera->field_of_view = BR_ANGLE_DEG(90);
+    camera->hither_z = 1.0f;
+    camera->yon_z = 3.0f;
+    camera->width = 640.0f;
+    camera->height = 480.0f;
+    gFrontend_billboard_actors[0] = CreateAPOactor();
+    gFrontend_APO_Colour_1 = FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(gFrontend_billboard_actors[0]->material->colour_map, 0xff, 0x80, 0x00, 0xff);
+    gFrontend_APO_Colour_2 = FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(gFrontend_billboard_actors[0]->material->colour_map, 0x00, 0x00, 0x80, 0xff);
+    gFrontend_APO_Colour_3 = FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(gFrontend_billboard_actors[0]->material->colour_map, 0x00, 0x00, 0xff, 0xff);
+    FuckWithWidths(pFrontend);
+    return 1;
+}
 
 // FUNCTION: CARMA2_HW 0x00469df0
 // FUNCTION: CARMA2_SW 0x00469b50
@@ -1665,7 +1892,26 @@ int C2_HOOK_FASTCALL MainMenuOutfunc(tFrontend_spec* pFrontend) {
     return 1;
 }
 
-// MainMenuSelectRace
+// FUNCTION: CARMA2_HW 0x00469ea0
+// FUNCTION: CARMA2_SW 0x00469c00
+// FUNCTION: CARMA2_CHEAT 0x0046a2a0
+int C2_HOOK_FASTCALL MainMenuSelectRace(tFrontend_spec* pFrontend) {
+    char group_name[12];
+    int race_index;
+
+    race_index = RaceIndex(pFrontend->items[gFrontend_selected_item_index].text);
+    gProgram_state.current_race_index = race_index;;
+    pFrontend->items[22].highFont = 11;
+    pFrontend->items[22].unlitFont = 11;
+    if (!gMouse_in_use) {
+        FillInRaceDescription(pFrontend->items[22].text, race_index);
+    }
+    gCurrent_race_group = gRace_list[gProgram_state.current_race_index].group;
+    sprintf(group_name, "%s %d", IString_Get(eInterfaceString_mission), (gCurrent_race_group - gRace_groups) % 10 + 1);
+    strcpy(pFrontend->items[2].text, group_name);
+    FuckWithWidths(pFrontend);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0046a010
 // FUNCTION: CARMA2_SW 0x00469d70
@@ -1771,6 +2017,7 @@ int C2_HOOK_FASTCALL ChangeCarMenuInfunc(tFrontend_spec* pFrontend) {
 }
 
 // FUNCTION: CARMA2_HW 0x0046b610
+// FUNCTION: CARMA2_SW 0x0046b330
 // FUNCTION: CARMA2_CHEAT 0x0046b9b0
 int C2_HOOK_FASTCALL ChangeCarCancel(tFrontend_spec* pFrontend) {
 
@@ -1961,19 +2208,31 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
         FatalError(kFatalError_OOM_S);
 #endif
     }
+#ifdef REC2_HW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_RGBA_4444
+#define BUTTON_BACKGROUND BR_COLOUR_RGBA(0, 0, 0x80, 0)
+#endif
+#ifdef REC2_SW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_INDEX_8
+#define BUTTON_BACKGROUND 0
+#endif
     if (pMap == NULL) {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
-        BrPixelmapFill(pFrontend_brender_item->field_0x10, BR_COLOUR_RGBA(0, 0, 0x80, 0));
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
+        BrPixelmapFill(pFrontend_brender_item->field_0x10, BUTTON_BACKGROUND);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
         pFrontend_brender_item->field_0xc->identifier = BrResStrDup(pFrontend_brender_item->field_0xc, pText);
+        BrMapAdd(pFrontend_brender_item->field_0xc);
     } else {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0x10, pMap);
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
+        BrMapAdd(pFrontend_brender_item->field_0xc);
     }
-    BrMapAdd(pFrontend_brender_item->field_0xc);
+#undef BUTTON_PIXELMAP_FORMAT
+#undef BUTTON_PIXELMAP_FORMAT
+#ifdef REC2_HW
     pFrontend_brender_item->prims[0].t = BRT_BLEND_B;
     pFrontend_brender_item->prims[0].v.b = 1;
     pFrontend_brender_item->prims[1].t = BRT_OPACITY_X;
@@ -1981,6 +2240,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->prims[2].t = BR_NULL_TOKEN;
     pFrontend_brender_item->prims[2].v.u32 = 0;
     pFrontend_brender_item->material->extra_prim = pFrontend_brender_item->prims;
+#endif
     pFrontend_brender_item->actor->model = pFrontend_brender_item->model;
     pFrontend_brender_item->actor->material = pFrontend_brender_item->material;
     pFrontend_brender_item->actor->identifier = BrResStrDup(pFrontend_brender_item->actor, "Button");;
@@ -1992,7 +2252,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->model->flags |= BR_MODF_KEEP_ORIGINAL;
 
     pFrontend_brender_item->model->vertices[0].p.v[0] = pFrontend_brender_item->model->vertices[1].p.v[0] = (float)pX;
-    pFrontend_brender_item->model->vertices[0].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] = -(float)pY;
+    pFrontend_brender_item->model->vertices[0].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] = -((float)pY);
     pFrontend_brender_item->model->vertices[2].p.v[0] = pFrontend_brender_item->model->vertices[3].p.v[0] = pFrontend_brender_item->model->vertices[1].p.v[0] + (float)pWidth;
     pFrontend_brender_item->model->vertices[1].p.v[1] = pFrontend_brender_item->model->vertices[2].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] - (float)pHeight;
     pFrontend_brender_item->model->vertices[0].p.v[2] = -1.1f;
@@ -2006,13 +2266,19 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->model->faces[1].vertices[1] = 3;
     pFrontend_brender_item->model->faces[1].vertices[2] = 0;
     BrModelAdd(pFrontend_brender_item->model);
+#ifdef REC2_HW
     if (pMap != NULL) {
         map_x = (float)pWidth / (float)HighResHeadupWidth(pMap->width);
-        map_y = (float)pWidth / (float)HighResHeadupWidth(pMap->height);
+        map_y = (float)pHeight / (float)HighResHeadupWidth(pMap->height);
     } else {
         map_x = (float)pWidth / (float)HighResHeadupWidth(8);
-        map_y = (float)pWidth / (float)HighResHeadupWidth(8);
+        map_y = (float)pHeight / (float)HighResHeadupWidth(8);
     }
+#endif
+#ifdef REC2_SW
+    map_x = (float)pWidth / (float)pFrontend_brender_item->field_0xc->width;
+    map_y = (float)pHeight / (float)pFrontend_brender_item->field_0xc->height;
+#endif
     BrVector2Set(&pFrontend_brender_item->model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&pFrontend_brender_item->model->vertices[1].map, 0.0f, map_y);
     BrVector2Set(&pFrontend_brender_item->model->vertices[2].map, map_x, map_y);
@@ -2355,6 +2621,7 @@ void C2_HOOK_FASTCALL FRONTEND_Setup(tFrontendMenuType pType) {
 // FRONTEND_Redraw
 
 // FUNCTION: CARMA2_HW 0x0046d8b0
+// FUNCTION: CARMA2_SW 0x0046cfb0
 // FUNCTION: CARMA2_CHEAT 0x0046dc20
 void C2_HOOK_FASTCALL MaybeDoMouseCursor(void) {
 
@@ -2711,7 +2978,7 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
     int y;
     int i;
 
-    y = (int)(430.0 - (float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
+    y = (int)(430.0 - (float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
     for (i = 0; i < gCredits_line_count; i++) {
         y += gCredits_heights[i];
         if (y < 430 && y > 30) {
@@ -2722,14 +2989,18 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
                 TransparentPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1, gFrontend_throb_factor);
 #endif
 #ifdef REC2_SW
-                PolyFontText(gCredits_texts[i], 320, y, gFrontend_throb_factor <= 0.5 ? gCredits_fonts[i] - 1 : gCredits_fonts[i], eJust_centre, 1);
+                if (gFrontend_throb_factor <= 0.5) {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i] - 1, eJust_centre, 1);
+                } else {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
+                }
 #endif
             } else {
                 SolidPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
             }
         }
     }
-    if ((float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
+    if ((float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
         gCredits_scroll_start = PDGetTotalTime();
     }
 }
@@ -3684,11 +3955,82 @@ void C2_HOOK_FASTCALL Slider_ForceProc(tFrontend_slider* pSlider) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00472210
-// STUB: CARMA2_SW 0x004717a0
-// STUB: CARMA2_CHEAT 0x004725a0
-void C2_HOOK_FASTCALL DisplayJoystickSettings(tFrontend_spec* pFrontend) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x00472210
+// FUNCTION: CARMA2_SW 0x004717a0
+// FUNCTION: CARMA2_CHEAT 0x004725a0
+void C2_HOOK_FASTCALL DisplayJoystickSettings(tFrontend_spec *pFrontend) {
+    float x;
+
+    C2_HOOK_BUG_ON(REC2_ASIZE(gFrontend_controls_indices) != 15);
+
+    if (gJoystick_index == -1) {
+        int i;
+
+        pFrontend->items[10].unlitFont = 0;
+        pFrontend->items[10].highFont = 0;
+        pFrontend->items[11].unlitFont = 1;
+        pFrontend->items[11].highFont = 1;
+        gControls_slider_1.flags = 1;
+        gControls_slider_2.flags = 1;
+        gControls_slider_3.flags = 1;
+
+        for (i = 0; i < 3; i++) {
+            pFrontend->items[ 1 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[ 4 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[ 7 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[14 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[19 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[23 + i].enabled = kFrontendItemEnabled_disabled;
+        }
+        for (i = 0; i < (int)REC2_ASIZE(gFrontend_controls_indices); i++) {
+
+            pFrontend->items[gFrontend_controls_indices[i]].enabled = kFrontendItemEnabled_disabled;
+        }
+        pFrontend->items[36].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[37].enabled = kFrontendItemEnabled_disabled;
+    } else {
+        int i;
+
+        pFrontend->items[10].unlitFont = 1;
+        pFrontend->items[10].highFont = 1;
+        pFrontend->items[11].unlitFont = 0;
+        pFrontend->items[11].highFont = 0;
+        gControls_slider_1.flags = 0;
+        gControls_slider_2.flags = 0;
+        gControls_slider_3.flags = 0;
+
+        for (i = 0; i < 3; i++) {
+            pFrontend->items[ 1 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[ 4 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[ 7 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[14 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[19 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[23 + i].enabled = kFrontendItemEnabled_enabled;
+        }
+        for (i = 0; i < (int)REC2_ASIZE(gFrontend_controls_indices); i++) {
+
+            pFrontend->items[gFrontend_controls_indices[i]].enabled = kFrontendItemEnabled_enabled;
+        }
+        pFrontend->items[36].enabled = kFrontendItemEnabled_enabled;
+        pFrontend->items[37].enabled = kFrontendItemEnabled_enabled;
+    }
+
+    x = GetJoystickX();
+    gControls_slider_1.value = x / (gControls_slider_1.field_0x18 - gControls_slider_1.field_0x14) + gControls_slider_1.field_0x14;
+    x = GetJoystickY();
+    gControls_slider_2.value = x / (gControls_slider_2.field_0x18 - gControls_slider_2.field_0x14) + gControls_slider_2.field_0x14;
+    gControls_slider_3.value = (float)(GetJoystickFBBGain() / 100.0);
+    if (PDIsJoystickDPadEnabled()) {
+        pFrontend->items[36].unlitFont = 1;
+        pFrontend->items[36].highFont = 1;
+        pFrontend->items[37].unlitFont = 0;
+        pFrontend->items[37].highFont = 0;
+    } else {
+        pFrontend->items[36].unlitFont = 0;
+        pFrontend->items[36].highFont = 0;
+        pFrontend->items[37].unlitFont = 1;
+        pFrontend->items[37].highFont = 1;
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -4029,7 +4371,76 @@ int C2_HOOK_FASTCALL NetOptions_CreditsRoller(tFrontend_spec* pFrontend) {
     return 0;
 }
 
-// NetOptions_TargetRoller
+// FUNCTION: CARMA2_HW 0x004732b0
+// FUNCTION: CARMA2_SW 0x00472820
+// FUNCTION: CARMA2_CHEAT 0x00473650
+int C2_HOOK_FASTCALL NetOptions_TargetRoller(tFrontend_spec* pFrontend) {
+    int increment;
+    int minimum;
+    int maximum;
+
+    gFrontend_net_current_roll = PDGetTotalTime();
+    if ((int)(gFrontend_net_current_roll - gFrontend_net_last_roll) >= 300) {
+        gFrontend_net_last_roll = gFrontend_net_current_roll;
+        switch (gFrontend_game_type) {
+        case eNet_game_type_1:
+            increment = 1;
+            minimum = 1;
+            maximum = 64;
+            break;
+        case eNet_game_type_5:
+            increment = 1;
+            minimum = 1;
+            maximum = 100;
+            break;
+        case eNet_game_type_foxy:
+            increment = 30 * 1000;
+            minimum = 30 * 1000;
+            maximum = 2 * 60 * 60 * 1000;
+            break;
+        default:
+            return 0;
+        }
+        if (gFrontend_selected_item_index == 30) {
+            gFrontend_net_options.starting_target += increment;
+        } else if (gFrontend_selected_item_index == 29) {
+            gFrontend_net_options.starting_target -= increment;
+        }
+        if (gFrontend_net_options.starting_target < minimum) {
+            gFrontend_net_options.starting_target = minimum;
+        } else if (gFrontend_net_options.starting_target > maximum) {
+            gFrontend_net_options.starting_target = maximum;
+        }
+        switch (gFrontend_game_type) {
+        case eNet_game_type_1:
+        case eNet_game_type_5:
+            sprintf(pFrontend->items[26].text, "%i", gFrontend_net_options.starting_target);
+            break;
+        case eNet_game_type_foxy:
+            {
+                int seconds = gFrontend_net_options.starting_target / 1000;
+                int hours = seconds / 3600;
+                int minutes = (seconds / 60) % 60;
+                int secs = seconds % 60;
+                if (hours != 0) {
+                    sprintf(pFrontend->items[26].text, "%02i:%02i:%02i", hours, minutes, secs);
+                } else {
+                    sprintf(pFrontend->items[26].text, "%02i:%02i", minutes, secs);
+                }
+            }
+            break;
+        case eNet_game_type_fight_to_death:
+        case eNet_game_type_2:
+        case eNet_game_type_checkpoint:
+        case eNet_game_type_4:
+        case eNet_game_type_6:
+            strcpy(pFrontend->items[26].text, "----");
+            break;
+        }
+        FuckWithWidths(pFrontend);
+    }
+    return 0;
+}
 
 // NetOptions_Ok
 
@@ -4227,7 +4638,14 @@ int C2_HOOK_FASTCALL NetSummary_MenuHandler(tFrontend_spec* pFrontend) {
 
 void C2_HOOK_FASTCALL DisplayVolumeSettings(tFrontend_spec* pFrontend) {
 
-    gOptions_sound_slider.value = (float)(gProgram_state.effects_volume / 255.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
+    gOptions_sound_slider.value = gProgram_state.effects_volume / 255.0;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     if (gProgram_state.music_volume >= 128) {
         SelectThisItemIn(pFrontend, 1, 14);
     } else {
