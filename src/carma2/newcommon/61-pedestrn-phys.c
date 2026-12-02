@@ -2255,12 +2255,19 @@ br_scalar C2_HOOK_FASTCALL RescanPedProximity(tPedestrian* pPed, const br_vector
             DRVector3SafeCross(&planes[1].normal, &y_unit_vector, &dir);
             BrVector3Normalise(&planes[1].normal, &planes[1].normal);
             BrVector3Negate(&planes[2].normal, &planes[1].normal);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             half_width = pPed->character->personality->bb.max.v[0] * 1.3;
             BrVector3Scale(&tv, &planes[2].normal, half_width);
             BrVector3Accumulate(&tv, pos);
             planes[1].d = BrVector3Dot(&tv, &planes[1].normal);
             half_width = pPed->character->personality->bb.max.v[0] * 1.3;
             BrVector3Scale(&tv, &planes[1].normal, half_width);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             BrVector3Accumulate(&tv, pos);
             planes[2].d = BrVector3Dot(&tv, &planes[2].normal);
             BrVector3Copy(&planes[3].normal, &dir);
