@@ -109,9 +109,9 @@ const int gPow2_array[32] = {
 // GLOBAL: CARMA2_CHEAT 0x00594690
 tU8 gCamera_type_allowed_replay[9] = {
 #ifdef REC2_V101A
-    1, 1, 1, 1, 1, 0, 0, 1, 1,
-#else
     1, 1, 1, 1, 1, 1, 1, 1, 1,
+#else
+    1, 1, 1, 1, 1, 0, 0, 1, 1,
 #endif
 };
 
@@ -119,8 +119,8 @@ tU8 gCamera_type_allowed_replay[9] = {
 // GLOBAL: CARMA2_SW 0x0058a610
 // GLOBAL: CARMA2_CHEAT 0x005946a0
 tU8 gCamera_type_allowed_gameplay[9] = {
-#ifdef REC2_101A
-    1, 0, 0, 0, 1, 1, 1, 1, 1,
+#ifdef REC2_V101A
+    1, 0, 0, 1, 1, 1, 1, 1, 1,
 #else
     1, 0, 0, 0, 1, 0, 0, 1, 1,
 #endif
@@ -207,6 +207,13 @@ void C2_HOOK_FASTCALL DoActionReplayHeadups(void) {
 // MoveToStartOfReplay
 
 // PollActionReplayControls
+
+// STUB: CARMA2_HW 0x004e72e0
+// STUB: CARMA2_SW 0x004e3120
+// STUB: CARMA2_CHEAT 0x004ecf80
+void C2_HOOK_FASTCALL ToggleReplay(tU32* pFrame_period, tU32* pFrame_period_2) {
+    NOT_IMPLEMENTED();
+}
 
 // CheckReplayTurnOn
 
