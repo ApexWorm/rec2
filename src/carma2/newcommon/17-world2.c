@@ -217,6 +217,7 @@ void C2_HOOK_FASTCALL ProcessModelFaceMaterials2(br_model* pModel, material_cbfn
 }
 
 // FUNCTION: CARMA2_HW 0x00448850
+// FUNCTION: CARMA2_SW 0x00448c70
 // FUNCTION: CARMA2_CHEAT 0x00448d60
 intptr_t C2_HOOK_CDECL ProcessFaceMaterials(br_actor* pActor, void* pData) {
 
@@ -430,6 +431,7 @@ br_material* C2_HOOK_FASTCALL UnsuffixedMaterial(const char* pOld_ident, const c
 }
 
 // FUNCTION: CARMA2_HW 0x00447c60
+// FUNCTION: CARMA2_SW 0x00448080
 // FUNCTION: CARMA2_CHEAT 0x00448180
 br_material* C2_HOOK_FASTCALL RoadUntexToPersp(br_model* pModel, tU16 pFace) {
     br_material* old_mat;
@@ -445,6 +447,7 @@ br_material* C2_HOOK_FASTCALL RoadUntexToPersp(br_model* pModel, tU16 pFace) {
 }
 
 // FUNCTION: CARMA2_HW 0x004481d0
+// FUNCTION: CARMA2_SW 0x004485f0
 // FUNCTION: CARMA2_CHEAT 0x004486e0
 br_material* C2_HOOK_FASTCALL WallUntexToPersp(br_model* pModel, tU16 pFace) {
     br_material* old_mat;
@@ -462,6 +465,7 @@ br_material* C2_HOOK_FASTCALL WallUntexToPersp(br_model* pModel, tU16 pFace) {
 }
 
 // FUNCTION: CARMA2_HW 0x00448390
+// FUNCTION: CARMA2_SW 0x004487b0
 // FUNCTION: CARMA2_CHEAT 0x004488a0
 br_material* C2_HOOK_FASTCALL WallLinearToPersp(br_model* pModel, tU16 pFace) {
     br_material* old_mat;
