@@ -209,7 +209,7 @@ inline tFunkotronic_spec* C2_HOOK_FASTCALL AddNewFunkotronic(void) {
     int i;
 
     for (i = 0; i < gFunkotronics_array_size; i++) {
-        if (gFunkotronics_array[i].owner == -999) {
+        if (gFunkotronics_array[i].owner == NO_OWNER) {
             memset(&gFunkotronics_array[i], 0, sizeof(tFunkotronic_spec));
             return &gFunkotronics_array[i];
         }
@@ -226,7 +226,7 @@ inline tFunkotronic_spec* C2_HOOK_FASTCALL AddNewFunkotronic(void) {
     }
     gFunkotronics_array = new_array;
     for (i = 0; i < 16; i++) {
-        gFunkotronics_array[gFunkotronics_array_size + i - 16].owner = -999;
+        gFunkotronics_array[gFunkotronics_array_size + i - 16].owner = NO_OWNER;
     }
     return &gFunkotronics_array[gFunkotronics_array_size - 16];
 }
@@ -833,7 +833,7 @@ inline tGroovidelic_spec* C2_HOOK_FASTCALL AddNewGroovidelic(void) {
     int i;
 
     for (i = 0; i < gGroovidelics_array_size; i++) {
-        if (gGroovidelics_array[i].owner == -999) {
+        if (gGroovidelics_array[i].owner == NO_OWNER) {
             memset(&gGroovidelics_array[i], 0, sizeof(tGroovidelic_spec));
             return &gGroovidelics_array[i];
         }
@@ -850,7 +850,7 @@ inline tGroovidelic_spec* C2_HOOK_FASTCALL AddNewGroovidelic(void) {
     }
     gGroovidelics_array = new_array;
     for (i = 0; i < 16; i++) {
-        gGroovidelics_array[gGroovidelics_array_size + i - 16].owner = -999;
+        gGroovidelics_array[gGroovidelics_array_size + i - 16].owner = NO_OWNER;
     }
     return &gGroovidelics_array[gGroovidelics_array_size - 16];
 }
@@ -1162,7 +1162,7 @@ void C2_HOOK_FASTCALL FunkThoseTronics(void) {
         the_time = GetTotalTime();
         f_the_time = (float)the_time;
         for (i = 0, the_funk = gFunkotronics_array; i < gFunkotronics_array_size; i++, the_funk++) {
-            if (the_funk->owner == -999 || the_funk->flags != 0) {
+            if (the_funk->owner == NO_OWNER || the_funk->flags != 0) {
                 continue;
             }
             if (the_funk->mode == eFunk_mode_distance && the_funk->proximity_array != NULL) {
