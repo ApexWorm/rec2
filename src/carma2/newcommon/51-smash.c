@@ -1021,8 +1021,15 @@ inline void C2_HOOK_FASTCALL DoNonCarShrapnel(tShrapnel_spec* pShrapnel, br_vect
         }
         old_seed = rand();
         ApplyInitialMovement(&pShrapnel->initial_speed, pVelocity, &v, &omega, scale, &gZero_vector__smash, pSource_position, &clone->t.t.translate.t);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         BrVector3Scale(&non_car->collision_info->v, &v, 1.0 / WORLD_SCALE_D);
         BrVector3Scale(&non_car->collision_info->omega, &omega, REC2_TAU);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         non_car->collision_info->disable_move_rotate = 0;
         srand(seed);
         MungeSmokeFire(clone, non_car, &pShrapnel->type_info.noncar.smoke_fire_change);
