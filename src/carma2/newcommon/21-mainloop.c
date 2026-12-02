@@ -846,6 +846,10 @@ tRace_result C2_HOOK_FASTCALL MainGameLoop(void) {
                 ClearEntireScreen();
                 GoingToInterfaceFromRace();
                 DoOptionsMenu();
+#ifdef REC2_FIX_BUGS
+                /* The Escape that closed the menu could still be held and reopen it on the next frame */
+                WaitForNoKeys();
+#endif
                 GoingBackToRaceFromInterface();
                 AddLostTime(PDGetTotalTime() - start_menu_time);
 #ifdef REC2_SW
