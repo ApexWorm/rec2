@@ -144,6 +144,116 @@ tU32 gNet_synch_start;
 // GLOBAL: CARMA2_CHEAT 0x0068e0c8
 tFrontend_slider* gCurrent_frontend_scrollbars;
 
+// GLOBAL: CARMA2_HW 0x005d6410
+// GLOBAL: CARMA2_SW 0x005d1340
+// GLOBAL: CARMA2_CHEAT 0x005dcc90
+tFrontend_spec gFrontend_CHANGE_CAR = {
+    "ChangeCar",
+    0,
+    15,
+    ChangeCarMenuInfunc,
+    ChangeCarMenuOutfunc,
+    NULL /* FIXME: FRONTEND_ChangeCarMenuHandler */,
+    &gFrontend_MAIN,
+    0,
+    0,
+    0,
+    5,
+    0,
+    4,
+    {
+        { 0x402, CarClickPrev, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x402, CarClickNext, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x404, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x402, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x7, ChangeCarOK, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x8, ChangeCarCancel, &gFrontend_MAIN, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+    },
+};
+
+// GLOBAL: CARMA2_HW 0x0063e528
+// GLOBAL: CARMA2_SW 0x00639458
+// GLOBAL: CARMA2_CHEAT 0x00644da8
+tFrontend_spec gFrontend_GRAPHICS = {
+    "Graphics",
+    0,
+    53,
+    Graphics_Infunc,
+    Graphics_Outfunc,
+    Generic_MenuHandler,
+    &gFrontend_OPTIONS,
+    1,
+    0,
+    0,
+    8,
+    0,
+    0,
+    {
+        { 0xf9, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x7, temp, (tFrontend_spec*)1, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x22, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x34, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x35, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x36, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x37, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x24, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x25, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x40, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x41, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x42, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x43, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x23, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x3b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x3c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x3d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x28, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x44, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x45, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x46, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2a, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x2b, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2c, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2d, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x26, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x27, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x29, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2e, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x2f, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xf8, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xe2, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0xe3, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+        { 0x38, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+        { 0x39, temp, NULL, 0, 0, 0, 0, 0, 0, 0, 1, 1 },
+    },
+};
+
 // GLOBAL: CARMA2_HW 0x00604730
 // GLOBAL: CARMA2_SW 0x005ff660
 // GLOBAL: CARMA2_CHEAT 0x0060afb0
@@ -199,6 +309,13 @@ int gOriginal_joystick_fbb;
 // GLOBAL: CARMA2_SW 0x00682c70
 // GLOBAL: CARMA2_CHEAT 0x0068ffb8
 int gOriginal_joystick_dpad;
+
+// GLOBAL: CARMA2_HW 0x00604900
+// GLOBAL: CARMA2_SW 0x005ff830
+// GLOBAL: CARMA2_CHEAT 0x0060b180
+int gFrontend_controls_indices[15] = {
+    12, 13, 17, 18, 22, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
+};
 
 // GLOBAL: CARMA2_HW 0x00686f68
 // GLOBAL: CARMA2_SW 0x006816a8
@@ -397,6 +514,7 @@ int gCredits_total_height;
 
 // GLOBAL: CARMA2_HW 0x006886d0
 // GLOBAL: CARMA2_SW 0x00682c30
+// GLOBAL: CARMA2_CHEAT 0x0068ff78
 double gFrontend_throb_factor;
 
 // GLOBAL: CARMA2_HW 0x00688b10
@@ -869,10 +987,12 @@ static void C2_HOOK_FASTCALL SetLevelBar(tFrontend_spec* pFrontend, int pLevel_i
 // FUNCTION: CARMA2_CHEAT 0x00467ce0
 void C2_HOOK_FASTCALL ToggleSelection(tFrontend_spec* pFrontend) {
     int i;
+    int group;
 
-    if (pFrontend->items[gFrontend_selected_item_index].group != 0) {
+    group = pFrontend->items[gFrontend_selected_item_index].group;
+    if (group != 0) {
         for (i = 0; i < pFrontend->count_items; i++) {
-            if (pFrontend->items[i].group == pFrontend->items[gFrontend_selected_item_index].group && pFrontend->items[gFrontend_selected_item_index].selectable != kFrontendSelectableButton) {
+            if (pFrontend->items[i].group == group && pFrontend->items[gFrontend_selected_item_index].selectable != kFrontendSelectableButton) {
                 pFrontend->items[i].radioButton_selected = 0;
             }
         }
@@ -1305,7 +1425,7 @@ int C2_HOOK_FASTCALL FuckingMakeTheFuckingRaceAndGroupsDisplayHaveTheRightCuntin
         pFrontend->items[7].enabled = kFrontendItemEnabled_enabled;
     }
 #endif
-    div(race_index, 4);
+    (void)div(race_index, 4);
     return 0;
 }
 
@@ -1316,14 +1436,15 @@ void C2_HOOK_FASTCALL RefreshRacesScroller(tFrontend_spec* pFrontend) {
     char group_text[12];
     int group;
     int i;
+    int race_i;
 
-    group = (gCurrent_race_group - gRace_groups) % 10;
-    sprintf(group_text, "%s %d", IString_Get(78), group + 1);
+    group = (gCurrent_race_group - gRace_groups) % 10 + 1;
+    sprintf(group_text, "%s %d", IString_Get(78), group);
     strcpy(pFrontend->items[2].text, group_text);
 
-    for (i = pFrontend->scrollers[0].indexFirstScrollableItem; i <= pFrontend->scrollers[0].indexLastScrollableItem; i++) {
+    race_i = 4 * (group - 1);
+    for (i = pFrontend->scrollers[0].indexFirstScrollableItem; i <= pFrontend->scrollers[0].indexLastScrollableItem; i++, race_i++) {
         tFrontend_item_spec* item = &pFrontend->items[i];
-        int race_i = 4 * group + i;
 
         strcpy(item->text, gRace_list[race_i].name);
         if (race_i == gProgram_state.current_race_index) {
@@ -2098,19 +2219,31 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
         FatalError(kFatalError_OOM_S);
 #endif
     }
+#ifdef REC2_HW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_RGBA_4444
+#define BUTTON_BACKGROUND BR_COLOUR_RGBA(0, 0, 0x80, 0)
+#endif
+#ifdef REC2_SW
+#define BUTTON_PIXELMAP_FORMAT BR_PMT_INDEX_8
+#define BUTTON_BACKGROUND 0
+#endif
     if (pMap == NULL) {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
-        BrPixelmapFill(pFrontend_brender_item->field_0x10, BR_COLOUR_RGBA(0, 0, 0x80, 0));
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, 8, 8, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
+        BrPixelmapFill(pFrontend_brender_item->field_0x10, BUTTON_BACKGROUND);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, 8, 8, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
         pFrontend_brender_item->field_0xc->identifier = BrResStrDup(pFrontend_brender_item->field_0xc, pText);
+        BrMapAdd(pFrontend_brender_item->field_0xc);
     } else {
-        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0x10 = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0x10, pMap);
-        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BR_PMT_RGBA_4444, pMap->width, pMap->height, NULL, 0);
+        pFrontend_brender_item->field_0xc = BrPixelmapAllocate(BUTTON_PIXELMAP_FORMAT, pMap->width, pMap->height, NULL, 0);
         BrPixelmapCopy(pFrontend_brender_item->field_0xc, pFrontend_brender_item->field_0x10);
+        BrMapAdd(pFrontend_brender_item->field_0xc);
     }
-    BrMapAdd(pFrontend_brender_item->field_0xc);
+#undef BUTTON_PIXELMAP_FORMAT
+#undef BUTTON_PIXELMAP_FORMAT
+#ifdef REC2_HW
     pFrontend_brender_item->prims[0].t = BRT_BLEND_B;
     pFrontend_brender_item->prims[0].v.b = 1;
     pFrontend_brender_item->prims[1].t = BRT_OPACITY_X;
@@ -2118,6 +2251,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->prims[2].t = BR_NULL_TOKEN;
     pFrontend_brender_item->prims[2].v.u32 = 0;
     pFrontend_brender_item->material->extra_prim = pFrontend_brender_item->prims;
+#endif
     pFrontend_brender_item->actor->model = pFrontend_brender_item->model;
     pFrontend_brender_item->actor->material = pFrontend_brender_item->material;
     pFrontend_brender_item->actor->identifier = BrResStrDup(pFrontend_brender_item->actor, "Button");;
@@ -2129,7 +2263,7 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->model->flags |= BR_MODF_KEEP_ORIGINAL;
 
     pFrontend_brender_item->model->vertices[0].p.v[0] = pFrontend_brender_item->model->vertices[1].p.v[0] = (float)pX;
-    pFrontend_brender_item->model->vertices[0].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] = -(float)pY;
+    pFrontend_brender_item->model->vertices[0].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] = -((float)pY);
     pFrontend_brender_item->model->vertices[2].p.v[0] = pFrontend_brender_item->model->vertices[3].p.v[0] = pFrontend_brender_item->model->vertices[1].p.v[0] + (float)pWidth;
     pFrontend_brender_item->model->vertices[1].p.v[1] = pFrontend_brender_item->model->vertices[2].p.v[1] = pFrontend_brender_item->model->vertices[3].p.v[1] - (float)pHeight;
     pFrontend_brender_item->model->vertices[0].p.v[2] = -1.1f;
@@ -2143,13 +2277,19 @@ void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFronten
     pFrontend_brender_item->model->faces[1].vertices[1] = 3;
     pFrontend_brender_item->model->faces[1].vertices[2] = 0;
     BrModelAdd(pFrontend_brender_item->model);
+#ifdef REC2_HW
     if (pMap != NULL) {
         map_x = (float)pWidth / (float)HighResHeadupWidth(pMap->width);
-        map_y = (float)pWidth / (float)HighResHeadupWidth(pMap->height);
+        map_y = (float)pHeight / (float)HighResHeadupWidth(pMap->height);
     } else {
         map_x = (float)pWidth / (float)HighResHeadupWidth(8);
-        map_y = (float)pWidth / (float)HighResHeadupWidth(8);
+        map_y = (float)pHeight / (float)HighResHeadupWidth(8);
     }
+#endif
+#ifdef REC2_SW
+    map_x = (float)pWidth / (float)pFrontend_brender_item->field_0xc->width;
+    map_y = (float)pHeight / (float)pFrontend_brender_item->field_0xc->height;
+#endif
     BrVector2Set(&pFrontend_brender_item->model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&pFrontend_brender_item->model->vertices[1].map, 0.0f, map_y);
     BrVector2Set(&pFrontend_brender_item->model->vertices[2].map, map_x, map_y);
@@ -2849,7 +2989,7 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
     int y;
     int i;
 
-    y = (int)(430.0 - (float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
+    y = (int)(430.0 - (float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03);
     for (i = 0; i < gCredits_line_count; i++) {
         y += gCredits_heights[i];
         if (y < 430 && y > 30) {
@@ -2860,14 +3000,18 @@ void C2_HOOK_FASTCALL ScrollCredits(void) {
                 TransparentPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1, gFrontend_throb_factor);
 #endif
 #ifdef REC2_SW
-                PolyFontText(gCredits_texts[i], 320, y, gFrontend_throb_factor <= 0.5 ? gCredits_fonts[i] - 1 : gCredits_fonts[i], eJust_centre, 1);
+                if (gFrontend_throb_factor <= 0.5) {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i] - 1, eJust_centre, 1);
+                } else {
+                    PolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
+                }
 #endif
             } else {
                 SolidPolyFontText(gCredits_texts[i], 320, y, gCredits_fonts[i], eJust_centre, 1);
             }
         }
     }
-    if ((float)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
+    if ((float)(int)(PDGetTotalTime() - gCredits_scroll_start) * 0.03 > (float)gCredits_total_height) {
         gCredits_scroll_start = PDGetTotalTime();
     }
 }
@@ -3822,11 +3966,82 @@ void C2_HOOK_FASTCALL Slider_ForceProc(tFrontend_slider* pSlider) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00472210
-// STUB: CARMA2_SW 0x004717a0
-// STUB: CARMA2_CHEAT 0x004725a0
-void C2_HOOK_FASTCALL DisplayJoystickSettings(tFrontend_spec* pFrontend) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x00472210
+// FUNCTION: CARMA2_SW 0x004717a0
+// FUNCTION: CARMA2_CHEAT 0x004725a0
+void C2_HOOK_FASTCALL DisplayJoystickSettings(tFrontend_spec *pFrontend) {
+    float x;
+
+    C2_HOOK_BUG_ON(REC2_ASIZE(gFrontend_controls_indices) != 15);
+
+    if (gJoystick_index == -1) {
+        int i;
+
+        pFrontend->items[10].unlitFont = 0;
+        pFrontend->items[10].highFont = 0;
+        pFrontend->items[11].unlitFont = 1;
+        pFrontend->items[11].highFont = 1;
+        gControls_slider_1.flags = 1;
+        gControls_slider_2.flags = 1;
+        gControls_slider_3.flags = 1;
+
+        for (i = 0; i < 3; i++) {
+            pFrontend->items[ 1 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[ 4 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[ 7 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[14 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[19 + i].enabled = kFrontendItemEnabled_disabled;
+            pFrontend->items[23 + i].enabled = kFrontendItemEnabled_disabled;
+        }
+        for (i = 0; i < (int)REC2_ASIZE(gFrontend_controls_indices); i++) {
+
+            pFrontend->items[gFrontend_controls_indices[i]].enabled = kFrontendItemEnabled_disabled;
+        }
+        pFrontend->items[36].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[37].enabled = kFrontendItemEnabled_disabled;
+    } else {
+        int i;
+
+        pFrontend->items[10].unlitFont = 1;
+        pFrontend->items[10].highFont = 1;
+        pFrontend->items[11].unlitFont = 0;
+        pFrontend->items[11].highFont = 0;
+        gControls_slider_1.flags = 0;
+        gControls_slider_2.flags = 0;
+        gControls_slider_3.flags = 0;
+
+        for (i = 0; i < 3; i++) {
+            pFrontend->items[ 1 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[ 4 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[ 7 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[14 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[19 + i].enabled = kFrontendItemEnabled_enabled;
+            pFrontend->items[23 + i].enabled = kFrontendItemEnabled_enabled;
+        }
+        for (i = 0; i < (int)REC2_ASIZE(gFrontend_controls_indices); i++) {
+
+            pFrontend->items[gFrontend_controls_indices[i]].enabled = kFrontendItemEnabled_enabled;
+        }
+        pFrontend->items[36].enabled = kFrontendItemEnabled_enabled;
+        pFrontend->items[37].enabled = kFrontendItemEnabled_enabled;
+    }
+
+    x = GetJoystickX();
+    gControls_slider_1.value = x / (gControls_slider_1.field_0x18 - gControls_slider_1.field_0x14) + gControls_slider_1.field_0x14;
+    x = GetJoystickY();
+    gControls_slider_2.value = x / (gControls_slider_2.field_0x18 - gControls_slider_2.field_0x14) + gControls_slider_2.field_0x14;
+    gControls_slider_3.value = (float)(GetJoystickFBBGain() / 100.0);
+    if (PDIsJoystickDPadEnabled()) {
+        pFrontend->items[36].unlitFont = 1;
+        pFrontend->items[36].highFont = 1;
+        pFrontend->items[37].unlitFont = 0;
+        pFrontend->items[37].highFont = 0;
+    } else {
+        pFrontend->items[36].unlitFont = 0;
+        pFrontend->items[36].highFont = 0;
+        pFrontend->items[37].unlitFont = 1;
+        pFrontend->items[37].highFont = 1;
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -4434,7 +4649,14 @@ int C2_HOOK_FASTCALL NetSummary_MenuHandler(tFrontend_spec* pFrontend) {
 
 void C2_HOOK_FASTCALL DisplayVolumeSettings(tFrontend_spec* pFrontend) {
 
-    gOptions_sound_slider.value = (float)(gProgram_state.effects_volume / 255.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
+    gOptions_sound_slider.value = gProgram_state.effects_volume / 255.0;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     if (gProgram_state.music_volume >= 128) {
         SelectThisItemIn(pFrontend, 1, 14);
     } else {

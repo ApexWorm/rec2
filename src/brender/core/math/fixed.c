@@ -235,19 +235,50 @@ static uint16_t fast_rsqrt_table[192] = {
 };
 
 // FUNCTION: CARMA2_HW 0x00537110
-br_fixed_ls C2_HOOK_CDECL BrFixedAbs(br_fixed_ls a) {
-
+// FUNCTION: CARMA2_SW 0x005327b0
+// FUNCTION: CARMA2_CHEAT 0x0053cd00
+C2_MATCHING_NAKED br_fixed_ls C2_HOOK_CDECL BrFixedAbs(br_fixed_ls a) {
+#ifndef REC2_MATCHING
     if (a < 0) {
         a = -a;
     }
     return a;
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push edx
+        mov eax, dword ptr [ebp + 8]
+        test eax, eax
+        jns positive
+        neg eax
+    positive:
+        pop edx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537120
+// FUNCTION: CARMA2_SW 0x005327c0
 // FUNCTION: CARMA2_CHEAT 0x0053cd10
-br_fixed_ls C2_HOOK_FASTCALL BrFixedMul(br_fixed_ls a, br_fixed_ls b) {
-
+C2_MATCHING_NAKED br_fixed_ls C2_HOOK_CDECL BrFixedMul(br_fixed_ls a, br_fixed_ls b) {
+#ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b) >> 16;
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push edx
+        mov eax, dword ptr [ebp + 8]
+        imul dword ptr [ebp + 0xc]
+        shrd eax, edx, 16
+        pop edx
+        leave
+        ret
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00537131
