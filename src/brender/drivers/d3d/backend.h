@@ -18,6 +18,9 @@
 #include <d3d.h>
 
 #define D3D_TEXTURE_CACHE_CAPACITY 2048
+/* FIXME: guessed from the original's layout (the space up to the next global); the renderers flush above 100 and never write past index 102 */
+#define D3D_QUEUED_VERTICES_CAPACITY 172
+#define D3D_QUEUED_VERTICES_INDICES_CAPACITY 658
 
 #define QUEUE_RENDER_STATE(TYPE, VALUE) do {                                  \
         gQueued_render_states[gCount_queued_render_states].type = (TYPE);     \
@@ -87,8 +90,8 @@ extern DWORD gDWORD_1001bbb4;
 extern int gNo_2d_during_3d_scene;
 extern int gINT_1001bbf0;
 extern int fINT_1001bbc4;
-extern D3DTLVERTEX gQueued_vertices[100];
-extern WORD gQueued_vertices_indices[100];
+extern D3DTLVERTEX gQueued_vertices[D3D_QUEUED_VERTICES_CAPACITY];
+extern WORD gQueued_vertices_indices[D3D_QUEUED_VERTICES_INDICES_CAPACITY];
 extern int gCount_queued_vertices;
 extern int gCount_queued_vertices_indices;
 extern D3DPRIMITIVETYPE gPrimitive_type;
