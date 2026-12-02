@@ -1307,7 +1307,7 @@ void C2_HOOK_FASTCALL DrawThisCarIconNow(int pCar_index, int pX, int pY) {
     gCar_icons_model_actor->model = gCar_icons[pCar_index].model;
     BrMatrix34Translate(&gCar_icons_model_actor->t.t.mat, (br_scalar)pX, (br_scalar)-pY, 0.0f);
     BrActorAdd(g2d_camera, gCar_icons_model_actor);
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     BrActorRemove(gCar_icons_model_actor);
 #endif
 #ifdef REC2_SW
