@@ -567,6 +567,9 @@ int C2_HOOK_FASTCALL PDSetJoystickForceFFB(int pForce) {
     return 0;
 }
 
+void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
+}
+
 int C2_HOOK_FASTCALL PDIsJoystickDPadEnabled(void) {
     tButtonJoystickInfo* info = PDGetCurrentJoystickData();
 
