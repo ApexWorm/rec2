@@ -873,11 +873,25 @@ inline void C2_HOOK_FASTCALL DR8BitPixelmapRotatedAndFeatheredCopy(br_matrix23* 
     height_near3 = height_div_2 - pSrc_height * 3 / 24;
     start_x = pSrc_x;
     start_y = pSrc_y;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     half_height = pSrc_height / 2.;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     offset_x = -(pMat->m[0][0] * width_div_2);
     offset_y = -(width_div_2 * pMat->m[1][0]);
     for (dy = -height_div_2; dy < height_div_2; dy++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'int ' to 'float ', possible loss of data
+#endif
         f_dy = dy;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         src_f_x = offset_x - f_dy * pMat->m[0][1] + start_x;
         src_f_y = f_dy * pMat->m[1][1] - offset_y + half_height + start_y;
         ptr_write = (tU8*)pDest->pixels + (pDest_y + dy + height_div_2) * pDest->row_bytes + pDest_x;
@@ -932,11 +946,25 @@ void C2_HOOK_FASTCALL DR16BitPixelmapRotatedAndFeatheredCopy(br_matrix23* pMat, 
     height_div_2 = pSrc_height / 2;
     start_x = pSrc_x;
     start_y = pSrc_y;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     half_height = pSrc_height / 2.;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     offset_x = -(pMat->m[0][0] * width_div_2);
     offset_y = -(width_div_2 * pMat->m[1][0]);
     for (dy = -height_div_2; dy < height_div_2; dy++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'int ' to 'float ', possible loss of data
+#endif
         f_dy = dy;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         src_f_x = offset_x - f_dy * pMat->m[0][1] + start_x;
         src_f_y = f_dy * pMat->m[1][1] - offset_y + half_height + start_y;
         ptr_write = (tU16*)((tU8*)pDest->pixels + (pDest_y + dy + height_div_2) * pDest->row_bytes * 2 / 2 + pDest_x * 2);
