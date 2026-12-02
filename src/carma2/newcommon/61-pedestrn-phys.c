@@ -607,9 +607,16 @@ inline void C2_HOOK_FASTCALL ReadSettingsFile(void) {
         FatalError(kFatalError_CannotOpenPedFile_S, "SETTINGS.TXT");
     }
     gPed_process_distance = GetAScalar(file);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     gPed_process_distance_inner = gPed_process_distance * 0.6;
     gPed_popup_distance = GetAScalar(file);
     gPed_popup_distance_inner = gPed_popup_distance * 0.6;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     gPed_cos_max_slope = BR_COS(BR_ANGLE_DEG(GetAScalar(file)));
     v = GetAScalar(file);
     gPed_reach_squared = v * v;
@@ -628,11 +635,18 @@ inline void C2_HOOK_FASTCALL ReadSettingsFile(void) {
     gPed_movements_count = GetAnInt(file);
     gPed_movements = BrMemAllocate(gPed_movements_count * sizeof(tPed_movement_spec), kMem_misc_poly_ped);
     for (i = 0; i < gPed_movements_count; i++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         gPed_movements[i].min_time_between = GetAScalar(file) * 1000.0f;
         gPed_movements[i].max_time_between = GetAScalar(file) * 1000.0f;
         gPed_movements[i].max_random_angle = BR_ANGLE_DEG(GetAScalar(file));
         gPed_movements[i].min_walk_speed_factor = 1000.0 / (GetAScalar(file) * 30.0);
         gPed_movements[i].max_walk_speed_factor = 1000.0 / (GetAScalar(file) * 30.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     }
 
     gPed_groups_count = GetAnInt(file);
@@ -1806,6 +1820,10 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
                     break;
                 }
             } else {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
                 t = t - 0.036;
                 if (j != 0) {
                     if (t < (int)bolt->field_0x28) {
@@ -1818,6 +1836,9 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
                     actor->t.t.translate.t.v[0] = bolt->actors[j - 1]->t.t.translate.t.v[0] - bolt->field_0x2c[k].v[0] * 0.036;
                     actor->t.t.translate.t.v[1] = bolt->actors[j - 1]->t.t.translate.t.v[1] - bolt->field_0x2c[k].v[1] * 0.036;
                     actor->t.t.translate.t.v[2] = bolt->actors[j - 1]->t.t.translate.t.v[2] - bolt->field_0x2c[k].v[2] * 0.036;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
                     actor->render_style = BR_RSTYLE_FACES;
                 }
             }
@@ -1938,7 +1959,14 @@ void C2_HOOK_FASTCALL PedProcessForces(tPhysics_object* pObject, tPhysics_object
     if (gExploding_pedestrians) {
         damage = ped->character->personality->form->count_bones * gPed_severing_damage;
     } else {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         damage = pForce * gPed_damage_per_force * (pOther_object == NULL ? 1.5 : 1.0);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     }
     if (damage == 0) {
         return;
@@ -1978,7 +2006,14 @@ void C2_HOOK_FASTCALL PedProcessForces(tPhysics_object* pObject, tPhysics_object
     }
     if ((pObject->last_special_volume == NULL || pObject->last_special_volume->gravity_multiplier >= 1.0f) && gGoreLevel > 0) {
         object = ped->character->personality->form->simple_physicing[(tS8)ped->character->field_0x5].collision_info;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
         DoGiblets(ped, pObject, pOther_object, pForce * REC2_SQR(0.068 / object->M), pPos, gGiblet_scrape_start);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
         if (pOther_object == NULL) {
             if (pFace->material != NULL && pFace->material->colour_map != NULL && pFace->material->colour_map->type == BR_PMT_RGBA_4444) {
                 return;
@@ -2088,9 +2123,16 @@ inline void C2_HOOK_FASTCALL BuildPedestrian(tPedestrian* pPed, const char* pGro
 
 inline br_scalar C2_HOOK_FASTCALL AreaOfTriangle(const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2) {
 
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
     return fabs(pV1->v[2] * pV0->v[0] - pV1->v[0] * pV0->v[2]
         + pV2->v[2] * pV1->v[0] - pV2->v[0] * pV1->v[2]
         + pV2->v[0] * pV0->v[2] - pV2->v[2] * pV0->v[0]) * 0.5f;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 }
 
 inline void C2_HOOK_FASTCALL MakeRandomPointInTriangle(br_vector3* pPos, const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2) {
@@ -2154,6 +2196,10 @@ void C2_HOOK_FASTCALL SpawnPedsOnFace(br_face* pFace, br_model* pModel) {
             BrVector3Copy(&v0, &pModel->vertices[pFace->vertices[0]].p);
             BrVector3Copy(&v1, &pModel->vertices[pFace->vertices[1]].p);
             BrVector3Copy(&v2, &pModel->vertices[pFace->vertices[2]].p);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
             area = WORLD_SCALE_D * WORLD_SCALE_D * AreaOfTriangle(&v0, &v1, &v2);
             if (spec->density < 0.0f) {
                 number = -spec->density;
@@ -2161,6 +2207,9 @@ void C2_HOOK_FASTCALL SpawnPedsOnFace(br_face* pFace, br_model* pModel) {
                 number = spec->field_0x10 + area * spec->density * 0.001f;
             }
             count = floor(number);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
             for (j = 0; j < count; j++) {
                 if (gPed_count >= 2000) {
                     return;
