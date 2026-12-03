@@ -585,6 +585,13 @@ void C2_HOOK_FASTCALL TurnTintedPolyOn(int pTintedIndex) {
 // FUNCTION: CARMA2_SW 0x004d4770
 // FUNCTION: CARMA2_CHEAT 0x004dde10
 void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
+#ifdef REC2_FIX_BUGS
+    /* FRONTEND_Main turns off gHud_tinted3, which nothing ever creates, so this was called with -1
+     * and read gTintedPolys[-1]; the original's data layout happened to make that harmless */
+    if (pTintedIndex < 0) {
+        return;
+    }
+#endif
 #ifdef REC2_HW
     if (gTintedPolys[pTintedIndex].used) {
 #elif defined(REC2_SW)
