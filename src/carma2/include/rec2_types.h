@@ -6212,6 +6212,8 @@ enum {
     eSoundId_Cop_Siren = 5350,
     eSoundId_Explosion = 5400,
     eSoundId_FlaskGone = 5401,
+    eSOundId_MineShit_Mine = 5404,
+    eSOundId_MortarLaunch_Sonic = 5405,
     eSoundId_Countdown_Go = 8000,
     eSoundId_Countdown_One = 8001,
     eSoundId_Countdown_Two = 8002,
