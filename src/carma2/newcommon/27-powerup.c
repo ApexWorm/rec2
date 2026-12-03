@@ -450,6 +450,7 @@ inline int C2_HOOK_FASTCALL ExcludedPowerup(int pIndex, tRace_list_spec* pRace_s
 
 // STUB: CARMA2_HW 0x004d9150
 // STUB: CARMA2_SW 0x004d5680
+// STUB: CARMA2_CHEAT 0x004ded10
 int C2_HOOK_FASTCALL GotPowerupX(tCar_spec* pCar, int pIndex, int pArg3, int pMessage, tU32 pTime) {
     NOT_IMPLEMENTED();
 }
