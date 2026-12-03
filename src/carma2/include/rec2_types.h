@@ -5824,6 +5824,7 @@ enum {
     eMiscString_is_undead = 185,
     eMiscString_is_the_fox = 187,
     eMiscString_you_re_the_fox = 188,
+    eMiscString_free_gift = 190,
     eMiscString_driven_to_destruction_description = 194,
     eMiscString_car_crusher_description = 195,
     eMiscString_smashy_things_description = 196,

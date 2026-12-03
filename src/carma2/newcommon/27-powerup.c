@@ -302,12 +302,12 @@ char* C2_HOOK_FASTCALL GetPowerupMessage(int pPowerup_index) {
 
 // GetNextGoodyTime
 
-inline void C2_HOOK_FASTCALL DoPowerupTextHeadup(tPowerup* pPowerup, int pGot_it) {
+inline void C2_HOOK_FASTCALL DoPowerupTextHeadup(tPowerup* pPowerup, int pIs_gift) {
     char s[256];
     char* s2;
 
-    if (pGot_it) {
-        sprintf(s, "%s %s", GetMiscString(190), pPowerup->message);
+    if (pIs_gift) {
+        sprintf(s, "%s %s", GetMiscString(eMiscString_free_gift), pPowerup->message);
     } else {
         strcpy(s, pPowerup->message);
     }
@@ -461,38 +461,41 @@ void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int pMessage
     slot = -1;
     if (pIndex < gNumber_of_powerups) {
         the_powerup = &gPowerup_array[pIndex];
-        if (0 != the_powerup->initial_value) {
+        if (the_powerup->initial_value != 0) {
             if (ExcludedPowerup(pIndex, gCurrent_race.race_spec)) {
                 GotPowerupXX(pCar, 0, pMessage);
             } else {
-            if (pMessage) {
-                DoPowerupTextHeadup(the_powerup, 2 == pMessage);
-            }
-            for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
-                if (pIndex == gInventory[i]) {
-                    slot = i;
-                    break;
+                if (pMessage) {
+                    DoPowerupTextHeadup(the_powerup, pMessage == 2);
                 }
-            }
-            if (0 > slot) {
                 for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
-                    if (gInventory[i] < 0) {
-                        the_powerup->value = 0;
+                    if (pIndex == gInventory[i]) {
                         slot = i;
                         break;
                     }
                 }
-            }
-            if (slot >= 0) {
-                if (slot != gInventory_selected && gInventory_selected >= 0) {
-                    KeyboardPowerupFinished(&gPowerup_array[gInventory[gInventory_selected]], 0);
+                if (slot < 0) {
+                    for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
+                        if (gInventory[i] < 0) {
+                            the_powerup->value = 0;
+                            slot = i;
+                            break;
+                        }
+                    }
                 }
-                if (pSelect_inventory || 0 > gInventory_selected) {
-                    gInventory_selected = slot;
+                if (slot < 0) {
+                    return;
                 }
-                the_powerup->value += the_powerup->initial_value;
-                gInventory[slot] = pIndex;
-            }
+                if (slot >= 0) {
+                    if (slot != gInventory_selected && gInventory_selected >= 0) {
+                        KeyboardPowerupFinished(&gPowerup_array[gInventory[gInventory_selected]], 0);
+                    }
+                    if (pSelect_inventory || gInventory_selected < 0) {
+                        gInventory_selected = slot;
+                    }
+                    the_powerup->value += the_powerup->initial_value;
+                    gInventory[slot] = pIndex;
+                }
             }
         } else {
             GotPowerupXX(pCar, pIndex, pMessage);
