@@ -664,7 +664,7 @@ void C2_HOOK_FASTCALL ResetPowerups(void) {
     int i;
     tPowerup* powerup;
 
-    gRace_powerup_respawn_bools = gPowerup_respawn_specs[gNet_mode != eNet_mode_none].bools;
+    gRace_powerup_respawn_bools = gPowerup_respawn_specs[gNet_mode == eNet_mode_none ? 0 : 1].bools;
     powerup = gPowerup_array;
     for (i = 0; i < gNumber_of_powerups; i++, powerup++) {
         powerup->got_time = 0;
