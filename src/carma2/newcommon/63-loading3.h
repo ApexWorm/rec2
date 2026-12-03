@@ -13,6 +13,8 @@
 #include "brender/brender.h"
 #include "rec2_types.h"
 
+extern const char* gPedTexturePath;
+
 extern int C2_HOOK_FASTCALL LoadBunchOfPixies(const char* pathRoot, const char* textureName, br_pixelmap** textureBuffer, size_t bufferCapacity);
 
 extern br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const char* textureName, br_pixelmap* pPalette, int flags, int* errorCode);
@@ -66,8 +68,6 @@ extern void C2_HOOK_FASTCALL LoadSomeShadeTables(tBrender_storage* pStorage_spac
 extern void C2_HOOK_FASTCALL LoadSomeTrackModels(tBrender_storage* pStorage_space, FILE* pF);
 
 extern void C2_HOOK_FASTCALL SetDefaultPixelmapFolderName(void);
-
-extern char* gPedTexturePath;
 
 extern void C2_HOOK_FASTCALL ConfigureBloodPedTexturePath(void);
 

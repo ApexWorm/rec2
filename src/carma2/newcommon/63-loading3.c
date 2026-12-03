@@ -25,7 +25,7 @@
 
 // GLOBAL: CARMA2_HW 0x0065852c
 // GLOBAL: CARMA2_SW 0x00652f0c
-char* gPedTexturePath = "PIXELMAP";
+const char* gPedTexturePath = "PIXELMAP";
 
 // FUNCTION: CARMA2_HW 0x0048ea40
 // FUNCTION: CARMA2_SW 0x0048bce0
