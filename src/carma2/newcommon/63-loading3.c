@@ -25,7 +25,8 @@
 
 // GLOBAL: CARMA2_HW 0x0065852c
 // GLOBAL: CARMA2_SW 0x00652f0c
-char* gPedTexturePath = "PIXELMAP";
+// GLOBAL: CARMA2_CHEAT 0x0065edc8
+const char* gPedTexturePath = "PIXELMAP";
 
 // FUNCTION: CARMA2_HW 0x0048ea40
 // FUNCTION: CARMA2_SW 0x0048bce0
@@ -475,6 +476,20 @@ void C2_HOOK_FASTCALL LoadSomeShadeTables(tBrender_storage* pStorage_space, FILE
     str = strtok(s, "\t ,/");
     sscanf(str, "%d", &count);
     LoadNShadeTables(pStorage_space, pF, count);
+}
+
+// FUNCTION: CARMA2_HW 0x0048f790
+// FUNCTION: CARMA2_SW 0x0048ca00
+// FUNCTION: CARMA2_CHEAT 0x0048f840
+void C2_HOOK_FASTCALL LoadSomeTrackModels(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "	 ,/");
+    sscanf(str, "%d", &count);
+    LoadNTrackModels(pStorage_space, pF, count);
 }
 
 // FUNCTION: CARMA2_HW 0x0048f7f0
