@@ -293,6 +293,9 @@ foreach(edition ${REC2_EDITIONS})
             BrDrv1Begin=BrDrv1SoftRendBegin
             BASED_FLOAT
     )
+    if(REC2_FIX_BUGS)
+        target_compile_definitions(brender_softrendr_float${edition} PRIVATE BRENDER_FIX_BUGS)
+    endif()
     target_link_libraries(brender-static${edition} PRIVATE brender_softrendr_float${edition})
 
     add_library(BRender::BRender${edition} ALIAS brender-static${edition})

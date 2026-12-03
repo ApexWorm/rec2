@@ -147,7 +147,7 @@ static int FopWrite_PIXELS(br_datafile* df, br_pixelmap* pixelmap) {
     int block_count = (pixelmap->width * bytes) / size;
     char* pixels;
 
-    pixels = (char*)pixelmap->pixels + pixelmap->base_y * pixelmap->row_bytes + pixelmap->base_x * pixelmap->width;
+    pixels = (char*)pixelmap->pixels + pixelmap->base_y * pixelmap->row_bytes + pixelmap->base_x * bytes;
     if (pixelmap->mip_offset != 0) {
         int mipSize = 0;
         int currentMipSize;
@@ -231,7 +231,7 @@ br_uint_32 C2_HOOK_CDECL BrPixelmapLoadMany(const char* filename, br_pixelmap** 
 int C2_HOOK_STDCALL WritePixelmap(br_pixelmap* pp, br_datafile* df) {
 
     BrPixelmapDirectLock(pp, 1);
-#ifdef BR_FIX_BUGS
+#ifdef BRENDER_FIX_BUGS
     if (pp->pixels == NULL) {
         _BrAssert("pp->pixels", "pmfile.c", 291);
     }
