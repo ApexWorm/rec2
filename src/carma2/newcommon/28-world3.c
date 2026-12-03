@@ -44,10 +44,12 @@ int gDisallow_duplicates;
 
 // GLOBAL: CARMA2_HW 0x006aaa20
 // GLOBAL: CARMA2_SW 0x006a4470
+// GLOBAL: CARMA2_CHEAT 0x006b2598
 br_pixelmap* gDuplicate_pixelmap;
 
 // GLOBAL: CARMA2_HW 0x006aaa28
 // GLOBAL: CARMA2_SW 0x006a4478
+// GLOBAL: CARMA2_CHEAT 0x006b25a0
 br_material* gDuplicate_material;
 
 // GLOBAL: CARMA2_HW 0x006aaa24
@@ -333,6 +335,7 @@ void C2_HOOK_FASTCALL ClearOutStorageSpace(tBrender_storage* pStorage_space) {
 
 // FUNCTION: CARMA2_HW 0x00501020
 // FUNCTION: CARMA2_SW 0x004fc980
+// FUNCTION: CARMA2_CHEAT 0x00506cd0
 tAdd_to_storage_result C2_HOOK_FASTCALL AddPixelmapToStorage(tBrender_storage* pStorage_space, br_pixelmap* pThe_pm) {
     int i;
 
@@ -356,6 +359,7 @@ tAdd_to_storage_result C2_HOOK_FASTCALL AddPixelmapToStorage(tBrender_storage* p
 
 // FUNCTION: CARMA2_HW 0x005010e0
 // FUNCTION: CARMA2_SW 0x004fca40
+// FUNCTION: CARMA2_CHEAT 0x00506d90
 tAdd_to_storage_result C2_HOOK_FASTCALL AddShadeTableToStorage(tBrender_storage* pStorage_space, br_pixelmap* pThe_st) {
     int i;
 
@@ -378,7 +382,7 @@ tAdd_to_storage_result C2_HOOK_FASTCALL AddShadeTableToStorage(tBrender_storage*
 // FUNCTION: CARMA2_HW 0x00501190
 // FUNCTION: CARMA2_SW 0x004fcaf0
 // FUNCTION: CARMA2_CHEAT 0x00506e40
-tAdd_to_storage_result C2_HOOK_FASTCALL AddMaterialToStorage(tBrender_storage* pStorage_space, br_material* pThe_mat) {
+inline tAdd_to_storage_result C2_HOOK_FASTCALL AddMaterialToStorage(tBrender_storage* pStorage_space, br_material* pThe_mat) {
     int i;
 
     gDuplicate_material = NULL;
@@ -429,6 +433,7 @@ tAdd_to_storage_result C2_HOOK_FASTCALL AddModelToStorage(tBrender_storage* pSto
 
 // FUNCTION: CARMA2_HW 0x00501330
 // FUNCTION: CARMA2_SW 0x004fcc90
+// FUNCTION: CARMA2_CHEAT 0x00506fe0
 tAdd_to_storage_result C2_HOOK_FASTCALL AddSoundToStorage(tBrender_storage* pStorage_space, int pSound_id) {
     int i;
 
@@ -444,6 +449,52 @@ tAdd_to_storage_result C2_HOOK_FASTCALL AddSoundToStorage(tBrender_storage* pSto
     } else {
         return eStorage_not_enough_room;
     }
+}
+
+// FUNCTION: CARMA2_HW 0x00501380
+// FUNCTION: CARMA2_SW 0x004fcce0
+// FUNCTION: CARMA2_CHEAT 0x00507030
+int C2_HOOK_FASTCALL LoadNPixelmaps(tBrender_storage* pStorage_space, FILE* pF, int pCount) {
+    int i;
+    int j;
+    int new_ones;
+    int total;
+    char s[256];
+    char* str;
+    br_pixelmap* temp_array[500];
+
+    total = 0;
+    for (i = 0; i < pCount; i++) {
+        PossibleService();
+        GetALineAndDontArgue(pF, s);
+        str = strtok(s, "\t ,/");
+        DoNotAllowOpenToFail();
+        new_ones = DRLoadMultiplePix(str, temp_array, REC2_ASIZE(temp_array));
+        if (new_ones == 0) {
+            FatalError(kFatalError_CantLoadPixelmapFile_S, str);
+        }
+        for (j = 0; j < new_ones; j++) {
+            if (temp_array[j] != NULL) {
+                switch (AddPixelmapToStorage(pStorage_space, temp_array[j])) {
+                case eStorage_allocated:
+                    BrMapAdd(temp_array[j]);
+                    total++;
+                    break;
+                case eStorage_duplicate:
+                    if (gDisallow_duplicates) {
+                        FatalError(kFatalError_DuplicatePixelmap_S, temp_array[j]->identifier);
+                    } else {
+                        BrPixelmapFree(temp_array[j]);
+                    }
+                    break;
+                case eStorage_not_enough_room:
+                    FatalError(kFatalError_InsufficientPixelmapSlots);
+                    break;
+                }
+            }
+        }
+    }
+    return total;
 }
 
 // FUNCTION: CARMA2_HW 0x005024f0
@@ -493,6 +544,7 @@ int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* 
 
 // FUNCTION: CARMA2_HW 0x00501560
 // FUNCTION: CARMA2_SW 0x004fcec0
+// FUNCTION: CARMA2_CHEAT 0x00507210
 br_pixelmap* C2_HOOK_FASTCALL LoadSinglePixelmap(tBrender_storage* pStorage, const char* pName) {
     br_pixelmap* map;
     tAdd_to_storage_result addResult;
@@ -553,6 +605,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadSingleShadeTable(tBrender_storage* pStorage_sp
 
 // FUNCTION: CARMA2_HW 0x005017e0
 // FUNCTION: CARMA2_SW 0x004fd140
+// FUNCTION: CARMA2_CHEAT 0x00507490
 br_material* C2_HOOK_FASTCALL LoadSingleMaterial(tBrender_storage* pStorage_space, const char* pName) {
     br_material* material;
 
@@ -576,9 +629,7 @@ br_material* C2_HOOK_FASTCALL LoadSingleMaterial(tBrender_storage* pStorage_spac
         FatalError(kFatalError_InsufficientMaterialSlots);
         return NULL;
     }
-#ifdef REC2_FIX_BUGS
     return NULL;
-#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00501930
@@ -605,11 +656,13 @@ tAdd_to_storage_result C2_HOOK_FASTCALL LoadSingleSound(tBrender_storage* pStora
     return 0;
 }
 
-int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char* pPath) {
+inline int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char* pPath) {
     br_pixelmap* temp_array[50];
+    int new_ones;
     int total;
     int i;
 
+    new_ones = 0;
     total = BrPixelmapLoadMany(pPath, temp_array, REC2_ASIZE(temp_array));
     if (total == 0) {
         FatalError(kFatalError_CannotLoadShadeTableFileOrItIsEmpty_S, pPath);
@@ -621,6 +674,7 @@ int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char
         switch (AddShadeTableToStorage(pStorage_space, temp_array[i])) {
         case eStorage_allocated:
             BrTableAdd(temp_array[i]);
+            new_ones++;
             break;
         case eStorage_duplicate:
             if (gDisallow_duplicates) {
@@ -634,11 +688,83 @@ int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char
             break;
         }
     }
+    return new_ones;
+}
+
+// FUNCTION: CARMA2_HW 0x005019c0
+// FUNCTION: CARMA2_SW 0x004fd320
+// FUNCTION: CARMA2_CHEAT 0x00507670
+int C2_HOOK_FASTCALL LoadNShadeTables(tBrender_storage* pStorage_space, FILE* pF, int pCount) {
+    tPath_name the_path;
+    int i;
+    int total;
+    char s[256];
+    char* str;
+
+    total = 0;
+    for (i = 0; i < pCount; i++) {
+        PossibleService();
+        GetALineAndDontArgue(pF, s);
+        str = strtok(s, "\t ,/");
+        PathCat(the_path, gApplication_path, "SHADETAB");
+        PathCat(the_path, the_path, str);
+        total += AddShadeTables(pStorage_space, the_path);
+    }
+    return total;
+}
+
+// FUNCTION: CARMA2_HW 0x00501bb0
+// FUNCTION: CARMA2_SW 0x004fd510
+// FUNCTION: CARMA2_CHEAT 0x00507860
+int C2_HOOK_FASTCALL LoadNMaterials(tBrender_storage* pStorage_space, FILE* pF, int pCount, tRendererShadingType pShading) {
+    tPath_name the_path;
+    int i;
+    int j;
+    int new_ones;
+    int total;
+    char s[256];
+    char* str;
+    br_material* temp_array[500];
+
+    total = 0;
+    for (i = 0; i < pCount; i++) {
+        PossibleService();
+        GetALineAndDontArgue(pF, s);
+        str = strtok(s, "\t ,/");
+        PathCat(the_path, gApplication_path, "MATERIAL");
+        PathCat(the_path, the_path, str);
+        new_ones = BrMaterialLoadMany(the_path, temp_array, REC2_ASIZE(temp_array));
+        if (new_ones == 0) {
+            FatalError(kFatalError_CannotLoadMaterialFileOrItIsEmpty_S, str);
+        }
+        GlorifyMaterial(temp_array, new_ones, pShading);
+        for (j = 0; j < new_ones; j++) {
+            if (temp_array[j] != NULL) {
+                switch (AddMaterialToStorage(pStorage_space, temp_array[j])) {
+                case eStorage_allocated:
+                    BrMaterialAdd(temp_array[j]);
+                    total++;
+                    break;
+                case eStorage_duplicate:
+                    if (gDisallow_duplicates) {
+                        FatalError(kFatalError_DuplicateMaterial_S, temp_array[j]->identifier);
+                    } else {
+                        BrMaterialFree(temp_array[j]);
+                    }
+                    break;
+                case eStorage_not_enough_room:
+                    FatalError(kFatalError_InsufficientMaterialSlots);
+                    break;
+                }
+            }
+        }
+    }
     return total;
 }
 
 // FUNCTION: CARMA2_HW 0x00501dd0
 // FUNCTION: CARMA2_SW 0x004fd730
+// FUNCTION: CARMA2_CHEAT 0x00507a80
 void C2_HOOK_FASTCALL LoadModelsFromLineInto(tBrender_storage* pStorage_space, FILE* pF) {
     tPath_name the_path;
     char s[256];
@@ -654,6 +780,7 @@ void C2_HOOK_FASTCALL LoadModelsFromLineInto(tBrender_storage* pStorage_space, F
 
 // FUNCTION: CARMA2_HW 0x00501e40
 // FUNCTION: CARMA2_SW 0x004fd7a0
+// FUNCTION: CARMA2_CHEAT 0x00507af0
 int C2_HOOK_FASTCALL AddModels(tBrender_storage* pStorage_space, const char* pPath) {
     int i;
     int new_ones;
@@ -693,6 +820,7 @@ int C2_HOOK_FASTCALL AddModels(tBrender_storage* pStorage_space, const char* pPa
 
 // FUNCTION: CARMA2_HW 0x00501fe0
 // FUNCTION: CARMA2_SW 0x004fd930
+// FUNCTION: CARMA2_CHEAT 0x00507c90
 void C2_HOOK_FASTCALL LoadSomeMaterials(tBrender_storage* pStorage, FILE* pFile, tRendererShadingType pShading) {
     tPath_name the_path;
     char s[256];
@@ -746,6 +874,7 @@ int C2_HOOK_FASTCALL AddMaterials(tBrender_storage* pStorage_space, const char* 
 
 // FUNCTION: CARMA2_HW 0x00502210
 // FUNCTION: CARMA2_SW 0x004fdb60
+// FUNCTION: CARMA2_CHEAT 0x00507ec0
 void C2_HOOK_FASTCALL DodgyModelUpdate(br_model* pM) {
 
     BrResFree(pM->faces);
@@ -769,6 +898,7 @@ void C2_HOOK_FASTCALL LoadIfItsAPixelmap(const char* pPath) {
 
 // FUNCTION: CARMA2_HW 0x00502490
 // FUNCTION: CARMA2_SW 0x004fdde0
+// FUNCTION: CARMA2_CHEAT 0x00508140
 void C2_HOOK_FASTCALL LoadAllPixelmapsInDirectory(tBrender_storage* pStorage, const char* pPath) {
 
     gStorage_for_callbacks = pStorage;
@@ -896,6 +1026,7 @@ void C2_HOOK_FASTCALL LoadIfItsAMaterial(const char* pPath) {
 
 // FUNCTION: CARMA2_HW 0x00502ad0
 // FUNCTION: CARMA2_SW 0x004fe420
+// FUNCTION: CARMA2_CHEAT 0x00508770
 void C2_HOOK_FASTCALL LoadAllMaterialsInDirectory(tBrender_storage* pStorage, const char* pPath, tRendererShadingType pShading) {
 
     gMaterial_shading_for_callback = pShading;
