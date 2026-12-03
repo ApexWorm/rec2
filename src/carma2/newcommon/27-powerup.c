@@ -1694,10 +1694,11 @@ int C2_HOOK_FASTCALL ShitMine(tPowerup* pPowerup, tCar_spec* pCar) {
                     oldest = i;
                 }
             }
-            if (oldest == -1) {
+            if (oldest != -1) {
+                mine = &gShit_mines[oldest];
+            } else {
                 return pPowerup - gPowerup_array;
             }
-            mine = &gShit_mines[oldest];
         }
         ActivateMine(mine, pPowerup, pCar);
         mine->field_0x30 = pCar;
