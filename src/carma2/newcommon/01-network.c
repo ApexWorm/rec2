@@ -1618,7 +1618,7 @@ tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
 // FUNCTION: CARMA2_HW 0x004a6a00
 // FUNCTION: CARMA2_SW 0x004a2b80
 void C2_HOOK_FASTCALL CheckCheckSum(tNet_message* pMessage) {
-#ifdef REC2_V101A
+#ifdef REC2_CHEAT
     tU32 checksum;
 
     checksum = pMessage->header.checksum_v101a;
