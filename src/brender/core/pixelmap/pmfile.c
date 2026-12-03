@@ -136,6 +136,13 @@ int C2_HOOK_STDCALL FopRead_PIXELMAP(br_datafile* df, br_uint_32 id, br_uint_32 
     df->res = pp;
     df->prims->struct_read(df, &br_pixelmap_F, pp);
     df->res = NULL;
+#ifdef BRENDER_FIX_BUGS
+    /* The type is a byte out of the file and indexes pmTypeInfo[]: refuse one past its end. */
+    if (pp->type >= BR_ASIZE(pmTypeInfo)) {
+        BrPixelmapFree(pp);
+        return -1;
+    }
+#endif
     pp->row_bytes = (pmTypeInfo[pp->type].bits >> 3) * pp->width;
     DfPush(DF_PIXELMAP, pp, 1);
     return 0;
@@ -171,11 +178,39 @@ int C2_HOOK_STDCALL FopRead_PIXELS(br_datafile* df, br_uint_32 id, br_uint_32 le
     int icount;
     br_pixelmap* pp;
     int size;
+#ifdef BRENDER_FIX_BUGS
+    br_uint_32 need;
+#endif
 
     pp = DfTop(DF_PIXELMAP, NULL);
     size = pmTypeInfo[pp->type].file_size;
+#ifdef BRENDER_FIX_BUGS
+    /*
+     * A chunk too short for the map's rows would leave a map with a stride and too few
+     * pixels behind it. A bottom-up map has a negative row_bytes; a mipmapped map's block
+     * covers every level, so it is left alone. Only a binary chunk length counts bytes:
+     * a text chunk length counts lines.
+     */
+    if (pp->mip_offset != 0) {
+        need = 0;
+    } else {
+        need = (pp->row_bytes < 0 ? -pp->row_bytes : pp->row_bytes) * pp->height;
+    }
+    if (df->prims->block_read == DfBlockReadBinary && length < need) {
+        return -1;
+    }
+#endif
     df->res = pp;
     pp->pixels = df->prims->block_read(df, NULL, &icount, size, BR_MEMORY_PIXELS);
+#ifdef BRENDER_FIX_BUGS
+    /* The block carries its own count, so check the allocation it was read into as well. */
+    if (pp->pixels != NULL && need != 0 && BrResSize(pp->pixels) < need) {
+        BrResFree(pp->pixels);
+        pp->pixels = NULL;
+        df->res = NULL;
+        return -1;
+    }
+#endif
     pp->flags |= BR_PMF_LINEAR;
     df->res = NULL;
     return 0;
@@ -215,6 +250,15 @@ br_uint_32 C2_HOOK_CDECL BrPixelmapLoadMany(const char* filename, br_pixelmap** 
     }
     for (count = 0; count < num; ) {
         r = DfChunksInterpret(df, &PixelmapLoadTable);
+#ifdef BRENDER_FIX_BUGS
+        /* A handler refused the data: drop the unfinished maps instead of returning them. */
+        if (r < 0) {
+            while (DfTopType() == DF_PIXELMAP) {
+                BrPixelmapFree(DfPop(DF_PIXELMAP, NULL));
+            }
+            break;
+        }
+#endif
         if (DfTopType() == DF_PIXELMAP) {
             pixelmaps[count++] = DfPop(DF_PIXELMAP, 0);
         }
