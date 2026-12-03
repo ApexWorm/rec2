@@ -168,6 +168,9 @@ void C2_HOOK_FASTCALL FixificateClipulatingPlaneyThings(void) {
     // empty
 }
 
+// FUNCTION: CARMA2_HW 0x004472c0
+// FUNCTION: CARMA2_SW 0x004476e0
+// FUNCTION: CARMA2_CHEAT 0x004477e0
 void C2_HOOK_FASTCALL ProcessModelFaceMaterials(br_model* pModel, tPMFMCB* pCallback) {
     tU16 f;
     br_material* possible_mat;
