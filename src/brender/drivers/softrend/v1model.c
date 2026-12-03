@@ -435,11 +435,17 @@ static void C2_HOOK_STDCALL AddReplicateConstant(br_geometry_v1_model_soft* self
 
     if (rend.block->constant_mask == (1 << C_I)) {
         PrimBlockAddBoth(renderer, (brp_render_fn*)OpTriangleReplicateConstantI);
-#if 1
-    /* VERIFYME: this is different from Carmageddon II and BRender sources */
+#ifdef BRENDER_FIX_BUGS
     } else if (rend.block->constant_mask == ((1 << C_R) | (1 << C_G) | (1 << C_B))) {
 #else
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wparentheses"
+#endif
     } else if (rend.block->constant_mask == (1 << C_R) | (1 << C_G) | (1 << C_B)) {
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
 #endif
         PrimBlockAddBoth(renderer, (brp_render_fn*)OpTriangleReplicateConstantRGB);
     } else {

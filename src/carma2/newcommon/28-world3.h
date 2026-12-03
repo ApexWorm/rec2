@@ -18,6 +18,10 @@ extern tBrender_storage* gStorage_for_callbacks;
 
 extern tRendererShadingType gMaterial_shading_for_callback;
 
+extern tU8* gTrack_flic_buffer;
+
+extern tFlic_descriptor gTrack_flic_descriptor;
+
 extern void C2_HOOK_FASTCALL InitTreeSurgery(void);
 
 // ModelIsATree
@@ -42,7 +46,7 @@ extern void C2_HOOK_FASTCALL InitTreeSurgery(void);
 
 extern intptr_t C2_HOOK_CDECL RemoveBounds(br_actor* pActor, void* pArg);
 
-// RemoveBoundsStructures
+extern void C2_HOOK_FASTCALL RemoveBoundsStructures(br_actor* pActor);
 
 extern void C2_HOOK_FASTCALL FreeTrack(tTrack_spec* pTrack_spec);
 
@@ -72,6 +76,8 @@ extern tAdd_to_storage_result C2_HOOK_FASTCALL AddModelToStorage(tBrender_storag
 
 extern tAdd_to_storage_result C2_HOOK_FASTCALL AddSoundToStorage(tBrender_storage* pStorage_space, int pSound_id);
 
+extern int C2_HOOK_FASTCALL LoadNPixelmaps(tBrender_storage* pStorage_space, FILE* pF, int pCount);
+
 extern int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* path);
 
 extern br_pixelmap* C2_HOOK_FASTCALL LoadSinglePixelmap(tBrender_storage* pStorage, const char* pName);
@@ -83,6 +89,10 @@ extern br_material* C2_HOOK_FASTCALL LoadSingleMaterial(tBrender_storage* pStora
 extern tAdd_to_storage_result C2_HOOK_FASTCALL LoadSingleSound(tBrender_storage* pStorage_space, int pSound_id);
 
 extern int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char* pPath);
+
+extern int C2_HOOK_FASTCALL LoadNShadeTables(tBrender_storage* pStorage_space, FILE* pF, int pCount);
+
+extern int C2_HOOK_FASTCALL LoadNMaterials(tBrender_storage* pStorage_space, FILE* pF, int pCount, tRendererShadingType pShading);
 
 extern void C2_HOOK_FASTCALL LoadModelsFromLineInto(tBrender_storage* pStorage_space, FILE* pF);
 

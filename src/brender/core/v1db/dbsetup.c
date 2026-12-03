@@ -295,13 +295,13 @@ void C2_HOOK_CDECL BrZsBegin(br_uint_8 colour_type, void* primitive, br_uint_32 
 // FUNCTION: CARMA2_HW 0x00525d20
 // FUNCTION: CARMA2_SW 0x005213c0
 // FUNCTION: CARMA2_CHEAT 0x0052b910
-void C2_HOOK_CDECL BrZbsBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size) {
+void C2_HOOK_CDECL BrZsbBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size) {
     if (v1db.zx_active == 0) {
         if (BrV1dbRendererBegin((br_device_pixelmap*)BrDevLastBeginQuery(), NULL) != 0) {
             BrFailure("Failed to load renderer\n");
         }
     }
-    v1db.zx_active = BR_ZX_ZBS_ACTIVE_MASK;
+    v1db.zx_active = BR_ZX_ZSB_ACTIVE_MASK;
     v1db.heap.base = primitive;
     v1db.heap.size = size;
 }
@@ -328,9 +328,9 @@ void C2_HOOK_CDECL BrZsEnd(void) {
 
 // FUNCTION: CARMA2_HW 0x00525eb0
 // FUNCTION: CARMA2_CHEAT 0x0052baa0
-void C2_HOOK_CDECL BrZbsEnd(void) {
+void C2_HOOK_CDECL BrZsbEnd(void) {
 
-    v1db.zx_active &= ~BR_ZX_ZBS_ACTIVE_MASK;
+    v1db.zx_active &= ~BR_ZX_ZSB_ACTIVE_MASK;
     if (v1db.zx_active == 0 && v1db.renderer != NULL) {
         BrV1dbRendererEnd();
     }

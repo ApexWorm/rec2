@@ -548,6 +548,10 @@ br_uint_32 C2_HOOK_CDECL BrPixelmapPixelGet(br_pixelmap* dst, br_int_32 x, br_in
     br_point p;
     br_uint_32 colour;
 
+#ifdef BRENDER_FIX_BUGS
+    /* A driver without pixelQuery leaves colour untouched: return black, not stack garbage. */
+    colour = 0;
+#endif
     CheckDispatch((br_device_pixelmap*)dst);
     p.x = x;
     p.y = y;
