@@ -30,6 +30,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef REC2_V101A
+#define NET_MESSAGE_MAGIC 0x763a505a
+#else
+#define NET_MESSAGE_MAGIC 0x763a5059
+#endif
+
 // GLOBAL: CARMA2_HW 0x0068d95c
 // GLOBAL: CARMA2_SW 0x006879b4
 // GLOBAL: CARMA2_CHEAT 0x006951fc
@@ -564,6 +570,7 @@ int C2_HOOK_FASTCALL NetSendMessageToAddress(tNet_game_details* pDetails, tNet_m
     pMessage->header.field_0x8 = gLocal_net_ID;
     pMessage->header.field_0x10 = PDGetTotalTime();
 #ifdef REC2_V101A
+    pMessage->header.checksum_v101a = 0;
     pMessage->header.checksum_v101a = GetCheckSum(pMessage);
 #endif
     return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
@@ -1056,7 +1063,7 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
     if (pointer != NULL) {
         message = (tNet_message*)((tU8*)pointer + gMessage_header_size);
         message->header.field_0xc = 1;
-        message->header.field_0x4 = 0x763a5059;
+        message->header.field_0x4 = NET_MESSAGE_MAGIC;
         return message;
     } else {
         return NULL;
@@ -1268,7 +1275,7 @@ void C2_HOOK_FASTCALL NetReceiveAndProcessMessages(void) {
             if (message != NULL) {
                 if (message->header.field_0x14 != 0) {
                     receive_time = GetRaceTime();
-                    if (message->header.field_0x4 == 0x763a5059) {
+                    if (message->header.field_0x4 == NET_MESSAGE_MAGIC) {
                         CheckCheckSum(message);
                         StatReceivePacket();
                         ReceivedMessage(message, sender_address, receive_time);
@@ -1422,6 +1429,7 @@ void C2_HOOK_FASTCALL NetGuaranteedSendMessageToHost(tNet_game_details* pDetails
 
 // FUNCTION: CARMA2_HW 0x004a5ca0
 // FUNCTION: CARMA2_SW 0x004a1e20
+// FUNCTION: CARMA2_CHEAT 0x004a6c10
 void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress, tPlayer_ID pPlayer, void* pNotifyFail) {
     int i;
 
@@ -1509,13 +1517,19 @@ int C2_HOOK_FASTCALL NetGuaranteedSendMessageToPlayer(tNet_game_details* pDetail
 
 // FUNCTION: CARMA2_HW 0x004a6020
 // FUNCTION: CARMA2_SW 0x004a21a0
+// FUNCTION: CARMA2_CHEAT 0x004a70a0
 int C2_HOOK_FASTCALL NetGuaranteedSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress, void* pNotifyFail) {
 
     if (gNet_mode != eNet_mode_none || gJoin_list_mode) {
         pMessage->header.field_0x8 = gLocal_net_ID;
         pMessage->header.field_0x10 = PDGetTotalTime();
         AddToGuaranteeList(pMessage, pAddress, 0, pNotifyFail);
+#ifdef REC2_V101A
+        pMessage->header.checksum_v101a = 0;
+        pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#else
         GetCheckSum(pMessage);
+#endif
         return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
     } else {
         return -3;
@@ -1575,20 +1589,21 @@ tNet_game_player_info* C2_HOOK_FASTCALL NetPlayerFromCar(tCar_spec* pCar) {
 // FUNCTION: CARMA2_CHEAT 0x004a7be0
 tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
 #ifdef REC2_V101A
-    tU32 len = pMessage->header.field_0x16;
-    tU32 result = 0;
-    tU8* ptr = (tU8*)pMessage;
-    tU32 i;
+    tU32 result;
+    int i;
+    tU32* ptr;
+    tU8* byte_ptr;
 
-    for (i = 0; i != len / sizeof(tU32); i++) {
-        result += *((tU32*)ptr);
-        ptr += sizeof(tU32);
+    result = 0;
+    ptr = (tU32*)pMessage;
+    for (i = 0; i < pMessage->header.field_0x16 >> 2; i++) {
+        result += *ptr;
+        ptr++;
     }
-    if (sizeof(tU32) * i < len) {
-        for (i = 4 * i; i < len; i++) {
-            result += *ptr;
-            ptr += 1;
-        }
+    byte_ptr = (tU8*)ptr;
+    for (i *= 4; i < pMessage->header.field_0x16; i++) {
+        result += *byte_ptr;
+        byte_ptr++;
     }
     return result;
 #else
@@ -1603,7 +1618,17 @@ tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
 // FUNCTION: CARMA2_HW 0x004a6a00
 // FUNCTION: CARMA2_SW 0x004a2b80
 void C2_HOOK_FASTCALL CheckCheckSum(tNet_message* pMessage) {
+#ifdef REC2_CHEAT
+    tU32 checksum;
+
+    checksum = pMessage->header.checksum_v101a;
+    pMessage->header.checksum_v101a = 0;
+    if (checksum != GetCheckSum(pMessage)) {
+        FatalError(kFatalError_NetworkMessageCorrupt);
+    }
+#else
     (void)pMessage;
+#endif
 }
 
 void C2_HOOK_FASTCALL StatReceivePacket(void) {
