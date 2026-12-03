@@ -88,17 +88,17 @@ extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex);
 
 extern void C2_HOOK_FASTCALL LoadPowerups(void);
 
-// InitRepulseEffects
+extern void C2_HOOK_FASTCALL InitRepulseEffects(void);
 
 extern tPhysics_object* C2_HOOK_FASTCALL MungeBoxObject(br_model* pModel, float pMass);
 
 extern tPhysics_object* C2_HOOK_FASTCALL MungeShereObject(br_model* pModel, float pWeight);
 
-// InitTail
+extern void C2_HOOK_FASTCALL InitTail(void);
 
 extern void C2_HOOK_FASTCALL ThisObjectHitAMineSoSpamItUpUsingThisPowerupsSettings(tPhysics_object* pObject, int pPowerup_index);
 
-// InitMineShit
+extern void C2_HOOK_FASTCALL InitMineShit(void);
 
 extern void C2_HOOK_FASTCALL InitPowerups(void);
 
@@ -130,9 +130,9 @@ extern void C2_HOOK_FASTCALL DrawKeyPowerups(tU32 pTime);
 
 extern void C2_HOOK_FASTCALL ToggleInventory(void);
 
-// RightInventory
+extern void C2_HOOK_FASTCALL RightInventory(void);
 
-// LeftInventory
+extern void C2_HOOK_FASTCALL LeftInventory(void);
 
 extern void C2_HOOK_FASTCALL DrawPowerups(tU32 pTime);
 
@@ -262,19 +262,19 @@ extern void C2_HOOK_FASTCALL MinePreCollisionStuff(void);
 
 extern void C2_HOOK_FASTCALL ActivateMine(tShit_mine* pMine, tPowerup* pPowerup, tCar_spec* pCar);
 
-// PositionMine
+extern void C2_HOOK_FASTCALL PositionMine(tShit_mine* pMine, tCar_spec* pCar);
 
-// MineSound
+extern void C2_HOOK_FASTCALL MineSound(tShit_mine* pMine);
 
 // ReceivedMine
 
-// ShitMine
+extern int C2_HOOK_FASTCALL ShitMine(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL MineExplode(tShit_mine* pMine);
 
 extern void C2_HOOK_FASTCALL TiggerMineToExplode(tCar_spec* pCar);
 
-// HitAShatOutMine
+extern void C2_HOOK_FASTCALL HitAShatOutMine(tPhysics_object* pObject1, tPhysics_object* pObject2, br_scalar pImpulse);
 
 extern void C2_HOOK_FASTCALL ClearMineReferencesToCar(tCar_spec* pCar);
 
@@ -446,6 +446,8 @@ extern int C2_HOOK_FASTCALL IsCarCloaked(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PeriodicCloaking
+extern void C2_HOOK_FASTCALL PeriodicCloaking(void);
+
+extern void C2_HOOK_FASTCALL FUN_004e0e20(void);
 
 #endif // GUARD_27_POWERUP_H
