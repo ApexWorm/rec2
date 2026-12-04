@@ -50,7 +50,7 @@ br_quat* C2_HOOK_CDECL BrQuatMul(br_quat* q, const br_quat* l, const br_quat* r)
 br_quat* C2_HOOK_CDECL BrQuatNormalise(br_quat* q, const br_quat* qq) {
     br_scalar s;
 
-    s = 1.0f / (float)sqrt(qq->x * qq->x + qq->y * qq->y + qq->z * qq->z + qq->w * qq->w);
+    s = 1.0f / (br_scalar)sqrt(BR_SQR(qq->x) + BR_SQR(qq->y) + BR_SQR(qq->z) + BR_SQR(qq->w));
     q->x = qq->x * s;
     q->y = qq->y * s;
     q->z = qq->z * s;
@@ -66,7 +66,7 @@ br_quat* C2_HOOK_CDECL BrQuatInvert(br_quat* q, const br_quat* qq) {
     q->x = -qq->x;
     q->y = -qq->y;
     q->z = -qq->z;
-    q->w = qq->w;
+    q->w = (br_scalar)(+qq->w);
     return q;
 }
 
