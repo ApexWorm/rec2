@@ -1,0 +1,4 @@
+address,type,name
+0x00552c2c,library,_DirectInputCreateA@16
+0x00553f20,global,c_dfDIKeyboard
+0x005904f0,global,GUID_SysKeyboard
