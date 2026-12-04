@@ -294,47 +294,6 @@ void C2_HOOK_STDCALL SubdivideSetThreshold(br_int_32 subdivide_tolerance) {
     rend.subdivide_threshold = (br_scalar)(1.0 / (-0.002f * (float)subdivide_tolerance - -1.25f));
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-// FUNCTION: CARMA2_HW 0x0054c766
-// FUNCTION: CARMA2_SW 0x00547e06
-// FUNCTION: CARMA2_CHEAT 0x00552356
-br_boolean C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
-    br_scalar z0,z1,z2,zt;
-
-    z0 = (br_scalar)fabs(v0->comp[C_Z]);
-    z1 = (br_scalar)fabs(v1->comp[C_Z]);
-    z2 = (br_scalar)fabs(v2->comp[C_Z]);
-
-    if (z0 > z1) {
-        zt = z0;
-        z0 = z1;
-        z1 = zt;
-    }
-
-    if (z0 > z2) {
-        zt = z0;
-        z0 = z2;
-        z2 = zt;
-    }
-
-    if (z1 > z2) {
-        zt = z1;
-        z1 = z2;
-        z2 = zt;
-    }
-
-    if (z0 > (br_scalar)fabs(rend.subdivide_threshold * z2)) {
-        return 0;
-    }
-
-    return 1;
-}
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 inline void C2_HOOK_STDCALL triangleSubdivideCheck(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
     brp_vertex mid0, mid1, mid2;
 
