@@ -1132,12 +1132,11 @@ int C2_HOOK_STDCALL FopWrite_TRANSFORM(br_datafile* df, br_transform* t) {
     transform_type* tt;
 
     tt = &TransformTypes[t->type];
-    if (tt->fs == NULL) {
-        df->prims->chunk_write(df, tt->id, 0);
-    } else {
+    if (tt->fs != NULL) {
         df->prims->chunk_write(df, tt->id, df->prims->struct_size(df, tt->fs, t));
-        df->prims->struct_size(df, tt->fs, &t);
         df->prims->struct_write(df, tt->fs, t);
+    } else {
+        df->prims->chunk_write(df, tt->id, 0);
     }
     return 0;
 }
@@ -1444,19 +1443,16 @@ int C2_HOOK_STDCALL WriteActor(br_actor* a, br_datafile* df) {
             break;
         }
     }
-    if (a->children != NULL){
-        last_ap = a->children;
-        while (last_ap->next != NULL) {
-            last_ap = last_ap->next;
+    if (a->children != NULL) {
+        for (ap = a->children; ap != NULL; ap = ap->next) {
+            last_ap = ap;
         }
-        ap = last_ap;
-        while (1) {
+        for (ap = last_ap; ; ap = (br_actor*)ap->prev) {
             WriteActor(ap, df);
             FopWrite_ACTOR_ADD_CHILD(df);
-            if (a->children == ap) {
+            if (ap == a->children) {
                 break;
             }
-            ap = (br_actor*)ap->prev;
         }
     }
     return 0;
