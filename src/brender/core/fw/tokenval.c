@@ -204,7 +204,7 @@ br_error C2_HOOK_STDCALL ValueQuery(br_token_value* tv, void** pextra, br_size_t
         tv->v.i32 = (*(br_uint_32*)mem & tep->conv_arg) == 0;
         break;
     case 14:
-        tv->v.x = (br_fixed_ls)(65536.f * *(float*)mem);
+        tv->v.x = (br_fixed_ls)(65536.0f * *(float*)mem);
         break;
     case 15:
         tv->v.f = (float)(*(br_fixed_ls*)mem / 65536.0);
@@ -1224,7 +1224,7 @@ static br_error parseTokenValue(br_lexer* l, br_token_value* tv, br_size_t size)
                     tv->v.f = l->current.v.real;
                     break;
                 case BRT_FIXED:
-                    tv->v.x = (br_fixed_ls)(l->current.v.real * 65536.f);
+                    tv->v.x = (br_fixed_ls)(l->current.v.real * 65536.0f);
                     break;
                 }
                 break;
