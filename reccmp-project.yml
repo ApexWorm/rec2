@@ -49,6 +49,7 @@ targets:
     data-sources:
       - reccmp/carma2_cheat-ascii.csv
       - reccmp/carma2_cheat-directx.csv
+      - reccmp/carma2_cheat-libtiff.csv
       - reccmp/carma2_cheat-mslibc.csv
       - reccmp/carma2_cheat-zlib.csv
     hash:
