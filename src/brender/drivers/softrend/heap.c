@@ -78,8 +78,8 @@ void C2_HOOK_CDECL OpHeapAddTriangle(brp_block* block, brp_vertex* v0, brp_verte
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_TRIANGLE);
     p->v[0] = heapVertexAdd(rend.renderer->state.hidden.heap, v0, rend.block->constant_components == 0);
-    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !~(rend.block->flags & 0x2));
-    p->v[2] = heapVertexAdd(rend.renderer->state.hidden.heap, v2, !~(rend.block->flags & 0x2));
+    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !(rend.block->flags & 0x2));
+    p->v[2] = heapVertexAdd(rend.renderer->state.hidden.heap, v2, !(rend.block->flags & 0x2));
 
     if (rend.renderer->state.hidden.insert_fn != NULL) {
         br_scalar z[3];
@@ -117,7 +117,7 @@ void C2_HOOK_CDECL OpHeapAddLine(brp_block* block, brp_vertex* v0, brp_vertex* v
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_LINE);
     p->v[0] = heapVertexAdd(rend.renderer->state.hidden.heap, v0, !rend.block->constant_components);
-    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !~(rend.block->flags & 0x2));
+    p->v[1] = heapVertexAdd(rend.renderer->state.hidden.heap, v1, !(rend.block->flags & 0x2));
 
     if (rend.renderer->state.hidden.insert_fn != NULL) {
         br_scalar z[2];
