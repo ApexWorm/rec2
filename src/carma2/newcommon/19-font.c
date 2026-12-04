@@ -1085,7 +1085,9 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
         draw_x = (float)pX;
         draw_y = pY;
         for (i = 0; i < text_len; i++) {
-            tU8 c = pText[i];
+            tU8 c = *pText;
+
+            pText++;
 
             if (c == '\r') {
                 draw_x = (float)pX;
