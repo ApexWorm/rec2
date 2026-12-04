@@ -22,6 +22,7 @@ rend_block_soft rend;
 
 // GLOBAL: CARMA2_HW 0x0079fa00
 // GLOBAL: CARMA2_SW 0x00795fa0
+// GLOBAL: CARMA2_CHEAT 0x007a70a0
 static_cache_soft scache;
 
 static void eyeInModel(br_soft_renderer* self) {
@@ -164,6 +165,8 @@ br_error C2_HOOK_STDCALL CacheUpdate(br_soft_renderer* self) {
 }
 
 // FUNCTION: CARMA2_HW 0x00543f10
+// FUNCTION: CARMA2_SW 0x0053f5b0
+// FUNCTION: CARMA2_CHEAT 0x00549b00
 void C2_HOOK_STDCALL ActiveLightsFind(br_soft_renderer* self) {
     int l;
     soft_state_light* lp;
@@ -174,51 +177,48 @@ void C2_HOOK_STDCALL ActiveLightsFind(br_soft_renderer* self) {
     C2_HOOK_BUG_ON(BR_ASIZE(scache.lights) != 16);
     C2_HOOK_BUG_ON(BR_ASIZE(self->state.light) != 16);
 
+    alp = scache.lights;
     scache.nlights_model = 0;
     scache.nlights_view = 0;
 
-    alp = &scache.lights[0];
-
-    for (l = 0; l < BR_ASIZE(scache.lights); l++) {
-        lp = &self->state.light[l];
-
-        if (lp->type == BRT_NONE || lp->lighting_space != BRT_MODEL) {
+    for (l = 0, lp = self->state.light; l < MAX_STATE_LIGHTS; l++, lp++) {
+        if (!(lp->type != BRT_NONE && lp->lighting_space == BRT_MODEL)) {
             continue;
         }
-
         alp->s = lp;
-        alp->intensity = 1.f / lp->attenuation_c;
+        alp->intensity = (br_scalar)(1.0 / lp->attenuation_c);
         alp->type = lp->type;
-
         ActiveLightAccumulateIndexSet(alp);
         ActiveLightAccumulateColourSet(alp);
         alp++;
-        scache.nlights_model += 1;
+        scache.nlights_model++;
     }
 
-    for (l = 0; l < BR_ASIZE(self->state.light); l++) {
-        lp = &self->state.light[l];
-
-        if (lp->type == BRT_NONE || lp->lighting_space != BRT_VIEW) {
+    for (l = 0, lp = self->state.light; l < MAX_STATE_LIGHTS; l++, lp++) {
+        if (!(lp->type != BRT_NONE && lp->lighting_space == BRT_VIEW)) {
             continue;
         }
-
         alp->s = lp;
-        alp->intensity = 1.f / lp->attenuation_c;
+        alp->intensity = (br_scalar)(1.0 / lp->attenuation_c);
         alp->type = lp->type;
-        BrVector3Copy(&alp->position, &lp->position);
-
+        alp->position = lp->position;
         if (lp->type == BRT_DIRECT) {
-            BrVector3Scale(&alp->direction, &lp->direction, alp->intensity);
+            // FIXME: BrVector3Scale(&alp->direction, &lp->direction, alp->intensity)
+            alp->direction.v[0] = alp->intensity * lp->direction.v[0];
+            alp->direction.v[1] = alp->intensity * lp->direction.v[1];
+            alp->direction.v[2] = alp->intensity * lp->direction.v[2];
         } else {
-            BrVector3Copy(&alp->direction, &lp->direction);
+            alp->direction = lp->direction;
         }
-
         ActiveLightAccumulateIndexSet(alp);
         ActiveLightAccumulateColourSet(alp);
-
         alp++;
-        scache.nlights_view += 1;
+        scache.nlights_view++;
+    }
+    if (scache.nlights_view == 0 && scache.nlights_model == 1 && scache.lights[0].type == BRT_DIRECT) {
+        scache.light_1md = 1;
+    } else {
+        scache.light_1md = 0;
     }
 }
 

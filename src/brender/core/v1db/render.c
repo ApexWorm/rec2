@@ -135,7 +135,17 @@ br_uint_16 C2_HOOK_STDCALL prependActorTransform(br_actor* ap, br_uint_16 t) {
         BrTransformToMatrix34(&mt, &ap->t);
         v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&mt);
     }
-    return v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, ap->t.type == BR_TRANSFORM_MATRIX34_LP ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    t = _CombineTransforms[t][ap->t.type];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
+}
+
+br_uint_16 C2_HOOK_STDCALL prependMatrix(br_matrix34* mat, br_uint_16 mat_t, br_uint_16 t) {
+
+    v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)mat);
+    t = _CombineTransforms[t][mat_t];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
 }
 
 // FUNCTION: CARMA2_HW 0x005221e0
@@ -169,7 +179,7 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             }
             break;
         case BR_ACTOR_BOUNDS:
-            s = BrOnScreenCheck(&this_model->bounds);
+            s = BrOnScreenCheck((br_bounds3*)ap->type_data);
             if (s == BRT_REJECT) {
                 return;
             }
@@ -213,13 +223,19 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             break;
         case BR_ACTOR_BOUNDS_CORRECT:
             s = BrOnScreenCheck((br_bounds3*)ap->type_data);
-            if (s == BRT_ACCEPT) {
+            switch (s) {
+            case BRT_ACCEPT:
                 for (a = ap->children; a != NULL; a = a->next) {
                     actorRenderOnScreen(a, this_model, this_material, this_render_data, style, t);
                 }
-            } else if (s == BRT_REJECT) {
+                /* FALLTHROUGH */
+            case BRT_REJECT:
                 v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
                 return;
+#ifdef BRENDER_FIX_BUGS
+            default:
+                break;
+#endif
             }
             break;
         }
@@ -247,7 +263,7 @@ void C2_HOOK_STDCALL actorRenderOnScreen(br_actor* ap, br_model* model, br_mater
     }
     this_material = ap->material != NULL ? ap->material : material;
     this_model = ap->model != NULL ? ap->model : model;
-    this_render_data = ap->render_data != NULL ? ap->render_data : model;
+    this_render_data = ap->render_data != NULL ? ap->render_data : render_data;
     if (ap->t.type == BR_TRANSFORM_IDENTITY) {
         if (ap->type == BR_ACTOR_MODEL) {
             BrDbModelRender(ap, this_model, this_material, this_render_data, style, BRT_ACCEPT, 1);
@@ -298,6 +314,7 @@ void C2_HOOK_STDCALL sceneRenderWorld(br_actor* world) {
 }
 
 // FUNCTION: CARMA2_HW 0x00521fe0
+// FUNCTION: CARMA2_SW 0x0051d680
 // FUNCTION: CARMA2_CHEAT 0x00527bd0
 void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
     br_material* material;
@@ -352,10 +369,8 @@ void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
         actorRender(tree, model, material, render_data, style, v1db.ttype);
     } else {
         v1db.renderer->dispatch->_statePush(v1db.renderer, 0x2);
-        v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&m);
-        t = _CombineTransforms[(br_uint_16)v1db.ttype][(br_uint_16)t];
-        v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, (t == BR_TRANSFORM_MATRIX34_LP) ? BRT_LENGTH_PRESERVING : BRT_NONE);
-        actorRender(tree, model, material, render_data, style, t);
+        t = prependMatrix(&m, (br_uint_16)t, (br_uint_16)v1db.ttype);
+        actorRender(tree, model, material, render_data, style, (br_uint_16)t);
         v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
     }
 }
