@@ -45,7 +45,7 @@ static brp_vertex *heapVertexAdd(br_primitive_heap* heap, brp_vertex* src, br_bo
             if (n < rend.nvertices) {
                 if (rend.vertex_heap_pointers[n] == NULL) {
                     rend.vertex_heap_pointers[n] = (brp_vertex*)heap->current;
-                    memcpy(rend.vertex_heap_pointers[n], src, sizeof(brp_vertex));
+                    *rend.vertex_heap_pointers[n] = *src;
                     heap->current += sizeof(brp_vertex);
                 }
                 return rend.vertex_heap_pointers[n];
@@ -54,7 +54,6 @@ static brp_vertex *heapVertexAdd(br_primitive_heap* heap, brp_vertex* src, br_bo
     }
 
     v = (brp_vertex*)heap->current;
-    memcpy(v, src, sizeof(brp_vertex));
     *v = *src;
     heap->current += sizeof(brp_vertex);
 
@@ -74,7 +73,7 @@ void C2_HOOK_CDECL OpHeapAddTriangle(brp_block* block, brp_vertex* v0, brp_verte
     if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_TRIANGLE(rend.renderer->state.hidden.order_table->type, v0, v1, v2);
     } else {
-        zprim = 0.f;
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_TRIANGLE);
@@ -110,10 +109,10 @@ void C2_HOOK_CDECL OpHeapAddLine(brp_block* block, brp_vertex* v0, brp_vertex* v
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_EDGE(rend.renderer->state.hidden.order_table->type, v0, v1);
+    } else {
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_LINE);
@@ -146,10 +145,10 @@ void C2_HOOK_CDECL OpHeapAddPoint(brp_block* block, brp_vertex* v0) {
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         zprim = VIEW_Z(v0);
+    } else {
+        zprim = 0.0f;
     }
 
     p = heapPrimitiveAdd(rend.renderer->state.hidden.heap, BRT_POINT);
@@ -181,10 +180,10 @@ void C2_HOOK_CDECL OpHeapAddTriangleConvert(brp_block* block, brp_vertex* v0, br
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_TRIANGLE(rend.renderer->state.hidden.order_table->type, v0, v1, v2);
+    } else {
+        zprim = 0.0f;
     }
 
     ConvertVertex(&outv[0], v0);
@@ -224,10 +223,10 @@ void C2_HOOK_CDECL OpHeapAddLineConvert(brp_block* block, brp_vertex* v0, brp_ve
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = 0.f;
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_EDGE(rend.renderer->state.hidden.order_table->type, v0, v1);
+    } else {
+        zprim = 0.0f;
     }
 
     ConvertVertex(&outv[0], v0);
@@ -264,10 +263,10 @@ void C2_HOOK_CDECL OpHeapAddPointConvert(brp_block* block, brp_vertex* v0) {
         return;
     }
 
-    if (rend.renderer->state.surface.force_front) {
-        zprim = BR_SCALAR(0.0);
-    } else {
+    if (!rend.renderer->state.surface.force_front) {
         SORT_VALUE_POINT(rend.renderer->state.hidden.order_table->type, v0);
+    } else {
+        zprim = BR_SCALAR(0.0);
     }
 
     ConvertVertex(&outv[0], v0);
