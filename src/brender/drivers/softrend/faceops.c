@@ -173,7 +173,7 @@ void C2_HOOK_CDECL OpTriangleRelightTwoSided(brp_block* block, brp_vertex* v0, b
                 fmt_vertex* vp = &rend.vertices[fp_vertices[v]];
 
                 if (rend.renderer->state.surface.colour_source == BRT_GEOMETRY) {
-                    colour = rend.vertex_colours[fp_vertices[v]];
+                    colour = rend.vertex_colours[vp - rend.vertices];
                 }
                 BrVector3Negate(&rev_normal, &vp->n);
 
