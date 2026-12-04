@@ -467,7 +467,7 @@ br_uint_32 C2_HOOK_STDCALL DfStructWriteBinary(br_datafile* df, br_file_struct* 
             BrFilePutChar(conv.b[0], df->h);
             break;
         case DF_TYPE_BR_FRACTION_X:
-            conv.f = (float)((*(br_fraction_x*)mp << 1) * (1.0f / 65536.0f));
+            conv.f = (float)((*(br_fraction_x*)mp << 1) * (2.0 / 65536.0));
             goto put_four;
         case DF_TYPE_BR_UFRACTION_X:
             conv.f = (float)((*(br_ufraction_x*)mp << 1) * (1.0 / 65536.0));
