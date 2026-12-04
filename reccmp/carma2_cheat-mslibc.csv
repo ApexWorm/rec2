@@ -16,8 +16,8 @@ address,type,name
 0x0057c550,library,_srand
 0x0057c560,library,_rand
 0x0057c7ba,library,__CIfmod
-0x0057c820,library,__CIacos
 0x0057c7f0,library,_div
+0x0057c820,library,__CIacos
 0x0057c8f0,library,_fprintf
 0x0057c930,library,_malloc
 0x0057c950,library,__nh_malloc
@@ -99,6 +99,7 @@ address,type,name
 0x00582df7,library,__startOneArgErrorHandling
 0x00582e6c,library,__convertTOStoQNaN
 0x00582e85,library,__fload_withFB
+0x00582ec8,library,__checkTOS_withFB
 0x00582eeb,library,__math_exit
 0x00583220,library,___crtLCMapStringA
 0x00583950,library,__cintrindisp2
