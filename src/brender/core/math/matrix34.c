@@ -8,8 +8,7 @@
 
 #include "matrix34.h"
 
-#include "vector.h"
-
+#include "brender/br_inline_funcs.h"
 #include "c2_math.h"
 
 
