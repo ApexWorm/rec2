@@ -819,7 +819,7 @@ int C2_HOOK_STDCALL FopRead_MODEL(br_datafile* df, br_uint_32 id, br_uint_32 len
     return 0;
 }
 
-int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, br_model* mp) {
+int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, const br_model* mp) {
     br_model temp_model;
 
     temp_model = *mp;
@@ -1284,7 +1284,7 @@ br_uint_32 C2_HOOK_CDECL BrModelLoadMany(char* filename, br_model** models, br_u
 // FUNCTION: CARMA2_HW 0x00524310
 // FUNCTION: CARMA2_SW 0x0051f9b0
 // FUNCTION: CARMA2_CHEAT 0x00529f00
-int C2_HOOK_CDECL PtrCompare(void* a, void* b) {
+int C2_HOOK_CDECL PtrCompare(const void* a, const void* b) {
 
     if (*(uintptr_t*)a > *(uintptr_t*)b) {
         return -1;
@@ -1295,7 +1295,7 @@ int C2_HOOK_CDECL PtrCompare(void* a, void* b) {
 // FUNCTION: CARMA2_HW 0x00523ee0
 // FUNCTION: CARMA2_SW 0x0051f580
 // FUNCTION: CARMA2_CHEAT 0x00529ad0
-br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df) {
+br_uint_32 C2_HOOK_CDECL WriteModel(const br_model* mp, br_datafile* df) {
     br_material** mindex;
     br_vertex* vp;
     int nmaterials;
@@ -1317,7 +1317,7 @@ br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df) {
         for (i = 0; i < mp->nfaces; i++) {
             mindex[i] = mp->faces[i].material;
         }
-        BrQsort(mindex, mp->nfaces, sizeof(*mindex), (br_qsort_cbfn*)PtrCompare);
+        BrQsort(mindex, mp->nfaces, sizeof(*mindex), PtrCompare);
         for (i = 1, nmaterials = 1; i < mp->nfaces; i++) {
             if (mindex[i] != mindex[i - 1]) {
                 mindex[nmaterials++] = mindex[i];
