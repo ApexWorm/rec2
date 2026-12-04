@@ -143,18 +143,18 @@ void C2_HOOK_CDECL BrMatrix23ShearY(br_matrix23* mat, br_scalar sx) {
 br_scalar C2_HOOK_CDECL BrMatrix23Inverse(br_matrix23* B, const br_matrix23* A) {
     br_scalar det;
     br_scalar idet;
-    br_scalar pos = BR_SCALAR(0.f);
-    br_scalar neg = BR_SCALAR(0.f);
+    br_scalar pos = BR_SCALAR(0.0f);
+    br_scalar neg = BR_SCALAR(0.0f);
 
     det = A(0, 0) * A(1, 1);
-    if (det >= BR_SCALAR(0.f)) {
+    if (det >= BR_SCALAR(0.0f)) {
         pos += det;
     } else {
         neg += det;
     }
 
     det = -A(1, 0) * A(0, 1);
-    if (det >= BR_SCALAR(0.f)) {
+    if (det >= BR_SCALAR(0.0f)) {
         pos += det;
     } else {
         neg += det;
@@ -163,11 +163,11 @@ br_scalar C2_HOOK_CDECL BrMatrix23Inverse(br_matrix23* B, const br_matrix23* A) 
     det = pos + neg;
 
     if ((br_scalar)fabs(det) <= BR_SCALAR_EPSILON * 2) {
-        return BR_SCALAR(0.f);
+        return BR_SCALAR(0.0f);
     }
 
     if (det / (pos - neg) < PRECISION_LIMIT) {
-        return BR_SCALAR(0.f);
+        return BR_SCALAR(0.0f);
     }
 
     idet = BR_RCP(det);
