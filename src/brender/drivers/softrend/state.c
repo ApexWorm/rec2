@@ -261,6 +261,7 @@ int C2_HOOK_STDCALL StateInitialise(soft_state_all* state) {
 
 // FUNCTION: CARMA2_HW 0x00541580
 // FUNCTION: CARMA2_SW 0x0053cc20
+// FUNCTION: CARMA2_CHEAT 0x00547170
 br_tv_template* C2_HOOK_STDCALL FindStateTemplate(br_soft_renderer* self, soft_state_all** state, br_token part, br_int_32 index) {
     br_tv_template_entry* entries;
     br_tv_template** tpp;
@@ -446,6 +447,7 @@ br_tv_template* C2_HOOK_STDCALL FindStateTemplate(br_soft_renderer* self, soft_s
 
 // FUNCTION: CARMA2_HW 0x00541770
 // FUNCTION: CARMA2_SW 0x0053ce10
+// FUNCTION: CARMA2_CHEAT 0x00547360
 void C2_HOOK_STDCALL TemplateActions(soft_state_all *state, br_token part, br_int_32 index, br_uint_32 mask) {
 
     C2_HOOK_BUG_ON(TM_CLEAR_M2V_HINT != 0x80);
