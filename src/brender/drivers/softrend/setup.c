@@ -46,7 +46,9 @@ static void eyeInModel(br_soft_renderer* self) {
             return;
         }
         if (self->state.matrix.view_to_screen_hint == BRT_PARALLEL) {
-            BrVector3Copy(&scache.eye_m, (br_vector3*)scache.view_to_model.m[2]);
+            scache.eye_m.v[0] = self->state.matrix.model_to_view.m[0][2];
+            scache.eye_m.v[1] = self->state.matrix.model_to_view.m[1][2];
+            scache.eye_m.v[2] = self->state.matrix.model_to_view.m[2][2];
             scache.eye_m.v[3] = 0.f;
             return;
         }
@@ -104,6 +106,7 @@ void C2_HOOK_STDCALL StaticCacheUpdate_PerScene(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00543a80
 // FUNCTION: CARMA2_SW 0x0053f120
+// FUNCTION: CARMA2_CHEAT 0x00549670
 void C2_HOOK_STDCALL StaticCacheUpdate_PerModel(br_soft_renderer* self) {
 
 #if COUNTERS
@@ -224,6 +227,7 @@ void C2_HOOK_STDCALL ActiveLightsFind(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00544060
 // FUNCTION: CARMA2_SW 0x0053f700
+// FUNCTION: CARMA2_CHEAT 0x00549c50
 void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
     active_light* alp;
     int l;
