@@ -26,9 +26,9 @@ void C2_HOOK_CDECL SurfaceColourZero(br_soft_renderer* self, br_vector3* p, br_v
 // FUNCTION: CARMA2_CHEAT 0x0054e830
 void C2_HOOK_CDECL SurfaceColourUnlit(br_soft_renderer* self, br_vector3* p, br_vector2* map, br_vector3* n, br_colour colour, br_scalar* comp) {
 
-    comp[C_R] = self->state.cache.comp_scales[C_R] * (BR_RED(colour) / 256.f) + self->state.cache.comp_offsets[C_R];
-    comp[C_G] = self->state.cache.comp_scales[C_G] * (BR_GRN(colour) / 256.f) + self->state.cache.comp_offsets[C_G];
-    comp[C_B] = self->state.cache.comp_scales[C_B] * (BR_BLU(colour) / 256.f) + self->state.cache.comp_offsets[C_B];
+    comp[C_R] = self->state.cache.comp_scales[C_R] * (BR_RED(colour) / 256.0f) + self->state.cache.comp_offsets[C_R];
+    comp[C_G] = self->state.cache.comp_scales[C_G] * (BR_GRN(colour) / 256.0f) + self->state.cache.comp_offsets[C_G];
+    comp[C_B] = self->state.cache.comp_scales[C_B] * (BR_BLU(colour) / 256.0f) + self->state.cache.comp_offsets[C_B];
 }
 
 // FUNCTION: CARMA2_HW 0x00548cf0
@@ -63,7 +63,7 @@ void C2_HOOK_CDECL SurfaceColourLit(br_soft_renderer* self, br_vector3* p, br_ve
         BrMatrix34TApplyV(&vn, n, &scache.view_to_model);
         BrVector3Normalise(&fvn, &vn);
 
-        BrVector3Set(&rend.eye_l, 0.f, 0.f, 1.f);
+        BrVector3Set(&rend.eye_l, 0.0f, 0.0f, 1.0f);
 
         for (i = 0; i < scache.nlights_view; i++, alp++) {
             alp->accumulate_colour(self, &vp, &fvn, colour, alp, comp);
@@ -91,7 +91,7 @@ void C2_HOOK_STDCALL lightingColourDirectSpecular(br_soft_renderer* self, br_vec
     br_scalar red, grn, blu;
 
     dot = BrVector3Dot(&alp->direction, n);
-    if (dot <= 0.f) {
+    if (dot <= 0.0f) {
         return;
     }
     l = self->state.surface.kd * dot;
@@ -99,7 +99,7 @@ void C2_HOOK_STDCALL lightingColourDirectSpecular(br_soft_renderer* self, br_vec
     grn = BrFixedToScalar(BR_GRN(colour) << 8) * l;
     blu = BrFixedToScalar(BR_BLU(colour) << 8) * l;
 
-    if (self->state.surface.ks != 0.f) {
+    if (self->state.surface.ks != 0.0f) {
         dot = BrVector3Dot(&alp->half, n);
         if (dot > SPECULARPOW_CUTOFF) {
             dot = SPECULAR_POWER(alp->intensity * self->state.surface.ks);
@@ -128,7 +128,7 @@ void C2_HOOK_STDCALL lightingColourLocal2(br_soft_renderer* self, br_vector3* p,
     if (dist2 <= alp->s->attenuation_q && dist2 >= BR_SCALAR_EPSILON) {
         dist = (br_scalar)sqrt(dist2);
         dot = BrVector3Dot(n, &dirn);
-        if (dot >= 0.f) {
+        if (dot >= 0.0f) {
             attn = (self->state.surface.kd * dot) * (alp->s->attenuation_q - dist2) / (alp->s->attenuation_q * dist);
             comp[C_R] += attn * (BR_RED(colour) * BR_RED(alp->s->colour)) / (float)BR_ONE_LS;
             comp[C_G] += attn * (BR_GRN(colour) * BR_GRN(alp->s->colour)) / (float)BR_ONE_LS;
@@ -168,7 +168,7 @@ void C2_HOOK_STDCALL lightingColourPointSpecular(br_soft_renderer* self, br_vect
     BrVector3Normalise(&dirn, &dirn);
 
     dot = BrVector3Dot(&dirn, n);
-    if (dot <= 0.f) {
+    if (dot <= 0.0f) {
         return;
     }
     l = self->state.surface.kd * dot;
@@ -176,7 +176,7 @@ void C2_HOOK_STDCALL lightingColourPointSpecular(br_soft_renderer* self, br_vect
     grn = BrFixedToScalar(BR_GRN(colour) << 8) * l;
     blu = BrFixedToScalar(BR_BLU(colour) << 8) * l;
 
-    if (self->state.surface.ks != 0.f) {
+    if (self->state.surface.ks != 0.0f) {
         br_vector3 r;
         br_scalar rd;
 
@@ -220,17 +220,17 @@ void C2_HOOK_STDCALL lightingColourPointAttnSpecular(br_soft_renderer* self, br_
     }
     s = 1.0 / dist;
     BrVector3Scale(&dirn, &dirn, s);
-    dist2 = (dist >= 180.f) ? 32767.f : dist * dist;
+    dist2 = (dist >= 180.0f) ? 32767.0f : dist * dist;
     attn = 1.0 / (alp->s->attenuation_c + dist * alp->s->attenuation_l + dist2 * alp->s->attenuation_q);
     dot = BrVector3Dot(n, &dirn);
-    if (dot <= 0.f) {
+    if (dot <= 0.0f) {
         return;
     }
     l = self->state.surface.kd * dot;
     red = BrFixedToScalar(BR_RED(colour) << 8) * l;
     grn = BrFixedToScalar(BR_GRN(colour) << 8) * l;
     blu = BrFixedToScalar(BR_BLU(colour) << 8) * l;
-    if (self->state.surface.ks != 0.f) {
+    if (self->state.surface.ks != 0.0f) {
         br_vector3 r;
         br_scalar rd;
 
@@ -240,7 +240,7 @@ void C2_HOOK_STDCALL lightingColourPointAttnSpecular(br_soft_renderer* self, br_
         r.v[1] = n->v[1] * rd - dirn.v[1];
         r.v[2] = n->v[2] * rd - dirn.v[2];
         dot = BrVector3Dot(&rend.eye_l, &r);
-        if (dot > 0.f) {
+        if (dot > 0.0f) {
             dot = SPECULAR_POWER(self->state.surface.ks);
             red += dot;
             grn += dot;
@@ -270,7 +270,7 @@ void C2_HOOK_STDCALL lightingColourSpotSpecular(br_soft_renderer* self, br_vecto
         return;
     }
     dot = BrVector3Dot(&dirn, n);
-    if (dot <= 0.f) {
+    if (dot <= 0.0f) {
         return;
     }
     if (dot_spot < alp->s->spot_inner) {
@@ -284,7 +284,7 @@ void C2_HOOK_STDCALL lightingColourSpotSpecular(br_soft_renderer* self, br_vecto
     grn = BrFixedToScalar(BR_GRN(colour) << 8) * l;
     blu = BrFixedToScalar(BR_BLU(colour) << 8) * l;
 
-    if (self->state.surface.ks != 0.f) {
+    if (self->state.surface.ks != 0.0f) {
         br_vector3 tmp;
 
         BrVector3Scale(&tmp, n, 2 * dot);
@@ -330,10 +330,10 @@ void C2_HOOK_STDCALL lightingColourSpotAttnSpecular(br_soft_renderer* self, br_v
         return;
     }
     dot = BrVector3Dot(n, &dirn);
-    if (dot <= 0.f) {
+    if (dot <= 0.0f) {
         return;
     }
-    dist2 = (dist >= 180.f) ? 32767.f : dist * dist;
+    dist2 = (dist >= 180.0f) ? 32767.0f : dist * dist;
     attn = 1.0 / (alp->s->attenuation_c + dist * alp->s->attenuation_l + dist2 * alp->s->attenuation_q);
     if (dot_spot < alp->s->spot_inner) {
         attn = (alp->s->spot_outer - dot_spot) * attn / (alp->s->spot_outer - alp->s->spot_inner);
@@ -342,7 +342,7 @@ void C2_HOOK_STDCALL lightingColourSpotAttnSpecular(br_soft_renderer* self, br_v
     red = BrFixedToScalar(BR_RED(colour) << 8) * l;
     grn = BrFixedToScalar(BR_GRN(colour) << 8) * l;
     blu = BrFixedToScalar(BR_BLU(colour) << 8) * l;
-    if (self->state.surface.ks != 0.f) {
+    if (self->state.surface.ks != 0.0f) {
         br_vector3 r;
         br_scalar rd;
 
@@ -374,14 +374,14 @@ void C2_HOOK_STDCALL ActiveLightAccumulateColourSet(active_light* alp) {
         alp->accumulate_colour = lightingColourDirectSpecular;
         break;
     case BRT_POINT:
-        if (alp->s->attenuation_l == 0.f && alp->s->attenuation_q == 0.f) {
+        if (alp->s->attenuation_l == 0.0f && alp->s->attenuation_q == 0.0f) {
             alp->accumulate_colour = lightingColourPointSpecular;
         } else {
             alp->accumulate_colour = lightingColourPointAttnSpecular;
         }
         break;
     case BRT_SPOT:
-        if (alp->s->attenuation_l == 0.f && alp->s->attenuation_q == 0.f) {
+        if (alp->s->attenuation_l == 0.0f && alp->s->attenuation_q == 0.0f) {
             alp->accumulate_colour = lightingColourSpotSpecular;
         } else {
             alp->accumulate_colour = lightingColourSpotAttnSpecular;
