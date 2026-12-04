@@ -135,41 +135,50 @@ void C2_HOOK_CDECL BrMatrix23ShearY(br_matrix23* mat, br_scalar sx) {
     M(2, 1) = BR_SCALAR(0.0f);
 }
 
+#define PRECISION_LIMIT BR_SCALAR(1e-15)
+
 // FUNCTION: CARMA2_HW 0x00534cd0
 // FUNCTION: CARMA2_SW 0x00530370
 // FUNCTION: CARMA2_CHEAT 0x0053a8c0
 br_scalar C2_HOOK_CDECL BrMatrix23Inverse(br_matrix23* B, const br_matrix23* A) {
     br_scalar det;
     br_scalar idet;
-    br_scalar pos;
-    br_scalar neg;
+    br_scalar pos = BR_SCALAR(0.f);
+    br_scalar neg = BR_SCALAR(0.f);
 
-    idet = A(0, 0) * A(1, 1);
-    if (idet < BR_SCALAR(0.f)) {
-        pos = BR_SCALAR(0.f);
-        neg = idet;
+    det = A(0, 0) * A(1, 1);
+    if (det >= BR_SCALAR(0.f)) {
+        pos += det;
     } else {
-        pos = idet;
-        neg = BR_SCALAR(0.f);
+        neg += det;
     }
-    idet = -A(0, 1) * A(1, 0);
-    if (idet < BR_SCALAR(0.f)) {
-        neg = neg + idet;
+
+    det = -A(1, 0) * A(0, 1);
+    if (det >= BR_SCALAR(0.f)) {
+        pos += det;
     } else {
-        pos = pos + idet;
+        neg += det;
     }
+
     det = pos + neg;
 
-    if (fabs(det) < 2.384186e-07f) {
+    if ((br_scalar)fabs(det) <= BR_SCALAR_EPSILON * 2) {
         return BR_SCALAR(0.f);
     }
-    idet = 1 / det;
+
+    if (det / (pos - neg) < PRECISION_LIMIT) {
+        return BR_SCALAR(0.f);
+    }
+
+    idet = BR_RCP(det);
+
     B(0, 0) = A(1, 1) * idet;
-    B(0, 1) = -A(0, 1) * idet;
-    B(1, 0) = -A(1, 0) * idet;
+    B(0, 1) = -(A(0, 1) * idet);
+    B(1, 0) = -(A(1, 0) * idet);
     B(1, 1) = A(0, 0) * idet;
-    B(2, 0) = BR_MAC2(A(1, 0), A(2, 1), -A(2, 0), A(1, 1)) * idet;
-    B(2, 1) = BR_MAC2(-A(2, 1), A(0, 0), A(0, 1), A(2, 0)) * idet;
+    B(2, 0) = (A(1, 0) * A(2, 1) - A(1, 1) * A(2, 0)) * idet;
+    B(2, 1) = (A(0, 1) * A(2, 0) - A(0, 0) * A(2, 1)) * idet;
+
     return det;
 }
 
@@ -182,8 +191,8 @@ void C2_HOOK_CDECL BrMatrix23LPInverse(br_matrix23* B, const br_matrix23* A) {
     B(0, 1) = -A(0, 1);
     B(1, 0) = -A(1, 0);
     B(1, 1) = A(0, 0);
-    B(2, 0) = BR_MAC2(A(1, 0), A(2, 1), -A(2, 0), A(1, 1));
-    B(2, 1) = BR_MAC2(-A(2, 1), A(0, 0), A(0, 1), A(2, 0));
+    B(2, 0) = A(1, 0) * A(2, 1) - A(1, 1) * A(2, 0);
+    B(2, 1) = A(0, 1) * A(2, 0) - A(0, 0) * A(2, 1);
 }
 
 // FUNCTION: CARMA2_HW 0x00534e30
@@ -216,6 +225,7 @@ void C2_HOOK_CDECL BrMatrix23ApplyP(br_vector2* A, const br_vector2* B, const br
 
 // FUNCTION: CARMA2_HW 0x00534ef0
 // FUNCTION: CARMA2_SW 0x00530590
+// FUNCTION: CARMA2_CHEAT 0x0053aae0
 void C2_HOOK_CDECL BrMatrix23ApplyV(br_vector2* A, const br_vector2* B, const br_matrix23* C) {
 
     A->v[0] = BR_MAC2(B->v[0], C(0, 0), B->v[1], C(1, 0));
@@ -224,6 +234,7 @@ void C2_HOOK_CDECL BrMatrix23ApplyV(br_vector2* A, const br_vector2* B, const br
 
 // FUNCTION: CARMA2_HW 0x00534f30
 // FUNCTION: CARMA2_SW 0x005305d0
+// FUNCTION: CARMA2_CHEAT 0x0053ab20
 void C2_HOOK_CDECL BrMatrix23TApplyP(br_vector2* A, const br_vector2* B, const br_matrix23* C) {
 
     A->v[0] = BR_MAC2(B->v[0], C(0, 0), B->v[1], C(0, 1));
