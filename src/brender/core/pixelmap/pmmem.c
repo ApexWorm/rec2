@@ -789,18 +789,15 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleFill(br_device_pixelma
                 arect.w * arect.h,
                 bytes,
                 colour);
-            return 0;
         } else {
             pm_mem_fill_colour(
-                (br_uint_8*)self->pm_pixels + (self->pm_base_y + (arect.y +  arect.h - 1)) * self->pm_row_bytes + (self->pm_base_x + arect.x) * bytes,
+                (br_uint_8*)self->pm_pixels + (self->pm_base_y + (arect.y + arect.h - 1)) * self->pm_row_bytes + (self->pm_base_x + arect.x) * bytes,
                 self->pm_pixels_qualifier,
                 arect.w * arect.h,
                 bytes,
                 colour);
-            return 0;
         }
-    }
-    if ((self->pm_row_bytes & 7) == 0) {
+    } else if ((self->pm_row_bytes & 7) == 0) {
         pm_mem_fill_colour_rect(
             (br_uint_8*)self->pm_pixels + (self->pm_base_y + arect.y) * self->pm_row_bytes + (self->pm_base_x + arect.x) * bytes,
             self->pm_pixels_qualifier,
@@ -808,7 +805,6 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_rectangleFill(br_device_pixelma
             self->pm_row_bytes,
             bytes,
             colour);
-            return 0;
     } else {
         br_uint_32 y;
 
