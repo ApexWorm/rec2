@@ -294,13 +294,31 @@ void C2_HOOK_STDCALL SubdivideSetThreshold(br_int_32 subdivide_tolerance) {
     rend.subdivide_threshold = (br_scalar)(1.0 / (-0.002f * (float)subdivide_tolerance - -1.25f));
 }
 
+// GLOBAL: CARMA2_HW 0x006707c0
+// GLOBAL: CARMA2_SW 0x0066af50
+// GLOBAL: CARMA2_CHEAT 0x00678070
+br_uint_32 subdivideSortTable[14] = {
+    1 * 4, 2 * 4, 0 * 4,
+    0 * 4, 0 * 4, 0 * 4,
+    2 * 4, 1 * 4, 0 * 4, 1 * 4, 2 * 4, 0 * 4, 0 * 4, 0 * 4,
+};
+
+// GLOBAL: CARMA2_HW 0x006707f8
+// GLOBAL: CARMA2_SW 0x0066af88
+// GLOBAL: CARMA2_CHEAT 0x006780a8
+br_uint_32 subdivideTemp;
+
 #ifdef REC2_MATCHING
-#pragma auto_inline(off)
+#define BR_NAKED __declspec(naked)
+#else
+#define BR_NAKED
 #endif
+
 // FUNCTION: CARMA2_HW 0x0054c766
 // FUNCTION: CARMA2_SW 0x00547e06
 // FUNCTION: CARMA2_CHEAT 0x00552356
-br_boolean C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
+br_boolean BR_NAKED C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
+#ifndef REC2_MATCHING
     br_scalar z0,z1,z2,zt;
 
     z0 = (br_scalar)fabs(v0->comp[C_Z]);
@@ -330,10 +348,58 @@ br_boolean C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vert
     }
 
     return 1;
-}
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
+#else
+    __asm {
+        push ebp
+        mov ebp, esp
+        push ebx
+        push edi
+        push esi
+        mov eax, dword ptr [ebp + 8]
+        mov ebx, dword ptr [ebp + 0xc]
+        mov ecx, dword ptr [ebp + 0x10]
+        mov eax, dword ptr [eax + 0xc]
+        mov ebx, dword ptr [ebx + 0xc]
+        mov ecx, dword ptr [ecx + 0xc]
+        and eax, 0x7fffffff
+        and ebx, 0x7fffffff
+        and ecx, 0x7fffffff
+        xor edx, edx
+        cmp ebx, eax
+        rcl edx, 1
+        cmp ecx, eax
+        rcl edx, 1
+        cmp ecx, ebx
+        rcl edx, 1
+        fld dword ptr [rend.subdivide_threshold]
+        mov eax, dword ptr [subdivideSortTable + 6 * 4 + edx * 4]
+        mov ebx, dword ptr [subdivideSortTable + 3 * 4 + edx * 4]
+        mov eax, dword ptr ss:[eax + ebp + 8]
+        mov ebx, dword ptr ss:[ebx + ebp + 8]
+        fmul dword ptr [eax + 0xc]
+        fstp dword ptr [subdivideTemp]
+        mov eax, dword ptr [subdivideTemp]
+        mov ebx, dword ptr [ebx + 0xc]
+        and eax, 0x7fffffff
+        and ebx, 0x7fffffff
+        cmp eax, ebx
+        jge subdivide
+        mov eax, 0
+        pop esi
+        pop edi
+        pop ebx
+        pop ebp
+        ret
+    subdivide:
+        mov eax, 1
+        pop esi
+        pop edi
+        pop ebx
+        pop ebp
+        ret
+    }
 #endif
+}
 
 inline void C2_HOOK_STDCALL triangleSubdivideCheck(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
     brp_vertex mid0, mid1, mid2;
