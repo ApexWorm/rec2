@@ -16,6 +16,7 @@ address,type,name
 0x0057c550,library,_srand
 0x0057c560,library,_rand
 0x0057c7ba,library,__CIfmod
+0x0057c820,library,__CIacos
 0x0057c7f0,library,_div
 0x0057c8f0,library,_fprintf
 0x0057c930,library,_malloc
