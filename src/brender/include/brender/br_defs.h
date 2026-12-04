@@ -71,6 +71,8 @@
 #define BR_MUL(a, b) ((a) * (b))
 #define BR_SQR(a) ((a) * (a))
 #define BR_DIV(a, b) ((a) / (b))
+#define BR_CONST_DIV(a, b) ((a) / (b))
+#define BrAngleToDegree(a) ((br_scalar)((a) * (180.0 / 32768.0)))
 #define BR_LENGTH2(a, b) ((br_scalar)sqrt((a) * (a) + (b) * (b)))
 #define BR_LENGTH3(a, b, c) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c)))
 #define BR_RCP(x) ((br_scalar)(1.0 / (x)))
