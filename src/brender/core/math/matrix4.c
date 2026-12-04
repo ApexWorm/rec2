@@ -357,10 +357,10 @@ void C2_HOOK_CDECL BrMatrix4Copy34(br_matrix4* A, const br_matrix34* B) {
     A(3, 1) = B(3, 1);
     A(3, 2) = B(3, 2);
 
-    A(0, 3) = BR_SCALAR(0.f);
-    A(1, 3) = BR_SCALAR(0.f);
-    A(2, 3) = BR_SCALAR(0.f);
-    A(3, 3) = BR_SCALAR(1.f);
+    A(0, 3) = BR_SCALAR(0.0f);
+    A(1, 3) = BR_SCALAR(0.0f);
+    A(2, 3) = BR_SCALAR(0.0f);
+    A(3, 3) = BR_SCALAR(1.0f);
 }
 
 // FUNCTION: CARMA2_HW 0x00536d10
