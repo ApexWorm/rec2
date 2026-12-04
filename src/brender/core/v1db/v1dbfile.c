@@ -746,18 +746,17 @@ int C2_HOOK_STDCALL FopRead_OLD_FACES(br_datafile* df, br_uint_32 id, br_uint_32
     return 0;
 }
 
-int C2_HOOK_STDCALL FopWrite_FACE_MATERIAL(br_datafile* df, br_face* faces, int nfaces, br_material** mindex, int nmaterials) {
+inline int C2_HOOK_STDCALL FopWrite_FACE_MATERIAL(br_datafile* df, br_face* faces, int nfaces, br_material** mindex, int nmaterials) {
     br_uint_16* block;
     int i;
     int j;
 
-    FopWrite_MATERIAL_INDEX(df, mindex, nmaterials);
     block = BrResAllocate(v1db.res, nfaces * sizeof(br_uint_16), BR_MEMORY_MATERIAL_INDEX);
     for (i = 0; i < nfaces; i++) {
         block[i] = 0;
         if (faces[i].material != NULL) {
             for (j = 0; j < nmaterials; j++) {
-                if (faces[i].material == mindex[j]) {
+                if (mindex[j] == faces[i].material) {
                     block[i] = j + 1;
                     break;
                 }
@@ -820,12 +819,13 @@ int C2_HOOK_STDCALL FopRead_MODEL(br_datafile* df, br_uint_32 id, br_uint_32 len
     return 0;
 }
 
-int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, br_model* mp) {
+int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, const br_model* mp) {
     br_model temp_model;
 
-    memcpy(&temp_model, mp, sizeof(br_model));
-    df->prims->chunk_write(df, CHUNKID_MODEL, df->prims->struct_size(df, &br_model_F, mp));
-    df->prims->struct_write(df, &br_model_F, mp);
+    temp_model = *mp;
+    temp_model.flags &= BR_MODF_DONT_WELD | BR_MODF_KEEP_ORIGINAL | BR_MODF_GENERATE_TAGS | BR_MODF_QUICK_UPDATE;
+    df->prims->chunk_write(df, CHUNKID_MODEL, df->prims->struct_size(df, &br_model_F, &temp_model));
+    df->prims->struct_write(df, &br_model_F, &temp_model);
     return 0;
 }
 
@@ -1284,7 +1284,7 @@ br_uint_32 C2_HOOK_CDECL BrModelLoadMany(char* filename, br_model** models, br_u
 // FUNCTION: CARMA2_HW 0x00524310
 // FUNCTION: CARMA2_SW 0x0051f9b0
 // FUNCTION: CARMA2_CHEAT 0x00529f00
-int C2_HOOK_CDECL PtrCompare(void* a, void* b) {
+int C2_HOOK_CDECL PtrCompare(const void* a, const void* b) {
 
     if (*(uintptr_t*)a > *(uintptr_t*)b) {
         return -1;
@@ -1295,14 +1295,14 @@ int C2_HOOK_CDECL PtrCompare(void* a, void* b) {
 // FUNCTION: CARMA2_HW 0x00523ee0
 // FUNCTION: CARMA2_SW 0x0051f580
 // FUNCTION: CARMA2_CHEAT 0x00529ad0
-br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df) {
+br_uint_32 C2_HOOK_CDECL WriteModel(const br_model* mp, br_datafile* df) {
     br_material** mindex;
+    br_vertex* vp;
     int nmaterials;
     int i;
     int has_uv;
 
-    nmaterials = 0;
-    if (mp->vertices == NULL || mp->faces == NULL) {
+    if ((mp->vertices == NULL) | (mp->faces == NULL)) {
         if (mp->identifier != NULL) {
             BrWarning(mp->identifier);
         }
@@ -1310,25 +1310,26 @@ br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df) {
         BrWarning("This information may have neem stripped on addition to");
         BrWarning("the registry. To prevent this, set the BR_MODF_UPDATEABLE");
         BrFailure("flag before adding the model to the registry.");
+        return 0;
     }
-    mindex = BrResAllocate(v1db.res, mp->nfaces * sizeof(br_material*), BR_MEMORY_MATERIAL_INDEX);
-    for (i = 0; i < mp->nfaces; i++) {
-        mindex[i] = mp->faces[i].material;
-    }
-    BrQsort(mindex, mp->nfaces, sizeof(br_material*), (br_qsort_cbfn*)PtrCompare);
-    nmaterials = 1;
-    for (i = 1; i < mp->nfaces; i++) {
-        if (mindex[nmaterials-1] == mindex[i]) {
-            mindex[nmaterials] = mindex[i];
-            nmaterials++;
+    if (mp->faces != NULL) {
+        mindex = BrResAllocate(v1db.res, mp->nfaces * sizeof(*mindex), BR_MEMORY_MATERIAL_INDEX);
+        for (i = 0; i < mp->nfaces; i++) {
+            mindex[i] = mp->faces[i].material;
+        }
+        BrQsort(mindex, mp->nfaces, sizeof(*mindex), PtrCompare);
+        for (i = 1, nmaterials = 1; i < mp->nfaces; i++) {
+            if (mindex[i] != mindex[i - 1]) {
+                mindex[nmaterials++] = mindex[i];
+            }
+        }
+        if (mindex[nmaterials - 1] == NULL) {
+            nmaterials--;
         }
     }
-    if (mindex[nmaterials-1] == NULL) {
-        nmaterials = 0;
-    }
     has_uv = 0;
-    for (i = 0; i < mp->nvertices; i++) {
-        if (mp->vertices[i].map.v[0] != 0.f || mp->vertices[i].map.v[1] != 0.f) {
+    for (i = 0, vp = mp->vertices; i < mp->nvertices; i++, vp++) {
+        if (vp->map.v[0] != 0.0f || vp->map.v[1] != 0.0f) {
             has_uv = 1;
             break;
         }
@@ -1344,6 +1345,7 @@ br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df) {
     if (mp->nfaces != 0) {
         FopWrite_FACES(df, mp->faces, mp->nfaces);
         if (nmaterials != 0) {
+            FopWrite_MATERIAL_INDEX(df, mindex, nmaterials);
             FopWrite_FACE_MATERIAL(df, mp->faces, mp->nfaces, mindex, nmaterials);
         }
     }

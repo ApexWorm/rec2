@@ -294,7 +294,12 @@ void C2_HOOK_STDCALL SubdivideSetThreshold(br_int_32 subdivide_tolerance) {
     rend.subdivide_threshold = (br_scalar)(1.0 / (-0.002f * (float)subdivide_tolerance - -1.25f));
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 // FUNCTION: CARMA2_HW 0x0054c766
+// FUNCTION: CARMA2_SW 0x00547e06
+// FUNCTION: CARMA2_CHEAT 0x00552356
 br_boolean C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
     br_scalar z0,z1,z2,zt;
 
@@ -326,8 +331,28 @@ br_boolean C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vert
 
     return 1;
 }
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_STDCALL triangleSubdivideCheck(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
+    brp_vertex mid0, mid1, mid2;
+
+    if (depth > 0 && subdivideCheck(v0, v1, v2)) {
+
+        averageVertices(rend.renderer, &mid1, &mid2, &mid0, v0, v1, v2);
+        triangleSubdivide(depth - 1, block, &mid0, &mid1, &mid2, fp_vertices, fp_edges);
+        triangleSubdivide(depth - 1, block, v0,    &mid0, &mid2, fp_vertices, fp_edges);
+        triangleSubdivide(depth - 1, block, v1,    &mid1, &mid0, fp_vertices, fp_edges);
+        triangleSubdivide(depth - 1, block, v2,    &mid2, &mid1, fp_vertices, fp_edges);
+    } else {
+        block->chain->render(block->chain, v0, v1, v2, fp_vertices, fp_edges);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00545de0
+// FUNCTION: CARMA2_SW 0x00541480
+// FUNCTION: CARMA2_CHEAT 0x0054b9d0
 void C2_HOOK_STDCALL triangleSubdivide(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
     br_uint_32 combined_codes;
 
@@ -345,6 +370,8 @@ void C2_HOOK_STDCALL triangleSubdivide(int depth, brp_block* block, brp_vertex* 
 }
 
 // FUNCTION: CARMA2_HW 0x00545f70
+// FUNCTION: CARMA2_SW 0x00541610
+// FUNCTION: CARMA2_CHEAT 0x0054bb60
 void C2_HOOK_STDCALL triangleSubdivideOnScreen(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
     brp_vertex mid0, mid1, mid2;
 
@@ -360,29 +387,17 @@ void C2_HOOK_STDCALL triangleSubdivideOnScreen(int depth, brp_block* block, brp_
     }
 }
 
-void C2_HOOK_STDCALL triangleSubdivideCheck(int depth, brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
-    brp_vertex mid0, mid1, mid2;
-
-    if (depth > 0 && subdivideCheck(v0, v1, v2)) {
-
-        averageVertices(rend.renderer, &mid1, &mid2, &mid0, v0, v1, v2);
-        triangleSubdivide(depth - 1, block, &mid0, &mid1, &mid2, fp_vertices, fp_edges);
-        triangleSubdivide(depth - 1, block, v0,    &mid0, &mid2, fp_vertices, fp_edges);
-        triangleSubdivide(depth - 1, block, v1,    &mid1, &mid0, fp_vertices, fp_edges);
-        triangleSubdivide(depth - 1, block, v2,    &mid2, &mid1, fp_vertices, fp_edges);
-    } else {
-        block->chain->render(block->chain, v0, v1, v2, fp_vertices, fp_edges);
-    }
-}
-
 // FUNCTION: CARMA2_HW 0x00545c60
 // FUNCTION: CARMA2_SW 0x00541300
+// FUNCTION: CARMA2_CHEAT 0x0054b850
 void C2_HOOK_CDECL OpTriangleSubdivide(brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
 
     triangleSubdivide(6, block, v0, v1, v2, fp_vertices, fp_edges);
 }
 
 // FUNCTION: CARMA2_HW 0x005460b0
+// FUNCTION: CARMA2_SW 0x00541750
+// FUNCTION: CARMA2_CHEAT 0x0054bca0
 void C2_HOOK_CDECL OpTriangleSubdivideOnScreen(brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, br_uint_16* fp_vertices, br_uint_16* fp_edges) {
 
     triangleSubdivideOnScreen(6, block, v0, v1, v2, fp_vertices, fp_edges);
