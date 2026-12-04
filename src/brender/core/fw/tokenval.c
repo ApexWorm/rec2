@@ -385,6 +385,7 @@ br_error C2_HOOK_STDCALL ValueQuery(br_token_value* tv, void** pextra, br_size_t
 
 // FUNCTION: CARMA2_HW 0x0052e630
 // FUNCTION: CARMA2_SW 0x00529cd0
+// FUNCTION: CARMA2_CHEAT 0x00534220
 br_error C2_HOOK_STDCALL ValueSet(void* block, br_token_value* tv, br_tv_template_entry* tep) {
     void* mem;
     int i;
@@ -461,7 +462,7 @@ br_error C2_HOOK_STDCALL ValueSet(void* block, br_token_value* tv, br_tv_templat
         t = 16;
 store_fixed_as_floats:
         for (i = 0; i < t; i++) {
-            ((float*)mem)[i] = (float)((br_fixed_ls*)tv->v.p)[i] / 65536.0f;
+            ((float*)mem)[i] = (float)((double)((br_fixed_ls*)tv->v.p)[i] / 65536.0);
         }
         break;
     case 27:
@@ -500,7 +501,7 @@ copy_integers:
         t = 12;
         goto copy_integers;
     case 28:
-        BrStrNCpy(mem, tv->v.cstr, 64);
+        BrStrNCpy(*(char**)mem, tv->v.cstr, 64);
         return 0;
     case 30:
         if (tv->v.b) {
