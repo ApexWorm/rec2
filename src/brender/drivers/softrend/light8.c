@@ -266,6 +266,8 @@ void C2_HOOK_STDCALL lightingIndexSpotAttn(br_soft_renderer* self, br_vector3* p
 }
 
 // FUNCTION: CARMA2_HW 0x0054a5f0
+// FUNCTION: CARMA2_SW 0x00545c90
+// FUNCTION: CARMA2_CHEAT 0x005501e0
 void C2_HOOK_STDCALL ActiveLightAccumulateIndexSet(active_light* alp) {
     switch (alp->type) {
     case BRT_DIRECT:

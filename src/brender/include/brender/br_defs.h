@@ -69,11 +69,13 @@
 #define BR_COLOUR_BLU(c) ((c >>  0) & 0xff)
 
 #define BR_MUL(a, b) ((a) * (b))
+#define BR_SQR(a) ((a) * (a))
+#define BR_DIV(a, b) ((a) / (b))
+#define BR_ADD(a, b) ((a) + (b))
+#define BR_CONST_MUL(a, b) ((a) * (b))
 #define BR_LENGTH2(a, b) ((br_scalar)sqrt((a) * (a) + (b) * (b)))
 #define BR_LENGTH3(a, b, c) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c)))
 #define BR_RCP(x) ((br_scalar)(1.0 / (x)))
-#define BR_ADD(a, b) ((a) + (b))
-#define BR_CONST_MUL(a, b) ((a) * (b))
 #define BR_SCALAR_EPSILON 1.192092896e-7f
 #define BR_SCALAR_MAX 3.402823466e+38f
 #define BR_SCALAR_MIN (-3.402823466e+38f)

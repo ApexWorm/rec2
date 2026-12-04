@@ -25,6 +25,8 @@
 #include "platform.h"
 #include "rec2_macros.h"
 
+#include "s3/internal/resource.h"
+
 #include "c2_string.h"
 
 #include <ctype.h>
@@ -1913,6 +1915,20 @@ void C2_HOOK_FASTCALL WhitenVertexRGB(br_model** pModels, int pCount) {
         }
     }
 }
+
+#ifdef REC2_V101A
+// FUNCTION: CARMA2_CHEAT 0x0051e120
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath) {
+    return NULL;
+}
+#endif
+#ifdef REC2_V102A
+// FUNCTION: CARMA2_HW 0x005186f0
+// FUNCTION: CARMA2_SW 0x005123d0
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode) {
+    return NULL;
+}
+#endif
 
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x00518700
