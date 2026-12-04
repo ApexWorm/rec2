@@ -240,6 +240,7 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
     int text_x;
     int max_width;
 
+    y = pTop;
     CheckAvailabilityOfThisFont(pFont);
 
     in_start_put = 0;
@@ -248,40 +249,41 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
     in_pos = 0;
     s_len = 0;
     s[s_len] = '\0';
-    y = pTop;
 
     while (pText[in_pos] != '\0') {
-        int chr;
+        char chr;
 
         chr = pText[in_pos];
-        newline = chr == '\r';
+        newline = 0;
         s[s_len] = chr;
-        if (newline) {
+        if (chr == '\r') {
             s[s_len] = ' ';
+            newline = 1;
         }
         s[s_len + 1] = '\0';
         if (!newline) {
             text_x += CharacterWidth(pFont, (tU8)chr);
         }
-        in_end_put = in_pos;
         if (text_x <= max_width && !newline) {
             s_len++;
             in_pos++;
         } else {
             int len_put;
 
+            in_end_put = in_pos;
             /* Avoid breaking words in parts ... */
             while (in_end_put > in_start_put && pText[in_end_put] != ' ') {
-                in_end_put -= 1;
+                in_end_put--;
             }
             /* ... but break when the word is too long */
             if (in_end_put == in_start_put) {
                 in_end_put = in_pos;
             }
             len_put = in_end_put - in_start_put;
+            in_pos = in_end_put;
             s[len_put + 1] = '\0';
             if (pText[in_end_put] == ' ') {
-                in_end_put += 1;
+                in_pos = in_end_put + 1;
             }
             s[len_put] = '\0';
             if (pJust == eJust_centre) {
@@ -289,18 +291,16 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
             } else {
                 PolyFontText(s, pLeft, y, pFont, pJust, gRender_poly_text);
             }
-            while (pText[in_end_put] == '\r' || pText[in_end_put] == ' ') {
-                in_end_put++;
+            while (pText[in_pos] == '\r' || pText[in_pos] == ' ') {
+                in_pos++;
             }
-            y += PolyFontHeight(pFont);
+            y += (2 * PolyFontHeight(pFont)) / 2;
+            in_start_put = in_pos;
             s_len = 0;
             text_x = 0;
-            in_start_put = in_end_put;
-            in_pos = in_end_put;
         }
     }
     if (s_len != 0) {
-
         if (pJust == eJust_centre) {
             PolyFontText(s, (pRight + pLeft) / 2, y, pFont, pJust, gRender_poly_text);
         } else {
@@ -321,47 +321,51 @@ void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText
     int str_i;
     int newline;
     int text_x;
+    int max_width;
 
     in_start_put = 0;
     text_x = 0;
+    y = pTop;
     if (pText != NULL) {
+        max_width = pRight - pLeft;
         str_i = 0;
         s_len = 0;
         s[s_len] = '\0';
-        y = pTop;
 
         while (pText[str_i] != '\0') {
-            int chr;
+            char chr;
 
             chr = pText[str_i];
-            newline = chr == '\r';
+            newline = 0;
             s[s_len] = chr;
-            if (newline) {
+            if (chr == '\r') {
                 s[s_len] = ' ';
+                newline = 1;
             }
             s[s_len + 1] = '\0';
             if (!newline) {
                 text_x += CharacterWidth(pFont, (tU8)chr);
             }
-            in_end_put = str_i;
-            if (text_x <= pRight - pLeft && !newline) {
+            if (text_x <= max_width && !newline) {
                 s_len++;
                 str_i++;
             } else {
                 int len_put;
 
+                in_end_put = str_i;
                 /* Avoid breaking words in parts ... */
                 while (in_end_put > in_start_put && pText[in_end_put] != ' ') {
-                    in_end_put -= 1;
+                    in_end_put--;
                 }
                 /* ... but break when the word is too long */
                 if (in_end_put == in_start_put) {
                     in_end_put = str_i;
                 }
                 len_put = in_end_put - in_start_put;
+                str_i = in_end_put;
                 s[len_put + 1] = '\0';
                 if (pText[in_end_put] == ' ') {
-                    in_end_put += 1;
+                    str_i = in_end_put + 1;
                 }
                 s[len_put] = '\0';
                 if (pJust == eJust_centre) {
@@ -369,14 +373,13 @@ void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText
                 } else {
                     TransparentPolyFontText(s, pLeft, y, pFont, pJust, gRender_poly_text, pBlend);
                 }
-                while (pText[in_end_put] == '\r' || pText[in_end_put] == ' ') {
-                    in_end_put++;
+                while (pText[str_i] == '\r' || pText[str_i] == ' ') {
+                    str_i++;
                 }
                 y += (2 * PolyFontHeight(pFont)) / 2;
-                text_x = 0;
-                in_start_put = in_end_put;
+                in_start_put = str_i;
                 s_len = 0;
-                str_i = in_start_put;
+                text_x = 0;
             }
         }
         if (s_len != 0) {
