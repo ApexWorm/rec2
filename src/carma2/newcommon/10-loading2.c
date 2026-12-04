@@ -344,7 +344,6 @@ void C2_HOOK_FASTCALL LoadBunchOFloatParameters(tFloat_bunch_info *pBunch) {
 
 void C2_HOOK_FASTCALL GetHithers(void) {
     char s[256];
-    int result;
     int position;
     float camera_hither;
     float cockpit_hither;
@@ -352,12 +351,13 @@ void C2_HOOK_FASTCALL GetHithers(void) {
 
     /* Hithers, general then cockpit mode */
     GetALineAndDontArgue(gTempFile, s);
-    result = sscanf(&s[strspn(s, whitespace)], "%f%n", &camera_hither, &position);
-    if (result == 0) {
+    position = strspn(s, whitespace);
+    if (sscanf(&s[position], "%f%n", &camera_hither, &position) == 0) {
         FatalError(kFatalError_Mysterious_SS, s, "GENERAL.TXT");
     }
     gCamera_hither = camera_hither;
-    if (sscanf(&s[position + strspn(&s[position], "\t ,")], "%f", &cockpit_hither) == 0) {
+    position += strspn(&s[position], whitespace);
+    if (sscanf(&s[position], "%f", &cockpit_hither) == 0) {
         cockpit_hither = gCamera_hither;
     }
     gCamera_hither *= 2;
