@@ -1273,6 +1273,7 @@ address,type,x-text
 0x00595fc0,string,"FONT.TXT"
 0x00595fcc,string,"FONTS"
 0x00595fd4,string,"PIXIES.P08"
+0x00595fe0,string,"TXT"
 0x00595fe4,string,".PIX"
 0x00595fec,string,"CHRMFONT.PIX"
 0x00596018,string,"The Junkyard"
