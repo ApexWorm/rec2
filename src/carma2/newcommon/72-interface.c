@@ -75,6 +75,7 @@ tNet_game_options gNet_settings[9] = { 0 };
 #ifdef REC2_MATCHING
 // GLOBAL: CARMA2_HW 0x00763b10
 // GLOBAL: CARMA2_SW 0x0075a070
+// GLOBAL: CARMA2_CHEAT 0x0076b1b0
 int gINT_00763b10 = 0;
 #endif
 
@@ -4502,6 +4503,12 @@ int C2_HOOK_FASTCALL NetSynchRaceStart2(tNet_synch_mode pMode) {
 // FUNCTION: CARMA2_CHEAT 0x00473940
 int C2_HOOK_FASTCALL NetSync_Start(tFrontend_spec* pFrontend) {
 
+#ifdef REC2_CHEAT
+    SignalToStartRace();
+    gNo_races_yet = 0;
+    gStart_race_sent = 1;
+    return 1;
+#else
     if (gNumber_of_net_players <= 1) {
         return 0;
     }
@@ -4509,6 +4516,7 @@ int C2_HOOK_FASTCALL NetSync_Start(tFrontend_spec* pFrontend) {
     gStart_race_sent = 1;
     gNo_races_yet = 0;
     return 1;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004735d0
