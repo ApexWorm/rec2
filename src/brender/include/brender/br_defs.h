@@ -60,8 +60,6 @@
 #define BrAngleToDegrees(a) ((float)(long)((a) * (360.0f / 65536.0f))) // "d * 0.0054931640625"
 
 #define BR_SCALAR(x) ((br_scalar)(x))
-#define BrIntToScalar(i) ((br_scalar)(i))
-#define BR_NEG(a) (-(a))
 
 #define BR_COLOUR_RGBA(r, g, b, a) \
     ((((br_colour)(a)) << 24) | (((br_colour)(r)) << 16) | (((br_colour)(g)) << 8) | ((br_colour)(b)))
@@ -73,12 +71,18 @@
 #define BR_MUL(a, b) ((a) * (b))
 #define BR_SQR(a) ((a) * (a))
 #define BR_DIV(a, b) ((a) / (b))
+#define BR_ADD(a, b) ((a) + (b))
+#define BR_SUB(a, b) ((a) - (b))
+#define BR_NEG(a) (-(a))
 #define BR_MULDIV(a, b, c) ((a) * (b) / (c))
 #define BR_CONST_MUL(a, b) ((a) * (b))
 #define BR_CONST_DIV(a, b) ((a) / (b))
+#define BrIntToScalar(i) ((br_scalar)(i))
 #define BrAngleToDegree(a) ((br_scalar)((a) * (180.0 / 32768.0)))
 #define BR_LENGTH2(a, b) ((br_scalar)sqrt((a) * (a) + (b) * (b)))
 #define BR_LENGTH3(a, b, c) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c)))
+#define BR_LENGTH4(a, b, c, d) ((br_scalar)sqrt((a) * (a) + (b) * (b) + (c) * (c) + (d) * (d)))
+#define BR_SQRT(a) ((br_scalar)sqrt(a))
 #define BR_RCP(x) ((br_scalar)(1.0 / (x)))
 #define BR_SCALAR_EPSILON 1.192092896e-7f
 #define BR_SCALAR_MAX 3.402823466e+38f
