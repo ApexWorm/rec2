@@ -21,6 +21,7 @@
 
 // FUNCTION: CARMA2_HW 0x00542f90
 // FUNCTION: CARMA2_SW 0x0053e630
+// FUNCTION: CARMA2_CHEAT 0x00548b80
 void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* renderer) {
     char *sp;
     br_size_t scratch_size;
@@ -396,6 +397,8 @@ void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) 
 }
 
 // FUNCTION: CARMA2_HW 0x00542830
+// FUNCTION: CARMA2_SW 0x0053ded0
+// FUNCTION: CARMA2_CHEAT 0x00548420
 void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -417,6 +420,8 @@ void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* rendere
 }
 
 // FUNCTION: CARMA2_HW 0x005428b0
+// FUNCTION: CARMA2_SW 0x0053df50
+// FUNCTION: CARMA2_CHEAT 0x005484a0
 void C2_HOOK_CDECL V1Face_OSV_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -469,15 +474,19 @@ static void C2_HOOK_STDCALL V1Faces_GeometryFnsUpdate(br_geometry_v1_model_soft*
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)Vertex_ClearFlags);
     }
 
-    if (renderer->state.cull.type == BRT_ONE_SIDED) {
+    switch (renderer->state.cull.type) {
+    case BRT_ONE_SIDED:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullOneSided);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullOneSided);
-    } else if (renderer->state.cull.type == BRT_TWO_SIDED) {
+        break;
+    case BRT_TWO_SIDED:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullTwoSided);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullTwoSided);
-    } else {
+        break;
+    default:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullNone);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullNone);
+        break;
     }
 
     VertexGeometryFns(renderer, (geometry_fn*)V1Face_Outcode);
@@ -614,6 +623,7 @@ static void C2_HOOK_STDCALL V1Faces_GeometryFnsUpdate(br_geometry_v1_model_soft*
 
 // FUNCTION: CARMA2_HW 0x00542960
 // FUNCTION: CARMA2_SW 0x0053e000
+// FUNCTION: CARMA2_CHEAT 0x00548550
 br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft_renderer* renderer, v11model* model, br_renderer_state_stored* default_state, br_token type, br_boolean on_screen) {
     int i, g;
     br_renderer_state_stored_soft* state;
@@ -670,7 +680,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
             renderer->state.hidden.order_table != NULL &&
             renderer->state.hidden.heap != NULL;
 
-        divert = z_sort || z_sort_blended;
+        divert = z_sort | z_sort_blended;
 
         scache.colour = renderer->state.surface.colour & 0xffffff;
         scache.colour |= ((int)(renderer->state.surface.opacity * 256.f)) << 24;
