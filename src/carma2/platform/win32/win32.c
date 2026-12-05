@@ -1657,9 +1657,14 @@ void C2_HOOK_FASTCALL PDRevertPalette(void) {
 // FUNCTION: CARMA2_CHEAT 0x005223c0
 void C2_HOOK_FASTCALL PDMouseButtons(int *pLeftButtonDown, int *pRightButtonDown) {
     *pLeftButtonDown = gMouseLButtonDown;
+#ifdef REC2_HW
     if (pRightButtonDown != NULL) {
         *pRightButtonDown = gMouseRButtonDown;
     }
+#endif
+#ifdef REC2_SW
+    *pRightButtonDown = gMouseRButtonDown;
+#endif
 }
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
