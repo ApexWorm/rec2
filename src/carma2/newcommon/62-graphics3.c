@@ -1026,7 +1026,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(32) && pKey0) {
-        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + (double)gFrame_period / 20.0);
+        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_y_float + gHeadup_map_h_float > (float)gBack_screen->height) {
             gHeadup_map_y_float = (float)(gBack_screen->height - gHeadup_map_h);
         }
@@ -1039,7 +1039,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(34) && pKey0) {
-        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + (double)gFrame_period / 20.0);
+        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_x_float + gHeadup_map_w_float + 8.0f > (float)gBack_screen->width) {
             gHeadup_map_x_float = (float)(gBack_screen->width - gHeadup_map_w - 8);
         }

@@ -21,21 +21,26 @@
 // FUNCTION: CARMA2_SW 0x00530c80
 // FUNCTION: CARMA2_CHEAT 0x0053b1d0
 br_quat* C2_HOOK_CDECL BrQuatMul(br_quat* q, const br_quat* l, const br_quat* r) {
-    br_scalar x1;
-    br_scalar x2;
-    br_scalar x3;
-    br_scalar x4;
-    br_scalar s;
+    br_scalar x1, x2, x3, x4, x5, x6, x7, x8;
+    br_scalar s, t;
 
-    x1 = (l->x + l->z) * (r->y + r->x);
-    x2 = (l->w + l->y) * (r->w - r->z);
-    x3 = (l->w - l->y) * (r->w + r->z);
-    s = x1 + x2 + x3;
-    x4 = ((l->z - l->x) * (r->x - r->y) + s) * 0.5f;
-    q->x = x4 + (l->w + l->x) * (r->w + r->x) - s;
-    q->y = x4 + (l->w - l->x) * (r->z + r->y) - x3;
-    q->z = x4 + (l->y + l->z) * (r->w - r->x) - x2;
-    q->w = x4 + (l->z - l->y) * (r->y - r->z) - x1;
+    x1 = (l->z - l->y) * (r->y - r->z);
+    x2 = (l->w + l->x) * (r->w + r->x);
+    x3 = (l->w - l->x) * (r->y + r->z);
+    x4 = (l->z + l->y) * (r->w - r->x);
+
+    x5 = (l->z - l->x) * (r->x - r->y);
+    x6 = (l->z + l->x) * (r->x + r->y);
+    x7 = (l->w + l->y) * (r->w - r->z);
+    x8 = (l->w - l->y) * (r->w + r->z);
+
+    s = x6 + x7 + x8;
+    t = (x5 + s) / 2;
+
+    q->w = x1 + t - x6;
+    q->x = x2 + t - s;
+    q->y = x3 + t - x8;
+    q->z = x4 + t - x7;
     return q;
 }
 
@@ -79,28 +84,27 @@ br_quat* C2_HOOK_CDECL BrQuatSlerp(br_quat* q, const br_quat* l, const br_quat* 
 
     // Animating rotation with quaternion curves, Ken Shoemake,SIGGRAPH Computer Graphics, 19(3):245–254, 1985. doi:10.1145/325165.325242.
     c_omega = l->x * r->x + l->y * r->y + l->z * r->z + l->w * r->w;
-    if (c_omega >= 0.0f) {
-        t.x = r->x;
-        t.y = r->y;
-        t.z = r->z;
-        t.w = r->w;
-    } else {
+    if (c_omega < 0) {
         t.x = -r->x;
         t.y = -r->y;
         t.z = -r->z;
         t.w = -r->w;
         c_omega = -c_omega;
+    } else {
+        t.x = r->x;
+        t.y = r->y;
+        t.z = r->z;
+        t.w = r->w;
     }
-
-    if ((1.0f - c_omega) <= BR_SCALAR_EPSILON) {
+    if ((1.0f - c_omega) > BR_SCALAR_EPSILON) {
+        omega = BrRadianToAngle(acos(c_omega));
+        omega_spin = omega + spins * BR_ANGLE_RAD(PI);
+        s_omega = (br_scalar)sin(BrAngleToRadian((br_angle)omega));
+        scale_l = (br_scalar)sin(BrAngleToRadian((br_angle)(omega - a * omega_spin))) / s_omega;
+        scale_r = (br_scalar)sin(BrAngleToRadian((br_angle)(a * omega_spin))) / s_omega;
+    } else {
         scale_l = 1.0f - a;
         scale_r = a;
-    } else {
-        omega = BrRadianToAngle(acosf(c_omega));
-        s_omega = sinf(BrAngleToRadian(omega));
-        omega_spin = omega + spins * BR_ANGLE_RAD(PI);
-        scale_l = sinf(BrAngleToRadian(omega - a * omega_spin)) / s_omega;
-        scale_r = sinf(BrAngleToRadian(a * omega_spin)) / s_omega;
     }
     q->x = scale_l * l->x + scale_r * t.x;
     q->y = scale_l * l->y + scale_r * t.y;
@@ -166,25 +170,35 @@ br_quat* C2_HOOK_CDECL BrMatrix34ToQuat(br_quat* q, const br_matrix34* mat) {
     int k;
 
     tr = M(0, 0) + M(1, 1) + M(2, 2);
-    if (tr >= 0.f) {
-        tr = (br_scalar)sqrt(tr + 1.0f);
-        s = 0.5f / tr;
-        q->w = tr * 0.5f;
+    if (tr >= 0.0f) {
+        s = (br_scalar)sqrt(tr + 1.0f);
+        q->w = s / 2;
+        s = 0.5f / s;
         q->x = (M(1, 2) - M(2, 1)) * s;
         q->y = (M(2, 0) - M(0, 2)) * s;
         q->z = (M(0, 1) - M(1, 0)) * s;
-        return q;
+    } else {
+        // GLOBAL: CARMA2_HW 0x0066cc20
+        // GLOBAL: CARMA2_SW 0x006673b0
+        // GLOBAL: CARMA2_CHEAT 0x006744d0
+        static int n[] = { 1, 2, 0 };
+
+        i = 0;
+        if (M(1, 1) > M(0, 0)) {
+            i = 1;
+        }
+        if (M(2, 2) > M(i, i)) {
+            i = 2;
+        }
+        j = n[i];
+        k = n[j];
+        s = (br_scalar)sqrt(M(i, i) - (M(j, j) + M(k, k)) + 1.0f);
+        Q_EL(i) = s / 2;
+        s = 0.5f / s;
+        q->w = (M(j, k) - M(k, j)) * s;
+        Q_EL(j) = (M(i, j) + M(j, i)) * s;
+        Q_EL(k) = (M(i, k) + M(k, i)) * s;
     }
-    i = M_DIAG(1) >= M_DIAG(0) ? 1 : 0;
-    i = M_DIAG(2) >= M_DIAG(i) ? 2 : i;
-    j = (i + 1) % 3;
-    k = (j + 1) % 3;
-    tr = (br_scalar)sqrt(M_DIAG(i) - (M_DIAG(j) + M_DIAG(k)) + 1.0f);
-    s = 0.5f / tr;
-    Q_EL(i) = 0.5f * tr;
-    Q_EL(j) = (M(i, j) + M(j, i)) * s;
-    Q_EL(k) = (M(i, k) + M(k, i)) * s;
-    q->w = (M(k, j) - M(j, k)) * s;
     return q;
 }
 

@@ -86,6 +86,7 @@ void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* 
 
 // FUNCTION: CARMA2_HW 0x00543110
 // FUNCTION: CARMA2_SW 0x0053e7b0
+// FUNCTION: CARMA2_CHEAT 0x00548d00
 void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -96,10 +97,9 @@ void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer
     C2_HOOK_BUG_ON(TFF_VISIBLE != 0x4);
     C2_HOOK_BUG_ON(sizeof(v11face) != 0x1c);
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
 
         rend.vertex_counts[fp->vertices[0]] += 1;
@@ -111,13 +111,13 @@ void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer
 
 // FUNCTION: CARMA2_HW 0x00543190
 // FUNCTION: CARMA2_SW 0x0053e830
+// FUNCTION: CARMA2_CHEAT 0x00548d80
 void C2_HOOK_CDECL V1Face_OS_CullNone(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-
-        tfp = &rend.temp_faces[f];
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, tfp++) {
         tfp->flag = TFF_VISIBLE;
     }
 
@@ -128,6 +128,7 @@ void C2_HOOK_CDECL V1Face_OS_CullNone(br_geometry* self, br_soft_renderer* rende
 
 // FUNCTION: CARMA2_HW 0x005431f0
 // FUNCTION: CARMA2_SW 0x0053e890
+// FUNCTION: CARMA2_CHEAT 0x00548de0
 void C2_HOOK_CDECL V1Face_CullOneSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -145,6 +146,7 @@ void C2_HOOK_CDECL V1Face_CullOneSided(br_geometry* self, br_soft_renderer* rend
 
 // FUNCTION: CARMA2_HW 0x005432b0
 // FUNCTION: CARMA2_SW 0x0053e950
+// FUNCTION: CARMA2_CHEAT 0x00548ea0
 void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -152,10 +154,9 @@ void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_ren
 
     rend.nvisible_faces = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (BrVector3Dot(&fp->eqn, &scache.eye_m) < fp->eqn.v[3]) {
             tfp->flag = 0;
             continue;
@@ -173,6 +174,7 @@ void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_ren
 
 // FUNCTION: CARMA2_HW 0x00543380
 // FUNCTION: CARMA2_SW 0x0053ea20
+// FUNCTION: CARMA2_CHEAT 0x00548f70
 void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -180,10 +182,9 @@ void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_render
 
     rend.nvisible_faces = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (BrVector3Dot(&fp->eqn, &scache.eye_m) < 0.f) {
             tfp->flag = 0;
             continue;
@@ -201,6 +202,7 @@ void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_render
 
 // FUNCTION: CARMA2_HW 0x00543450
 // FUNCTION: CARMA2_SW 0x0053eaf0
+// FUNCTION: CARMA2_CHEAT 0x00549040
 void C2_HOOK_CDECL V1Face_OS_CullOneSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -218,6 +220,7 @@ void C2_HOOK_CDECL V1Face_OS_CullOneSided(br_geometry* self, br_soft_renderer* r
 
 // FUNCTION: CARMA2_HW 0x005434e0
 // FUNCTION: CARMA2_SW 0x0053eb80
+// FUNCTION: CARMA2_CHEAT 0x005490d0
 void C2_HOOK_CDECL V1Face_CullTwoSided(br_geometry* self, br_soft_renderer* renderer) {
 
 #ifndef REC2_MATCHING
@@ -240,16 +243,16 @@ void C2_HOOK_CDECL V1Face_CullTwoSided(br_geometry* self, br_soft_renderer* rend
 
 // FUNCTION: CARMA2_HW 0x005435a0
 // FUNCTION: CARMA2_SW 0x0053ec40
+// FUNCTION: CARMA2_CHEAT 0x00549190
 void C2_HOOK_CDECL V1Face_CullTwoSidedPerspective(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     int df;
     temp_face_soft* tfp;
     v11face* fp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
         df = TVDIR_FRONT;
 
@@ -271,16 +274,16 @@ void C2_HOOK_CDECL V1Face_CullTwoSidedPerspective(br_geometry* self, br_soft_ren
 
 // FUNCTION: CARMA2_HW 0x005436b0
 // FUNCTION: CARMA2_SW 0x0053ed50
+// FUNCTION: CARMA2_CHEAT 0x005492a0
 void C2_HOOK_CDECL V1Face_CullTwoSidedParallel(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     int df;
     temp_face_soft* tfp;
     v11face* fp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
         df = TVDIR_FRONT;
 
@@ -302,6 +305,7 @@ void C2_HOOK_CDECL V1Face_CullTwoSidedParallel(br_geometry* self, br_soft_render
 
 // FUNCTION: CARMA2_HW 0x005437c0
 // FUNCTION: CARMA2_SW 0x0053ee60
+// FUNCTION: CARMA2_CHEAT 0x005493b0
 void C2_HOOK_CDECL V1Face_OS_CullTwoSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -319,6 +323,7 @@ void C2_HOOK_CDECL V1Face_OS_CullTwoSided(br_geometry* self, br_soft_renderer* r
 
 // FUNCTION: CARMA2_HW 0x00543850
 // FUNCTION: CARMA2_SW 0x0053eef0
+// FUNCTION: CARMA2_CHEAT 0x00549440
 void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -330,10 +335,9 @@ void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer)
 
     rend.faces_clipped = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (!tfp->flag) {
             continue;
         }
@@ -358,6 +362,7 @@ void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer)
 
 // FUNCTION: CARMA2_HW 0x00543940
 // FUNCTION: CARMA2_SW 0x0053efe0
+// FUNCTION: CARMA2_CHEAT 0x00549530
 void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -365,10 +370,9 @@ void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) 
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
     brp_block* clipped = renderer->state.cache.face_blocks[renderer->state.cache.nface_blocks].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (!(tfp->flag & TFF_VISIBLE)) {
             continue;
         }
@@ -398,9 +402,9 @@ void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* rendere
     v11face* fp;
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (tfp->flag & TFF_VISIBLE) {
             unclipped->render(unclipped,
                 &rend.temp_vertices[fp->vertices[0]],
@@ -419,9 +423,9 @@ void C2_HOOK_CDECL V1Face_OSV_Render(br_geometry* self, br_soft_renderer* render
     v11face* fp;
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         unclipped->render(unclipped,
             &rend.temp_vertices[fp->vertices[0]],
             &rend.temp_vertices[fp->vertices[1]],

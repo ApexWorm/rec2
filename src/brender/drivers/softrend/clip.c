@@ -85,6 +85,8 @@ int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br_vector
 }
 
 // FUNCTION: CARMA2_HW 0x0054bb70
+// FUNCTION: CARMA2_SW 0x00547210
+// FUNCTION: CARMA2_CHEAT 0x00551760
 int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int num_in, int axis, int cmask) {
     brp_vertex* wp = verts_out;
     int num_out = 0;
@@ -98,7 +100,7 @@ int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int n
     up = &vp[num_in - 1];
     tu = up->comp[axis] - up->comp[C_W];
 
-    for ( ; num_in != 0 ; num_in--, up = vp, tu = tv, vp++) {
+    for ( ; num_in-- != 0 ; up = vp, tu = tv, vp++) {
 
         tv = vp->comp[axis] - vp->comp[C_W];
 
@@ -156,6 +158,8 @@ int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int n
 }
 
 // FUNCTION: CARMA2_HW 0x0054bd00
+// FUNCTION: CARMA2_SW 0x005473a0
+// FUNCTION: CARMA2_CHEAT 0x005518f0
 int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int num_in, int axis, int cmask) {
     brp_vertex* wp = verts_out;
     int num_out = 0;
@@ -169,7 +173,7 @@ int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int 
     up = &vp[num_in - 1];
     tu = -up->comp[axis] - up->comp[C_W];
 
-    for ( ; num_in != 0 ; num_in--, up = vp, tu = tv, vp++) {
+    for ( ; num_in-- != 0 ; up = vp, tu = tv, vp++) {
 
         tv = - vp->comp[axis] - vp->comp[C_W];
 
