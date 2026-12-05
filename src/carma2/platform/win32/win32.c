@@ -25,6 +25,7 @@
 #include "25-grafdata.h"
 #include "platform.h"
 #include "41-utility.h"
+#include "joystick.h"
 #include "70-packfile.h"
 
 #include "rec2_macros.h"
@@ -868,6 +869,126 @@ void C2_HOOK_FASTCALL PDInitTimer(void) {
         gPerformanceCounterStart = current_count;
         gPerformanceCounterFrequency_ms.QuadPart = gPerformanceCounterFrequency_s.QuadPart / 1000;
         gPerformanceCounterFrequency_us.QuadPart = gPerformanceCounterFrequency_s.QuadPart / 1000000;
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0051cbf0
+// FUNCTION: CARMA2_SW 0x00518200
+// FUNCTION: CARMA2_CHEAT 0x005226a0
+int C2_HOOK_FASTCALL Win32InitInputDevice(void) {
+    HRESULT hRes;
+    GUID guid_sysKeyboard;
+
+    guid_sysKeyboard = GUID_SysKeyboard;
+    hRes = DirectInputCreateA(gHInstance, DIRECTINPUT_VERSION, &gDirectInput, NULL);
+    if (hRes != S_OK) {
+        PDFatalError("Unable to create DirectInput object - please check that DirectX is installed");
+        return 0;
+    }
+
+    hRes = IDirectInput_CreateDevice(gDirectInput, &guid_sysKeyboard, &gDirectInputDevice, NULL);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't create device");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_SetDataFormat(gDirectInputDevice, &c_dfDIKeyboard);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't set data format");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_SetCooperativeLevel(gDirectInputDevice, gHWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't set keyboard cooperative level");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_Acquire(gDirectInputDevice);
+    if (!SUCCEEDED(hRes)) {
+        dr_dprintf("ERROR: Can't aquire keyboard; HRESULT %x", hRes);
+    }
+    if (JoystickDInputBegin()) {
+        CollectJoystickButtonInfos();
+        LoadJoystickPreferences();
+    }
+    gJoystick_deadzone = 8000;
+    return 1;
+}
+
+// FUNCTION: CARMA2_HW 0x0051cef0
+// FUNCTION: CARMA2_SW 0x00518670
+// FUNCTION: CARMA2_CHEAT 0x00522a10
+void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
+    BYTE diKeys[256];
+    HRESULT res;
+    int i;
+
+    gKeys_pressed = 0;
+    Win32ServiceMessages();
+    if (gWindowActiveState == 2 && (gTime_app_activated == 0 || PDGetTotalTime() >= gTime_app_activated + 1000)) {
+        gTime_app_activated = 0;
+        res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
+        if (res != DI_OK) {
+            dr_dprintf("ACTIVE but couldn't get keyboard device state on 1st attempt");
+            dr_dprintf("Keyboard input lost; reacquiring...");
+            if (gDirectInputDevice != NULL) {
+                IDirectInputDevice_Acquire(gDirectInputDevice);
+            }
+            res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
+            if (res != DI_OK) {
+                dr_dprintf("Couldn't get keyboard device state on 2nd attempt");
+                dr_dprintf("Zeroing pKeys");
+                *pKeys = 0;
+                return;
+            }
+            dr_dprintf("Keyboard reacquired OK.");
+        }
+        for (i = 0; i < 151; i++) {
+            int scan_code;
+
+            scan_code = gScan_code[12 + i];
+            if (scan_code == 0) {
+                continue;
+            }
+            if (scan_code == 0xff) {
+                switch (i) {
+                case 0:
+                    if ((diKeys[gScan_code[20]] & 0x80) || (diKeys[gScan_code[17]] & 0x80)) {
+                        pKeys[0] = pMark;
+                    } else if (pKeys[0] == pMark) {
+                        pKeys[0] = 0;
+                    }
+                    break;
+                case 1:
+                    if ((diKeys[gScan_code[21]] & 0x80) || (diKeys[gScan_code[18]] & 0x80)) {
+                        pKeys[1] = pMark;
+                    } else if (pKeys[1] == pMark) {
+                        pKeys[1] = 0;
+                    }
+                    break;
+                case 2:
+                case 3:
+                    if ((diKeys[gScan_code[22]] & 0x80) || (diKeys[gScan_code[19]] & 0x80)) {
+                        pKeys[2] = pMark;
+                        pKeys[3] = pMark;
+                    } else if (pKeys[2] == pMark || pKeys[3] == pMark) {
+                        pKeys[2] = 0;
+                        pKeys[3] = 0;
+                    }
+                    break;
+                }
+            } else {
+                if (diKeys[scan_code] & 0x80) {
+                    pKeys[i] = pMark;
+                    gKeys_pressed = (gKeys_pressed << 8) + (i + 1);
+                } else if (pKeys[i] == pMark) {
+                    pKeys[i] = 0;
+                }
+            }
+        }
+    } else {
+        *pKeys = 0;
     }
 }
 

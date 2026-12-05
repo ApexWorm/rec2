@@ -24,6 +24,8 @@ render_style_cbfn RenderStyleCalls[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00664e98
+// GLOBAL: CARMA2_SW 0x0065f630
+// GLOBAL: CARMA2_CHEAT 0x0066c750
 v11face bounds_faces[] = {
     { { 5, 6, 7 }, { 0, 13, 14 }, { { 1.0f, 0.0f, 0.0f, 1.0f } } },
     { { 5, 4, 6 }, { 3, 4, 0 }, { { 1.0f, 0.0f, 0.0f, 1.0f } } },
@@ -68,6 +70,8 @@ v11model bounds_prepared = {
 
 
 // GLOBAL: CARMA2_HW 0x00665030
+// GLOBAL: CARMA2_SW 0x0065f7c8
+// GLOBAL: CARMA2_CHEAT 0x0066c8e8
 br_model bounds_model = {
     0,
     "Bounds",
@@ -182,11 +186,9 @@ br_model* C2_HOOK_STDCALL makeMeshFromBounds(br_bounds* b) {
     bounds_vertices[7].p.v[2] = b->max.v[2];
 
     // 2. Modify d in the face equation (a*x+b*y+c*y+d=0)
-    for (i = 0; i < BR_ASIZE(bounds_faces) / 4; i++) {
-        bounds_faces[2 * i + 0].eqn.v[3] = b->min.v[i];
-        bounds_faces[2 * i + 1].eqn.v[3] = b->min.v[i];
-        bounds_faces[2 * i + 6].eqn.v[3] = b->max.v[i];
-        bounds_faces[2 * i + 7].eqn.v[3] = b->max.v[i];
+    for (i = 0; i < 3; i++) {
+        bounds_faces[2 * i + 0].eqn.v[3] = bounds_faces[2 * i + 1].eqn.v[3] = b->max.v[i];
+        bounds_faces[2 * i + 6].eqn.v[3] = bounds_faces[2 * i + 7].eqn.v[3] = -b->min.v[i];
     }
 
     // 3. Copy bounds

@@ -115,4 +115,6 @@ extern void C2_HOOK_FASTCALL PDPixelmapLine2(br_pixelmap* pDst, int pX1, int pY1
 extern void C2_HOOK_FASTCALL CheckIfRunningOnServer(void);
 #endif
 
+extern int C2_HOOK_FASTCALL Win32InitInputDevice(void);
+
 #endif // C2_WIN32_WIN32_H
