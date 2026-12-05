@@ -105,8 +105,15 @@ tU32 gPDS3_last_cda_status_update;
 #ifdef REC2_SW
 
 // FUNCTION: CARMA2_SW 0x00583271
-MCIERROR C2_HOOK_STDCALL mciSendCommandA_impl(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
+C2_MATCHING_NAKED MCIERROR C2_HOOK_STDCALL mciSendCommandA_impl(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
+#ifdef REC2_MATCHING
+    __asm {
+        xor         eax, eax
+        ret         0x10
+    }
+#else
     return 0;
+#endif
 }
 
 // GLOBAL: CARMA2_SW 0x0058423c
