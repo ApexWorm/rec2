@@ -1303,6 +1303,20 @@ static void C2_HOOK_CDECL OnErrorCallback(char *text) {
 #endif
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#ifdef REC2_CHEAT
+    {
+        time_t now;
+        FILE* f;
+
+        time(&now);
+        f = fopen("Last_Error.TXT", "at");
+        if (f != NULL) {
+            fprintf(f, "When: %sError:\n%s\n---\n", ctime(&now), gFatalErrorMessage);
+            fflush(f);
+            fclose(f);
+        }
+    }
+#endif
     gExit_code = 700;
 #ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
