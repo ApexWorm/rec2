@@ -975,8 +975,6 @@ void C2_HOOK_FASTCALL StartMusicTrack(int pMusic_track) {
 }
 
 // FUNCTION: CARMA2_HW 0x004568c0
-// FUNCTION: CARMA2_SW 0x00456650
-// FUNCTION: CARMA2_CHEAT 0x00456d60
 void C2_HOOK_FASTCALL StartMusic(void) {
 
     if (!gINT_00595c44 || gProgram_state.music_volume >= 128) {
