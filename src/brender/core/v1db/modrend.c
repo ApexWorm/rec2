@@ -11,6 +11,7 @@
 #include "dbsetup.h"
 
 // GLOBAL: CARMA2_HW 0x00665090
+// GLOBAL: CARMA2_SW 0x0065f828
 // GLOBAL: CARMA2_CHEAT 0x0066c948
 render_style_cbfn RenderStyleCalls[] = {
     renderFaces,                /* BR_RSTYLE_DEFAULT			*/
@@ -42,6 +43,8 @@ v11face bounds_faces[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x006ad4f0
+// GLOBAL: CARMA2_SW 0x006a6c78
+// GLOBAL: CARMA2_CHEAT 0x006b4b80
 br_colour bounds_colours[12] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00664d98
@@ -59,11 +62,15 @@ fmt_vertex bounds_vertices[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00664fe8
+// GLOBAL: CARMA2_SW 0x0065f780
+// GLOBAL: CARMA2_CHEAT 0x0066c8a0
 v11group bounds_face_groups[] = {
     { NULL, bounds_faces, {(void*)bounds_colours}, NULL, bounds_vertices, bounds_colours, NULL, BR_ASIZE(bounds_faces), BR_ASIZE(bounds_vertices), 18 },
 };
 
 // GLOBAL: CARMA2_HW 0x00665010
+// GLOBAL: CARMA2_SW 0x0065f7a8
+// GLOBAL: CARMA2_CHEAT 0x0066c8c8
 v11model bounds_prepared = {
     0, 0, BR_ASIZE(bounds_face_groups), { { 0 } }, bounds_face_groups,
 };
