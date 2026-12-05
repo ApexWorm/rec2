@@ -273,7 +273,9 @@ int C2_HOOK_FASTCALL StorageContainsPixelmap(tBrender_storage* pStorage, br_pixe
     return i != pStorage->pixelmaps_count;
 }
 
+// FUNCTION: CARMA2_HW 0x004479f0
 // FUNCTION: CARMA2_SW 0x00447e10
+// FUNCTION: CARMA2_CHEAT 0x00447f10
 void C2_HOOK_FASTCALL HideStoredOpaqueTextures(tBrender_storage* pStorage) {
     int i;
 
@@ -308,16 +310,16 @@ void C2_HOOK_FASTCALL RevealStoredTransparentTextures(tBrender_storage* pStorage
     }
 }
 
+// FUNCTION: CARMA2_HW 0x00447be0
+// FUNCTION: CARMA2_SW 0x00448000
+// FUNCTION: CARMA2_CHEAT 0x00448100
 void C2_HOOK_FASTCALL HideStoredTextures(tBrender_storage* pStorage) {
     int i;
 
     for (i = 0; i < pStorage->materials_count; i++) {
-        br_pixelmap* colour_map;
 
-        colour_map = pStorage->materials[i]->colour_map;
-
-        if (colour_map != NULL && StorageContainsPixelmap(pStorage, colour_map)) {
-            pStorage->materialProps[i] = colour_map;
+        if (pStorage->materials[i]->colour_map != NULL && StorageContainsPixelmap(pStorage, pStorage->materials[i]->colour_map)) {
+            pStorage->materialProps[i] = pStorage->materials[i]->colour_map;
             pStorage->materials[i]->colour_map = NULL;
             pStorage->materials[i]->flags &= ~BR_MATF_PRELIT;
             BrMaterialUpdate(pStorage->materials[i], BR_MATU_ALL);
@@ -351,6 +353,9 @@ void C2_HOOK_FASTCALL SetCarStorageTexturingLevel(tBrender_storage* pStorage, tC
     case eCTL_full:
         RevealStoredTextures(pStorage);
         break;
+    case eCTL_none:
+        HideStoredTextures(pStorage);
+        break;
     case eCTL_transparent:
         switch (pOld) {
         case eCTL_full:
@@ -362,9 +367,6 @@ void C2_HOOK_FASTCALL SetCarStorageTexturingLevel(tBrender_storage* pStorage, tC
         default:
             break;
         }
-        break;
-    case eCTL_none:
-        HideStoredTextures(pStorage);
         break;
     default:
         break;
@@ -382,7 +384,7 @@ tCar_texturing_level C2_HOOK_FASTCALL GetCarTexturingLevel(void) {
 // FUNCTION: CARMA2_HW 0x00447650
 // FUNCTION: CARMA2_SW 0x00447a70
 // FUNCTION: CARMA2_CHEAT 0x00447b70
-    void C2_HOOK_FASTCALL SetCarTexturingLevel(tCar_texturing_level pLevel) {
+void C2_HOOK_FASTCALL SetCarTexturingLevel(tCar_texturing_level pLevel) {
 
     if (gCar_texturing_level != pLevel) {
         if (gOur_car_storage_space.models_count != 0) {

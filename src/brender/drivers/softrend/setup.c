@@ -89,6 +89,7 @@ void C2_HOOK_STDCALL ModelToScreenUpdate(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00543a40
 // FUNCTION: CARMA2_SW 0x0053f0e0
+// FUNCTION: CARMA2_CHEAT 0x00549630
 void C2_HOOK_STDCALL StaticCacheUpdate_PerScene(br_soft_renderer* self) {
     int i;
 
@@ -104,6 +105,7 @@ void C2_HOOK_STDCALL StaticCacheUpdate_PerScene(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00543a80
 // FUNCTION: CARMA2_SW 0x0053f120
+// FUNCTION: CARMA2_CHEAT 0x00549670
 void C2_HOOK_STDCALL StaticCacheUpdate_PerModel(br_soft_renderer* self) {
 
 #if COUNTERS
@@ -134,6 +136,7 @@ void C2_HOOK_STDCALL StaticCacheUpdate_PerModel(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00543d80
 // FUNCTION: CARMA2_SW 0x0053f420
+// FUNCTION: CARMA2_CHEAT 0x00549970
 br_error C2_HOOK_STDCALL CacheUpdate(br_soft_renderer* self) {
 
     if (!rend.block_changed && !rend.range_changed && self->state.cache.valid) {
@@ -382,6 +385,7 @@ br_uint_32 C2_HOOK_STDCALL ComponentMaskToSlots(br_uint_32 cm) {
 
 // FUNCTION: CARMA2_HW 0x00544670
 // FUNCTION: CARMA2_SW 0x0053fd10
+// FUNCTION: CARMA2_CHEAT 0x0054a260
 void C2_HOOK_STDCALL GeometryFunctionReset(br_soft_renderer* renderer) {
 
 #ifndef REC2_MATCHING
@@ -395,6 +399,7 @@ void C2_HOOK_STDCALL GeometryFunctionReset(br_soft_renderer* renderer) {
 
 // FUNCTION: CARMA2_HW 0x00544690
 // FUNCTION: CARMA2_SW 0x0053fd30
+// FUNCTION: CARMA2_CHEAT 0x0054a280
 void C2_HOOK_STDCALL GeometryFunctionAdd(br_soft_renderer* renderer, geometry_fn* fn) {
 
     renderer->state.cache.geometry_fns[renderer->state.cache.ngeometry_fns] = fn;
@@ -403,6 +408,7 @@ void C2_HOOK_STDCALL GeometryFunctionAdd(br_soft_renderer* renderer, geometry_fn
 
 // FUNCTION: CARMA2_HW 0x005446c0
 // FUNCTION: CARMA2_SW 0x0053fd60
+// FUNCTION: CARMA2_CHEAT 0x0054a2b0
 void C2_HOOK_STDCALL GeometryFunctionOnScreenAdd(br_soft_renderer* renderer, geometry_fn* fn) {
 
     renderer->state.cache.geometry_fns_onscreen[renderer->state.cache.ngeometry_fns_onscreen] = fn;
@@ -411,6 +417,7 @@ void C2_HOOK_STDCALL GeometryFunctionOnScreenAdd(br_soft_renderer* renderer, geo
 
 // FUNCTION: CARMA2_HW 0x005446f0
 // FUNCTION: CARMA2_SW 0x0053fd90
+// FUNCTION: CARMA2_CHEAT 0x0054a2e0
 void C2_HOOK_STDCALL GeometryFunctionBothAdd(br_soft_renderer* renderer, geometry_fn* fn) {
 
     GeometryFunctionAdd(renderer, fn);
@@ -419,6 +426,7 @@ void C2_HOOK_STDCALL GeometryFunctionBothAdd(br_soft_renderer* renderer, geometr
 
 // FUNCTION: CARMA2_HW 0x00544730
 // FUNCTION: CARMA2_SW 0x0053fdd0
+// FUNCTION: CARMA2_CHEAT 0x0054a320
 void C2_HOOK_STDCALL PrimBlockReset(br_soft_renderer* renderer) {
 
 #ifndef REC2_MATCHING
@@ -432,6 +440,7 @@ void C2_HOOK_STDCALL PrimBlockReset(br_soft_renderer* renderer) {
 
 // FUNCTION: CARMA2_HW 0x00544750
 // FUNCTION: CARMA2_SW 0x0053fdf0
+// FUNCTION: CARMA2_CHEAT 0x0054a340
 void C2_HOOK_STDCALL PrimBlockAdd(br_soft_renderer* renderer, brp_render_fn* fn) {
     int f;
 
@@ -443,6 +452,7 @@ void C2_HOOK_STDCALL PrimBlockAdd(br_soft_renderer* renderer, brp_render_fn* fn)
 
 // FUNCTION: CARMA2_HW 0x00544790
 // FUNCTION: CARMA2_SW 0x0053fe30
+// FUNCTION: CARMA2_CHEAT 0x0054a380
 void C2_HOOK_STDCALL PrimBlockOnScreenAdd(br_soft_renderer* renderer, brp_render_fn* fn) {
     int f;
 
@@ -454,6 +464,7 @@ void C2_HOOK_STDCALL PrimBlockOnScreenAdd(br_soft_renderer* renderer, brp_render
 
 // FUNCTION: CARMA2_HW 0x005447d0
 // FUNCTION: CARMA2_SW 0x0053fe70
+// FUNCTION: CARMA2_CHEAT 0x0054a3c0
 void C2_HOOK_STDCALL PrimBlockAddBoth(br_soft_renderer* renderer, brp_render_fn* fn) {
 
     PrimBlockAdd(renderer, fn);

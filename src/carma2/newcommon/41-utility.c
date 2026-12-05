@@ -282,29 +282,10 @@ br_pixelmap* C2_HOOK_FASTCALL DRImageLoad(const char* pPath) {
     tPath_name path_buffer;
     tPath_name directory;
     tPath_name name;
-    size_t length;
-    size_t start;
-    size_t i;
     int error;
 
     strcpy(path_buffer, pPath);
-    length = strlen(path_buffer);
-    start = 0;
-    for (i = length - 1; i != 0; i--) {
-        if (path_buffer[i] == gDir_separator[0]) {
-            start = i;
-            break;
-        }
-    }
-    memcpy(directory, path_buffer, start);
-    directory[start] = '\0';
-    if (directory[0] != '\0') {
-        start++;
-    }
-    for (i = 0; path_buffer[start + i] != '.' && start + i != length; i++) {
-        name[i] = path_buffer[start + i];
-    }
-    name[i] = '\0';
+    SepDirAndFilename(path_buffer, directory, name);
     return DRLdImg(directory, name, gRender_palette, gPixelFlags, &error);
 }
 
@@ -328,7 +309,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRPixelmapLoad(char* pFile_name) {
 // FUNCTION: CARMA2_HW 0x005139a0
 // FUNCTION: CARMA2_SW 0x0050ede0
 // FUNCTION: CARMA2_CHEAT 0x00519390
-void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
+inline void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
     size_t pathLen;
     size_t dirLen;
     size_t i;
@@ -684,17 +665,18 @@ void C2_HOOK_FASTCALL PrintScreenFile(FILE* pF) {
 }
 
 #ifdef REC2_HW
-void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
+inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     int i;
     int j;
     int bit_map_size;
     tU16* pixel_ptr;
+    tU16 pixel;
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
     }
 
-    bit_map_size = gBack_screen->height * 3 * gBack_screen->width;
+    bit_map_size = gBack_screen->width * gBack_screen->height * 3;
 
     // 1. BMP Header
     //    1. 'BM' Signature
@@ -734,29 +716,31 @@ void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     WriteU32L(pF, 256);
 
     // 4. Pixel Data (=LUT)
-    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + bit_map_size - gBack_screen->row_bytes);
+    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + gBack_screen->row_bytes * (gBack_screen->height - 1));
     for (i = 0; i < gBack_screen->height; i++) {
-        for (j = 0; j < gBack_screen->width; j++) {
-            tU8 r, g, b;
-            tU16 pixel = *pixel_ptr++;
+        for (j = 0; j < gBack_screen->width; j++, pixel_ptr++) {
+            pixel = *pixel_ptr;
+#ifdef REC2_V101A
+            WriteU8L(pF, pixel << 3);
+            WriteU8L(pF, (pixel >> 3) & 0xf8);
+            WriteU8L(pF, (pixel >> 8) & 0xf8);
+#else
             if (gBack_screen->type == BR_PMT_RGB_565) {
-                b = pixel << 3;
-                g = (pixel >> 3) & 0xf8;
-                r = (pixel >> 8) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 3) & 0xf8);
+                WriteU8L(pF, (pixel >> 8) & 0xf8);
             } else if (gBack_screen->type == BR_PMT_RGB_555) {
-                b = pixel << 3;
-                g = (pixel >> 2) & 0xf8;
-                r = (pixel >> 7) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 2) & 0xf8);
+                WriteU8L(pF, (pixel >> 7) & 0xf8);
             } else {
-                b = 0;
-                g = 0;
-                r = 0;
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
             }
-            WriteU8L(pF, b);
-            WriteU8L(pF, g);
-            WriteU8L(pF, r);
+#endif
         }
-        pixel_ptr = (tU16*)((tU8*)pixel_ptr + 2 * gBack_screen->width - gBack_screen->row_bytes);
+        pixel_ptr = (tU16*)((tU8*)pixel_ptr - 2 * gBack_screen->width - gBack_screen->row_bytes);
     }
     WriteU16L(pF, 0);
 
@@ -1713,9 +1697,7 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
         src_start = (tU8*)pSrc->pixels + pSrc->row_bytes * y;
         dst_start = (tU16*)((tU8*)pDst->pixels + pDst->row_bytes * y);
         for (x = 0; x < pDst->width; x++) {
-            *dst_start = palette_entry[*src_start];
-            src_start++;
-            dst_start++;
+            dst_start[x] = palette_entry[src_start[x]];
         }
     }
 }
@@ -1724,10 +1706,12 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
 // FUNCTION: CARMA2_CHEAT 0x0051d7c0
 void C2_HOOK_FASTCALL DRPixelmapCopy(br_pixelmap* dst, br_pixelmap* src) {
 
-    if (dst->type == src->type) {
+    if (dst->type != src->type) {
+        if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
+            Copy8BitTo16Bit(dst, src, gCurrent_palette);
+        }
+    } else {
         BrPixelmapCopy(dst, src);
-    } else if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
-        Copy8BitTo16Bit(dst, src, gCurrent_palette);
     }
 }
 
@@ -2014,10 +1998,10 @@ void C2_HOOK_FASTCALL PrintScreen(void) {
     f = OpenUniqueFileB("DUMP", "BMP");
     if (f != NULL) {
 #ifdef REC2_HW
-        if (gBack_screen->type == BR_PMT_INDEX_8) {
-            PrintScreenFile(f);
-        } else {
+        if (gBack_screen->type != BR_PMT_INDEX_8) {
             PrintScreenFile16(f);
+        } else {
+            PrintScreenFile(f);
         }
 #endif
 #ifdef REC2_SW
@@ -2219,8 +2203,8 @@ void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* p
 void C2_HOOK_FASTCALL MungeMetaCharactersChar(char* pText, char pMeta, char pChar) {
     char repl[2];
 
-    repl[1] = '\0';
     repl[0] = pChar;
+    repl[1] = '\0';
     MungeMetaCharacters(pText, pMeta, repl);
 }
 

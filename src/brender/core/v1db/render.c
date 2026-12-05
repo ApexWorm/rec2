@@ -24,6 +24,7 @@
 // FUNCTION: CARMA2_SW 0x0051cf30
 // FUNCTION: CARMA2_CHEAT 0x00527480
 void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material* material, void* render_data, br_uint_8 style, int on_screen, int use_custom) {
+    br_int_32 count;
     br_token_value tv[5] = {
         { BRT_V1INSERT_FUNCTION_P },
         { BRT_V1INSERT_ARG1_P },
@@ -39,7 +40,6 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
     }
     if (model->prepared == NULL && model->stored == NULL) {
         BrFailure("Tried to render un-prepared model %s", model->identifier != NULL ? model->identifier : "<NULL>");
-        return;
     }
     if ((v1db.rendering == 2
         || (v1db.rendering == 3
@@ -59,27 +59,26 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
             tv[1].v.p = actor;
             tv[2].v.p = model;
             tv[3].v.p = material;
-            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &use_custom);
+            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &count);
         }
     }
-    if (v1db.bounds_call == NULL) {
-        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-    } else {
+    if (v1db.bounds_call != NULL) {
+        br_int_32 c;
         char bounds_buffer[2 * sizeof(br_vector2)];
-        br_int_32 r;
-        br_int_32 int_bounds[4];
         br_token_value tv2[3] = {
             { BRT_MIN_V2_F },
             { BRT_MAX_V2_F },
             { BR_NULL_TOKEN },
         };
+        br_int_32 int_bounds[4];
+
         v1db.renderer->dispatch->_stateDefault(v1db.renderer, 0x20);
         RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &r);
-        int_bounds[0] = (br_int_32)tv[0].v.v2_f->v[0];
-        int_bounds[1] = (br_int_32)tv[0].v.v2_f->v[1];
-        int_bounds[2] = (br_int_32)tv[1].v.v2_f->v[0];
-        int_bounds[3] = (br_int_32)tv[1].v.v2_f->v[1];
+        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &c);
+        int_bounds[0] = (br_int_32)tv2[0].v.v2_f->v[0];
+        int_bounds[1] = (br_int_32)tv2[0].v.v2_f->v[1];
+        int_bounds[2] = (br_int_32)tv2[1].v.v2_f->v[0];
+        int_bounds[3] = (br_int_32)tv2[1].v.v2_f->v[1];
 
         if (int_bounds[0] < 0) {
             int_bounds[0] = 0;
@@ -113,6 +112,8 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
         if (int_bounds[0] <= int_bounds[2] && int_bounds[1] <= int_bounds[3]) {
             v1db.bounds_call(actor, model, material, render_data, style, &v1db.model_to_screen, int_bounds);
         }
+    } else {
+        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
     }
 }
 

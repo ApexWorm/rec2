@@ -11,6 +11,7 @@
 #include "dbsetup.h"
 
 // GLOBAL: CARMA2_HW 0x00665090
+// GLOBAL: CARMA2_SW 0x0065f828
 // GLOBAL: CARMA2_CHEAT 0x0066c948
 render_style_cbfn RenderStyleCalls[] = {
     renderFaces,                /* BR_RSTYLE_DEFAULT			*/
@@ -24,6 +25,8 @@ render_style_cbfn RenderStyleCalls[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00664e98
+// GLOBAL: CARMA2_SW 0x0065f630
+// GLOBAL: CARMA2_CHEAT 0x0066c750
 v11face bounds_faces[] = {
     { { 5, 6, 7 }, { 0, 13, 14 }, { { 1.0f, 0.0f, 0.0f, 1.0f } } },
     { { 5, 4, 6 }, { 3, 4, 0 }, { { 1.0f, 0.0f, 0.0f, 1.0f } } },
@@ -40,6 +43,8 @@ v11face bounds_faces[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x006ad4f0
+// GLOBAL: CARMA2_SW 0x006a6c78
+// GLOBAL: CARMA2_CHEAT 0x006b4b80
 br_colour bounds_colours[12] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00664d98
@@ -57,17 +62,23 @@ fmt_vertex bounds_vertices[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00664fe8
+// GLOBAL: CARMA2_SW 0x0065f780
+// GLOBAL: CARMA2_CHEAT 0x0066c8a0
 v11group bounds_face_groups[] = {
     { NULL, bounds_faces, {(void*)bounds_colours}, NULL, bounds_vertices, bounds_colours, NULL, BR_ASIZE(bounds_faces), BR_ASIZE(bounds_vertices), 18 },
 };
 
 // GLOBAL: CARMA2_HW 0x00665010
+// GLOBAL: CARMA2_SW 0x0065f7a8
+// GLOBAL: CARMA2_CHEAT 0x0066c8c8
 v11model bounds_prepared = {
     0, 0, BR_ASIZE(bounds_face_groups), { { 0 } }, bounds_face_groups,
 };
 
 
 // GLOBAL: CARMA2_HW 0x00665030
+// GLOBAL: CARMA2_SW 0x0065f7c8
+// GLOBAL: CARMA2_CHEAT 0x0066c8e8
 br_model bounds_model = {
     0,
     "Bounds",
@@ -182,11 +193,9 @@ br_model* C2_HOOK_STDCALL makeMeshFromBounds(br_bounds* b) {
     bounds_vertices[7].p.v[2] = b->max.v[2];
 
     // 2. Modify d in the face equation (a*x+b*y+c*y+d=0)
-    for (i = 0; i < BR_ASIZE(bounds_faces) / 4; i++) {
-        bounds_faces[2 * i + 0].eqn.v[3] = b->min.v[i];
-        bounds_faces[2 * i + 1].eqn.v[3] = b->min.v[i];
-        bounds_faces[2 * i + 6].eqn.v[3] = b->max.v[i];
-        bounds_faces[2 * i + 7].eqn.v[3] = b->max.v[i];
+    for (i = 0; i < 3; i++) {
+        bounds_faces[2 * i + 0].eqn.v[3] = bounds_faces[2 * i + 1].eqn.v[3] = b->max.v[i];
+        bounds_faces[2 * i + 6].eqn.v[3] = bounds_faces[2 * i + 7].eqn.v[3] = -b->min.v[i];
     }
 
     // 3. Copy bounds
