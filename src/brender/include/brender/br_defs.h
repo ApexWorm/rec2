@@ -60,6 +60,8 @@
 #define BrAngleToDegrees(a) ((float)(long)((a) * (360.0f / 65536.0f))) // "d * 0.0054931640625"
 
 #define BR_SCALAR(x) ((br_scalar)(x))
+#define BrIntToScalar(i) ((br_scalar)(i))
+#define BR_NEG(a) (-(a))
 
 #define BR_COLOUR_RGBA(r, g, b, a) \
     ((((br_colour)(a)) << 24) | (((br_colour)(r)) << 16) | (((br_colour)(g)) << 8) | ((br_colour)(b)))
