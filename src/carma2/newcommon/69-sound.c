@@ -912,7 +912,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
         gINT_00595c20 = pSound;
     }
     if (!gCD_is_disabled && gMusic_available && !gINT_00684554 && !gINT_00684568 && S3IsCDAEnabled()) {
+#ifdef REC2_V101A
+        dr_dprintf("CD: Starting track id %d", pSound);
+#else
         dr_dprintf("CDINFO: DRS3StartCDA(): Requested track id %d", pSound);
+#endif
         gCDA_started_playing = 1;
         S3StopOutletSound(gMusic_outlet);
         if (gSound_enabled) {
@@ -935,9 +939,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
             gLast_tune = pSound;
             gINT_00684554 = DRS3StartSoundNoPiping(gMusic_outlet, pSound);
             gINT_00684568 = gINT_00684554;
+#ifdef REC2_V102A
             if (!gINT_00684554) {
                 dr_dprintf("CDINFO: DRS3StartCDA(): Chosen actual CD track %d", pSound);
             }
+#endif
             gUNK_0068455c = 0;
         }
     }
@@ -961,12 +967,16 @@ void C2_HOOK_FASTCALL StartMusicTrack(int pMusic_track) {
     StopMusic();
     if (!gINT_00595c44 || gProgram_state.music_volume >= 128) {
         gNext_track_finished_check = PDGetTotalTime() + 10000;
+#ifdef REC2_V102A
         dr_dprintf("CDINFO: StartMusicTrack(): New gNext_track_finished_check %d", (int)gNext_track_finished_check);
+#endif
         gINT_00684568 = DRS3StartCDA(pMusic_track);
     }
 }
 
 // FUNCTION: CARMA2_HW 0x004568c0
+// FUNCTION: CARMA2_SW 0x00456650
+// FUNCTION: CARMA2_CHEAT 0x00456d60
 void C2_HOOK_FASTCALL StartMusic(void) {
 
     if (!gINT_00595c44 || gProgram_state.music_volume >= 128) {
