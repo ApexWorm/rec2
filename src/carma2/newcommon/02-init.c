@@ -813,7 +813,21 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
 }
 #endif
 
-// CheckTimedDemo
+#ifdef REC2_SW
+void C2_HOOK_FASTCALL CheckTimedDemo(void) {
+    FILE* f;
+    tPath_name path;
+
+    PathCat(path, gApplication_path, "DEMO.TXT");
+    f = PFfopen(path, "rt");
+    gDemo = f != NULL;
+    if (gDemo) {
+        PFfclose(f);
+    }
+}
+#else
+// CheckTimedDemo (HW: in 02b-init.c)
+#endif
 
 #ifdef REC2_HW
 #define CONFIGURE_DEFAULT_TRACK_MATERIAL(MAT) \
