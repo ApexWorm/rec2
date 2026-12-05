@@ -19,6 +19,7 @@
 
 // FUNCTION: CARMA2_HW 0x005417f0
 // FUNCTION: CARMA2_SW 0x0053ce90
+// FUNCTION: CARMA2_CHEAT 0x005473e0
 br_error C2_HOOK_STDCALL CheckPrimitiveState(br_soft_renderer* self) {
     br_error r;
 

@@ -21,6 +21,7 @@
 
 // FUNCTION: CARMA2_HW 0x00542f90
 // FUNCTION: CARMA2_SW 0x0053e630
+// FUNCTION: CARMA2_CHEAT 0x00548b80
 void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* renderer) {
     char *sp;
     br_size_t scratch_size;
@@ -396,6 +397,8 @@ void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) 
 }
 
 // FUNCTION: CARMA2_HW 0x00542830
+// FUNCTION: CARMA2_SW 0x0053ded0
+// FUNCTION: CARMA2_CHEAT 0x00548420
 void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -417,6 +420,8 @@ void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* rendere
 }
 
 // FUNCTION: CARMA2_HW 0x005428b0
+// FUNCTION: CARMA2_SW 0x0053df50
+// FUNCTION: CARMA2_CHEAT 0x005484a0
 void C2_HOOK_CDECL V1Face_OSV_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
