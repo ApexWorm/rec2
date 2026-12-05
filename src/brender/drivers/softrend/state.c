@@ -189,6 +189,7 @@ const soft_state_matrix partMatrixDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c858
 // GLOBAL: CARMA2_SW 0x00587820
+// GLOBAL: CARMA2_CHEAT 0x005918c0
 const soft_state_enable partEnableDefault = {
     0x2a,
     0,
@@ -208,6 +209,7 @@ const soft_state_hidden partHiddenSurfaceDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c880
 // GLOBAL: CARMA2_SW 0x00587848
+// GLOBAL: CARMA2_CHEAT 0x005918e8
 const soft_state_bounds partBoundsDefault = {
     {{ BR_SCALAR_MAX, BR_SCALAR_MAX, }},
     {{ BR_SCALAR_MIN, BR_SCALAR_MIN, }},
@@ -215,6 +217,7 @@ const soft_state_bounds partBoundsDefault = {
 
 // GLOBAL: CARMA2_HW 0x0058c6e8
 // GLOBAL: CARMA2_SW 0x005876b0
+// GLOBAL: CARMA2_CHEAT 0x00591750
 const soft_state_cull partCullDefault = {
     BRT_NONE,
     BRT_MODEL,
@@ -223,6 +226,7 @@ const soft_state_cull partCullDefault = {
 
 // FUNCTION: CARMA2_HW 0x005414a0
 // FUNCTION: CARMA2_SW 0x0053cb40
+// FUNCTION: CARMA2_CHEAT 0x00547090
 int C2_HOOK_STDCALL StateInitialise(soft_state_all* state) {
     int i;
 

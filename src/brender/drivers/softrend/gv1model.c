@@ -56,6 +56,7 @@ br_tv_template_entry geometryV1ModelTemplateEntries[] = {
 
 // FUNCTION: CARMA2_HW 0x00540d00
 // FUNCTION: CARMA2_SW 0x0053c3a0
+// FUNCTION: CARMA2_CHEAT 0x005468f0
 br_geometry_v1_model* C2_HOOK_STDCALL GeometryV1ModelAllocate(br_soft_renderer_facility *type, const char *id) {
     br_geometry_v1_model_soft* self;
 

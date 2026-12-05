@@ -51,6 +51,7 @@ const order_info OrderAxes[32] = {
 
 // FUNCTION: CARMA2_HW 0x00531de0
 // FUNCTION: CARMA2_SW 0x0052d480
+// FUNCTION: CARMA2_CHEAT 0x005379d0
 br_matrix34* C2_HOOK_CDECL BrEulerToMatrix34(br_matrix34* mat, const br_euler* euler) {
     br_uint_8 o;
     br_angle ti;
