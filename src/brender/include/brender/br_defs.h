@@ -26,6 +26,8 @@
 #define BR_MAC4(a, b, c, d, e, f, g, h) ((a) * (b) + (c) * (d) + (e) * (f) + (g) * (h))
 #define BR_SQR2(a, b) BR_MAC2((a), (a), (b), (b))
 #define BR_SQR3(a, b, c) BR_MAC3((a), (a), (b), (b), (c), (c))
+#define BR_ADD(a, b) ((a) + (b))
+#define BR_SUB(a, b) ((a) - (b))
 
 #define BrAngleToRadian(a) ((br_scalar)((a) * (PI / 32768.0)))      // a * 0.00009587379924285257
 #define BrRadianToAngle(r) ((br_angle)(long)((r) * (32768.0 / PI))) // r * 10430.378350470453
@@ -71,6 +73,8 @@
 #define BR_MUL(a, b) ((a) * (b))
 #define BR_SQR(a) ((a) * (a))
 #define BR_DIV(a, b) ((a) / (b))
+#define BR_MULDIV(a, b, c) ((a) * (b) / (c))
+#define BR_CONST_MUL(a, b) ((a) * (b))
 #define BR_CONST_DIV(a, b) ((a) / (b))
 #define BrAngleToDegree(a) ((br_scalar)((a) * (180.0 / 32768.0)))
 #define BR_LENGTH2(a, b) ((br_scalar)sqrt((a) * (a) + (b) * (b)))
