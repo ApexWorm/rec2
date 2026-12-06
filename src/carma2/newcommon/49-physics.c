@@ -977,6 +977,7 @@ void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callba
     br_vector3 tv;
     br_matrix34* actor_mat;
     br_matrix34* object_mat;
+    tU32 flags;
     int i;
 
     if (pObject->flags & 0x40) {
@@ -1060,11 +1061,8 @@ void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callba
     }
     pObject->box_face_start = gFace_count;
     gPling_face = NULL;
-    if ((tU8)pObject->flags & 0x80) {
-        gActorBoxPick_StopGroovidelics = 0;
-    } else {
-        gActorBoxPick_StopGroovidelics = 1;
-    }
+    flags = pObject->flags;
+    gActorBoxPick_StopGroovidelics = ((tU8)flags & 0x80) ? 0 : 1;
     if (pCallbacks != NULL && pCallbacks->find_faces_in_box != NULL) {
         gFace_count += pCallbacks->find_faces_in_box(&bnds, &gFace_list__car[gFace_count], REC2_ASIZE(gFace_list__car) - gFace_count, pCallbacks);
         if (gFace_count >= (int)REC2_ASIZE(gFace_list__car)) {
