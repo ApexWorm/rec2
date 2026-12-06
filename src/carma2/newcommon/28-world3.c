@@ -521,7 +521,7 @@ int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* 
     }
     for (i = 0; i < new_ones; i++) {
         if (temp_array[i] != NULL) {
-#ifndef REC2_V102A
+#ifdef REC2_V102A
             EnsurePixelmapAllowed(temp_array[i], 1);
 #endif
             switch (AddPixelmapToStorage(pStorage_space, temp_array[i])) {
