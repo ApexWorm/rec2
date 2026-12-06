@@ -4307,22 +4307,23 @@ int C2_HOOK_FASTCALL Generic_MenuHandler(tFrontend_spec* pFrontend) {
                 return 0;
             }
             Generic_LinkOutEffect();
-            if (pFrontend->previous == NULL) {
+            if (pFrontend->previous != NULL) {
+                gCurrent_frontend_spec->default_item = gFrontend_selected_item_index;
+                FRONTEND_DestroyMenu(pFrontend);
+                gCurrent_frontend_spec = pFrontend->previous;
+                FRONTEND_CreateMenu(gCurrent_frontend_spec);
+                gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
+                for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
+                    gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
+                }
+                UpdateScrollPositions(gCurrent_frontend_spec);
+#ifdef REC2_HW
+                Morph_Initialise(pFrontend, gCurrent_frontend_spec);
+#endif
+                return 0;
+            } else {
                 return 1;
             }
-            gCurrent_frontend_spec->default_item = gFrontend_selected_item_index;
-            FRONTEND_DestroyMenu(pFrontend);
-            gCurrent_frontend_spec = pFrontend->previous;
-            FRONTEND_CreateMenu(gCurrent_frontend_spec);
-            gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
-            for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
-                gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
-            }
-            UpdateScrollPositions(gCurrent_frontend_spec);
-#ifdef REC2_HW
-            Morph_Initialise(pFrontend, gCurrent_frontend_spec);
-#endif
-            return 0;
         } else if (PDKeyDown(51) || PDKeyDown(52) || (button_down == 1 && mouse_item != -1)) {
             ToggleSelection(pFrontend);
             if (pFrontend->items[gFrontend_selected_item_index].field_0xc == 1) {
@@ -4335,22 +4336,22 @@ int C2_HOOK_FASTCALL Generic_MenuHandler(tFrontend_spec* pFrontend) {
             } else {
                 going_back = 0;
             }
-            if (pFrontend->items[gFrontend_selected_item_index].action == NULL) {
-                result = pFrontend->items[original_item].field_0xc;
-            } else {
+            if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
                 if (next_menu == NULL && pFrontend->items[gFrontend_selected_item_index].action != temp) {
                     Generic_EventEffect();
                 }
                 result = pFrontend->items[gFrontend_selected_item_index].action(pFrontend);
+            } else {
+                result = pFrontend->items[original_item].field_0xc;
             }
             if (result == 4) {
                 return 0;
             }
             if (next_menu != NULL) {
-                if (going_back) {
-                    Generic_LinkOutEffect();
-                } else {
+                if (!going_back) {
                     Generic_LinkInEffect();
+                } else {
+                    Generic_LinkOutEffect();
                 }
                 gCurrent_frontend_spec->default_item = gFrontend_selected_item_index;
                 for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
