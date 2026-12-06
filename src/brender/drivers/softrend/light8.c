@@ -85,6 +85,8 @@ void C2_HOOK_CDECL SurfaceIndexLit(br_soft_renderer* self, br_vector3* p, br_vec
 }
 
 // FUNCTION: CARMA2_HW 0x0054a7b0
+// FUNCTION: CARMA2_SW 0x00545e50
+// FUNCTION: CARMA2_CHEAT 0x005503a0
 void C2_HOOK_STDCALL lightingIndexNull(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
 
 }
@@ -139,6 +141,8 @@ void C2_HOOK_STDCALL lightingIndexPoint(br_soft_renderer* self, br_vector3* p, b
 }
 
 // FUNCTION: CARMA2_HW 0x0054a9f0
+// FUNCTION: CARMA2_SW 0x00546090
+// FUNCTION: CARMA2_CHEAT 0x005505e0
 void C2_HOOK_STDCALL lightingIndexLocal1(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
     br_vector3 pos_l;
     br_scalar len2;
@@ -151,6 +155,8 @@ void C2_HOOK_STDCALL lightingIndexLocal1(br_soft_renderer* self, br_vector3* p, 
 }
 
 // FUNCTION: CARMA2_HW 0x0054aa80
+// FUNCTION: CARMA2_SW 0x00546120
+// FUNCTION: CARMA2_CHEAT 0x00550670
 void C2_HOOK_STDCALL lightingIndexLocal2(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
     br_vector3 pos_l;
     br_scalar len2;
