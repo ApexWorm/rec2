@@ -277,7 +277,7 @@ inline int C2_HOOK_FASTCALL UglyWidthChange(int pSkid, br_scalar pWidth) {
 // FUNCTION: CARMA2_CHEAT 0x004efbc0
 int C2_HOOK_FASTCALL SkidSection(tU16* pSkid_id, br_vector3* pSkid_start, br_vector3* pSkid_end, br_material* pMaterial, br_vector3* pPos, br_vector3* pNorm, br_vector3* pPrev_pos, br_vector3* pPrev_norm, br_scalar pTexture_start, br_scalar pTexture_step) {
 
-    if (BrVector3Dot(pNorm, pPrev_norm) < 0.997f || fabs(BrVector3Dot(pNorm, pPos) - BrVector3Dot(pPrev_pos, pNorm)) > 0.01f) {
+    if (BrVector3Dot(pNorm, pPrev_norm) < 0.997f || (float)fabs(BrVector3Dot(pNorm, pPos) - BrVector3Dot(pPrev_pos, pNorm)) > 0.01f) {
         *pSkid_id = -1;
         return 1;
     }
