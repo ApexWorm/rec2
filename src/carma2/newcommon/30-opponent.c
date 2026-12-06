@@ -1123,7 +1123,7 @@ int C2_HOOK_FASTCALL RematerialiseOpponentOnThisSection(tOpponent_spec* pOpponen
     BrVector3Sub(&a, finish, start);
     if ((length = BrVector3Length(&a)) != 0.0f) {
         BrVector3Sub(&p, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, start);
-        if ((t = BrVector3Dot(&a, &p) / BrVector3LengthSquared(&a)) < 0.0f) {
+        if ((t = BrVector3Dot(&p, &a) / BrVector3LengthSquared(&a)) < 0.0f) {
             BrVector3Copy(&intersect, start);
         } else if (t > 1.0f) {
             BrVector3Copy(&intersect, finish);
