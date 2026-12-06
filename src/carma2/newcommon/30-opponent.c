@@ -914,11 +914,11 @@ void C2_HOOK_FASTCALL ProcessLevitate(tOpponent_spec* pOpponent_spec, tProcess_o
             } else {
                 pOpponent_spec->car_spec->brake_force = 15.0f * pOpponent_spec->car_spec->collision_info->M;
                 pOpponent_spec->car_spec->acc_force = 0.0f;
-#define OMEGA_DIVISOR pow(2.0, gFrame_period_for_this_munging / 1000.0)
+#define OMEGA_DIVISOR (float)pow(2.0, gFrame_period_for_this_munging / 1000.0)
                 /* FIXME: BrVector3InvScale(&omega, &omega, OMEGA_DIVISOR); the original divides each component */
-                pOpponent_spec->car_spec->collision_info->omega.v[0] = (br_scalar)(pOpponent_spec->car_spec->collision_info->omega.v[0] / OMEGA_DIVISOR);
-                pOpponent_spec->car_spec->collision_info->omega.v[1] = (br_scalar)(pOpponent_spec->car_spec->collision_info->omega.v[1] / OMEGA_DIVISOR);
-                pOpponent_spec->car_spec->collision_info->omega.v[2] = (br_scalar)(pOpponent_spec->car_spec->collision_info->omega.v[2] / OMEGA_DIVISOR);
+                pOpponent_spec->car_spec->collision_info->omega.v[0] = (br_scalar)((double)pOpponent_spec->car_spec->collision_info->omega.v[0] / OMEGA_DIVISOR);
+                pOpponent_spec->car_spec->collision_info->omega.v[1] = (br_scalar)((double)pOpponent_spec->car_spec->collision_info->omega.v[1] / OMEGA_DIVISOR);
+                pOpponent_spec->car_spec->collision_info->omega.v[2] = (br_scalar)((double)pOpponent_spec->car_spec->collision_info->omega.v[2] / OMEGA_DIVISOR);
 #undef OMEGA_DIVISOR
             }
         }
