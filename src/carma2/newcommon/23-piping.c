@@ -2712,8 +2712,14 @@ void C2_HOOK_FASTCALL UndoRelink(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
         } else {
             BrActorRemove(actor);
         }
-    } else if (parent != NULL) {
-        BrActorAdd(parent, actor);
+    } else {
+        if (parent != NULL) {
+            BrActorAdd(parent, actor);
+        } else {
+#ifdef REC2_CHEAT
+            NonFatalError(kFatalError_RelinActorNullToNullInActionReplay);
+#endif
+        }
     }
 }
 
