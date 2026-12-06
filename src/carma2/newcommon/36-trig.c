@@ -200,7 +200,7 @@ br_scalar C2_HOOK_FASTCALL FastScalarCos(int pAngle_degrees) {
 // FUNCTION: CARMA2_CHEAT 0x00517080
 br_scalar C2_HOOK_FASTCALL FastScalarTan(int pAngle_degrees) {
 
-    return FastScalarSin(pAngle_degrees) / FastScalarCos(pAngle_degrees);
+    return BR_DIV(FastScalarSin(pAngle_degrees), FastScalarCos(pAngle_degrees));
 }
 
 // FUNCTION: CARMA2_HW 0x00511780
