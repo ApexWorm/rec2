@@ -624,7 +624,7 @@ void DeActivateApp(void) {
 // FUNCTION: CARMA2_CHEAT 0x00520970
 LRESULT CALLBACK Carma2MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     PAINTSTRUCT paint;
-#ifndef REC2_SW
+#ifdef REC2_HW
     POINT point;
     char buffer[256];
 #endif
@@ -809,7 +809,7 @@ LRESULT CALLBACK Carma2MainWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
                 }
                 gKeyboardBuffer[gKeyboardBufferLength] = (unsigned char) wParam;
                 gKeyboardBufferLength++;
-#ifndef REC2_SW
+#ifdef REC2_HW
                 strncpy(buffer, (char *) gKeyboardBuffer, gKeyboardBufferLength);
                 buffer[gKeyboardBufferLength] = '\0';
                 dr_dprintf("KEY PRESSED, BUFFER NOW IS: '%s'", buffer);
