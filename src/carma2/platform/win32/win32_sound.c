@@ -8,6 +8,7 @@
 
 #include "win32_sound.h"
 
+#include "win32_ssdx.h"
 #include "platform.h"
 #include "s3/internal/audio.h"
 #include "s3/internal/resource.h"
@@ -101,27 +102,6 @@ MCI_STATUS_PARMS gPDS3_mci_midi_status_parms;
 // GLOBAL: CARMA2_SW 0x006ac54c
 // GLOBAL: CARMA2_CHEAT 0x006ba454
 tU32 gPDS3_last_cda_status_update;
-
-#ifdef REC2_SW
-
-// FUNCTION: CARMA2_SW 0x00583271
-C2_MATCHING_NAKED MCIERROR C2_HOOK_STDCALL mciSendCommandA_impl(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
-#ifdef REC2_MATCHING
-    __asm {
-        xor         eax, eax
-        ret         0x10
-    }
-#else
-    return 0;
-#endif
-}
-
-// GLOBAL: CARMA2_SW 0x0058423c
-MCIERROR (C2_HOOK_STDCALL * mciSendCommandA_ptr)(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) = mciSendCommandA_impl;
-
-#define mciSendCommandA mciSendCommandA_ptr
-
-#endif
 
 // FUNCTION: CARMA2_HW 0x0056992f
 // FUNCTION: CARMA2_SW 0x00564fcf

@@ -121,6 +121,17 @@ int gSSDXPitch;
 // GLOBAL: CARMA2_CHEAT 0x006b3eec
 PALETTEENTRY gPD_palette_entries[256];
 
+#ifdef REC2_SW
+
+// GLOBAL: CARMA2_SW 0x0058423c
+MCIERROR (C2_HOOK_STDCALL * mciSendCommandA_ptr)(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) = mciSendCommandA_impl;
+
+// FUNCTION: CARMA2_SW 0x00583271
+MCIERROR C2_HOOK_STDCALL mciSendCommandA_impl(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
+    return 0;
+}
+
+#endif
 
 // FUNCTION: CARMA2_HW 0x00500070
 // FUNCTION: CARMA2_SW 0x004fb950
