@@ -42,18 +42,22 @@
 br_model* compareModel;
 
 // GLOBAL: CARMA2_HW 0x006ad4e4
+// GLOBAL: CARMA2_SW 0x006a6c6c
 // GLOBAL: CARMA2_CHEAT 0x006b4b70
 static pm_temp_edge** pm_edge_scratch;
 
 // GLOBAL: CARMA2_HW 0x006ad4dc
+// GLOBAL: CARMA2_SW 0x006a6c64
 // GLOBAL: CARMA2_CHEAT 0x006b4b68
 static struct pm_temp_edge * pm_edge_table;
 
 // GLOBAL: CARMA2_HW 0x006ad4e8
+// GLOBAL: CARMA2_SW 0x006a6c70
 // GLOBAL: CARMA2_CHEAT 0x006b4b74
 static pm_temp_edge** pm_edge_hash;
 
 // GLOBAL: CARMA2_HW 0x006ad4ec
+// GLOBAL: CARMA2_SW 0x006a6c74
 // GLOBAL: CARMA2_CHEAT 0x006b4b78
 static int num_edges;
 
@@ -85,7 +89,7 @@ int C2_HOOK_STDCALL addEdge(br_uint_16 first, br_uint_16 last) {
 // FUNCTION: CARMA2_HW 0x00520560
 // FUNCTION: CARMA2_SW 0x0051bc00
 // FUNCTION: CARMA2_CHEAT 0x00526150
-void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
+inline void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
     br_size_t scratch_size;
     br_face* mfp;
     v11face* fp;
@@ -132,6 +136,9 @@ void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
     BrScratchFree(pm_edge_hash);
 }
 
+// FUNCTION: CARMA2_HW 0x0051f2b0
+// FUNCTION: CARMA2_SW 0x0051a950
+// FUNCTION: CARMA2_CHEAT 0x00524ea0
 void C2_HOOK_STDCALL BrPrepareEdges(br_model* model) {
     int g;
     struct v11model *v11m;
@@ -300,7 +307,7 @@ br_fraction C2_HOOK_STDCALL BrScalarToFractionClamp(br_scalar s) {
     return s;
 }
 
-void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
     br_vector4 v4;
     br_face* fp;
     int f;
@@ -387,7 +394,7 @@ void C2_HOOK_STDCALL CopyFace(v11group* group, int f, br_face* src, br_model* mo
     group->face_user[f] = src - model->faces;
 }
 
-void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     br_qsort_cbfn* vertex_compare_groups;
     void (C2_HOOK_STDCALL*smoothing_fn)(br_model*, br_scalar, prep_vertex**, prep_vertex**);
     br_size_t block_size;
@@ -598,7 +605,7 @@ void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     BrScratchFree(temp_verts);
 }
 
-void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
     float d;
     float max = 0.0f;
     int v;
@@ -616,7 +623,7 @@ void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
     model->radius = BrFloatSqrt(max);
 }
 
-void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
     int axis;
     int v;
     br_vertex* vp;
@@ -644,44 +651,55 @@ void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
     }
 }
 
-// FUNCTION: CARMA2_HW 0x0051f630
-// FUNCTION: CARMA2_SW 0x0051acd0
-// FUNCTION: CARMA2_CHEAT 0x00525220
-int C2_HOOK_STDCALL IsMaterialTransparent(const br_material* material) {
-    br_token_value* tvp;
+static int MaterialTypeSupportsBlending(const br_material* pMaterial) {
+    br_uint_8 type;
 
-    if (material == NULL) {
+    if (pMaterial->colour_map == NULL) {
         return 0;
     }
-    if (material->colour_map != NULL) {
-        br_uint_8 type = material->colour_map->type;
+    type = pMaterial->colour_map->type;
 
-        switch (type) {
-        case BR_PMT_ALPHA_8:
-        case BR_PMT_INDEXA_88:
-        case BR_PMT_RGBA_4444:
-        case BR_PMT_ALPHA_4:
-        case BR_PMT_INDEXA_44:
-        case BR_PMT_DEPTH_15:
-        case BR_PMT_ARGB_1555:
-            return 1;
-        }
-        if (material->index_blend != NULL) {
-            return 1;
-        }
-    }
+    return type == BR_PMT_ALPHA_8 || type == BR_PMT_INDEXA_88 || type == BR_PMT_RGBA_4444 || type == BR_PMT_ALPHA_4 || type == BR_PMT_INDEXA_44 || type == BR_PMT_DEPTH_15 || type == BR_PMT_ARGB_1555;
+}
 
-    tvp = material->extra_prim;
+static int MaterialHasIndexBlendTable(const br_material* pMaterial) {
+    return pMaterial->index_blend != NULL;
+}
+
+static int MaterialPrimsSupportBlending(const br_material* pMaterial) {
+    br_token_value* tvp;
+
+    tvp = pMaterial->extra_prim;
     if (tvp != NULL) {
-        while (tvp->t != BR_NULL_TOKEN) {
-            if (tvp->t == BRT_OPACITY_X || tvp->t == BRT_OPACITY_F) {
-                return 1;
-            }
+        while (tvp->t != BR_NULL_TOKEN && tvp->t != BRT_OPACITY_X && tvp->t != BRT_OPACITY_F) {
             tvp++;
+        }
+        if (tvp->t != BR_NULL_TOKEN) {
+            return 1;
         }
     }
     return 0;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x0051f630
+// FUNCTION: CARMA2_SW 0x0051acd0
+// FUNCTION: CARMA2_CHEAT 0x00525220
+int C2_HOOK_STDCALL IsMaterialTransparent(const br_material* material) {
+
+    if (material != NULL && (MaterialTypeSupportsBlending(material) || MaterialHasIndexBlendTable(material) || MaterialPrimsSupportBlending(material))) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0051f6a0
 // FUNCTION: CARMA2_SW 0x0051ad40

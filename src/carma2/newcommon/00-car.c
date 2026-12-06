@@ -32,7 +32,7 @@
 #include "58-crush2.h"
 #include "59-camera.h"
 #include "60-phil.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "brender/brender.h"
 #include "globvars.h"
 #include "globvrkm.h"
@@ -107,6 +107,7 @@ int gNum_active_non_cars;
 
 // GLOBAL: CARMA2_HW 0x006793d0
 // GLOBAL: CARMA2_SW 0x00673b40
+// GLOBAL: CARMA2_CHEAT 0x00680c80
 int gEliminate_faces;
 
 // GLOBAL: CARMA2_HW 0x00679364
@@ -1297,6 +1298,7 @@ void C2_HOOK_FASTCALL findfloor(br_vector3* a, br_vector3* b, br_vector3* nor, b
 
 // FUNCTION: CARMA2_HW 0x0041e480
 // FUNCTION: CARMA2_SW 0x0041e4b0
+// FUNCTION: CARMA2_CHEAT 0x0041e6e0
 int C2_HOOK_FASTCALL FindFloorInBoxBU(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pDistance, tPhysics_object* pObject) {
     br_vector3 nor2;
     br_vector3 collision_position;
@@ -1326,6 +1328,12 @@ int C2_HOOK_FASTCALL FindFloorInBoxBU(br_vector3* pPosition, br_vector3* pDirect
         }
     }
     return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x0041e570
+// FUNCTION: CARMA2_SW 0x0041e5a0
+// FUNCTION: CARMA2_CHEAT 0x0041e7d0
+void C2_HOOK_FASTCALL FUN_0041e570(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0041e580

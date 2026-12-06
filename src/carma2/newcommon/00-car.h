@@ -191,6 +191,8 @@ extern void C2_HOOK_FASTCALL findfloor(br_vector3* a, br_vector3* b, br_vector3*
 
 extern int C2_HOOK_FASTCALL FindFloorInBoxBU(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pDistance, tPhysics_object* pObject);
 
+extern void C2_HOOK_FASTCALL FUN_0041e570(void);
+
 extern void C2_HOOK_FASTCALL CancelPendingCunningStunt(void);
 
 // SetAmbientPratCam
