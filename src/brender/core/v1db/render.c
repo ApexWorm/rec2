@@ -21,8 +21,10 @@
 #include "core/fw/diag.h"
 
 // FUNCTION: CARMA2_HW 0x00521890
+// FUNCTION: CARMA2_SW 0x0051cf30
 // FUNCTION: CARMA2_CHEAT 0x00527480
 void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material* material, void* render_data, br_uint_8 style, int on_screen, int use_custom) {
+    br_int_32 count;
     br_token_value tv[5] = {
         { BRT_V1INSERT_FUNCTION_P },
         { BRT_V1INSERT_ARG1_P },
@@ -38,7 +40,6 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
     }
     if (model->prepared == NULL && model->stored == NULL) {
         BrFailure("Tried to render un-prepared model %s", model->identifier != NULL ? model->identifier : "<NULL>");
-        return;
     }
     if ((v1db.rendering == 2
         || (v1db.rendering == 3
@@ -58,27 +59,26 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
             tv[1].v.p = actor;
             tv[2].v.p = model;
             tv[3].v.p = material;
-            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &use_custom);
+            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &count);
         }
     }
-    if (v1db.bounds_call == NULL) {
-        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-    } else {
+    if (v1db.bounds_call != NULL) {
+        br_int_32 c;
         char bounds_buffer[2 * sizeof(br_vector2)];
-        br_int_32 r;
-        br_int_32 int_bounds[4];
         br_token_value tv2[3] = {
             { BRT_MIN_V2_F },
             { BRT_MAX_V2_F },
             { BR_NULL_TOKEN },
         };
+        br_int_32 int_bounds[4];
+
         v1db.renderer->dispatch->_stateDefault(v1db.renderer, 0x20);
         RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &r);
-        int_bounds[0] = (br_int_32)tv[0].v.v2_f->v[0];
-        int_bounds[1] = (br_int_32)tv[0].v.v2_f->v[1];
-        int_bounds[2] = (br_int_32)tv[1].v.v2_f->v[0];
-        int_bounds[3] = (br_int_32)tv[1].v.v2_f->v[1];
+        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &c);
+        int_bounds[0] = (br_int_32)tv2[0].v.v2_f->v[0];
+        int_bounds[1] = (br_int_32)tv2[0].v.v2_f->v[1];
+        int_bounds[2] = (br_int_32)tv2[1].v.v2_f->v[0];
+        int_bounds[3] = (br_int_32)tv2[1].v.v2_f->v[1];
 
         if (int_bounds[0] < 0) {
             int_bounds[0] = 0;
@@ -112,6 +112,8 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
         if (int_bounds[0] <= int_bounds[2] && int_bounds[1] <= int_bounds[3]) {
             v1db.bounds_call(actor, model, material, render_data, style, &v1db.model_to_screen, int_bounds);
         }
+    } else {
+        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
     }
 }
 
@@ -134,10 +136,21 @@ br_uint_16 C2_HOOK_STDCALL prependActorTransform(br_actor* ap, br_uint_16 t) {
         BrTransformToMatrix34(&mt, &ap->t);
         v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&mt);
     }
-    return v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, ap->t.type == BR_TRANSFORM_MATRIX34_LP ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    t = _CombineTransforms[t][ap->t.type];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
+}
+
+br_uint_16 C2_HOOK_STDCALL prependMatrix(br_matrix34* mat, br_uint_16 mat_t, br_uint_16 t) {
+
+    v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)mat);
+    t = _CombineTransforms[t][mat_t];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
 }
 
 // FUNCTION: CARMA2_HW 0x005221e0
+// FUNCTION: CARMA2_SW 0x0051d880
 // FUNCTION: CARMA2_CHEAT 0x00527dd0
 void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* material, void* render_data, br_uint_8 style, br_uint_16 t) {
     br_material* this_material;
@@ -167,7 +180,7 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             }
             break;
         case BR_ACTOR_BOUNDS:
-            s = BrOnScreenCheck(&this_model->bounds);
+            s = BrOnScreenCheck((br_bounds3*)ap->type_data);
             if (s == BRT_REJECT) {
                 return;
             }
@@ -211,13 +224,19 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             break;
         case BR_ACTOR_BOUNDS_CORRECT:
             s = BrOnScreenCheck((br_bounds3*)ap->type_data);
-            if (s == BRT_ACCEPT) {
+            switch (s) {
+            case BRT_ACCEPT:
                 for (a = ap->children; a != NULL; a = a->next) {
                     actorRenderOnScreen(a, this_model, this_material, this_render_data, style, t);
                 }
-            } else if (s == BRT_REJECT) {
+                /* FALLTHROUGH */
+            case BRT_REJECT:
                 v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
                 return;
+#ifdef BRENDER_FIX_BUGS
+            default:
+                break;
+#endif
             }
             break;
         }
@@ -229,6 +248,7 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
 }
 
 // FUNCTION: CARMA2_HW 0x00522510
+// FUNCTION: CARMA2_SW 0x0051dbb0
 // FUNCTION: CARMA2_CHEAT 0x00528100
 void C2_HOOK_STDCALL actorRenderOnScreen(br_actor* ap, br_model* model, br_material* material, void* render_data, br_uint_8 style, br_uint_16 t) {
     br_material* this_material;
@@ -244,7 +264,7 @@ void C2_HOOK_STDCALL actorRenderOnScreen(br_actor* ap, br_model* model, br_mater
     }
     this_material = ap->material != NULL ? ap->material : material;
     this_model = ap->model != NULL ? ap->model : model;
-    this_render_data = ap->render_data != NULL ? ap->render_data : model;
+    this_render_data = ap->render_data != NULL ? ap->render_data : render_data;
     if (ap->t.type == BR_TRANSFORM_IDENTITY) {
         if (ap->type == BR_ACTOR_MODEL) {
             BrDbModelRender(ap, this_model, this_material, this_render_data, style, BRT_ACCEPT, 1);
@@ -272,16 +292,30 @@ void C2_HOOK_STDCALL sceneRenderWorld(br_actor* world) {
     br_uint_8 style;
     br_actor* a;
 
-    model = world->model != NULL ? world->model : v1db.default_model;
-    material = world->material != NULL ? world->material : v1db.default_material;
-    render_data = world->render_data != NULL ? world->render_data : v1db.default_render_data;
-    style = world->render_style != BR_RSTYLE_DEFAULT ? world->render_style : BR_RSTYLE_DEFAULT;
+    model = v1db.default_model;
+    material = v1db.default_material;
+    render_data = v1db.default_render_data;
+    style = BR_RSTYLE_DEFAULT;
+
+    if (world->model != NULL) {
+        model = world->model;
+    }
+    if (world->material != NULL) {
+        material = world->material;
+    }
+    if (world->render_data != NULL) {
+        render_data = world->render_data;
+    }
+    if (world->render_style != BR_RSTYLE_DEFAULT) {
+        style = world->render_style;
+    }
     for (a = world->children; a != NULL; a = a->next) {
         actorRender(a, model, material, render_data, style, v1db.ttype);
     }
 }
 
 // FUNCTION: CARMA2_HW 0x00521fe0
+// FUNCTION: CARMA2_SW 0x0051d680
 // FUNCTION: CARMA2_CHEAT 0x00527bd0
 void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
     br_material* material;
@@ -336,15 +370,14 @@ void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
         actorRender(tree, model, material, render_data, style, v1db.ttype);
     } else {
         v1db.renderer->dispatch->_statePush(v1db.renderer, 0x2);
-        v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&m);
-        t = _CombineTransforms[(br_uint_16)v1db.ttype][(br_uint_16)t];
-        v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, (t == BR_TRANSFORM_MATRIX34_LP) ? BRT_LENGTH_PRESERVING : BRT_NONE);
-        actorRender(tree, model, material, render_data, style, t);
+        t = prependMatrix(&m, (br_uint_16)t, (br_uint_16)v1db.ttype);
+        actorRender(tree, model, material, render_data, style, (br_uint_16)t);
         v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
     }
 }
 
 // FUNCTION: CARMA2_HW 0x00521c10
+// FUNCTION: CARMA2_SW 0x0051d2b0
 // FUNCTION: CARMA2_CHEAT 0x00527800
 void C2_HOOK_CDECL BrDbSceneRenderBegin(br_actor* world, br_actor* camera) {
     br_matrix34 tfm;
@@ -398,16 +431,16 @@ br_renderbounds_cbfn* C2_HOOK_CDECL BrDbSetRenderBoundsCallback(br_renderbounds_
 
 void C2_HOOK_STDCALL SetOrigin(br_pixelmap* buffer) {
 
-    v1db.origin.v[0] = (br_scalar)(buffer->origin_x - buffer->width / 2) / (buffer->width / 2);
-    v1db.origin.v[1] = -((br_scalar)(buffer->origin_y - buffer->height / 2) / (buffer->height / 2));
+    v1db.origin.v[0] = BR_DIV(BrIntToScalar(buffer->origin_x - buffer->width / 2), BrIntToScalar(buffer->width / 2));
+    v1db.origin.v[1] = -BR_DIV(BrIntToScalar(buffer->origin_y - buffer->height / 2), BrIntToScalar(buffer->height / 2));
 }
 
 void C2_HOOK_STDCALL SetViewport(br_pixelmap* buffer) {
 
-    v1db.vp_ox = (br_scalar)(buffer->base_x + buffer->width / 2) + 0.5f;
-    v1db.vp_width = (br_scalar)(buffer->width / 2);
-    v1db.vp_oy = (br_scalar)(buffer->height / 2) + 0.5f;
-    v1db.vp_height = -(br_scalar)(buffer->height / 2);
+    v1db.vp_ox = BR_SCALAR(buffer->base_x + buffer->width / 2) + BR_SCALAR(0.5);
+    v1db.vp_width = BR_SCALAR(buffer->width / 2);
+    v1db.vp_oy = BR_SCALAR(buffer->height / 2) + BR_SCALAR(0.5);
+    v1db.vp_height = -BR_SCALAR(buffer->height / 2);
 }
 
 // FUNCTION: CARMA2_HW 0x00521e50
@@ -455,6 +488,7 @@ void C2_HOOK_CDECL BrZbSceneRender(br_actor* world, br_actor* camera, br_pixelma
 }
 
 // FUNCTION: CARMA2_HW 0x005228e0
+// FUNCTION: CARMA2_SW 0x0051df80
 // FUNCTION: CARMA2_CHEAT 0x005284d0
 void C2_HOOK_CDECL BrZsSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer) {
     br_camera* camera_data;
@@ -474,7 +508,7 @@ void C2_HOOK_CDECL BrZsSceneRenderBegin(br_actor* world, br_actor* camera, br_pi
     v1db.default_order_table->min_z = camera_data->hither_z;
     v1db.default_order_table->visits = 0;
     v1db.order_table_list = NULL;
-    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_HIDDEN_SURFACE, 0, BRT_V1ORDER_TABLE_P, (uintptr_t)&v1db.default_order_table);
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_HIDDEN_SURFACE, 0, BRT_V1ORDER_TABLE_P, (uintptr_t)v1db.default_order_table);
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_HIDDEN_SURFACE, 0, BRT_V1PRIMITIVE_HEAP_P, (uintptr_t)&v1db.heap);
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_HIDDEN_SURFACE, 0, BRT_TYPE_T, BRT_BUCKET_SORT);
     v1db.default_render_data = v1db.default_order_table;
@@ -507,6 +541,7 @@ void C2_HOOK_CDECL BrZsSceneRenderEnd(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00522b70
+// FUNCTION: CARMA2_SW 0x0051e210
 // FUNCTION: CARMA2_CHEAT 0x00528760
 void C2_HOOK_CDECL BrZsSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer) {
 
@@ -531,7 +566,7 @@ br_primitive_cbfn* C2_HOOK_CDECL BrZsPrimitiveCallbackSet(br_primitive_cbfn* new
 // FUNCTION: CARMA2_HW 0x00522c80
 // FUNCTION: CARMA2_SW 0x0051e320
 // FUNCTION: CARMA2_CHEAT 0x00528870
-void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
+void C2_HOOK_CDECL BrZsbSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
     br_camera* camera_data;
 
     v1db.rendering = BR_ZB_RENDERING | BR_ZS_RENDERING;
@@ -543,6 +578,7 @@ void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_p
 
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_OUTPUT, 0, BRT_COLOUR_BUFFER_O, (uintptr_t)colour_buffer);
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_OUTPUT, 0, BRT_DEPTH_BUFFER_O, (uintptr_t)NULL);
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_OUTPUT, 0, BRT_DEPTH_BUFFER_O, (uintptr_t)depth_buffer);
     v1db.heap.current = v1db.heap.base;
     camera_data = camera->type_data;
     v1db.default_order_table->max_z = camera_data->yon_z;
@@ -559,7 +595,7 @@ void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_p
 // FUNCTION: CARMA2_HW 0x00522ea0
 // FUNCTION: CARMA2_SW 0x0051e540
 // FUNCTION: CARMA2_CHEAT 0x00528a90
-void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree) {
+void C2_HOOK_CDECL BrZsbSceneRenderAdd(br_actor* tree) {
 
     sceneRenderAdd(tree);
 }
@@ -567,7 +603,7 @@ void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree) {
 // FUNCTION: CARMA2_HW 0x00522eb0
 // FUNCTION: CARMA2_SW 0x0051e550
 // FUNCTION: CARMA2_CHEAT 0x00528aa0
-void C2_HOOK_CDECL BrZbsSceneRenderEnd(void) {
+void C2_HOOK_CDECL BrZsbSceneRenderEnd(void) {
 
     v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_OUTPUT, 0, BRT_COLOUR_BUFFER_O, (uintptr_t)v1db.colour_buffer);
     if (v1db.format_buckets == NULL) {
@@ -586,14 +622,14 @@ void C2_HOOK_CDECL BrZbsSceneRenderEnd(void) {
 // FUNCTION: CARMA2_HW 0x00522f30
 // FUNCTION: CARMA2_SW 0x0051e5d0
 // FUNCTION: CARMA2_CHEAT 0x00528b20
-void C2_HOOK_CDECL BrZbsSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
+void C2_HOOK_CDECL BrZsbSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer) {
 
     if (v1db.renderer == NULL) {
         return;
     }
-    BrZbsSceneRenderBegin(world, camera, colour_buffer, depth_buffer);
+    BrZsbSceneRenderBegin(world, camera, colour_buffer, depth_buffer);
     sceneRenderWorld(world);
-    BrZbsSceneRenderEnd();
+    BrZsbSceneRenderEnd();
 }
 
 // FUNCTION: CARMA2_HW 0x00523040
