@@ -199,7 +199,6 @@ br_uint_32 C2_HOOK_FASTCALL AddProximities(br_actor* pActor, br_material* pMat, 
     br_face* the_face;
     int i;
     int j;
-    br_vertex* vertex;
 
     (void)pMat;
     the_funk = pData;
@@ -208,9 +207,8 @@ br_uint_32 C2_HOOK_FASTCALL AddProximities(br_actor* pActor, br_material* pMat, 
         for (i = 0; i < pActor->model->nfaces; i++, the_face++) {
             if (the_face->material == the_funk->material) {
                 for (j = 0; j < 3; j++) {
-                    vertex = &pActor->model->vertices[the_face->vertices[j]];
-                    the_funk->proximity_array[the_funk->proximity_count].v[j] = vertex->p;
-                    gFunk_temp_vertices[the_funk->proximity_count].vertices[j] = vertex;
+                    the_funk->proximity_array[the_funk->proximity_count].v[j] = pActor->model->vertices[the_face->vertices[j]].p;
+                    gFunk_temp_vertices[the_funk->proximity_count].vertices[j] = &pActor->model->vertices[the_face->vertices[j]];
                 }
                 BrVector3Normalise(&the_funk->proximity_array[the_funk->proximity_count].n, &the_face->n);
                 the_funk->proximity_array[the_funk->proximity_count].d = -the_face->d;
