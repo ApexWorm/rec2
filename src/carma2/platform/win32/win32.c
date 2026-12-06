@@ -25,6 +25,7 @@
 #include "25-grafdata.h"
 #include "platform.h"
 #include "41-utility.h"
+#include "joystick.h"
 #include "70-packfile.h"
 
 #include "rec2_macros.h"
@@ -51,10 +52,14 @@ typedef LONG LSTATUS;
 #define __debugbreak() __asm int 3
 #endif
 
-// GLOBAL: CARMA2_HW 0x00662200
+#ifdef REC2_SW
 // GLOBAL: CARMA2_SW 0x006a6c54
+int gDefault_spec_index;
+#else
+// GLOBAL: CARMA2_HW 0x00662200
 // GLOBAL: CARMA2_CHEAT 0x00669a68
 int gDefault_spec_index = 1;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00662204
 int gDefault_data_index = 1;
@@ -177,6 +182,7 @@ int gScreenHeight;
 int gKeyboardBufferLength;
 
 // GLOBAL: CARMA2_HW 0x006ace88
+// GLOBAL: CARMA2_SW 0x006a6628
 // GLOBAL: CARMA2_CHEAT 0x006b4518
 unsigned char gKeyboardBuffer[20];
 
@@ -206,6 +212,7 @@ LARGE_INTEGER gPerformanceCounterFrequency_us;
 
 
 // GLOBAL: CARMA2_HW 0x006ad49c
+// GLOBAL: CARMA2_SW 0x006a6c2c
 // GLOBAL: CARMA2_CHEAT 0x006b4b28
 tU32 gTime_app_activated;
 
@@ -283,9 +290,10 @@ int gINT_006a6c3c;
 // FUNCTION: CARMA2_CHEAT 0x005210c0
 void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
     MEMORYSTATUS memory_status;
-    unsigned int bufferSize;
+    int bufferSize;
     void *buffer;
 
+    buffer = NULL;
     if (gWin32ActionReplayBufferAllocated) {
         return;
     }
@@ -318,7 +326,7 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         bufferSize = 4000000;
     }
     dr_dprintf("Win32AllocateActionReplayBuffer(): We want %d bytes...", bufferSize);
-    if (memory_status.dwAvailPageFile + memory_status.dwAvailPhys < bufferSize) {
+    if ((DWORD)bufferSize > memory_status.dwAvailPageFile + memory_status.dwAvailPhys) {
         bufferSize = memory_status.dwAvailPageFile + memory_status.dwAvailPhys - 0x100000;
         dr_dprintf("Win32AllocateActionReplayBuffer(): ...but there's only %d bytes available...", bufferSize);
     }
@@ -327,7 +335,7 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         dr_dprintf("Win32AllocateActionReplayBuffer(): ...but we have to have a minimum size of %d bytes...",
                    bufferSize);
     }
-    while (1) {
+    while (bufferSize >= 0x10000) {
         buffer = BrMemAllocate(bufferSize, kMem_action_replay_buffer);
         if (buffer != NULL) {
             break;
@@ -335,11 +343,11 @@ void C2_HOOK_FASTCALL Win32AllocateActionReplayBuffer(void) {
         bufferSize -= 0x10000;
     }
     gPDActionReplayBuffer = buffer;
-    if (buffer == NULL) {
-        gPDActionReplayBufferSize = 0;
-    } else {
+    if (buffer != NULL) {
         gPDActionReplayBufferSize = bufferSize;
         Sleep(1000);
+    } else {
+        gPDActionReplayBufferSize = 0;
     }
     dr_dprintf("Win32AllocateActionReplayBuffer(): Actually allocated %d bytes.", bufferSize);
     GlobalMemoryStatus(&memory_status);
@@ -394,16 +402,19 @@ void C2_HOOK_FASTCALL PDBuildAppPath(char *pThe_path) {
 // FUNCTION: CARMA2_SW 0x005149a0
 // FUNCTION: CARMA2_CHEAT 0x00520690
 void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
+#ifdef REC2_HW
     const char *str1;
     const char *str2;
+#endif
 #ifdef REC2_CHEAT
     time_t now;
     FILE* f;
 #endif
 
     dr_dprintf("FATAL ERROR: %s", pThe_str);
-    str1 = pThe_str;
+#ifdef REC2_HW
     str2 = "";
+    str1 = pThe_str;
     if (str1 == NULL) {
         str1 = "NULL str1";
     }
@@ -412,6 +423,11 @@ void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
     }
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#endif
+#ifdef REC2_SW
+    gIsFatalError = 1;
+    sprintf(gFatalErrorMessage,"%s\n%s", pThe_str, "");
+#endif
 #ifdef REC2_CHEAT
     time(&now);
     f = fopen("Last_Error.TXT", "at");
@@ -459,9 +475,8 @@ char C2_HOOK_FASTCALL PDConvertToASCIILessThan128(char pChar) {
     tU8 b = pChar;
 
     if (b >= 128) {
-        b = gExtendedAsciiToNormalAscii[b - 128];
-        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
-        return b;
+        dr_dprintf("PDConvertToASCIILessThan128() Returning %d", (tU8)gExtendedAsciiToNormalAscii[b - 128]);
+        return gExtendedAsciiToNormalAscii[b - 128];
     } else {
         dr_dprintf("PDConvertToASCIILessThan128() Returning %d", b);
         return b;
@@ -481,7 +496,9 @@ int C2_HOOK_FASTCALL PDGetKeyboardCharacter(void) {
             memmove(&gKeyboardBuffer[0], &gKeyboardBuffer[1], gKeyboardBufferLength - 1);
         }
         gKeyboardBufferLength -= 1;
+#ifdef REC2_HW
         dr_dprintf("KEY RETURNED %d", key);
+#endif
         return key;
     }
     return 0;
@@ -496,29 +513,39 @@ void C2_HOOK_FASTCALL PDClearKeyboardBuffer(void) {
     gKeyboardBufferLength = 0;
 }
 
+void C2_HOOK_FASTCALL CloseDirectInput(void) {
+
+    if (gDirectInputDevice != NULL) {
+        IDirectInputDevice_Unacquire(gDirectInputDevice);
+        IDirectInputDevice_Release(gDirectInputDevice);
+        gDirectInputDevice = NULL;
+    }
+    if (gDirectInput != NULL) {
+        IDirectInput_Release(gDirectInput);
+        gDirectInput = NULL;
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x0051c110
 // FUNCTION: CARMA2_SW 0x00515ee0
 // FUNCTION: CARMA2_CHEAT 0x005219c0
 C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
     // GLOBAL: CARMA2_HW 0x006ad4d8
+    // GLOBAL: CARMA2_SW 0x006a6c60
+    // GLOBAL: CARMA2_CHEAT 0x006b4b64
     static int been_here;
 
 #ifdef REC2_HW
     gBack_screen = NULL;
 #endif
-    if (been_here) {
-#ifdef REC2_HW
-        PDCloseReplayFile();
-#endif
-        ExitProcess(702);
-    } else {
+    if (!been_here) {
         been_here = 1;
         dr_dprintf("PDShutdownSystem()...");
         SSDXStop();
         SSDXRelease();
         CloseDirectInput();
         ShowCursor(TRUE);
-        if (gHWnd != NULL) {
+        if (gHWnd) {
             dr_dprintf("Resizing main window...");
             SetWindowPos(gHWnd, NULL, -100, -100, 64, 64, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
         }
@@ -528,18 +555,24 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
         SendMessageA(HWND_BROADCAST, WM_SHOWWINDOW, TRUE, 0);
         if (gIsFatalError) {
             dr_dprintf("Displaying fatal error...");
-            MessageBoxA(NULL, gFatalErrorMessage, "Carmageddon Fatal error", MB_ICONERROR);
+            MessageBoxA(NULL, gFatalErrorMessage, "Carmageddon Fatal Error", MB_ICONERROR);
         }
-        if (gHWnd != NULL) {
+        if (gHWnd) {
             dr_dprintf("Destroying window...");
             DestroyWindow(gHWnd);
             gHWnd = NULL;
         }
-        dr_dprintf("End of PDShutdownSystem()");
+        dr_dprintf("End of PDShutdownSystem().");
         CloseDiagnostics();
+#ifdef REC2_HW
         PDCloseReplayFile();
+#endif
         ExitProcess(gExit_code);
     }
+#ifdef REC2_HW
+    PDCloseReplayFile();
+#endif
+    ExitProcess(702);
 }
 
 // FUNCTION: CARMA2_HW 0x0051c2e0
@@ -728,15 +761,15 @@ int C2_HOOK_FASTCALL PDCheckDriveExists2(const char *pThe_path, const char *pFil
     if (the_path[0] && the_path[1] == ':' && the_path[2] == '\0') {
         strcat(the_path, gDir_separator);
     }
-    if (GetFileAttributesA(pThe_path) == INVALID_FILE_ATTRIBUTES) {
-        return 0;
+    if (GetFileAttributesA(pThe_path) != INVALID_FILE_ATTRIBUTES) {
+        hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile != INVALID_HANDLE_VALUE) {
+            file_size = GetFileSize(hFile, NULL);
+            CloseHandle(hFile);
+        }
+        return file_size >= pMin_size;
     }
-    hFile = CreateFileA(the_path, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE) {
-        file_size = GetFileSize(hFile, NULL);
-        CloseHandle(hFile);
-    }
-    return file_size >= pMin_size;
+    return 0;
 }
 
 int C2_HOOK_FASTCALL PDReadSourceLocation(tPath_name pPath) {
@@ -782,14 +815,10 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
     }
 
     for (i = pFirst_colour; i <= last_colour; i++) {
-        tU32 c;
-
-        c = pixels[i];
-
         gPD_palette_entries[i].peFlags = 0;
-        gPD_palette_entries[i].peRed = BR_RED(c);
-        gPD_palette_entries[i].peGreen = BR_GRN(c);
-        gPD_palette_entries[i].peBlue = BR_BLU(c);
+        gPD_palette_entries[i].peRed = BR_RED(pixels[i]);
+        gPD_palette_entries[i].peGreen = BR_GRN(pixels[i]);
+        gPD_palette_entries[i].peBlue = BR_BLU(pixels[i]);
     }
     SSDXSetPaletteEntries(gPD_palette_entries, 0, REC2_ASIZE(gPD_palette_entries));
 #endif
@@ -815,8 +844,83 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
 // FUNCTION: CARMA2_SW 0x00517bf0
 // FUNCTION: CARMA2_CHEAT 0x00522320
 void C2_HOOK_FASTCALL PDSetPalette(br_pixelmap *pixelmap) {
+#ifdef REC2_SW
+    PDSetPaletteEntries(pixelmap, 0, 256);
+#endif
+#ifdef REC2_HW
     BrPixelmapPaletteSet(gScreen, pixelmap);
+#endif
 }
+
+#if defined(REC2_MATCHING) && defined(REC2_HW) && !defined(REC2_CHEAT)
+#pragma auto_inline(off)
+#endif
+// FUNCTION: CARMA2_HW 0x0051cad0
+// FUNCTION: CARMA2_SW 0x00517d60
+void C2_HOOK_CDECL Win32ServiceMessages(void) {
+    MSG msg;
+
+#ifdef REC2_SW
+    SSDXUnlockAttachedSurface();
+#endif
+#ifdef REC2_HW
+    dr_dprintf("Win32ServiceMessages() - START");
+#endif
+    while (1) {
+#if defined(REC2_HW) && !defined(REC2_CHEAT)
+        if (gWindowActiveState == 1) {
+            SetForegroundWindow(gHWnd);
+        }
+#endif
+
+        if (gWindowActiveState) {
+            if (PeekMessageA(&msg, NULL, 0, 0, TRUE) == 0) {
+#ifdef REC2_HW
+                dr_dprintf("Win32ServiceMessages() - breaking cos PeekMessage() returned 0");
+#endif
+                break;
+            }
+        }
+        if (!gWindowActiveState) {
+            if (GetMessageA(&msg, NULL, 0, 0) == -1) {
+#ifdef REC2_HW
+                dr_dprintf("Win32ServiceMessages() - breaking cos GetMessage() returned -1");
+#endif
+                break;
+            }
+        }
+        if (msg.message == WM_QUIT) {
+            dr_dprintf("WM_QUIT received.");
+#ifdef REC2_HW
+            if (gWindowActiveState == 2) {
+#else
+            if (gWindowActiveState != 0) {
+#endif
+                dr_dprintf("Active, so lock the surface");
+#ifdef REC2_SW
+                FUN_005171c0();
+#endif
+                dr_dprintf("QuitGame being called...");
+                QuitGame();
+            }
+            PDShutdownSystem();
+        }
+        TranslateMessage(&msg);
+#ifdef REC2_HW
+        dr_dprintf("Win32ServiceMessages() - dispatching message...");
+#endif
+        DispatchMessageA(&msg);
+    }
+#ifdef REC2_HW
+    dr_dprintf("Win32ServiceMessages() - END");
+#endif
+#ifdef REC2_SW
+    FUN_005171c0();
+#endif
+}
+#if defined(REC2_MATCHING) && defined(REC2_HW) && !defined(REC2_CHEAT)
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0051cbe0
 // FUNCTION: CARMA2_SW 0x00517fb0
@@ -828,7 +932,7 @@ int C2_HOOK_FASTCALL PDServiceSystem(tU32 pTime_since_last_call) {
 
 // FUNCTION: CARMA2_HW 0x0051d7c0
 // FUNCTION: CARMA2_SW 0x00518e30
-// FUNCTION: CARMA2_cHEAT 0x005233b0
+// FUNCTION: CARMA2_CHEAT 0x005233b0
 void C2_HOOK_FASTCALL PDInitTimer(void) {
     LARGE_INTEGER freq;
     LARGE_INTEGER current_count;
@@ -845,6 +949,130 @@ void C2_HOOK_FASTCALL PDInitTimer(void) {
     }
 }
 
+// FUNCTION: CARMA2_HW 0x0051cbf0
+// FUNCTION: CARMA2_SW 0x00518200
+// FUNCTION: CARMA2_CHEAT 0x005226a0
+int C2_HOOK_FASTCALL Win32InitInputDevice(void) {
+    HRESULT hRes;
+    GUID guid_sysKeyboard;
+
+    guid_sysKeyboard = GUID_SysKeyboard;
+    hRes = DirectInputCreateA(gHInstance, DIRECTINPUT_VERSION, &gDirectInput, NULL);
+    if (hRes != S_OK) {
+        PDFatalError("Unable to create DirectInput object - please check that DirectX is installed");
+        return 0;
+    }
+
+    hRes = IDirectInput_CreateDevice(gDirectInput, &guid_sysKeyboard, &gDirectInputDevice, NULL);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't create device");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_SetDataFormat(gDirectInputDevice, &c_dfDIKeyboard);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't set data format");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_SetCooperativeLevel(gDirectInputDevice, gHWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
+    if (hRes != S_OK) {
+        PDFatalError("Direct Input: Can't set keyboard cooperative level");
+        return 0;
+    }
+
+    hRes = IDirectInputDevice_Acquire(gDirectInputDevice);
+    if (!SUCCEEDED(hRes)) {
+        dr_dprintf("ERROR: Can't aquire keyboard; HRESULT %x", hRes);
+    }
+    if (JoystickDInputBegin()) {
+        CollectJoystickButtonInfos();
+        LoadJoystickPreferences();
+    }
+    gJoystick_deadzone = 8000;
+    return 1;
+}
+
+// FUNCTION: CARMA2_HW 0x0051cef0
+// FUNCTION: CARMA2_SW 0x00518670
+// FUNCTION: CARMA2_CHEAT 0x00522a10
+void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
+    BYTE diKeys[256];
+    HRESULT res;
+    int i;
+
+    gKeys_pressed = 0;
+    Win32ServiceMessages();
+#ifdef REC2_HW
+    if (gWindowActiveState == 2 && (gTime_app_activated == 0 || PDGetTotalTime() >= gTime_app_activated + 1000)) {
+#else
+    if (gWindowActiveState != 0 && (gTime_app_activated == 0 || PDGetTotalTime() >= gTime_app_activated + 1000)) {
+#endif
+        gTime_app_activated = 0;
+        res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
+        if (res != DI_OK) {
+            dr_dprintf("ACTIVE but couldn't get keyboard device state on 1st attempt");
+            dr_dprintf("Keyboard input lost; reacquiring...");
+            if (gDirectInputDevice != NULL) {
+                IDirectInputDevice_Acquire(gDirectInputDevice);
+            }
+            res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
+            if (res != DI_OK) {
+                dr_dprintf("Couldn't get keyboard device state on 2nd attempt");
+                dr_dprintf("Zeroing pKeys");
+                *pKeys = 0;
+                return;
+            }
+            dr_dprintf("Keyboard reacquired OK.");
+        }
+        for (i = 0; i < 151; i++) {
+            int scan_code;
+
+            scan_code = gScan_code[12 + i];
+            if (scan_code == 0) {
+                continue;
+            }
+            if (scan_code == 0xff) {
+                switch (i) {
+                case 0:
+                    if ((diKeys[gScan_code[20]] & 0x80) || (diKeys[gScan_code[17]] & 0x80)) {
+                        pKeys[0] = pMark;
+                    } else if (pKeys[0] == pMark) {
+                        pKeys[0] = 0;
+                    }
+                    break;
+                case 1:
+                    if ((diKeys[gScan_code[21]] & 0x80) || (diKeys[gScan_code[18]] & 0x80)) {
+                        pKeys[1] = pMark;
+                    } else if (pKeys[1] == pMark) {
+                        pKeys[1] = 0;
+                    }
+                    break;
+                case 2:
+                case 3:
+                    if ((diKeys[gScan_code[22]] & 0x80) || (diKeys[gScan_code[19]] & 0x80)) {
+                        pKeys[2] = pMark;
+                        pKeys[3] = pMark;
+                    } else if (pKeys[2] == pMark || pKeys[3] == pMark) {
+                        pKeys[2] = 0;
+                        pKeys[3] = 0;
+                    }
+                    break;
+                }
+            } else {
+                if (diKeys[scan_code] & 0x80) {
+                    pKeys[i] = pMark;
+                    gKeys_pressed = (gKeys_pressed << 8) + (i + 1);
+                } else if (pKeys[i] == pMark) {
+                    pKeys[i] = 0;
+                }
+            }
+        }
+    } else {
+        *pKeys = 0;
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x0051d410
 // FUNCTION: CARMA2_SW 0x00518cb0
 // FUNCTION: CARMA2_CHEAT 0x00523000
@@ -852,11 +1080,14 @@ tU32 C2_HOOK_FASTCALL PDGetTotalTime(void) {
 #ifdef REC2_HW
     LARGE_INTEGER perfCountValue;
     LARGE_INTEGER delta;
+    DWORDLONG now;
 
     if (gPerformanceCounterInitialized) {
         QueryPerformanceCounter(&perfCountValue);
-        delta.QuadPart = perfCountValue.QuadPart - gPerformanceCounterStart.QuadPart;
-        return (tU32) (delta.QuadPart / gPerformanceCounterFrequency_ms.QuadPart);
+        now = Int64ShllMod32(Int64ShllMod32(perfCountValue.HighPart, 16), 16);
+        now += perfCountValue.LowPart;
+        delta.QuadPart = (now - gPerformanceCounterStart.QuadPart) / gPerformanceCounterFrequency_ms.QuadPart;
+        return delta.LowPart;
     }
     return 0;
 #endif
@@ -888,7 +1119,10 @@ void C2_HOOK_FASTCALL PDEnterDebugger(const char *pStr) {
     dr_dprintf("PDEnterDebugger(): %s", pStr);
     ShowCursor(TRUE);
 #ifndef REC2_MATCHING
-    __debugbreak();
+    /* Without a debugger attached, the breakpoint is an unhandled exception that ends the game. */
+    if (IsDebuggerPresent()) {
+        __debugbreak();
+    }
 #endif
     ShowCursor(FALSE);
 }
@@ -1057,7 +1291,7 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
     char found_path[256];
     WIN32_FIND_DATAA find_data;
     HANDLE hFindFile;
-    char file_filter[6];
+    char file_filter[256];
     char current_dir[260];
 
     GetCurrentDirectoryA(sizeof(current_dir), current_dir);
@@ -1065,10 +1299,13 @@ void C2_HOOK_FASTCALL PDForEveryFile(const char *pThe_path, tPDForEveryFile_cbfn
         strcpy(file_filter, "*.???");
         hFindFile = FindFirstFileA(file_filter, &find_data);
         if (hFindFile != INVALID_HANDLE_VALUE) {
-            do {
+            for (;;) {
                 PathCat(found_path, pThe_path, find_data.cFileName);
                 pAction_routine(found_path);
-            } while (FindNextFileA(hFindFile, &find_data) != 0);
+                if (FindNextFileA(hFindFile, &find_data) == 0) {
+                    break;
+                }
+            }
             FindClose(hFindFile);
         }
         SetCurrentDirectoryA(current_dir);
@@ -1147,6 +1384,20 @@ static void C2_HOOK_CDECL OnErrorCallback(char *text) {
 #endif
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#ifdef REC2_CHEAT
+    {
+        time_t now;
+        FILE* f;
+
+        time(&now);
+        f = fopen("Last_Error.TXT", "at");
+        if (f != NULL) {
+            fprintf(f, "When: %sError:\n%s\n---\n", ctime(&now), gFatalErrorMessage);
+            fflush(f);
+            fclose(f);
+        }
+    }
+#endif
     gExit_code = 700;
 #ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
@@ -1188,6 +1439,11 @@ void C2_HOOK_FASTCALL PDSaveOriginalPalette(void) {
 // FUNCTION: CARMA2_SW 0x00516190
 // FUNCTION: CARMA2_CHEAT 0x00521c40
 void C2_HOOK_FASTCALL PDInitScreen(void) {
+#ifdef REC2_SW
+    SetWindowPos(gHWnd, NULL, 0, 0, gGraf_specs[gGraf_data_index].total_width, gGraf_specs[gGraf_data_index].total_height, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
+    SSDXWindowPosOrSizeChanged(gHWnd);
+    Win32ServiceMessages();
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0051c300
@@ -1360,7 +1616,7 @@ void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
     Win32ServiceMessages();
 }
 
-// FUNCTION: CARMA@_SW 0x005171c0
+// FUNCTION: CARMA2_SW 0x005171c0
 void C2_HOOK_FASTCALL FUN_005171c0(void) {
     void* pixels;
 
@@ -1404,7 +1660,7 @@ void C2_HOOK_FASTCALL PDScreenBufferSwap(int pRendering_area_only) {
         }
         SSDXUnlockAttachedSurface();
         dr_dprintf("Flipping...");
-        if (SSDXFlip()) {
+        if (SSDXBlitOrFlip()) {
             PDFatalError("Problem while flipping...");
         }
         dr_dprintf("Flipped OK.");
@@ -1500,9 +1756,14 @@ void C2_HOOK_FASTCALL PDRevertPalette(void) {
 // FUNCTION: CARMA2_CHEAT 0x005223c0
 void C2_HOOK_FASTCALL PDMouseButtons(int *pLeftButtonDown, int *pRightButtonDown) {
     *pLeftButtonDown = gMouseLButtonDown;
+#ifdef REC2_HW
     if (pRightButtonDown != NULL) {
         *pRightButtonDown = gMouseRButtonDown;
     }
+#endif
+#ifdef REC2_SW
+    *pRightButtonDown = gMouseRButtonDown;
+#endif
 }
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
