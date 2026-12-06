@@ -433,10 +433,39 @@ int C2_HOOK_FASTCALL DRS3StartSound2(tS3_outlet *pOutlet, tS3_sound_id pSound, i
 
 // FUNCTION: CARMA2_HW 0x004557a0
 // FUNCTION: CARMA2_SW 0x00455530
+// FUNCTION: CARMA2_CHEAT 0x00455ce0
 int C2_HOOK_FASTCALL DRS3ChangeVolume(int pChannel_id, int pVolume) {
 
     if (gSound_enabled) {
         return S3SetChannelVolume(pChannel_id, pVolume);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeLRVolume
+
+// FUNCTION: CARMA2_HW 0x004557e0
+// FUNCTION: CARMA2_SW 0x00455570
+// FUNCTION: CARMA2_CHEAT 0x00455d20
+int C2_HOOK_FASTCALL DRS3ChangePitch(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3SetChannelPitch(pTag, pNew_pitch);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeSpeed
+
+// FUNCTION: CARMA2_HW 0x00455820
+// FUNCTION: CARMA2_SW 0x004555b0
+// FUNCTION: CARMA2_CHEAT 0x00455d60
+int C2_HOOK_FASTCALL DRS3ChangePitchSpeed(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3UpdateFrequencySampleChannel(pTag, pNew_pitch);
     } else {
         return 0;
     }
