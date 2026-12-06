@@ -408,7 +408,7 @@ inline void C2_HOOK_FASTCALL AmIGettingBoredWatchingCameraSpin(void) {
                 gNet_player_to_view_index = -2;
                 ViewNetPlayer();
             }
-            if ((headup_timer + 1000 < GetRaceTime() || GetRaceTime() < headup_timer) && gRace_over_reason == eRace_not_over_yet) {
+            if ((headup_timer + 1000 < GetRaceTime() || headup_timer > GetRaceTime()) && gRace_over_reason == eRace_not_over_yet) {
                 strcpy(s, GetMiscString(eMiscString_watching));
                 strcat(s, " ");
                 if (gNet_player_to_view_index < 0) {
@@ -635,17 +635,14 @@ void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
 // FUNCTION: CARMA2_SW 0x0040e7d0
 // FUNCTION: CARMA2_CHEAT 0x0040e8b0
 void C2_HOOK_FASTCALL ChangeCameraType(void) {
-    tActionReplayCameraMode mode;
 
     if (KeyIsDown(8)) {
-        mode = gAction_replay_camera_mode;
-        gAction_replay_camera_mode = mode - 1;
+        gAction_replay_camera_mode--;
         if (gAction_replay_camera_mode >= 9 || gAction_replay_camera_mode < 0) {
             gAction_replay_camera_mode = 8;
         }
     } else {
-        mode = gAction_replay_camera_mode;
-        gAction_replay_camera_mode = mode + 1;
+        gAction_replay_camera_mode++;
         if (gAction_replay_camera_mode >= 9) {
             gAction_replay_camera_mode = 0;
         }
