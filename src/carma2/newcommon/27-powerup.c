@@ -1650,7 +1650,7 @@ void C2_HOOK_FASTCALL ReceivedMine(tNet_message_chunk* pContents) {
     tPowerup* powerup;
     tCar_spec* car;
     int player;
-    tU32 size;
+    int size;
 
     mine = &gShit_mines[(tU8)pContents->mine_explode.mine_index];
     player = pContents->mine_explode.field_0x5;
@@ -1686,10 +1686,7 @@ void C2_HOOK_FASTCALL ReceivedMine(tNet_message_chunk* pContents) {
         mine->collision_info->field_0x261 = pContents->mine_explode.header.type;
         mine->collision_info->disable_move_rotate = 0;
         size = pContents->mine_explode.header.size - 0xc;
-        if (size > 0x48) {
-            size = 0x48;
-        }
-        memcpy(mine->collision_info->field_0x294, pContents->mine_explode.object_hierarchy, size);
+        memcpy(mine->collision_info->field_0x294, pContents->mine_explode.object_hierarchy, (tU32)size > 0x48 ? 0x48 : (tU32)size);
     }
 }
 
