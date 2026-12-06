@@ -1430,6 +1430,8 @@ int C2_HOOK_FASTCALL S3SetVolume(int pVolume) {
 }
 
 // FUNCTION: CARMA2_HW 0x00564a56
+// FUNCTION: CARMA2_SW 0x005600f6
+// FUNCTION: CARMA2_CHEAT 0x0056a646
 tS3_error_codes C2_HOOK_FASTCALL S3UpdateFrequencySampleChannel(tS3_sound_tag pChannel_tag, int pPitch) {
     tS3_channel* channel;
 
@@ -1808,6 +1810,7 @@ int C2_HOOK_FASTCALL S3StartSound(tS3_outlet* pOutlet, tS3_sound_id pSound) {
 
 // FUNCTION: CARMA2_HW 0x00564807
 // FUNCTION: CARMA2_SW 0x0055fea7
+// FUNCTION: CARMA2_CHEAT 0x0056a3f7
 int C2_HOOK_FASTCALL S3SetChannelVolume(int pChannel_tag, int pVolume) {
     tS3_channel* channel;
     if (gS3_enabled) {
@@ -1837,6 +1840,8 @@ int C2_HOOK_FASTCALL S3SetChannelVolume(int pChannel_tag, int pVolume) {
 }
 
 // FUNCTION: CARMA2_HW 0x005648c3
+// FUNCTION: CARMA2_SW 0x0055ff63
+// FUNCTION: CARMA2_CHEAT 0x0056a4b3
 tS3_error_codes C2_HOOK_FASTCALL S3SetChannelPitch(tS3_sound_tag pChannel_tag, int pPitch) {
     tS3_channel* channel;
 
@@ -1998,6 +2003,7 @@ int C2_HOOK_FASTCALL S3IsCDAPlaying(void) {
 
 // FUNCTION: CARMA2_HW 0x00565d24
 // FUNCTION: CARMA2_SW 0x005613c4
+// FUNCTION: CARMA2_CHEAT 0x0056b914
 int C2_HOOK_FASTCALL S3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
 
     if (pVolume < 0) {
