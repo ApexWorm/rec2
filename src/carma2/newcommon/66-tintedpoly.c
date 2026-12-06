@@ -894,7 +894,7 @@ void C2_HOOK_FASTCALL UpdateFirePoly(int pIndex) {
 void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
     int i;
 
-    for (i = 0; i < REC2_ASIZE(gTintedPolys); i++) {
+    for (i = 0; i < (int)REC2_ASIZE(gTintedPolys); i++) {
         ProcessTintedPoly(i);
     }
 }
@@ -903,7 +903,7 @@ void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
 // FUNCTION: CARMA2_SW 0x004d50e0
 // FUNCTION: CARMA2_CHEAT 0x004de770
 void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int width, int height) {
-    tTintedPoly* tinted;
+    br_model* model;
     int nb_x;
     int nb_y;
     int step_x;
@@ -915,31 +915,34 @@ void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int wi
     if (pTintedIndex == -1) {
         return;
     }
-    tinted = &gTintedPolys[pTintedIndex];
-    if (tinted->class == 3) {
+    if (gTintedPolys[pTintedIndex].class == 3) {
         nb_x = 4;
         nb_y = 4;
     } else {
         nb_x = 1;
         nb_y = 1;
     }
-    if (tinted->model == NULL) {
+    model = gTintedPolys[pTintedIndex].model;
+    if (model == NULL) {
         return;
     }
     step_x = width / nb_x;
     step_y = height / nb_y;
-    vertex = tinted->model->vertices;
-    for (i = 0; i <= nb_y; i++) {
+    vertex = model->vertices;
+    for (i = 0; i < nb_y + 1; i++) {
         int dy = i * step_y;
-        for (j = 0; j <= nb_x; j++) {
+        for (j = 0; j < nb_x + 1; j++) {
             int dx = j * step_x;
 
-            BrVector3Set(&vertex->p, (br_scalar)(x0 + dx), (br_scalar)(-(y0 + dy)), -1.02f);
+            /* FIXME: BrVector3Set(&vertex->p, ...) */
+            vertex->p.v[0] = (br_scalar)(x0 + dx);
+            vertex->p.v[1] = (br_scalar)(-(y0 + dy));
+            vertex->p.v[2] = -1.02f;
             BrVector2Set(&vertex->map, (br_scalar)dx / (br_scalar)width, (br_scalar)dy / (br_scalar)height);
             vertex++;
         }
     }
-    BrModelUpdate(tinted->model, BR_MODU_VERTICES);
+    BrModelUpdate(model, BR_MODU_VERTICES);
 }
 
 // FUNCTION: CARMA2_HW 0x004d8cf0

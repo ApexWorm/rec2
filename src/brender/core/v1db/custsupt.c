@@ -321,26 +321,25 @@ void C2_HOOK_CDECL BrScreenXYZToCamera(br_vector3* point, br_actor* camera, br_p
     br_camera* data;
     br_angle fov;
     br_scalar scale;
-    br_scalar sw;
-    br_scalar sh;
 
     data = camera->type_data;
+
     vz = BrScreenZToCamera(camera, sz);
-    sw = screen_buffer->width;
-    sh = screen_buffer->height;
-    hx = (br_scalar)(screen_buffer->width - 2 * (x + screen_buffer->origin_x)) / sw;
-    hy = (br_scalar)(2 * (y + screen_buffer->origin_y) - screen_buffer->height) / sh;
+
+    hx = BR_DIV(BrIntToScalar(screen_buffer->width - 2 * (x + screen_buffer->origin_x)), BrIntToScalar(screen_buffer->width));
+    hy = BR_DIV(BrIntToScalar(2 * (y + screen_buffer->origin_y) - screen_buffer->height), BrIntToScalar(screen_buffer->height));
+
     switch (data->type) {
     case BR_CAMERA_PARALLEL:
-        point->v[0] = (-hx) * (data->width * data->aspect) / 2.0f;
-        point->v[1] = (-hy) * data->height / 2.0f;
+        point->v[0] = BR_CONST_DIV(BR_MUL(BR_NEG(hx), BR_MUL(data->width, data->aspect)), 2);
+        point->v[1] = BR_CONST_DIV(BR_MUL(BR_NEG(hy), data->height), 2);
         point->v[2] = vz;
         break;
     case BR_CAMERA_PERSPECTIVE_FOV:
         fov = (br_angle)(data->field_of_view / 2);
-        scale = BR_COS(fov) / BR_SIN(fov);
-        point->v[0] = vz * (hx * data->aspect) / scale;
-        point->v[1] = hy * vz / scale;
+        scale = BR_DIV(BR_COS(fov), BR_SIN(fov));
+        point->v[0] = BR_MULDIV(BR_MUL(hx, data->aspect), vz, scale);
+        point->v[1] = BR_MULDIV(hy, vz, scale);
         point->v[2] = vz;
         break;
     default:
