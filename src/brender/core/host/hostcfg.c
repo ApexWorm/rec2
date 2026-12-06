@@ -44,6 +44,7 @@ br_error C2_HOOK_CDECL HostIniQuery(char* ini_file, char* section_name, char* en
 
 #ifdef _WIN32
     // GLOBAL: CARMA2_HW 0x006b0a58
+    // GLOBAL: CARMA2_SW 0x006aa1e0
     static char default_entry[] = "";
 
     *size = (br_uint_16)GetPrivateProfileStringA(section_name, entry, default_entry, Buffer, max, ini_file);
