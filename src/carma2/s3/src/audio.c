@@ -1065,6 +1065,7 @@ void C2_HOOK_FASTCALL S3StopCDA(void) {
 
 // FUNCTION: CARMA2_HW 0x0056a7bd
 // FUNCTION: CARMA2_SW 0x00565e5d
+// FUNCTION: CARMA2_CHEAT 0x005703ad
 void C2_HOOK_FASTCALL S3StopMidiInternal(void) {
 
     if (gS3_enable_midi) {
@@ -1610,6 +1611,7 @@ tS3_channel* C2_HOOK_FASTCALL S3AllocateChannel(tS3_outlet* pOutlet, int pPriori
 
 // FUNCTION: CARMA2_HW 0x00569b86
 // FUNCTION: CARMA2_SW 0x00565226
+// FUNCTION: CARMA2_CHEAT 0x0056f777
 int C2_HOOK_FASTCALL S3MIDILoadSong2(tS3_channel* pChannel) {
     return 0;
 }
@@ -1960,6 +1962,7 @@ int C2_HOOK_FASTCALL S3StartSound2(tS3_outlet* pOutlet, tS3_sound_id pSound, int
 
 // FUNCTION: CARMA2_HW 0x0056a687
 // FUNCTION: CARMA2_SW 0x00565d27
+// FUNCTION: CARMA2_CHEAT 0x00570277
 tS3_error_codes C2_HOOK_FASTCALL S3MIDITagHasStoppedPlaying(int pTag) {
     tS3_channel* channel;
 
