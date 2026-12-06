@@ -774,7 +774,6 @@ int C2_HOOK_FASTCALL KeyAssignGoAhead(int* pCurrent_choice, int* pCurrent_mode) 
     int j;
     int y;
     int new_index;
-    int disallowed;
     int name_x;
     int key_x;
     int end_box;
@@ -802,7 +801,7 @@ int C2_HOOK_FASTCALL KeyAssignGoAhead(int* pCurrent_choice, int* pCurrent_mode) 
                 key = PDAnyKeyDown();
                 if (key != -1 && key != 63) {
                     for (i = 28; i <= 76; i++) {
-                        if (gKey_mapping[i] == key && gKey_defns[gCurrent_key] != i) {
+                        if (gKey_mapping[i] == key && i != gKey_defns[gCurrent_key]) {
                             for (j = 0; j < REC2_ASIZE(gKey_defns); j++) {
                                 if (gKey_defns[j] == i) {
                                     gKey_mapping[i] = -2;
@@ -863,33 +862,26 @@ int C2_HOOK_FASTCALL KeyAssignGoAhead(int* pCurrent_choice, int* pCurrent_mode) 
         }
         switch (*pCurrent_choice) {
         case 0:
-            if (key < 0) {
-                disallowed = 1;
-            } else {
+            if (key >= 0) {
                 *pCurrent_choice = key + 4;
                 *pCurrent_mode = 1;
                 gCurrent_key = key;
                 gMouse_in_use = 0;
                 DRS3StartSound(gEffects_outlet, eSoundId_CantAffordPart);
-                disallowed = 0;
+                return 0;
             }
-            break;
+            return 1;
         case 1:
             *pCurrent_choice = -1;
-            disallowed = 1;
-            break;
+            return 1;
         case 2:
             SetKeysToDefault();
-            disallowed = 0;
-            break;
+            return 0;
         case 3:
-            disallowed = 1;
-            break;
+            return 1;
         default:
-            disallowed = 0;
-            break;
+            return 0;
         }
-        return disallowed;
     }
 }
 
