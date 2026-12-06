@@ -1258,13 +1258,13 @@ int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec, br_sc
                     break;
                 }
             }
-            dist2 = (i + 1) * 0.05f + -dist2 / 20.0f;
+            dist2 = -dist2 / 20.0f + (i + 1) * 0.05f;
         }
         if (dist2 < dist) {
             dist = -dist2;
             BrVector3Copy(&norm, &norm2);
         }
-        if (fabs(dist) <= 1.0f) {
+        if ((float)fabs(dist) <= 1.0f) {
             mat->m[3][1] -= dist * 100.0f - 2.0f;
             phi = BrRadianToAngle(asin(BrVector3Dot((br_vector3*)mat->m[2], &norm)));
             BrMatrix34PreRotateX(mat, phi);
