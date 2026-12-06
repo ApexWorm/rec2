@@ -813,7 +813,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
 }
 #endif
 
-#ifndef REC2_SW
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
 #pragma auto_inline(off)
 #endif
 // FUNCTION: CARMA2_HW 0x004815d0
@@ -829,7 +829,7 @@ void C2_HOOK_FASTCALL CheckTimedDemo(void) {
         PFfclose(f);
     }
 }
-#ifndef REC2_SW
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
 #pragma auto_inline(on)
 #endif
 
