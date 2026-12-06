@@ -606,22 +606,25 @@ void C2_HOOK_FASTCALL DropOutImageThruTop(br_pixelmap* pImage, int pLeft, int pT
 // FUNCTION: CARMA2_CHEAT 0x0047c9d0
 int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 0) {
-        int mode = 1;
-        gCurrent_graf_data = &gGraf_data[mode];
-        gGraf_spec_index = gReal_graf_data_index = gGraf_data_index = mode;
+        gCurrent_graf_data = &gGraf_data[1];
+        gGraf_data_index = 1;
+        gReal_graf_data_index = 1;
+        gGraf_spec_index = 1;
         PDSwitchToHiresMode();
         gRender_screen->pixels = gBack_screen->pixels;
         gRender_screen->row_bytes = gBack_screen->row_bytes;
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -631,6 +634,8 @@ int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047c9e0
 int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 1) {
         gCurrent_graf_data = &gGraf_data[0];
         gGraf_data_index = 0;
@@ -642,12 +647,12 @@ int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
