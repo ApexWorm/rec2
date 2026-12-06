@@ -1242,7 +1242,7 @@ typedef struct tPolyFont {
     br_uint_32 interCharacterSpacing;
     br_uint_32 asciiOffset;
     br_uint_32 fontCharacterHeight;
-    br_uint_32 widthOfBlank;
+    int widthOfBlank;
     int fontSize;
     br_uint_32 unknown_0x5c;
     int available;

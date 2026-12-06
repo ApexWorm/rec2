@@ -47,6 +47,7 @@ void* C2_HOOK_CDECL HostImageLookupName(void* img, const char* name, br_uint_32 
 
 // FUNCTION: CARMA2_HW 0x0053fb90
 // FUNCTION: CARMA2_SW 0x0053b230
+// FUNCTION: CARMA2_CHEAT 0x00545780
 void* C2_HOOK_CDECL HostImageLookupOrdinal(void* img, br_uint_32 ordinal) {
 
     return NULL;

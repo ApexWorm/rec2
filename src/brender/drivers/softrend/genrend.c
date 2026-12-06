@@ -312,6 +312,8 @@ void C2_HOOK_CDECL Vertex_ForceFront(br_geometry* self, br_soft_renderer* render
 }
 
 // FUNCTION: CARMA2_HW 0x005476a0
+// FUNCTION: CARMA2_SW 0x00542d40
+// FUNCTION: CARMA2_CHEAT 0x0054d290
 void C2_HOOK_CDECL ScratchFree(br_geometry* self, br_soft_renderer* renderer) {
 
     BrScratchFree(rend.scratch);
@@ -319,6 +321,8 @@ void C2_HOOK_CDECL ScratchFree(br_geometry* self, br_soft_renderer* renderer) {
 }
 
 // FUNCTION: CARMA2_HW 0x005476c0
+// FUNCTION: CARMA2_SW 0x00542d60
+// FUNCTION: CARMA2_CHEAT 0x0054d2b0
 void C2_HOOK_CDECL Vertex_ClearFlags(br_geometry* self, br_soft_renderer* renderer) {
     int v;
 
@@ -329,6 +333,7 @@ void C2_HOOK_CDECL Vertex_ClearFlags(br_geometry* self, br_soft_renderer* render
 
 // FUNCTION: CARMA2_HW 0x005476f0
 // FUNCTION: CARMA2_SW 0x00542d90
+// FUNCTION: CARMA2_CHEAT 0x0054d2e0
 void C2_HOOK_STDCALL VertexGeometryFns(br_soft_renderer* renderer, geometry_fn* prim_outcode) {
 
     C2_HOOK_BUG_ON(ENBL_BOUNDS != 0x10);
