@@ -355,6 +355,7 @@ void C2_HOOK_CDECL BrPixelmapRectangle2(br_pixelmap* dst, br_int_32 x, br_int_32
 
 // FUNCTION: CARMA2_HW 0x005383b0
 // FUNCTION: CARMA2_SW 0x00533a50
+// FUNCTION: CARMA2_CHEAT 0x0053dfa0
 br_error C2_HOOK_STDCALL DispatchCopy(br_device_pixelmap* self, br_device_pixelmap* src) {
 
     CheckDispatch((br_device_pixelmap*)self);
