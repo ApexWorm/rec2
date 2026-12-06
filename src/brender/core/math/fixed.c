@@ -21,6 +21,8 @@
 #endif
 
 // GLOBAL: CARMA2_HW 0x0066cc2c
+// GLOBAL: CARMA2_SW 0x006673bc
+// GLOBAL: CARMA2_CHEAT 0x006744dc
 unsigned short fixed_sin_table[322] = {
     // start sin table
     0x0000, 0x0324, 0x0647, 0x096a, 0x0c8b, 0x0fab, 0x12c7, 0x15e1,
@@ -68,6 +70,8 @@ unsigned short fixed_sin_table[322] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066ceb0
+// GLOBAL: CARMA2_SW 0x00667640
+// GLOBAL: CARMA2_CHEAT 0x00674760
 unsigned short fixed_asin_table[257] = {
     0xc001, 0xc519, 0xc737, 0xc8d7, 0xca37, 0xcb6d, 0xcc87, 0xcd8a,
     0xce7c, 0xcf5f, 0xd037, 0xd104, 0xd1c9, 0xd286, 0xd33c, 0xd3ed,
@@ -105,6 +109,8 @@ unsigned short fixed_asin_table[257] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066d0b2
+// GLOBAL: CARMA2_SW 0x00667842
+// GLOBAL: CARMA2_CHEAT 0x00674962
 static unsigned short fixed_acos_table[257] = {
     0x7fff, 0x7ae7, 0x78c9, 0x7729, 0x75c9, 0x7493, 0x7379, 0x7276,
     0x7184, 0x70a1, 0x6fc9, 0x6efc, 0x6e37, 0x6d7a, 0x6cc4, 0x6c13,
@@ -661,6 +667,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedDivF(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537322
+// FUNCTION: CARMA2_SW 0x005329c2
+// FUNCTION: CARMA2_CHEAT 0x0053cf12
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMulDiv(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b) / (br_int_64)c;
@@ -680,6 +688,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMulDiv(br_fixed_ls a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x00537332
+// FUNCTION: CARMA2_SW 0x005329d2
+// FUNCTION: CARMA2_CHEAT 0x0053cf22
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d) / (br_int_64)e;
@@ -709,6 +719,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac2Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x00537354
+// FUNCTION: CARMA2_SW 0x005329f4
+// FUNCTION: CARMA2_CHEAT 0x0053cf44
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f) / (br_int_64)g;
@@ -742,6 +754,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac3Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x00537380
+// FUNCTION: CARMA2_SW 0x00532a20
+// FUNCTION: CARMA2_CHEAT 0x0053cf70
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4Div(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d, br_fixed_ls e, br_fixed_ls f, br_fixed_ls g, br_fixed_ls h, br_fixed_ls i) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f + (br_int_64)g * (br_int_64)h) / (br_int_64)i;
@@ -779,6 +793,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedMac4Div(br_fixed_ls a, br_fixed_ls b, 
 }
 
 // FUNCTION: CARMA2_HW 0x005373b6
+// FUNCTION: CARMA2_SW 0x00532a56
+// FUNCTION: CARMA2_CHEAT 0x0053cfa6
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac2(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d) >> 15;
@@ -808,6 +824,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac2(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x005373db
+// FUNCTION: CARMA2_SW 0x00532a7b
+// FUNCTION: CARMA2_CHEAT 0x0053cfcb
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac3(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f) >> 15;
@@ -841,6 +859,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac3(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x0053740b
+// FUNCTION: CARMA2_SW 0x00532aab
+// FUNCTION: CARMA2_CHEAT 0x0053cffb
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac4(br_fixed_lsf a, br_fixed_ls b, br_fixed_lsf c, br_fixed_ls d, br_fixed_lsf e, br_fixed_ls f, br_fixed_lsf g, br_fixed_ls h) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)b + (br_int_64)c * (br_int_64)d + (br_int_64)e * (br_int_64)f + (br_int_64)g * (br_int_64)h) >> 15;
@@ -878,6 +898,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedFMac4(br_fixed_lsf a, br_fixed_ls b, b
 }
 
 // FUNCTION: CARMA2_HW 0x00537446
+// FUNCTION: CARMA2_SW 0x00532ae6
+// FUNCTION: CARMA2_CHEAT 0x0053d036
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRcp(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     return (br_fixed_ls)(((br_int_64)0x100000000) / a);
@@ -897,6 +919,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedRcp(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537457
+// FUNCTION: CARMA2_SW 0x00532af7
+// FUNCTION: CARMA2_CHEAT 0x0053d047
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr(br_fixed_ls a) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a) >> 16;
@@ -916,6 +940,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr(br_fixed_ls a) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537467
+// FUNCTION: CARMA2_SW 0x00532b07
+// FUNCTION: CARMA2_CHEAT 0x0053d057
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr2(br_fixed_ls a, br_fixed_ls b) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b) >> 16;
@@ -945,6 +971,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr2(br_fixed_ls a, br_fixed_ls b) {
 }
 
 // FUNCTION: CARMA2_HW 0x00537488
+// FUNCTION: CARMA2_SW 0x00532b28
+// FUNCTION: CARMA2_CHEAT 0x0053d078
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr3(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c) >> 16;
@@ -978,6 +1006,8 @@ br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr3(br_fixed_ls a, br_fixed_ls b, br_
 }
 
 // FUNCTION: CARMA2_HW 0x005374b2
+// FUNCTION: CARMA2_SW 0x00532b52
+// FUNCTION: CARMA2_CHEAT 0x0053d0a2
 br_fixed_ls BR_NAKED C2_HOOK_CDECL BrFixedSqr4(br_fixed_ls a, br_fixed_ls b, br_fixed_ls c, br_fixed_ls d) {
 #ifndef REC2_MATCHING
     return ((br_int_64)a * (br_int_64)a + (br_int_64)b * (br_int_64)b + (br_int_64)c * (br_int_64)c + (br_int_64)d * (br_int_64)d) >> 16;

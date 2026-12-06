@@ -51,7 +51,7 @@ void C2_HOOK_CDECL SurfaceIndexLit(br_soft_renderer* self, br_vector3* p, br_vec
             dot = BrVector3Dot(n, &alp->half);
 
             if (dot > SPECULARPOW_CUTOFF) {
-                l += SPECULAR_POWER(self->state.surface.ks * alp->intensity);
+                l += SPECULAR_POWER(BR_MUL(self->state.surface.ks, alp->intensity));
             }
         }
 
@@ -85,6 +85,8 @@ void C2_HOOK_CDECL SurfaceIndexLit(br_soft_renderer* self, br_vector3* p, br_vec
 }
 
 // FUNCTION: CARMA2_HW 0x0054a7b0
+// FUNCTION: CARMA2_SW 0x00545e50
+// FUNCTION: CARMA2_CHEAT 0x005503a0
 void C2_HOOK_STDCALL lightingIndexNull(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
 
 }
@@ -103,7 +105,7 @@ void C2_HOOK_STDCALL lightingIndexDirect(br_soft_renderer* self, br_vector3* p, 
     if (self->state.surface.ks != 0.0f) {
         dot = BrVector3Dot(n, &alp->half);
         if (dot > SPECULARPOW_CUTOFF) {
-            l += SPECULAR_POWER(self->state.surface.ks * alp->intensity);
+            l += SPECULAR_POWER(BR_MUL(self->state.surface.ks, alp->intensity));
         }
     }
     comp[C_I] += l;
@@ -127,7 +129,7 @@ void C2_HOOK_STDCALL lightingIndexPoint(br_soft_renderer* self, br_vector3* p, b
         br_vector3 r;
         br_scalar rd;
 
-        rd = BrVector3Dot(&dirn_norm, n) * 2;
+        rd = BR_CONST_MUL(BrVector3Dot(&dirn_norm, n), 2);
         BrVector3Scale(&r, n, rd);
         BrVector3Sub(&r, &r, &dirn_norm);
         dot = BrVector3Dot(&rend.eye_l, &r);
@@ -139,6 +141,8 @@ void C2_HOOK_STDCALL lightingIndexPoint(br_soft_renderer* self, br_vector3* p, b
 }
 
 // FUNCTION: CARMA2_HW 0x0054a9f0
+// FUNCTION: CARMA2_SW 0x00546090
+// FUNCTION: CARMA2_CHEAT 0x005505e0
 void C2_HOOK_STDCALL lightingIndexLocal1(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
     br_vector3 pos_l;
     br_scalar len2;
@@ -151,6 +155,8 @@ void C2_HOOK_STDCALL lightingIndexLocal1(br_soft_renderer* self, br_vector3* p, 
 }
 
 // FUNCTION: CARMA2_HW 0x0054aa80
+// FUNCTION: CARMA2_SW 0x00546120
+// FUNCTION: CARMA2_CHEAT 0x00550670
 void C2_HOOK_STDCALL lightingIndexLocal2(br_soft_renderer* self, br_vector3* p, br_vector3* n, active_light* alp, br_scalar* comp) {
     br_vector3 pos_l;
     br_scalar len2;
@@ -188,7 +194,9 @@ void C2_HOOK_STDCALL lightingIndexPointAttn(br_soft_renderer* self, br_vector3* 
     {
         br_scalar dist2 = dist >= 180.0f ? 32767.0f : dist * dist;
 
-        attn = BR_RCP(alp->s->attenuation_c + dist * alp->s->attenuation_l + dist2 * alp->s->attenuation_q);
+        attn = BR_RCP(alp->s->attenuation_c
+            + BR_MUL(dist, alp->s->attenuation_l)
+            + BR_MUL(dist2, alp->s->attenuation_q));
     }
     dot = BrVector3Dot(n, &dirn_norm);
     if (dot <= 0.0f) {
@@ -199,7 +207,7 @@ void C2_HOOK_STDCALL lightingIndexPointAttn(br_soft_renderer* self, br_vector3* 
         br_vector3 r;
         br_scalar rd;
 
-        rd = BrVector3Dot(&dirn_norm, n) * 2;
+        rd = BR_CONST_MUL(BrVector3Dot(&dirn_norm, n), 2);
         BrVector3Scale(&r, n, rd);
         BrVector3Sub(&r, &r, &dirn_norm);
         dot = BrVector3Dot(&rend.eye_l, &r);
@@ -227,13 +235,13 @@ void C2_HOOK_STDCALL lightingIndexSpot(br_soft_renderer* self, br_vector3* p, br
     if (dot <= 0.0f) {
         return;
     }
-    attn = (dot_spot < alp->s->spot_inner) ? alp->intensity * (alp->s->spot_outer - dot_spot) / (alp->s->spot_outer - alp->s->spot_inner) : alp->intensity;
+    attn = (dot_spot < alp->s->spot_inner) ? BR_MULDIV(alp->intensity, alp->s->spot_outer - dot_spot, alp->s->spot_outer - alp->s->spot_inner) : alp->intensity;
     l = dot * self->state.surface.kd;
     if (self->state.surface.ks != 0.0f) {
         br_vector3 r;
         br_scalar rd;
 
-        rd = BrVector3Dot(&dirn_norm, n) * 2;
+        rd = BR_CONST_MUL(BrVector3Dot(&dirn_norm, n), 2);
         BrVector3Scale(&r, n, rd);
         BrVector3Sub(&r, &r, &dirn_norm);
         dot = BrVector3Dot(&rend.eye_l, &r);
@@ -273,17 +281,19 @@ void C2_HOOK_STDCALL lightingIndexSpotAttn(br_soft_renderer* self, br_vector3* p
     {
         br_scalar dist2 = dist >= 180.0f ? 32767.0f : dist * dist;
 
-        attn = BR_RCP(alp->s->attenuation_c + dist * alp->s->attenuation_l + dist2 * alp->s->attenuation_q);
+        attn = BR_RCP(alp->s->attenuation_c
+            + BR_MUL(dist, alp->s->attenuation_l)
+            + BR_MUL(dist2, alp->s->attenuation_q));
     }
     if (dot_spot < alp->s->spot_inner) {
-        attn = attn * (alp->s->spot_outer - dot_spot) / (alp->s->spot_outer - alp->s->spot_inner);
+        attn = BR_MULDIV(attn, alp->s->spot_outer - dot_spot, alp->s->spot_outer - alp->s->spot_inner);
     }
     l = dot * self->state.surface.kd;
     if (self->state.surface.ks != 0.0f) {
         br_vector3 r;
         br_scalar rd;
 
-        rd = BrVector3Dot(&dirn_norm, n) * 2;
+        rd = BR_CONST_MUL(BrVector3Dot(&dirn_norm, n), 2);
         BrVector3Scale(&r, n, rd);
         BrVector3Sub(&r, &r, &dirn_norm);
         dot = BrVector3Dot(&rend.eye_l, &r);
