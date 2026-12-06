@@ -112,31 +112,39 @@ void C2_HOOK_FASTCALL Timers_Init(void) {
 #else
 #define LEN_IDENTIFIER(I) (REC2_ASIZE(gTimers[I].identifier) - 1)
 #endif
-#define TIMER_COLOUR_NAME(I, NAME, R5, G6, B5)                          \
+#ifdef REC2_SW
+#define TIMER_COLOUR_NAME(I, NAME, SW_COL, R5, G6, B5)                  \
+    do {                                                                \
+        gTimers[(I)].colour = (SW_COL);                                 \
+        strncpy(gTimers[(I)].identifier, (NAME), LEN_IDENTIFIER(I));    \
+    } while (0)
+#else
+#define TIMER_COLOUR_NAME(I, NAME, SW_COL, R5, G6, B5)                  \
     do {                                                                \
         gTimers[(I)].colour = RGB565_TO_BACKSCREEN_COLOUR(R5, G6, B5);  \
         strncpy(gTimers[(I)].identifier, (NAME), LEN_IDENTIFIER(I));    \
     } while (0)
+#endif
 
-    TIMER_COLOUR_NAME(TIMER_MNG, "MNG", 0x1f, 0x00, 0x00);
-    TIMER_COLOUR_NAME(TIMER_ROB, "ROB", 0x00, 0x00, 0x15);
-    TIMER_COLOUR_NAME(TIMER_RWL, "RWL", 0x00, 0x3e, 0x00);
-    TIMER_COLOUR_NAME(TIMER_RQQ, "R??", 0x1f, 0x00, 0x00);
-    TIMER_COLOUR_NAME(TIMER_PHS, "PHS", 0x00, 0x26, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_PED, "PED", 0x1f, 0x3e, 0x00);
-    TIMER_COLOUR_NAME(TIMER_DRN, "DRN", 0x07, 0x2e, 0x07);
-    TIMER_COLOUR_NAME(TIMER_OPP, "OPP", 0x1f, 0x3e, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_CRS, "CRS", 0x1f, 0x00, 0x00);
-    TIMER_COLOUR_NAME(TIMER_LLR, "LLR", 0x00, 0x26, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_CRC, "CRC", 0x00, 0x00, 0x15);
-    TIMER_COLOUR_NAME(TIMER_SRC, "SRC", 0x00, 0x3e, 0x00);
-    TIMER_COLOUR_NAME(TIMER_PRC, "PRC", 0x1f, 0x00, 0x00);
-    TIMER_COLOUR_NAME(TIMER_CHK, "CHK", 0x1f, 0x3e, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_MAN, "MAN", 0x1f, 0x3e, 0x00);
-    TIMER_COLOUR_NAME(TIMER_GUA, "GUA", 0x00, 0x00, 0x15);
-    TIMER_COLOUR_NAME(TIMER_REC, "REC", 0x00, 0x26, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_SER, "SER", 0x1f, 0x3e, 0x1f);
-    TIMER_COLOUR_NAME(TIMER_OQQ, "O??", 0x06, 0x2a, 0x06);
+    TIMER_COLOUR_NAME(TIMER_MNG, "MNG", 0x04, 0x1f, 0x00, 0x00);
+    TIMER_COLOUR_NAME(TIMER_ROB, "ROB", 0xa3, 0x00, 0x00, 0x15);
+    TIMER_COLOUR_NAME(TIMER_RWL, "RWL", 0x54, 0x00, 0x3e, 0x00);
+    TIMER_COLOUR_NAME(TIMER_RQQ, "R??", 0x04, 0x1f, 0x00, 0x00);
+    TIMER_COLOUR_NAME(TIMER_PHS, "PHS", 0x83, 0x00, 0x26, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_PED, "PED", 0x34, 0x1f, 0x3e, 0x00);
+    TIMER_COLOUR_NAME(TIMER_DRN, "DRN", 0x52, 0x07, 0x2e, 0x07);
+    TIMER_COLOUR_NAME(TIMER_OPP, "OPP", 0xff, 0x1f, 0x3e, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_CRS, "CRS", 0x04, 0x1f, 0x00, 0x00);
+    TIMER_COLOUR_NAME(TIMER_LLR, "LLR", 0x83, 0x00, 0x26, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_CRC, "CRC", 0xa3, 0x00, 0x00, 0x15);
+    TIMER_COLOUR_NAME(TIMER_SRC, "SRC", 0x54, 0x00, 0x3e, 0x00);
+    TIMER_COLOUR_NAME(TIMER_PRC, "PRC", 0x04, 0x1f, 0x00, 0x00);
+    TIMER_COLOUR_NAME(TIMER_CHK, "CHK", 0xff, 0x1f, 0x3e, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_MAN, "MAN", 0x34, 0x1f, 0x3e, 0x00);
+    TIMER_COLOUR_NAME(TIMER_GUA, "GUA", 0xa3, 0x00, 0x00, 0x15);
+    TIMER_COLOUR_NAME(TIMER_REC, "REC", 0x83, 0x00, 0x26, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_SER, "SER", 0xff, 0x1f, 0x3e, 0x1f);
+    TIMER_COLOUR_NAME(TIMER_OQQ, "O??", 0x61, 0x06, 0x2a, 0x06);
 
 #undef TIMER_COLOUR_NAME
 #undef LEN_IDENTIFIER
