@@ -342,7 +342,7 @@ void C2_HOOK_FASTCALL PointSphereCollision(br_vector3* pVertex, br_vector3* pSph
     BrVector3Copy(pPoint, pVertex);
     BrVector3Scale(&position, pSphere_direction, time);
     BrVector3Accumulate(&position, pSphere_start);
-    BrVector3Sub(&normal, pVertex, &position);
+    BrVector3Sub(&normal, pPoint, &position);
     BrVector3Normalise(pNormal, &normal);
     *pT = time;
 }
