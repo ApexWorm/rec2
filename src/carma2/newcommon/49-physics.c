@@ -635,7 +635,7 @@ void C2_HOOK_FASTCALL FUN_00429490(tPhysics_object* pObjects) {
 int C2_HOOK_FASTCALL FUN_004296f0(tPhysics_object* pObjects) {
     br_matrix34 inverse;
     br_matrix34 relative;
-    br_vector3 points[8];
+    br_vector3 points[32];
     br_vector3 corner;
     br_vector3 start;
     br_vector3 end;
@@ -659,10 +659,10 @@ int C2_HOOK_FASTCALL FUN_004296f0(tPhysics_object* pObjects) {
                     BOX_CORNER(&corner, shape_b, i);
                     BrMatrix34ApplyP(&points[i], &corner, &relative);
                 }
-                for (i = 0; i < REC2_ASIZE(gDefault_box_collision_wireframe_edges); i++) {
+                for (i = 0; i < (int)REC2_ASIZE(gDefault_box_collision_wireframe_edges); i++) {
                     BOX_CORNER(&start, shape_a, gDefault_box_collision_wireframe_edges[i].index1);
                     BOX_CORNER(&end, shape_a, gDefault_box_collision_wireframe_edges[i].index2);
-                    for (j = 0; j < REC2_ASIZE(gDefault_box_collision_wireframe_edges); j++) {
+                    for (j = 0; j < (int)REC2_ASIZE(gDefault_box_collision_wireframe_edges); j++) {
                         if (FUN_00429900(&start, &end, &points[gDefault_box_collision_wireframe_edges[j].index1], &points[gDefault_box_collision_wireframe_edges[j].index2])) {
                             return 1;
                         }
