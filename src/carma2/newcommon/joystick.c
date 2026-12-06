@@ -408,8 +408,8 @@ inline void C2_HOOK_FASTCALL HeadupTextBufferSelectPrevious(tHeadup_text_buffer*
     int i;
 
     if (pBuffer != NULL && pBuffer->text_last_add != NULL && pBuffer->text_last_add != pBuffer->texts) {
-        pBuffer->text_last_add = pBuffer->texts;
         pBuffer->pos_last_add--;
+        pBuffer->text_last_add = pBuffer->texts;
         for (i = 0; i < pBuffer->pos_last_add; i++) {
             pBuffer->text_last_add = pBuffer->text_last_add->next;
         }
