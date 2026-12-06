@@ -2996,9 +2996,10 @@ int C2_HOOK_FASTCALL WrecksUpdateFunc(tFrontend_spec* pFrontend) {
             } else {
                 int price = gOpponents[opponent->index].price;
 
-                if (price > gProgram_state.credits) {
+                if (gProgram_state.credits < price) {
+                    char* s = MungeCommas(price);
                     sprintf(pFrontend->items[8].text, "%s - %s",
-                        MungeCommas(price),
+                        s,
                         GetMiscString(eMiscString_dream_on));
                 } else if (got_it_already) {
                     sprintf(pFrontend->items[8].text, "%s",
@@ -3092,10 +3093,10 @@ int C2_HOOK_FASTCALL WrecksUpdateFunc(tFrontend_spec* pFrontend) {
         BrMatrix34Post(&gWreck_gallery_car_infos[car_index].field_0x74,
             &gWreck_gallery_car_infos[car_index].field_0x14);
 
-        BrVector3Copy(&pos, &gWreck_gallery_car_infos[car_index].actor->t.t.translate.t);
+        pos = gWreck_gallery_car_infos[car_index].actor->t.t.translate.t;
         BrVector3Set(&gWreck_gallery_car_infos[car_index].actor->t.t.translate.t, 0.0f, 0.0f, 0.0f);
         BrMatrix34Pre(mat, &gWreck_gallery_car_infos[car_index].field_0x74);
-        BrVector3Copy(&gWreck_gallery_car_infos[car_index].actor->t.t.translate.t, &pos);
+        gWreck_gallery_car_infos[car_index].actor->t.t.translate.t = pos;
         gWreck_gallery_car_infos[car_index].actor->render_style = BR_RSTYLE_FACES;
         if (gWreck_gallery_sell_infos[car_index].sold) {
             gWreck_gallery_car_infos[car_index].actor->render_style = BR_RSTYLE_NONE;
