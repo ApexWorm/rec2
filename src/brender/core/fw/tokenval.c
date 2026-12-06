@@ -1513,7 +1513,10 @@ br_boolean C2_HOOK_CDECL BrTokenValueCompare(br_token_value* tv1, br_token_value
     }
 }
 
-br_error C2_HOOK_CDECL BrTokenValueDup(br_token_value** dstp, br_token_value* src) {
+// FUNCTION: CARMA2_HW 0x0052f010
+// FUNCTION: CARMA2_SW 0x0052a6b0
+// FUNCTION: CARMA2_CHEAT 0x00534c00
+br_error C2_HOOK_STDCALL BrTokenValueDup(br_token_value** dstp, br_token_value* src) {
     br_token_value* tv;
 
 	for (tv = src; tv->t != BR_NULL_TOKEN; tv++) {
