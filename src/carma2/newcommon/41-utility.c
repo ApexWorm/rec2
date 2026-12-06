@@ -1856,7 +1856,10 @@ tU8* C2_HOOK_FASTCALL CompressPixels(br_pixelmap* pSrc) {
         x = 0;
         line_ptr = line + 2;
         for (;;) {
-            for (; count < 62 && x != pSrc->width; src_pixel++) {
+            while (1) {
+                if (count >= 62 || x == pSrc->width) {
+                    break;
+                }
                 pixel = *src_pixel;
                 if ((pixel == 0) != black) {
                     break;
@@ -1866,6 +1869,7 @@ tU8* C2_HOOK_FASTCALL CompressPixels(br_pixelmap* pSrc) {
                     *(tU16*)line_ptr = palette_entry[pixel];
                     line_ptr += 2;
                 }
+                src_pixel++;
                 count++;
                 x++;
             }
