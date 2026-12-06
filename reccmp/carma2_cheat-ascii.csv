@@ -1405,6 +1405,7 @@ address,type,x-text
 0x5a1910,string,"FONT.TXT"
 0x5a191c,string,"FONTS"
 0x5a1924,string,"PIXIES.P16"
+0x5a1930,string,"TXT"
 0x5a1934,string,".PIX"
 0x5a193c,string,"CHRMFONT.PIX"
 0x5a1968,string,"The Junkyard"
