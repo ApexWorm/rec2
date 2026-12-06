@@ -202,7 +202,7 @@ int C2_HOOK_FASTCALL FindCharacterWidth(br_pixelmap* pMap) {
             if (*(tU16*)pixel != 0) {
                 return x + 1;
             }
-            pixel =pixel + pMap->row_bytes / 2;
+            pixel += pMap->row_bytes / 2;
         }
 #endif
     }
