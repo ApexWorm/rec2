@@ -579,6 +579,7 @@ int C2_HOOK_FASTCALL PDS3StopMidiChannel2(tS3_channel* pChannel, undefined4 pArg
 
 // FUNCTION: CARMA2_HW 0x00569f85
 // FUNCTION: CARMA2_SW 0x00565625
+// FUNCTION: CARMA2_CHEAT 0x0056fb76
 int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
     return 0;
 }
