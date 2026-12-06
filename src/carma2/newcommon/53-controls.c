@@ -11,6 +11,7 @@
 #include "00-car.h"
 #include "01-network.h"
 #include "04-netgame.h"
+#include "06-apo.h"
 #include "07-structur.h"
 #include "11-world1.h"
 #include "13-crush1.h"
@@ -19,6 +20,7 @@
 #include "17-world2.h"
 #include "18b-graphics2.h"
 #include "19-font.h"
+#include "21-mainloop.h"
 #include "24-loadsave.h"
 #include "25-grafdata.h"
 #include "27-powerup.h"
@@ -61,12 +63,22 @@ float gMap_render_y = 6.f;
 // GLOBAL: CARMA2_HW 0x00659b34
 // GLOBAL: CARMA2_SW 0x0065451c
 // GLOBAL: CARMA2_CHEAT 0x0066044c
-float gMap_render_width = 128.f;
+float gMap_render_width =
+#ifdef REC2_SW
+    64.0f;
+#else
+    128.0f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00659b38
 // GLOBAL: CARMA2_SW 0x00654520
 // GLOBAL: CARMA2_CHEAT 0x00660450
-float gMap_render_height = 80.f;
+float gMap_render_height =
+#ifdef REC2_SW
+    40.0f;
+#else
+    80.0f;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068d8d4
 // GLOBAL: CARMA2_SW 0x0068792c
@@ -132,10 +144,14 @@ int gRecovery_voucher_count;
 // GLOBAL: CARMA2_CHEAT 0x00683d10
 int gHad_auto_recover;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00597888
+int gAllow_car_flying = 1;
+#else
 // GLOBAL: CARMA2_HW 0x0067c46c
 // GLOBAL: CARMA2_SW 0x00676be4
-// GLOBAL: CARMA2_CHEAT 0x00597888
 int gAllow_car_flying;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0067c470
 // GLOBAL: CARMA2_SW 0x00676be8
@@ -167,6 +183,90 @@ tRace_over_reason gRace_over_reason;
 // GLOBAL: CARMA2_CHEAT 0x00683d20
 tU32 gPalette_fade_time;
 
+// GLOBAL: CARMA2_HW 0x005900a0
+// GLOBAL: CARMA2_SW 0x0058b098
+// GLOBAL: CARMA2_CHEAT 0x00595220
+tToggle_element gToggle_array[] = {
+#ifdef REC2_CHEAT
+    {35, 8, 0, 1, 0,  FUN_004420d0 },
+    {36, -2, 1, 1, 0,  FUN_004e0e20 },
+    {51, -2, 1, 1, 0,  LookLeft },
+    {52, -2, 1, 1, 0,  LookForward },
+    {53, -2, 1, 1, 0,  LookRight },
+#endif
+    { 35, -2, 1, 1, 0, ToggleMiniMap },
+    { 74, -2, 1, 1, 0, ToggleFlaps },
+    { 57, -2, 1, 1, 0, ToggleMap },
+    { 57, 8, 1, 1, 0, ToggleHeadupMap },
+    { 57, 7, 1, 1, 0, CycleMapOptions },
+    { 57, 9, 1, 1, 0, ToggleMapTransparency },
+    { 60, -2, 1, 1, 0, SetRecovery },
+    { 4, 7, 1, 0, 0, AbortRace },
+    { 37, -2, 0, 1, 0, ToggleSoundEnable },
+    { 5, 8, 0, 1, 0, PrintScreen },
+    { 76, -2, 1, 0, 0, ToggleHeadupLevel },
+    { 18, -2, 0, 0, 0, F4Key },
+    { 19, -2, 1, 0, 0, F5Key },
+    { 20, -2, 1, 0, 0, F6Key },
+    { 21, -2, 1, 0, 0, F7Key },
+    { 22, -2, 1, 0, 0, F8Key },
+    { 23, -2, 1, 0, 0, F10Key },
+    { 24, -2, 1, 0, 0, F11Key },
+    { 25, -2, 1, 0, 0, F12Key },
+    { 15, -2, 1, 0, 0, NumberKey0 },
+    { 38, -2, 1, 0, 0, NumberKey1 },
+    { 39, -2, 1, 0, 0, NumberKey2 },
+    { 40, -2, 1, 0, 0, NumberKey3 },
+    { 41, -2, 1, 0, 0, NumberKey4 },
+    { 42, -2, 1, 0, 0, NumberKey5 },
+    { 43, -2, 1, 0, 0, NumberKey6 },
+    { 44, -2, 1, 0, 0, NumberKey7 },
+    { 16, -2, 1, 0, 0, NumberKey8 },
+    { 17, -2, 1, 0, 0, NumberKey9 },
+    { 11, 7, 1, 1, 0, ToggleFlying },
+    { 65, -2, 1, 0, 0, ScreenSmaller },
+    { 66, -2, 1, 0, 0, ScreenLarger },
+    { 67, -2, 1, 0, 0, BuyArmour },
+    { 68, -2, 1, 0, 0, BuyPower },
+    { 69, -2, 1, 0, 0, BuyOffense },
+    { 70, -2, 1, 0, 0, ViewNetPlayer },
+    { 71, -2, 1, 0, 0, UserSendMessage },
+    { 72, -2, 1, 0, 0, ToggleTargetLock },
+    { 73, -2, 1, 0, 0, CycleTargetLock },
+    { 62, -2, 1, 0, 0, ToggleInventory },
+    { 63, -2, 1, 0, 0, LeftInventory },
+    { 64, -2, 1, 0, 0, RightInventory },
+    { 75, -2, 1, 0, 0, ChangeCameraTypeInGame },
+    { 46, -2, 1, 0, 0, ToggleCockpit },
+#ifdef REC2_CHEAT
+    { 55, -2, 1, 0, 0, ToggleEdges },
+    { 10, 7, 1, 1, 0, FUN_0041e570 },
+    { 26, -2, 1, 1, 0, ToggleArrow },
+    { 27, -2, 1, 1, 0, ToggleInfo },
+    { 27, 8, 1, 1, 0, ToggleInfo },
+    { 27, 7, 1, 1, 0, ToggleInfo },
+    { 27, 9, 1, 1, 0, FUN_004925b0 },
+#endif
+};
+
+// GLOBAL: CARMA2_HW 0x005904c0
+// GLOBAL: CARMA2_SW 0x0058b4b8
+// GLOBAL: CARMA2_CHEAT 0x00595768
+const char* gEdit_mode_names[12] = {
+    "Options",
+    "Cheat",
+    "Accessories",
+    "Powerups",
+    "Special Volumes",
+    "Pedestrians",
+    "Drones",
+    "Opponents",
+    "Prat-cam",
+    "Depth effects",
+    "Damage",
+    "Crush Test",
+};
+
 // GLOBAL: CARMA2_HW 0x005904f0
 // GLOBAL: CARMA2_SW 0x0058b4e8
 // GLOBAL: CARMA2_CHEAT 0x00595798
@@ -190,7 +290,7 @@ void C2_HOOK_FASTCALL CompleteRace(void) {
 // FUNCTION: CARMA2_HW 0x00441490
 // FUNCTION: CARMA2_SW 0x00441570
 // FUNCTION: CARMA2_CHEAT 0x00441740
-void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend) {
+void C2_HOOK_FASTCALL AbortRace(void) {
 
     if (!gRace_finished) {
 #ifdef REC2_CHEAT
@@ -585,6 +685,13 @@ void C2_HOOK_FASTCALL TDamageRRWheel(void) {
     DamageRRWheel(21);
 }
 
+// FUNCTION: CARMA2_HW 0x004420d0
+// FUNCTION: CARMA2_SW 0x004421b0
+// FUNCTION: CARMA2_CHEAT 0x004421f0
+void C2_HOOK_FASTCALL FUN_004420d0(void) {
+
+}
+
 // FUNCTION: CARMA2_HW 0x004420e0
 // FUNCTION: CARMA2_SW 0x004421c0
 // FUNCTION: CARMA2_CHEAT 0x00442200
@@ -601,7 +708,28 @@ void C2_HOOK_FASTCALL ToggleMiniMap(void) {
     }
 }
 
-// CheckToggles
+inline void C2_HOOK_FASTCALL CheckToggles(int pRacing) {
+    int i;
+    int new_state;
+
+    CheckKeysForMouldiness();
+    for (i = 0; i < REC2_ASIZE(gToggle_array); i++) {
+        if (gToggle_array[i].in_game_only && !pRacing) {
+            continue;
+        }
+        if ((gTyping || gEntering_message) && gToggle_array[i].key2 == -2) {
+            continue;
+        }
+        new_state = (gToggle_array[i].key1 == -2 || KeyIsDownNoMouldiness(gToggle_array[i].key1))
+            && ((gToggle_array[i].key2 == -2 && gToggle_array[i].exact_modifiers) ? !(PDKeyDown(0) || PDKeyDown(1) || PDKeyDown(2) || PDKeyDown(3)) : KeyIsDown(gToggle_array[i].key2));
+        if (gToggle_array[i].on_last_time != new_state) {
+            gToggle_array[i].on_last_time = new_state;
+            if (new_state) {
+                gToggle_array[i].action_proc();
+            }
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00442140
 // FUNCTION: CARMA2_SW 0x00442220
@@ -771,7 +899,20 @@ inline int C2_HOOK_FASTCALL TradeInAPO(int pCost) {
     return pCost;
 }
 
-// CheckOtherRacingKeys
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x00442f90
+// STUB: CARMA2_SW 0x00443070
+// STUB: CARMA2_CHEAT 0x004430b0
+void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00442750
 // FUNCTION: CARMA2_SW 0x00442830
@@ -862,11 +1003,19 @@ void C2_HOOK_FASTCALL GetPowerup(int pNum) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00442e90
-// STUB: CARMA2_SW 0x00442f70
-// STUB: CARMA2_CHEAT 0x00442fb0
+// FUNCTION: CARMA2_HW 0x00442e90
+// FUNCTION: CARMA2_SW 0x00442f70
+// FUNCTION: CARMA2_CHEAT 0x00442fb0
 void C2_HOOK_FASTCALL CheckSystemKeys(int pRacing) {
-    NOT_IMPLEMENTED();
+    tU32 start_menu_time;
+
+    start_menu_time = PDGetTotalTime();
+    CheckQuit();
+    AddLostTime(PDGetTotalTime() - start_menu_time);
+    CheckToggles(pRacing);
+    if (pRacing && !gAction_replay_mode) {
+        CheckOtherRacingKeys();
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -1155,7 +1304,7 @@ void C2_HOOK_FASTCALL LoseDosh(void) {
 // FUNCTION: CARMA2_HW 0x00444600
 // FUNCTION: CARMA2_SW 0x004446e0
 // FUNCTION: CARMA2_CHEAT 0x00444720
-void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg) {
+void C2_HOOK_FASTCALL ToggleHeadupMap(void) {
 
 }
 
@@ -1191,6 +1340,16 @@ void C2_HOOK_FASTCALL ToggleMap(void) {
         }
     }
     AdjustRenderScreenSize();
+}
+
+// FUNCTION: CARMA2_HW 0x004446e0
+// FUNCTION: CARMA2_SW 0x004447c0
+// STUB: CARMA2_CHEAT 0x00444800
+void C2_HOOK_FASTCALL ToggleArrow(void) {
+
+#ifdef REC2_CHEAT
+    NOT_IMPLEMENTED();
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004446f0
@@ -1353,7 +1512,7 @@ void C2_HOOK_FASTCALL EnterUserMessage(void) {
         return;
     }
     if (the_key == last_key) {
-        if (next_time < PDGetTotalTime()) {
+        if (PDGetTotalTime() > next_time) {
             next_time += 100;
         } else {
             the_key = -1000;
@@ -1397,7 +1556,7 @@ void C2_HOOK_FASTCALL EnterUserMessage(void) {
         }
         break;
     default:
-        if (gKey_mapping[71] == the_key) {
+        if (the_key == gKey_mapping[71]) {
             about_to_die = 1;
             break;
         }
