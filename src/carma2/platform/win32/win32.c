@@ -815,14 +815,10 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
     }
 
     for (i = pFirst_colour; i <= last_colour; i++) {
-        tU32 c;
-
-        c = pixels[i];
-
         gPD_palette_entries[i].peFlags = 0;
-        gPD_palette_entries[i].peRed = BR_RED(c);
-        gPD_palette_entries[i].peGreen = BR_GRN(c);
-        gPD_palette_entries[i].peBlue = BR_BLU(c);
+        gPD_palette_entries[i].peRed = BR_RED(pixels[i]);
+        gPD_palette_entries[i].peGreen = BR_GRN(pixels[i]);
+        gPD_palette_entries[i].peBlue = BR_BLU(pixels[i]);
     }
     SSDXSetPaletteEntries(gPD_palette_entries, 0, REC2_ASIZE(gPD_palette_entries));
 #endif
@@ -848,7 +844,12 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
 // FUNCTION: CARMA2_SW 0x00517bf0
 // FUNCTION: CARMA2_CHEAT 0x00522320
 void C2_HOOK_FASTCALL PDSetPalette(br_pixelmap *pixelmap) {
+#ifdef REC2_SW
+    PDSetPaletteEntries(pixelmap, 0, 256);
+#endif
+#ifdef REC2_HW
     BrPixelmapPaletteSet(gScreen, pixelmap);
+#endif
 }
 
 #if defined(REC2_MATCHING) && defined(REC2_HW) && !defined(REC2_CHEAT)
@@ -1755,9 +1756,14 @@ void C2_HOOK_FASTCALL PDRevertPalette(void) {
 // FUNCTION: CARMA2_CHEAT 0x005223c0
 void C2_HOOK_FASTCALL PDMouseButtons(int *pLeftButtonDown, int *pRightButtonDown) {
     *pLeftButtonDown = gMouseLButtonDown;
+#ifdef REC2_HW
     if (pRightButtonDown != NULL) {
         *pRightButtonDown = gMouseRButtonDown;
     }
+#endif
+#ifdef REC2_SW
+    *pRightButtonDown = gMouseRButtonDown;
+#endif
 }
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
