@@ -69,11 +69,7 @@ extern br_material* C2_HOOK_FASTCALL RoadUntexToPersp(br_model* pModel, tU16 pFa
 
 extern br_material* C2_HOOK_FASTCALL SuffixedMaterial(br_material* pOld, const char* pSuffix);
 
-extern br_material* C2_HOOK_FASTCALL WallLinearToUntex(br_model* pModel, tU16 pFace);
-
 extern int C2_HOOK_FASTCALL FaceIsRoad(br_model* pModel, tU16 pFace);
-
-extern br_material* C2_HOOK_FASTCALL WallUntexToLinear(br_model* pModel, tU16 pFace);
 
 extern br_material* C2_HOOK_FASTCALL WallUntexToPersp(br_model* pModel, tU16 pFace);
 
@@ -92,8 +88,6 @@ extern void C2_HOOK_FASTCALL SetRoadTexturingLevel(tRoad_texturing_level pLevel)
 extern tWall_texturing_level C2_HOOK_FASTCALL GetWallTexturingLevel(void);
 
 extern void C2_HOOK_FASTCALL SetWallTexturingLevel(tWall_texturing_level pLevel);
-
-extern void C2_HOOK_FASTCALL ReallySetWallTexturingLevel(tWall_texturing_level pLevel);
 
 extern br_material* C2_HOOK_FASTCALL DisposeSuffixedMaterials(br_model* pModel, tU16 pFace);
 
