@@ -30,22 +30,6 @@ int gDemo;
 // GLOBAL: CARMA2_CHEAT 0x007549f4
 float gCamera_angle;
 
-#ifdef REC2_HW
-// FUNCTION: CARMA2_HW 0x004815d0
-// FUNCTION: CARMA2_CHEAT 0x00481960
-void C2_HOOK_FASTCALL CheckTimedDemo(void) {
-    FILE* f;
-    tPath_name path;
-
-    PathCat(path, gApplication_path, "DEMO.TXT");
-    f = PFfopen(path, "rt");
-    gDemo = f != NULL;
-    if (gDemo) {
-        PFfclose(f);
-    }
-}
-#endif
-
 // FUNCTION: CARMA2_HW 0x0047e560
 // FUNCTION: CARMA2_SW 0x0047e6f0
 // FUNCTION: CARMA2_CHEAT 0x0047e8f0

@@ -813,7 +813,11 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
 }
 #endif
 
-#ifdef REC2_SW
+#ifndef REC2_SW
+#pragma auto_inline(off)
+#endif
+// FUNCTION: CARMA2_HW 0x004815d0
+// FUNCTION: CARMA2_CHEAT 0x00481960
 void C2_HOOK_FASTCALL CheckTimedDemo(void) {
     FILE* f;
     tPath_name path;
@@ -825,8 +829,8 @@ void C2_HOOK_FASTCALL CheckTimedDemo(void) {
         PFfclose(f);
     }
 }
-#else
-// CheckTimedDemo (HW: in 02b-init.c)
+#ifndef REC2_SW
+#pragma auto_inline(on)
 #endif
 
 #ifdef REC2_HW
