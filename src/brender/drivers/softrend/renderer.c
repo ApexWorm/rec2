@@ -19,6 +19,7 @@
 
 // GLOBAL: CARMA2_HW 0x0058bd40
 // GLOBAL: CARMA2_SW 0x00586d08
+// GLOBAL: CARMA2_CHEAT 0x00590da8
 br_renderer_dispatch softRendererDispatch = {
     NULL,
     NULL,
@@ -102,8 +103,8 @@ br_tv_custom softrend_customPartsConv = {
 br_tv_template_entry rendererTemplateEntries[] = {
     { BRT_IDENTIFIER_CSTR, NULL, offsetof(br_soft_renderer, identifier), 5, 3, 0, 0, },
     { BRT_PARTS_TL, NULL, 0, 5, 2, (uintptr_t)&softrend_customPartsConv, 0, },
-    { BRT_PRIMITIVE_LIBRARY_O, NULL, offsetof(br_soft_renderer, plib), 4, 3, 0, 0 },
-    { BR_NULL_TOKEN, "PRIMITIVE_STATE_O", offsetof(br_soft_renderer, plib), 4, 3, 0, 0 },
+    { BRT_PRIMITIVE_LIBRARY_O, NULL, offsetof(br_soft_renderer, plib), 5, 3, 0, 0 },
+    { BR_NULL_TOKEN, "PRIMITIVE_STATE_O", offsetof(br_soft_renderer, state.pstate), 5, 3, 0, 0 },
 };
 
 // GLOBAL: CARMA2_HW 0x0058bd20
@@ -121,6 +122,7 @@ const br_token RendererPartsTokens[] = {
 
 // FUNCTION: CARMA2_HW 0x00540a40
 // FUNCTION: CARMA2_SW 0x0053c0e0
+// FUNCTION: CARMA2_CHEAT 0x00546630
 br_renderer* C2_HOOK_STDCALL RendererSoftAllocate(br_device *dev, br_soft_renderer_facility *type, br_primitive_library *prims) {
     br_soft_renderer* self;
     br_uint_32 m;
