@@ -70,6 +70,21 @@ int gQueued_wasted_messages_count;
 // GLOBAL: CARMA2_CHEAT 0x0069401c
 tU32 gLast_wasted_message_start;
 
+#ifdef REC2_CHEAT
+// STUB: CARMA2_CHEAT 0x00492560
+void C2_HOOK_FASTCALL ToggleInfo(void) {
+
+#ifdef REC2_CHEAT
+    NOT_IMPLEMENTED();
+#endif
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004925b0
+void C2_HOOK_FASTCALL FUN_004925b0(void) {
+
+}
+#endif
+
 // CalculateFrameRate
 
 void C2_HOOK_FASTCALL LoseOldestWastedMassage(void) {
@@ -108,11 +123,9 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     int error;
 
     if (gAction_replay_mode) {
-        tU32 last_tick_count;
         tU32 camera_period;
 
-        last_tick_count = gLast_tick_count;
-        gFrame_period = abs((int)(gLast_replay_frame_time - last_tick_count));
+        gFrame_period = abs((int)(gLast_replay_frame_time - gLast_tick_count));
         gLast_tick_count = gLast_replay_frame_time;
         new_camera_tick_count = PDGetTotalTime();
         new_tick_count = GetTotalTime();

@@ -606,22 +606,25 @@ void C2_HOOK_FASTCALL DropOutImageThruTop(br_pixelmap* pImage, int pLeft, int pT
 // FUNCTION: CARMA2_CHEAT 0x0047c9d0
 int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 0) {
-        int mode = 1;
-        gCurrent_graf_data = &gGraf_data[mode];
-        gGraf_spec_index = gReal_graf_data_index = gGraf_data_index = mode;
+        gCurrent_graf_data = &gGraf_data[1];
+        gGraf_data_index = 1;
+        gReal_graf_data_index = 1;
+        gGraf_spec_index = 1;
         PDSwitchToHiresMode();
         gRender_screen->pixels = gBack_screen->pixels;
         gRender_screen->row_bytes = gBack_screen->row_bytes;
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -631,6 +634,8 @@ int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047c9e0
 int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 1) {
         gCurrent_graf_data = &gGraf_data[0];
         gGraf_data_index = 0;
@@ -642,12 +647,12 @@ int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -754,16 +759,16 @@ void C2_HOOK_FASTCALL DeviouslyDimRectangle(br_pixelmap* pPixelmap, int pLeft, i
     gDim_model->vertices[0].p.v[0] = gDim_model->vertices[1].p.v[0];
     gDim_model->vertices[3].p.v[0] = (float)pRight;
     gDim_model->vertices[2].p.v[0] = gDim_model->vertices[3].p.v[0];
-    gDim_model->vertices[3].p.v[1] = -(float)pTop;
+    gDim_model->vertices[3].p.v[1] = -((float)pTop);
     gDim_model->vertices[0].p.v[1] = gDim_model->vertices[3].p.v[1];
-    gDim_model->vertices[2].p.v[1] = -(float)pBottom;
+    gDim_model->vertices[2].p.v[1] = -((float)pBottom);
     gDim_model->vertices[1].p.v[1] = gDim_model->vertices[2].p.v[1];
     BrModelUpdate(gDim_model, BR_MODU_VERTEX_POSITIONS);
     gDim_actor->render_style = BR_RSTYLE_FACES;
     if (gDim_actor->prev == NULL) {
         BrActorAdd(g2d_camera, gDim_actor);
     }
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     if (gDim_actor->parent != NULL) {
         BrActorRemove(gDim_actor);
     }
@@ -884,7 +889,7 @@ void C2_HOOK_FASTCALL DRPixelmapBlendedLine(br_pixelmap* pDest, int pX1, int pY1
 // DR8BitFancyDrawLine
 
 // STUB: CARMA2_HW 0x0047d2b0
-// STUB: CARMA2_SW 0x0047d2b0
+// STUB: CARMA2_SW 0x0047d550
 void C2_HOOK_FASTCALL FancyDrawLine(br_pixelmap* pMpDestap, int pX1, int pY1, int pX2, int pY2, br_uint_32 pColour, tU32 pTime_period) {
     NOT_IMPLEMENTED();
 }
@@ -943,9 +948,8 @@ void C2_HOOK_FASTCALL DRPixelmapBlendyCopy(br_pixelmap* pDest, br_int_16 pDest_x
 
     for (y = 0; y < pSource->height; y++) {
         dest_ptr = (tU8*)pDest->pixels + (pDest_y + y) * pDest->row_bytes + pDest_x;
-        for (x = 0; x < pSource->width; x++) {
+        for (x = 0; x < pSource->width; x++, dest_ptr++) {
             *dest_ptr = ((tU8*)gBlend75_table->pixels)[*dest_ptr + 256 * ((tU8*)pSource->pixels)[y * pSource->row_bytes + x]];
-            dest_ptr++;
         }
     }
 }

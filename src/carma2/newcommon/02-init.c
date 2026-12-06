@@ -41,7 +41,7 @@
 #include "51-smash.h"
 #include "52-errors.h"
 #include "56-aiworld.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "62-graphics3.h"
 #include "63-loading3.h"
 #include "66-tintedpoly.h"
@@ -813,7 +813,25 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
 }
 #endif
 
-// CheckTimedDemo
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
+#pragma auto_inline(off)
+#endif
+// FUNCTION: CARMA2_HW 0x004815d0
+// FUNCTION: CARMA2_CHEAT 0x00481960
+void C2_HOOK_FASTCALL CheckTimedDemo(void) {
+    FILE* f;
+    tPath_name path;
+
+    PathCat(path, gApplication_path, "DEMO.TXT");
+    f = PFfopen(path, "rt");
+    gDemo = f != NULL;
+    if (gDemo) {
+        PFfclose(f);
+    }
+}
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
+#pragma auto_inline(on)
+#endif
 
 #ifdef REC2_HW
 #define CONFIGURE_DEFAULT_TRACK_MATERIAL(MAT) \

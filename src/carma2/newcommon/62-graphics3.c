@@ -63,7 +63,7 @@ br_vector3 y_unit_vector = { { 0.0f, 1.0f, 0.0f } };
 // GLOBAL: CARMA2_HW 0x00655dfc
 // GLOBAL: CARMA2_SW 0x00650ce4
 // GLOBAL: CARMA2_CHEAT 0x0065c67c
-int gMini_map_visible = 2;
+int gMini_map_visible = 1;
 
 // GLOBAL: CARMA2_HW 0x0074a780
 // GLOBAL: CARMA2_CHEAT 0x00751e20
@@ -144,6 +144,7 @@ int gHeadup_map_half_width;
 int gINT_0074abec;
 
 // GLOBAL: CARMA2_HW 0x0068d8d8
+// GLOBAL: CARMA2_SW 0x00687930
 // GLOBAL: CARMA2_CHEAT 0x00695178
 br_pixelmap* gMap_overlay;
 
@@ -230,11 +231,6 @@ int gMap_render_width_i;
 // GLOBAL: CARMA2_CHEAT 0x00694f84
 br_pixelmap* gCheckpoint_numbers;
 
-// GLOBAL: CARMA2_HW 0x0068d884
-// GLOBAL: CARMA2_SW 0x006878dc
-// GLOBAL: CARMA2_CHEAT 0x00695124
-br_pixelmap* gSmashy_dot;
-
 // GLOBAL: CARMA2_HW 0x0068d88c
 // GLOBAL: CARMA2_SW 0x006878e4
 // GLOBAL: CARMA2_CHEAT 0x0069512c
@@ -300,7 +296,12 @@ int flash_state;
 // GLOBAL: CARMA2_HW 0x0068d6f8
 // GLOBAL: CARMA2_SW 0x00687750
 // GLOBAL: CARMA2_CHEAT 0x00694f98
-tOppo_status_messages gOppo_status_messages[9];
+tOppo_status_messages gOppo_status_messages[9] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x0068d884
+// GLOBAL: CARMA2_SW 0x006878dc
+// GLOBAL: CARMA2_CHEAT 0x00695124
+br_pixelmap* gSmashy_dot = NULL;
 
 // GLOBAL: CARMA2_HW 0x0074abe0
 // GLOBAL: CARMA2_SW 0x0074128c
@@ -430,31 +431,60 @@ void C2_HOOK_FASTCALL ToggleMapTransparency(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x004948a0
+// FUNCTION: CARMA2_SW 0x00491ba0
+// FUNCTION: CARMA2_CHEAT 0x00494ad0
 void C2_HOOK_FASTCALL InitTargetLock(void) {
 
     gTarget_lock_enabled = 0;
 }
 
 // FUNCTION: CARMA2_HW 0x004948b0
+// FUNCTION: CARMA2_SW 0x00491bb0
 // FUNCTION: CARMA2_CHEAT 0x00494ae0
 void C2_HOOK_FASTCALL SetIntegerMapRenders(void) {
 
-    gMap_render_width = 128.f;
-    gMap_render_height = 80.f;
+#ifdef REC2_HW
+    gMap_render_width = 128.0f;
+    gMap_render_height = 80.0f;
     gMap_render_x_i = ((int)gMap_render_x) & ~0x3;
     gMap_render_y_i = ((int)gMap_render_y) & ~0x1;
     gMap_render_width_i = (int)gMap_render_width;
     gMap_render_height_i = (int)gMap_render_height;
+#endif
+#ifdef REC2_SW
+    gMap_render_x_i = ((int)gMap_render_x) & ~0x3;
+    gMap_render_y_i = ((int)gMap_render_y) & ~0x1;
+    gMap_render_width_i = ((int)gMap_render_width) & ~0x3;
+    gMap_render_height_i = ((int)gMap_render_height) & ~0x1;
+#endif
 }
 
-// OppositeColour
+inline int C2_HOOK_FASTCALL OppositeColour(int pColour) {
+    int brightness;
+
+    if (pColour < 0xe0) {
+        brightness = pColour & 0x7;
+        if (brightness < 4) {
+            pColour = 0xff;
+        } else {
+            pColour = 0;
+        }
+    } else {
+        brightness = pColour & 0xf;
+        if (brightness < 8) {
+            pColour = 0xff;
+        } else {
+            pColour = 0;
+        }
+    }
+    return pColour;
+}
 
 // FUNCTION: CARMA2_HW 0x00495a00
+// FUNCTION: CARMA2_SW 0x00492400
 // FUNCTION: CARMA2_CHEAT 0x00495c70
-// STUB: CARMA2_SW 0x00492400
 void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, const br_vector3* pPos, br_uint_32 pColour) {
     int colours[2];
-    int colour;
     int x;
     int y;
     int temp;
@@ -471,20 +501,9 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
         colours[1] = 0x84;
     } else {
         colours[0] = pColour;
-        if ((int)pColour < 0xe0) {
-            if ((int)(pColour & 0x7) < 4) {
-                colours[1] = 0xff;
-            } else {
-                colours[1] = 0;
-            }
-        } else {
-            if ((int)(pColour & 0xf) < 8) {
-                colours[1] = 0xff;
-            } else {
-                colours[1] = 0;
-            }
-        }
+        colours[1] = OppositeColour(pColour);
     }
+#ifdef REC2_HW
     if (gBack_screen->type != BR_PMT_INDEX_8) {
         colours[0] = PaletteEntry16Bit(gRender_palette, colours[0]);
         colours[1] = PaletteEntry16Bit(gRender_palette, colours[1]);
@@ -492,11 +511,11 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
             colours[1] = Colour24BitTo16Bit(0xff00ff);
         }
     }
+#endif
     for (i = 0; i < REC2_ASIZE(colours); i++) {
         arrow_ptr = &gArrows[i][pArrow_index & 0x3][0];
         point_count = *arrow_ptr++;
         for (j = 0; j < point_count; j++) {
-            colour = colours[i];
             if (pArrow_index & 0x8) {
                 x = -*arrow_ptr++;
                 y = -*arrow_ptr++;
@@ -505,11 +524,11 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
                 y = *arrow_ptr++;
             }
             if (pArrow_index & 0x4) {
-                temp = x;
-                x = -y;
-                y = temp;
+                temp = y;
+                y = x;
+                x = -temp;
             }
-            BrPixelmapPixelSet(pScreen, (int)(pPos->v[0] + x), (int)(pPos->v[1] + y), colour);
+            BrPixelmapPixelSet(pScreen, (int)(pPos->v[0] + x), (int)(pPos->v[1] + y), colours[i]);
         }
     }
 }
@@ -525,6 +544,7 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
 // DrawCarArrow
 
 // FUNCTION: CARMA2_HW 0x00495ba0
+// FUNCTION: CARMA2_SW 0x00492540
 // FUNCTION: CARMA2_CHEAT 0x00495e10
 void C2_HOOK_FASTCALL DoSomeThingsToCheckpoints(br_pixelmap* pMap, tU32 pTime, tDoSomethingsToCheckpoints_cbfn* pCallback, int pDraw_prev) {
     int i;
@@ -653,6 +673,7 @@ void C2_HOOK_FASTCALL FinishMap(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00496b10
+// FUNCTION: CARMA2_SW 0x00493450
 void C2_HOOK_FASTCALL CheckpointLine(br_pixelmap* pMap, int pCheckpoint, tU32 pTime, int pTarget) {
     int p2_x;
     int p2_y;
@@ -910,6 +931,7 @@ void C2_HOOK_FASTCALL InitMap(void) {
 
 #ifdef REC2_HW
 // FUNCTION: CARMA2_HW 0x004973b0
+// FUNCTION: CARMA2_CHEAT 0x00497760
 void C2_HOOK_FASTCALL ConvertCarIcons(br_pixelmap* pMap) {
     int i;
     int j;
@@ -1004,7 +1026,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(32) && pKey0) {
-        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + (double)gFrame_period / 20.0);
+        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_y_float + gHeadup_map_h_float > (float)gBack_screen->height) {
             gHeadup_map_y_float = (float)(gBack_screen->height - gHeadup_map_h);
         }
@@ -1017,7 +1039,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(34) && pKey0) {
-        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + (double)gFrame_period / 20.0);
+        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_x_float + gHeadup_map_w_float + 8.0f > (float)gBack_screen->width) {
             gHeadup_map_x_float = (float)(gBack_screen->width - gHeadup_map_w - 8);
         }
@@ -1026,6 +1048,8 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
 }
 
 // FUNCTION: CARMA2_HW 0x004977e0
+// FUNCTION: CARMA2_SW 0x00494410
+// FUNCTION: CARMA2_CHEAT 0x00497b90
 void C2_HOOK_FASTCALL InitSmashTargets(void) {
     gCount_smashable_race_targets = 0;
 }
