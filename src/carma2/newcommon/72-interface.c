@@ -1844,7 +1844,7 @@ inline int C2_HOOK_FASTCALL DoMultiplayerStartStuff(tNet_mode pNet_mode) {
                 InitNetStorageSpace();
                 gNet_join_host_result = NetJoinGame(gGame_to_join, gProgram_state.player_name, gFrontend_net_car_index);
                 if (gNet_join_host_result == 0) {
-                    LoadRaces(gRace_list, &gNumber_of_races, gCurrent_net_game->options.race_sequence_type);
+                    LoadRaces(gRace_list, &gNumber_of_races, gCurrent_net_game->type);
                     SetUpOtherNetThings(gGame_to_join);
                     ReenableNetService();
                     gFrontend_has_joined_text = GetMiscString(eMiscString_has_joined_the_game);
