@@ -216,10 +216,13 @@ void C2_HOOK_FASTCALL FUN_004017c0(void) {
     }
     ToggleDronePaths();
     FUN_004af490();
-    if (gAI_world_alternate_frame++ != 0) {
-        gAI_world_alternate_frame = 0;
-    } else {
+    switch (++gAI_world_alternate_frame) {
+    case 1:
         FUN_004af4a0();
+        break;
+    default:
+        gAI_world_alternate_frame = 0;
+        break;
     }
 }
 
