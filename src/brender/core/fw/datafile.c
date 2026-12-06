@@ -133,6 +133,7 @@ br_file_primitives _BrFilePrimsWriteText = {
 
 // GLOBAL: CARMA2_HW 0x00667250
 // GLOBAL: CARMA2_SW 0x00661830
+// GLOBAL: CARMA2_CHEAT 0x0066eb08
 const char* member_type_names[32] = {
     "int_8",
     "uint_8",
