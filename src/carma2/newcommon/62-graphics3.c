@@ -644,19 +644,19 @@ void C2_HOOK_FASTCALL DrawMapBlip(br_pixelmap* pScreen, tCar_spec* pCar, tU32 pT
     BrMatrix34ApplyP(&map_pos, pPos, &gCurrent_race.map_transformation);
     map_pos.v[2] = 0.0f;
     if (((pCar != NULL && pCar->driver == eDriver_oppo) || (pCar != NULL && pCar->driver == eDriver_net_human))
-        && (!pCar->knackered || pCar == gTarget_lock_car_1)
+        && (!pCar->knackered || gTarget_lock_car_1 == pCar)
         && (gCurrent_race.race_spec->race_type != kRaceType_Cars || pCar->is_race_goal)
         && (gNet_mode == eNet_mode_none
             || (gCurrent_net_game->type == eNet_game_type_6 && !NetPlayerFromCar(pCar)->field_0x80)
             || (gCurrent_net_game->type == eNet_game_type_foxy && pCar == gNet_players[gIt_or_fox].car)
             || (gCurrent_net_game->type != eNet_game_type_6 && gCurrent_net_game->type != eNet_game_type_foxy))) {
-        offset.v[0] = (float)(gHeadup_map_half_width + gMap_overlay_offset_x + gINT_0074ab8c) - map_pos.v[0];
-        offset.v[1] = (float)(gHeadup_map_half_height + gMap_overlay_offset_y + gINT_0074ab88) - map_pos.v[1];
+        offset.v[0] = (float)(gMap_overlay_offset_x + gINT_0074ab8c + gHeadup_map_half_width) - map_pos.v[0];
+        offset.v[1] = (float)(gMap_overlay_offset_y + gINT_0074ab88 + gHeadup_map_half_height) - map_pos.v[1];
         offset.v[2] = 0.0f - map_pos.v[2];
-        distance = offset.v[2] * offset.v[2] + offset.v[0] * offset.v[0] + offset.v[1] * offset.v[1];
+        distance = offset.v[0] * offset.v[0] + offset.v[2] * offset.v[2] + offset.v[1] * offset.v[1];
         if ((gTarget_lock_car_2 == NULL
                 || (!gTarget_lock_enabled && distance < gFLOAT_0074ab90)
-                || (gTarget_lock_enabled && pCar == gTarget_lock_car_2))
+                || (gTarget_lock_enabled && gTarget_lock_car_2 == pCar))
             && !pCar->knackered) {
             gTarget_lock_car_2 = pCar;
             gVector2_0068d6d8.v[0] = offset.v[0];
