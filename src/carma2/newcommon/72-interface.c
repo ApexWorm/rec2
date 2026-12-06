@@ -4503,20 +4503,15 @@ int C2_HOOK_FASTCALL NetSynchRaceStart2(tNet_synch_mode pMode) {
 // FUNCTION: CARMA2_CHEAT 0x00473940
 int C2_HOOK_FASTCALL NetSync_Start(tFrontend_spec* pFrontend) {
 
-#ifdef REC2_CHEAT
-    SignalToStartRace();
-    gNo_races_yet = 0;
-    gStart_race_sent = 1;
-    return 1;
-#else
+#ifndef REC2_CHEAT
     if (gNumber_of_net_players <= 1) {
         return 0;
     }
+#endif
     SignalToStartRace();
     gStart_race_sent = 1;
     gNo_races_yet = 0;
     return 1;
-#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004735d0
