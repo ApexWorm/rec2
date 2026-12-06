@@ -1525,6 +1525,8 @@ tS3_sound_source* C2_HOOK_FASTCALL S3CreateSoundSourceBR(br_vector3* pPosition, 
 }
 
 // FUNCTION: CARMA2_HW 0x00565bbc
+// FUNCTION: CARMA2_SW 0x0056125c
+// FUNCTION: CARMA2_CHEAT 0x0056b7ac
 int C2_HOOK_FASTCALL S3IsCDAEnabled(void) {
 
     if (gS3_CDA_enabled) {
