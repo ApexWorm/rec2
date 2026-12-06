@@ -1752,6 +1752,7 @@ intptr_t C2_HOOK_FASTCALL FlapBit(br_actor* pActor, br_matrix34* pMat, void* pCo
     tUser_crush_data* user_crush;
     br_angle angle;
     br_vector3 axis;
+    br_vector3 tv;
 
     arg = pContext;
     user_crush = pActor->user;
@@ -1766,11 +1767,8 @@ intptr_t C2_HOOK_FASTCALL FlapBit(br_actor* pActor, br_matrix34* pMat, void* pCo
                 BrVector3Sub(&arm, &user_crush->models[0]->vertices[flap_data->hinge2].p, hinge);
                 BrVector3Normalise(&arm, &arm);
                 BrMatrix34ApplyV(&arm_world, &arm, pMat);
-                angle = BrRadianToAngle(atan2((arg->force.v[0] * (axis.v[2] * arm_world.v[1] - arm_world.v[2] * axis.v[1])
-                        + ((arm_world.v[2] * axis.v[0]) - arm_world.v[0] * axis.v[2]) * arg->force.v[1]
-                        + ((axis.v[1] * arm_world.v[0]) - arm_world.v[1] * axis.v[0]) * arg->force.v[2])
-                    * gFlap_inertia_fudge_biscuit,
-                    crush_data->field_0x24));
+                BrVector3Cross(&tv, &arm_world, &axis);
+                angle = BrRadianToAngle(atan2(BrVector3Dot(&arg->force, &tv) * gFlap_inertia_fudge_biscuit, crush_data->field_0x24));
                 if (angle != 0) {
                     old_angle = flap_data->field_0x4;
                     flap_data->field_0x4 += angle;
@@ -1781,7 +1779,8 @@ intptr_t C2_HOOK_FASTCALL FlapBit(br_actor* pActor, br_matrix34* pMat, void* pCo
                             flap_data->field_0x4 = flap_data->field_0x2;
                         }
                     }
-                    BrMatrix34Translate(&pActor->t.t.mat, -hinge->v[0], -hinge->v[1], -hinge->v[2]);
+                    BrVector3Negate(&tv, hinge);
+                    BrMatrix34Translate(&pActor->t.t.mat, tv.v[0], tv.v[1], tv.v[2]);
                     BrMatrix34PostRotate(&pActor->t.t.mat, flap_data->field_0x4, &axis);
                     pivot = &((tUser_crush_data*)pActor->parent->user)->models[0]->vertices[flap_data->field_0xc].p;
                     BrMatrix34PostTranslate(&pActor->t.t.mat, pivot->v[0], pivot->v[1], pivot->v[2]);
