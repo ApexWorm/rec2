@@ -24,6 +24,7 @@
 // FUNCTION: CARMA2_SW 0x0051cf30
 // FUNCTION: CARMA2_CHEAT 0x00527480
 void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material* material, void* render_data, br_uint_8 style, int on_screen, int use_custom) {
+    br_int_32 count;
     br_token_value tv[5] = {
         { BRT_V1INSERT_FUNCTION_P },
         { BRT_V1INSERT_ARG1_P },
@@ -39,7 +40,6 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
     }
     if (model->prepared == NULL && model->stored == NULL) {
         BrFailure("Tried to render un-prepared model %s", model->identifier != NULL ? model->identifier : "<NULL>");
-        return;
     }
     if ((v1db.rendering == 2
         || (v1db.rendering == 3
@@ -59,27 +59,26 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
             tv[1].v.p = actor;
             tv[2].v.p = model;
             tv[3].v.p = material;
-            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &use_custom);
+            v1db.renderer->dispatch->_partSetMany(v1db.renderer, BRT_HIDDEN_SURFACE, 0, tv, &count);
         }
     }
-    if (v1db.bounds_call == NULL) {
-        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-    } else {
+    if (v1db.bounds_call != NULL) {
+        br_int_32 c;
         char bounds_buffer[2 * sizeof(br_vector2)];
-        br_int_32 r;
-        br_int_32 int_bounds[4];
         br_token_value tv2[3] = {
             { BRT_MIN_V2_F },
             { BRT_MAX_V2_F },
             { BR_NULL_TOKEN },
         };
+        br_int_32 int_bounds[4];
+
         v1db.renderer->dispatch->_stateDefault(v1db.renderer, 0x20);
         RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
-        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &r);
-        int_bounds[0] = (br_int_32)tv[0].v.v2_f->v[0];
-        int_bounds[1] = (br_int_32)tv[0].v.v2_f->v[1];
-        int_bounds[2] = (br_int_32)tv[1].v.v2_f->v[0];
-        int_bounds[3] = (br_int_32)tv[1].v.v2_f->v[1];
+        v1db.renderer->dispatch->_partQueryMany(v1db.renderer, BRT_BOUNDS, 0, tv2, bounds_buffer, sizeof(bounds_buffer), &c);
+        int_bounds[0] = (br_int_32)tv2[0].v.v2_f->v[0];
+        int_bounds[1] = (br_int_32)tv2[0].v.v2_f->v[1];
+        int_bounds[2] = (br_int_32)tv2[1].v.v2_f->v[0];
+        int_bounds[3] = (br_int_32)tv2[1].v.v2_f->v[1];
 
         if (int_bounds[0] < 0) {
             int_bounds[0] = 0;
@@ -113,6 +112,8 @@ void C2_HOOK_CDECL BrDbModelRender(br_actor* actor, br_model* model, br_material
         if (int_bounds[0] <= int_bounds[2] && int_bounds[1] <= int_bounds[3]) {
             v1db.bounds_call(actor, model, material, render_data, style, &v1db.model_to_screen, int_bounds);
         }
+    } else {
+        RenderStyleCalls[style](actor, model, material, render_data, style, on_screen);
     }
 }
 
@@ -135,7 +136,17 @@ br_uint_16 C2_HOOK_STDCALL prependActorTransform(br_actor* ap, br_uint_16 t) {
         BrTransformToMatrix34(&mt, &ap->t);
         v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&mt);
     }
-    return v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, ap->t.type == BR_TRANSFORM_MATRIX34_LP ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    t = _CombineTransforms[t][ap->t.type];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
+}
+
+br_uint_16 C2_HOOK_STDCALL prependMatrix(br_matrix34* mat, br_uint_16 mat_t, br_uint_16 t) {
+
+    v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)mat);
+    t = _CombineTransforms[t][mat_t];
+    v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, t != BR_TRANSFORM_MATRIX34 ? BRT_LENGTH_PRESERVING : BRT_NONE);
+    return t;
 }
 
 // FUNCTION: CARMA2_HW 0x005221e0
@@ -169,7 +180,7 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             }
             break;
         case BR_ACTOR_BOUNDS:
-            s = BrOnScreenCheck(&this_model->bounds);
+            s = BrOnScreenCheck((br_bounds3*)ap->type_data);
             if (s == BRT_REJECT) {
                 return;
             }
@@ -213,13 +224,19 @@ void C2_HOOK_STDCALL actorRender(br_actor* ap, br_model* model, br_material* mat
             break;
         case BR_ACTOR_BOUNDS_CORRECT:
             s = BrOnScreenCheck((br_bounds3*)ap->type_data);
-            if (s == BRT_ACCEPT) {
+            switch (s) {
+            case BRT_ACCEPT:
                 for (a = ap->children; a != NULL; a = a->next) {
                     actorRenderOnScreen(a, this_model, this_material, this_render_data, style, t);
                 }
-            } else if (s == BRT_REJECT) {
+                /* FALLTHROUGH */
+            case BRT_REJECT:
                 v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
                 return;
+#ifdef BRENDER_FIX_BUGS
+            default:
+                break;
+#endif
             }
             break;
         }
@@ -247,7 +264,7 @@ void C2_HOOK_STDCALL actorRenderOnScreen(br_actor* ap, br_model* model, br_mater
     }
     this_material = ap->material != NULL ? ap->material : material;
     this_model = ap->model != NULL ? ap->model : model;
-    this_render_data = ap->render_data != NULL ? ap->render_data : model;
+    this_render_data = ap->render_data != NULL ? ap->render_data : render_data;
     if (ap->t.type == BR_TRANSFORM_IDENTITY) {
         if (ap->type == BR_ACTOR_MODEL) {
             BrDbModelRender(ap, this_model, this_material, this_render_data, style, BRT_ACCEPT, 1);
@@ -298,6 +315,7 @@ void C2_HOOK_STDCALL sceneRenderWorld(br_actor* world) {
 }
 
 // FUNCTION: CARMA2_HW 0x00521fe0
+// FUNCTION: CARMA2_SW 0x0051d680
 // FUNCTION: CARMA2_CHEAT 0x00527bd0
 void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
     br_material* material;
@@ -352,10 +370,8 @@ void C2_HOOK_STDCALL sceneRenderAdd(br_actor* tree) {
         actorRender(tree, model, material, render_data, style, v1db.ttype);
     } else {
         v1db.renderer->dispatch->_statePush(v1db.renderer, 0x2);
-        v1db.renderer->dispatch->_modelMulF(v1db.renderer, (br_matrix34_f*)&m);
-        t = _CombineTransforms[(br_uint_16)v1db.ttype][(br_uint_16)t];
-        v1db.renderer->dispatch->_partSet(v1db.renderer, BRT_MATRIX, 0, BRT_MODEL_TO_VIEW_HINT_T, (t == BR_TRANSFORM_MATRIX34_LP) ? BRT_LENGTH_PRESERVING : BRT_NONE);
-        actorRender(tree, model, material, render_data, style, t);
+        t = prependMatrix(&m, (br_uint_16)t, (br_uint_16)v1db.ttype);
+        actorRender(tree, model, material, render_data, style, (br_uint_16)t);
         v1db.renderer->dispatch->_statePop(v1db.renderer, 0x2);
     }
 }

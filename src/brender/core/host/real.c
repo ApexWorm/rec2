@@ -20,6 +20,8 @@ br_uint_16 _RealSelector;
 #pragma pack(push, 2)
 
 // GLOBAL: CARMA2_HW 0x00670518
+// GLOBAL: CARMA2_SW 0x0066aca8
+// GLOBAL: CARMA2_CHEAT 0x00677dc8
 // pl_registers
 
 struct {
@@ -38,6 +40,7 @@ struct {
 
 // FUNCTION: CARMA2_HW 0x00540086
 // FUNCTION: CARMA2_SW 0x0053b726
+// FUNCTION: CARMA2_CHEAT 0x00545c76
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostSelectorReal(br_uint_16 *selp) {
 #ifdef REC2_MATCHING
     __asm {
@@ -59,6 +62,7 @@ C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostSelectorReal(br_uint_16 *selp) {
 
 // FUNCTION: CARMA2_HW 0x0053ff34
 // FUNCTION: CARMA2_SW 0x0053b5d4
+// FUNCTION: CARMA2_CHEAT 0x00545b24
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memory *mem, br_uint_32 size_arg) {
 
 #ifdef REC2_MATCHING
@@ -84,6 +88,7 @@ C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memor
 
 // FUNCTION: CARMA2_HW 0x0053ff51
 // FUNCTION: CARMA2_SW 0x0053b5f1
+// FUNCTION: CARMA2_CHEAT 0x00545b41
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *mem) {
 
 #ifdef REC2_MATCHING
@@ -104,6 +109,7 @@ C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *m
 
 // FUNCTION: CARMA2_HW 0x0053ff5a
 // FUNCTION: CARMA2_SW 0x0053b5fa
+// FUNCTION: CARMA2_CHEAT 0x00545b4a
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector, br_uint_16 *offp, br_uint_16 *vsegp) {
 
 #ifdef REC2_MATCHING
@@ -133,6 +139,7 @@ C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector,
 
 // FUNCTION: CARMA2_HW 0x0053ff7e
 // FUNCTION: CARMA2_SW 0x0053b61e
+// FUNCTION: CARMA2_CHEAT 0x00545b6e
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector, br_uint_32 voff, br_uint_32 vseg) {
 #ifdef REC2_MATCHING
     __asm {
@@ -158,6 +165,7 @@ C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector,
 
 // FUNCTION: CARMA2_HW 0x0053ff9c
 // FUNCTION: CARMA2_SW 0x0053b63c
+// FUNCTION: CARMA2_CHEAT 0x00545b8c
 C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptCall(br_uint_32 vector, union host_regs *regs) {
 
 #ifdef REC2_MATCHING
