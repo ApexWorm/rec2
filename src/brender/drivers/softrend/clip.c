@@ -85,6 +85,8 @@ int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br_vector
 }
 
 // FUNCTION: CARMA2_HW 0x0054bb70
+// FUNCTION: CARMA2_SW 0x00547210
+// FUNCTION: CARMA2_CHEAT 0x00551760
 int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int num_in, int axis, int cmask) {
     brp_vertex* wp = verts_out;
     int num_out = 0;
@@ -98,7 +100,7 @@ int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int n
     up = &vp[num_in - 1];
     tu = up->comp[axis] - up->comp[C_W];
 
-    for ( ; num_in != 0 ; num_in--, up = vp, tu = tv, vp++) {
+    for ( ; num_in-- != 0 ; up = vp, tu = tv, vp++) {
 
         tv = vp->comp[axis] - vp->comp[C_W];
 
@@ -156,6 +158,8 @@ int C2_HOOK_STDCALL ClipFaceToPlus1(brp_vertex* vp, brp_vertex* verts_out, int n
 }
 
 // FUNCTION: CARMA2_HW 0x0054bd00
+// FUNCTION: CARMA2_SW 0x005473a0
+// FUNCTION: CARMA2_CHEAT 0x005518f0
 int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int num_in, int axis, int cmask) {
     brp_vertex* wp = verts_out;
     int num_out = 0;
@@ -169,7 +173,7 @@ int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int 
     up = &vp[num_in - 1];
     tu = -up->comp[axis] - up->comp[C_W];
 
-    for ( ; num_in != 0 ; num_in--, up = vp, tu = tv, vp++) {
+    for ( ; num_in-- != 0 ; up = vp, tu = tv, vp++) {
 
         tv = - vp->comp[axis] - vp->comp[C_W];
 
@@ -234,6 +238,7 @@ int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int 
     } while (0)
 
 // FUNCTION: CARMA2_HW 0x0054b730
+// FUNCTION: CARMA2_CHEAT 0x00551320
 brp_vertex* C2_HOOK_STDCALL FaceClip(br_soft_renderer* self, brp_vertex* clip_in, br_uint_32 mask, br_uint_32 codes, int n, int* n_out) {
     // GLOBAL: CARMA2_HW 0x006b0a60
     static  brp_vertex clip_poly_1[16];
@@ -316,6 +321,7 @@ brp_vertex* C2_HOOK_STDCALL FaceClip(br_soft_renderer* self, brp_vertex* clip_in
 }
 
 // FUNCTION: CARMA2_HW 0x0054bea0
+// FUNCTION: CARMA2_CHEAT 0x00551a90
 void C2_HOOK_STDCALL ClippedRenderTriangles(br_soft_renderer* renderer, brp_block* block, brp_vertex* cp_in, int n, br_uint_16 *fp_vertices, br_uint_16 *fp_edges) {
     int i;
     brp_vertex* tvp;
@@ -335,6 +341,8 @@ void C2_HOOK_STDCALL ClippedRenderTriangles(br_soft_renderer* renderer, brp_bloc
 }
 
 // FUNCTION: CARMA2_HW 0x0054bfc0
+// FUNCTION: CARMA2_SW 0x00547660
+// FUNCTION: CARMA2_CHEAT 0x00551bb0
 br_boolean C2_HOOK_STDCALL ClipLineToPlane(brp_vertex* in, brp_vertex* out, br_vector4* plane, int cmask) {
     br_scalar t, tu, tv;
     int m;
@@ -390,18 +398,32 @@ br_boolean C2_HOOK_STDCALL ClipLineToPlane(brp_vertex* in, brp_vertex* out, br_v
 }
 
 // FUNCTION: CARMA2_HW 0x0054c120
+// FUNCTION: CARMA2_SW 0x005477c0
+// FUNCTION: CARMA2_CHEAT 0x00551d10
 br_boolean C2_HOOK_STDCALL ClipLine(br_soft_renderer* self, brp_vertex* out, brp_vertex* v0, brp_vertex* v1, br_uint_32 mask, br_uint_32 codes) {
     // GLOBAL: CARMA2_HW 0x00670758
+    // GLOBAL: CARMA2_SW 0x0066aee8
+    // GLOBAL: CARMA2_CHEAT 0x00678008
     static br_vector4 plane_px = { { -1.f,  0.f,  0.f, 1.f } };
     // GLOBAL: CARMA2_HW 0x00670768
+    // GLOBAL: CARMA2_SW 0x0066aef8
+    // GLOBAL: CARMA2_CHEAT 0x00678018
     static br_vector4 plane_nx = { {  1.f,  0.f,  0.f, 1.f } };
     // GLOBAL: CARMA2_HW 0x00670778
+    // GLOBAL: CARMA2_SW 0x0066af08
+    // GLOBAL: CARMA2_CHEAT 0x00678028
     static br_vector4 plane_py = { {  0.f, -1.f,  0.f, 1.f } };
     // GLOBAL: CARMA2_HW 0x00670788
+    // GLOBAL: CARMA2_SW 0x0066af18
+    // GLOBAL: CARMA2_CHEAT 0x00678038
     static br_vector4 plane_ny = { {  0.f,  1.f,  0.f, 1.f } };
     // GLOBAL: CARMA2_HW 0x00670798
+    // GLOBAL: CARMA2_SW 0x0066af28
+    // GLOBAL: CARMA2_CHEAT 0x00678048
     static br_vector4 plane_pz = { {  0.f,  0.f, -1.f, 1.f } };
     // GLOBAL: CARMA2_HW 0x006707a8
+    // GLOBAL: CARMA2_SW 0x0066af38
+    // GLOBAL: CARMA2_CHEAT 0x00678058
     static br_vector4 plane_nz = { {  0.f,  0.f,  1.f, 1.f } };
 
     brp_vertex cv0[2];
