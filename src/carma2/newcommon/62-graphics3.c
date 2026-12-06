@@ -1296,7 +1296,6 @@ inline void C2_HOOK_FASTCALL DoNearestOpponentRelativeHeightMarkerStuff(br_pixel
     int border_height;
     br_scalar delta_height;
     int ym;
-    int yt;
 
     if ((gMini_map_visible || gMap_view == 2) && gTarget_lock_car_2 != NULL) {
         half_height = pMap->height / 2;
@@ -1320,21 +1319,19 @@ inline void C2_HOOK_FASTCALL DoNearestOpponentRelativeHeightMarkerStuff(br_pixel
         } else {
             ym = (int)((half_height - border_height) * delta_height + half_height);
         }
-        yt = border_height + 1;
-        if (ym > border_height) {
-            yt = ym;
-            if (ym >= pMap->height - border_height) {
-                yt = pMap->height - border_height - 1;
-            }
+        if (ym <= border_height) {
+            ym = border_height + 1;
+        } else if (ym >= pMap->height - border_height) {
+            ym = pMap->height - border_height - 1;
         }
-        if (yt < half_height) {
-            BrPixelmapLine(pMap, 1, yt, 1, half_height - 1, RGB565_TO_BACKSCREEN_COLOUR(0, 38, 31));
-            BrPixelmapLine(pMap, 2, yt, 2, half_height - 1, RGB565_TO_BACKSCREEN_COLOUR(6, 0, 31));
-            BrPixelmapLine(pMap, 3, yt, 3, half_height - 1, 0x15);
-        } else if (yt > half_height) {
-            BrPixelmapLine(pMap, 1, half_height + 1, 1, yt, RGB565_TO_BACKSCREEN_COLOUR(0, 38, 31));
-            BrPixelmapLine(pMap, 2, half_height + 1, 2, yt, RGB565_TO_BACKSCREEN_COLOUR(6, 0, 31));
-            BrPixelmapLine(pMap, 3, half_height + 1, 3, yt, 0x15);
+        if (ym < half_height) {
+            BrPixelmapLine(pMap, 1, ym, 1, half_height - 1, RGB565_TO_BACKSCREEN_COLOUR(0, 38, 31));
+            BrPixelmapLine(pMap, 2, ym, 2, half_height - 1, RGB565_TO_BACKSCREEN_COLOUR(6, 0, 31));
+            BrPixelmapLine(pMap, 3, ym, 3, half_height - 1, 0x15);
+        } else if (ym > half_height) {
+            BrPixelmapLine(pMap, 1, half_height + 1, 1, ym, RGB565_TO_BACKSCREEN_COLOUR(0, 38, 31));
+            BrPixelmapLine(pMap, 2, half_height + 1, 2, ym, RGB565_TO_BACKSCREEN_COLOUR(6, 0, 31));
+            BrPixelmapLine(pMap, 3, half_height + 1, 3, ym, 0x15);
         }
     }
 }
