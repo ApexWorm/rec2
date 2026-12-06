@@ -983,16 +983,24 @@ inline void C2_HOOK_FASTCALL CheckMapRenderMove(void) {
         if (old_x != gMap_render_x || old_y != gMap_render_y) {
             SetIntegerMapRenders();
             if (gMap_render_x_i < gCurrent_graf_data->map_render_x_marg) {
-                gMap_render_x = (float)((gCurrent_graf_data->map_render_x_marg + 3) & ~0x3);
+                gMap_render_x = gGraf_data_index
+                    ? (float)((gCurrent_graf_data->map_render_x_marg + 3) & ~0x3)
+                    : (float)((gCurrent_graf_data->map_render_x_marg + 3) & ~0x3);
             }
             if (gMap_render_y_i < gCurrent_graf_data->map_render_y_marg) {
-                gMap_render_y = (float)((gCurrent_graf_data->map_render_y_marg + 1) & ~0x1);
+                gMap_render_y = gGraf_data_index
+                    ? (float)((gCurrent_graf_data->map_render_y_marg + 1) & ~0x1)
+                    : (float)((gCurrent_graf_data->map_render_y_marg + 1) & ~0x1);
             }
-            if (gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg < gMap_render_x_i) {
-                gMap_render_x = (float)((gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) & ~0x3);
+            if (gMap_render_x_i > gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) {
+                gMap_render_x = gGraf_data_index
+                    ? (float)((gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) & ~0x3)
+                    : (float)((gBack_screen->width - gMap_render_width_i - gCurrent_graf_data->map_render_x_marg) & ~0x3);
             }
-            if (gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg < gMap_render_y_i) {
-                gMap_render_y = (float)((gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) & ~0x1);
+            if (gMap_render_y_i > gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) {
+                gMap_render_y = gGraf_data_index
+                    ? (float)((gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) & ~0x1)
+                    : (float)((gBack_screen->height - gMap_render_height_i - gCurrent_graf_data->map_render_y_marg) & ~0x1);
             }
             SetIntegerMapRenders();
             AdjustRenderScreenSize();
