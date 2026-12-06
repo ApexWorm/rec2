@@ -1268,7 +1268,7 @@ int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec, br_sc
             mat->m[3][1] -= dist * 100.0f - 2.0f;
             phi = BrRadianToAngle(asin(BrVector3Dot((br_vector3*)mat->m[2], &norm)));
             BrMatrix34PreRotateX(mat, phi);
-            phi = BrRadianToAngle(-asin(BrVector3Dot((br_vector3*)mat->m[0], &norm)));
+            phi = -BrRadianToAngle(asin(BrVector3Dot((br_vector3*)mat->m[0], &norm)));
             BrMatrix34PreRotateZ(mat, phi);
         }
         BrVector3Negate(&pOpponent_spec->car_spec->direction, (br_vector3*)mat->m[2]);
