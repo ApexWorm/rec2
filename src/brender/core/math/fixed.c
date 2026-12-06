@@ -22,7 +22,7 @@
 
 // GLOBAL: CARMA2_HW 0x0066cc2c
 // GLOBAL: CARMA2_SW 0x006673bc
-// GLOBAL: CARMA2_CHEAT 0x006744dc0066cc2c
+// GLOBAL: CARMA2_CHEAT 0x006744dc
 unsigned short fixed_sin_table[322] = {
     // start sin table
     0x0000, 0x0324, 0x0647, 0x096a, 0x0c8b, 0x0fab, 0x12c7, 0x15e1,
