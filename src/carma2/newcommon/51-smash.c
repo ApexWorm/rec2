@@ -465,8 +465,12 @@ void C2_HOOK_FASTCALL Explode(tExplosion_animation *pExplosion_animation,br_acto
     int j;
     int count;
     tExplosion_animation_group* group;
-    br_vector3 min;
-    br_vector3 max;
+    br_scalar min_x;
+    br_scalar min_y;
+    br_scalar min_z;
+    br_scalar max_x;
+    br_scalar max_y;
+    br_scalar max_z;
     br_vector3 pos;
     br_angle angle;
 
@@ -476,16 +480,16 @@ void C2_HOOK_FASTCALL Explode(tExplosion_animation *pExplosion_animation,br_acto
     }
     for (i = 0, group = pExplosion_animation->groups; i < pExplosion_animation->count_groups; i++, group++) {
         count = IRandomBetween((tS16)group->min_count, (tS16)group->max_count);
-        min.v[0] = group->min_xyz_factor.v[0] * pBounds->max.v[0];
-        max.v[0] = group->max_xyz_factor.v[0] * pBounds->max.v[0];
-        min.v[1] = group->min_xyz_factor.v[1] * pBounds->max.v[1];
-        max.v[1] = group->max_xyz_factor.v[1] * pBounds->max.v[1];
-        min.v[2] = group->min_xyz_factor.v[2] * pBounds->max.v[2];
-        max.v[2] = group->max_xyz_factor.v[2] * pBounds->max.v[2];
+        min_x = group->min_xyz_factor.v[0] * pBounds->max.v[0];
+        max_x = group->max_xyz_factor.v[0] * pBounds->max.v[0];
+        min_y = group->min_xyz_factor.v[1] * pBounds->max.v[1];
+        max_y = group->max_xyz_factor.v[1] * pBounds->max.v[1];
+        min_z = group->min_xyz_factor.v[2] * pBounds->max.v[2];
+        max_z = group->max_xyz_factor.v[2] * pBounds->max.v[2];
         for (j = 0; j < count; j++) {
-            pos.v[0] = FRandomBetween(min.v[0], max.v[0]) * (PercentageChance(50) ? 1 : -1);
-            pos.v[1] = FRandomBetween(min.v[1], max.v[1]) * (PercentageChance(50) ? 1 : -1);
-            pos.v[2] = FRandomBetween(min.v[2], max.v[2]) * (PercentageChance(50) ? 1 : -1);
+            pos.v[0] = FRandomBetween(min_x, max_x) * (PercentageChance(50) ? 1 : -1);
+            pos.v[1] = FRandomBetween(min_y, max_y) * (PercentageChance(50) ? 1 : -1);
+            pos.v[2] = FRandomBetween(min_z, max_z) * (PercentageChance(50) ? 1 : -1);
             if (pPos != NULL) {
                 BrVector3Accumulate(&pos, pPos);
             }
