@@ -1527,7 +1527,9 @@ void C2_HOOK_FASTCALL SetCharacterDirection(tPed_character_instance* pPed, const
     BrVector3Normalise(&norm_dir, pDir);
     BrVector3Copy(&move_dir, &move->field_0x40);
     if (pPed->field_0xbc != NULL) {
-        Vector3Lerp(&move_dir, &move_dir, &pPed->field_0xbc->field_0x20, pPed->field_0xbc->field_0x0);
+        move_dir.v[0] = (1.0f - pPed->field_0xbc->field_0x0) * pPed->field_0xbc->field_0x20.v[0] + pPed->field_0xbc->field_0x0 * move_dir.v[0];
+        move_dir.v[1] = (1.0f - pPed->field_0xbc->field_0x0) * pPed->field_0xbc->field_0x20.v[1] + pPed->field_0xbc->field_0x0 * move_dir.v[1];
+        move_dir.v[2] = (1.0f - pPed->field_0xbc->field_0x0) * pPed->field_0xbc->field_0x20.v[2] + pPed->field_0xbc->field_0x0 * move_dir.v[2];
         BrVector3Normalise(&move_dir, &move_dir);
     }
     DropPointOntoPlane(&norm_dir, &norm_up, &dropped_dir);
