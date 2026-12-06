@@ -2034,20 +2034,20 @@ void C2_HOOK_FASTCALL SplitCollisionShape(tPhysics_shape* pShape, tCollision_sha
     count_negative = 0;
     for (i = 0; i < pShape->polyhedron.polyhedron.count_points && i < (int)REC2_ASIZE(distances); i++) {
         distances[i] = BrVector3Dot(&pShape->polyhedron.polyhedron.points[i], pPlane) - pPlane->v[3];
-        if (distances[i] <= 0.0f) {
+        if (distances[i] > 0.0f) {
+            BrVector3Copy(positive, &pShape->polyhedron.polyhedron.points[i]);
+            positive++;
+            count_positive++;
+            sides[i] = 1;
+        } else {
             BrVector3Copy(negative, &pShape->polyhedron.polyhedron.points[i]);
             negative++;
             count_negative++;
             sides[i] = 2;
-        } else {
-            BrVector3Copy(positive, &pShape->polyhedron.polyhedron.points[i]);
-            count_positive++;
-            sides[i] = 1;
-            positive++;
         }
     }
     for (i = 0; i < pShape->polyhedron.polyhedron.count_edges; i++) {
-        if (count_positive > 15 || count_negative > 15) {
+        if (count_positive >= 16 || count_negative >= 16) {
             break;
         }
         a = pShape->polyhedron.polyhedron.edges[i].index1;
@@ -2066,19 +2066,19 @@ void C2_HOOK_FASTCALL SplitCollisionShape(tPhysics_shape* pShape, tCollision_sha
     }
     pPositive->polyhedron.count_points = count_positive;
     pNegative->polyhedron.count_points = count_negative;
-    if (count_positive < 4) {
+    if (count_positive >= 4) {
+        FillInShape((tPhysics_shape*)pPositive);
+    } else {
         pPositive->polyhedron.count_points = 0;
         pPositive->polyhedron.count_edges = 0;
         pPositive->polyhedron.count_planes = 0;
-    } else {
-        FillInShape((tPhysics_shape*)pPositive);
     }
-    if (count_negative < 4) {
+    if (count_negative >= 4) {
+        FillInShape((tPhysics_shape*)pNegative);
+    } else {
         pNegative->polyhedron.count_points = 0;
         pNegative->polyhedron.count_edges = 0;
         pNegative->polyhedron.count_planes = 0;
-    } else {
-        FillInShape((tPhysics_shape*)pNegative);
     }
 }
 
