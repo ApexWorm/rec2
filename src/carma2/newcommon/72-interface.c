@@ -1511,21 +1511,20 @@ void C2_HOOK_FASTCALL MaybeRestoreSavedGame(void) {
 inline void C2_HOOK_FASTCALL NetworkJoinUpdateScroller(tFrontend_spec* pFrontend) {
     int have_game;
     int i;
-    int game_index;
 
     have_game = 0;
     PossibleService();
-    for (i = 0; i < REC2_ASIZE(gGames_to_join); i++) {
+    for (i = 0; i < (int)REC2_ASIZE(gGames_to_join); i++) {
         if (gGames_to_join[i].game != NULL) {
             have_game = 1;
         }
     }
     if (have_game) {
-        for (i = pFrontend->scrollers[2].indexFirstScrollableItem; i <= pFrontend->scrollers[2].indexLastScrollableItem; i++) {
-            game_index = i - pFrontend->scrollers[2].indexFirstScrollableItem;
-            if (gGames_to_join[game_index].time != 0 && gGames_to_join[game_index].game != NULL) {
+        int first = pFrontend->scrollers[2].indexFirstScrollableItem;
+        for (i = first; i <= pFrontend->scrollers[2].indexLastScrollableItem; i++) {
+            if (gGames_to_join[i - first].time != 0 && gGames_to_join[i - first].game != NULL) {
                 /* FIXME: the game name is not part of tPD_net_player_info */
-                sprintf(pFrontend->items[i].text, "%s", &gGames_to_join[game_index].game->pd_net_info.addr[14]);
+                sprintf(pFrontend->items[i].text, "%s", &gGames_to_join[i - first].game->pd_net_info.addr[14]);
                 pFrontend->items[i].enabled = kFrontendItemEnabled_enabled;
             } else {
                 sprintf(pFrontend->items[i].text, "%s", " ");
