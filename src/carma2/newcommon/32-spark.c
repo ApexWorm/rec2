@@ -654,8 +654,8 @@ int C2_HOOK_FASTCALL SetFoxModelCallback(br_model* pModel) {
 // FUNCTION: CARMA2_HW 0x004f9390
 // FUNCTION: CARMA2_CHEAT 0x004ff030
 int C2_HOOK_FASTCALL ResetFoxModelCallback(br_model* pModel) {
-    pModel->flags &= ~BR_MODF_CUSTOM;
     pModel->custom = NULL;
+    pModel->flags &= ~BR_MODF_CUSTOM;
     return 1;
 }
 
