@@ -1012,7 +1012,7 @@ void C2_HOOK_FASTCALL ProcessPursueAndTwat(tOpponent_spec* pOpponent_spec, tProc
             NewObjective(pOpponent_spec, eOOT_return_to_start);
             return;
         }
-        data->direct_line_section.length = MAX(pOpponent_spec->player_to_oppo_d, 3.0f);
+        data->direct_line_section.length = MAX(3.0f, pOpponent_spec->player_to_oppo_d);
         if (pOpponent_spec->player_to_oppo_d > 3.0f) {
             data->time_last_away_from_pursuee = gTime_stamp_for_this_munging;
         }
