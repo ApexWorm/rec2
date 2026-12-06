@@ -293,7 +293,6 @@ void C2_HOOK_FASTCALL SphereSphereCollide(const tCollision_shape_sphere_data* pS
     br_scalar radius;
     br_scalar t;
     br_scalar distance_squared;
-    br_scalar length;
 
     *pCollision_t = 100.0f;
     BrVector3Sub(&dir, pEnd, pStart);
@@ -305,8 +304,8 @@ void C2_HOOK_FASTCALL SphereSphereCollide(const tCollision_shape_sphere_data* pS
         return;
     }
     t = -BrVector3Dot(&dir, &offset) / dir_length_squared;
-    distance_squared = BrVector3LengthSquared(&offset) - dir_length_squared * t * t;
-    if (distance_squared > (radius + 0.002) * (radius + 0.002)) {
+    distance_squared = BrVector3LengthSquared(&offset) - (t * t) * dir_length_squared;
+    if (distance_squared > REC2_SQR(radius + 0.002)) {
         return;
     }
     if (distance_squared > radius * radius) {
@@ -321,12 +320,7 @@ void C2_HOOK_FASTCALL SphereSphereCollide(const tCollision_shape_sphere_data* pS
     *pCollision_t = t;
     BrVector3Scale(pNormal, &dir, -t);
     BrVector3Sub(pNormal, pNormal, &offset);
-    length = BrVector3Length(pNormal);
-    if (length > 2.3841858e-07f) {
-        BrVector3Scale(pNormal, pNormal, (br_scalar)(1.0 / length));
-    } else {
-        BrVector3Set(pNormal, 1.0f, 0.0f, 0.0f);
-    }
+    BrVector3Normalise(pNormal, pNormal);
 }
 
 // StationarySphereEdgeCollide
