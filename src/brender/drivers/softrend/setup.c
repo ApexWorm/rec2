@@ -152,13 +152,18 @@ br_error C2_HOOK_STDCALL CacheUpdate(br_soft_renderer* self) {
     self->state.pstate->dispatch->_rangesQueryF(self->state.pstate,
         self->state.cache.comp_offsets, self->state.cache.comp_scales, NUM_COMPONENTS);
 
-    self->state.cache.map_transform.m[0][0] = self->state.surface.map_transform.m[0][0] * self->state.cache.comp_scales[C_U];
-    self->state.cache.map_transform.m[0][1] = self->state.surface.map_transform.m[0][1] * self->state.cache.comp_scales[C_V];
-    self->state.cache.map_transform.m[1][0] = self->state.surface.map_transform.m[1][0] * self->state.cache.comp_scales[C_U];
-    self->state.cache.map_transform.m[1][1] = self->state.surface.map_transform.m[1][1] * self->state.cache.comp_scales[C_V];
-
-    self->state.cache.map_transform.m[2][0] = self->state.surface.map_transform.m[2][0] * self->state.cache.comp_scales[C_U] + self->state.cache.comp_offsets[C_U];
-    self->state.cache.map_transform.m[2][1] = self->state.surface.map_transform.m[2][1] * self->state.cache.comp_scales[C_V] + self->state.cache.comp_offsets[C_V];
+    self->state.cache.map_transform.m[0][0] = BR_MUL(self->state.surface.map_transform.m[0][0],
+        self->state.cache.comp_scales[C_U]);
+    self->state.cache.map_transform.m[0][1] = BR_MUL(self->state.surface.map_transform.m[0][1],
+        self->state.cache.comp_scales[C_V]);
+    self->state.cache.map_transform.m[1][0] = BR_MUL(self->state.surface.map_transform.m[1][0],
+        self->state.cache.comp_scales[C_U]);
+    self->state.cache.map_transform.m[1][1] = BR_MUL(self->state.surface.map_transform.m[1][1],
+        self->state.cache.comp_scales[C_V]);
+    self->state.cache.map_transform.m[2][0] = BR_MUL(self->state.surface.map_transform.m[2][0],
+        self->state.cache.comp_scales[C_U]) + self->state.cache.comp_offsets[C_U];
+    self->state.cache.map_transform.m[2][1] = BR_MUL(self->state.surface.map_transform.m[2][1],
+        self->state.cache.comp_scales[C_V]) + self->state.cache.comp_offsets[C_V];
 
     self->state.cache.nvertex_fns = GenerateSurfaceFunctions(self, self->state.cache.vertex_fns, rend.block->vertex_components);
 
@@ -271,6 +276,7 @@ void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x005444a0
 // FUNCTION: CARMA2_SW 0x0053fb40
+// FUNCTION: CARMA2_CHEAT 0x0054a090
 br_int_32 C2_HOOK_STDCALL GenerateSurfaceFunctions(br_soft_renderer *self, surface_fn **fns, br_uint_32 mask) {
     br_int_32 f = 0;
     br_matrix23* m;
@@ -351,10 +357,14 @@ br_int_32 C2_HOOK_STDCALL GenerateSurfaceFunctions(br_soft_renderer *self, surfa
 }
 
 // FUNCTION: CARMA2_HW 0x00544650
+// FUNCTION: CARMA2_SW 0x0053fcf0
+// FUNCTION: CARMA2_CHEAT 0x0054a240
 br_uint_32 C2_HOOK_STDCALL ComponentMaskToSlots(br_uint_32 cm) {
     br_uint_32 m;
     int i;
     // GLOBAL: CARMA2_HW 0x00670720
+    // GLOBAL: CARMA2_SW 0x0066aeb0
+    // GLOBAL: CARMA2_CHEAT 0x00677fd0
     static const br_uint_32 bits[14] = {
         1 << C_X,
         1 << C_Y,

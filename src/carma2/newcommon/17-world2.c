@@ -684,6 +684,7 @@ br_material* C2_HOOK_FASTCALL DisposeSuffixedMaterials(br_model* pModel, tU16 pF
     br_material* victim;
     // GLOBAL: CARMA2_HW 0x005913a0
     // GLOBAL: CARMA2_SW 0x0058c380
+    // GLOBAL: CARMA2_CHEAT 0x00597cf8
     static const char* suffixes[3] = {
         ".road",
         ".pwall",

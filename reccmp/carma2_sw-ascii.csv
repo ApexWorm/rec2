@@ -416,6 +416,8 @@ address,type,x-text
 0x0058c38c,string,".lwall"
 0x0058c394,string,".pwall"
 0x0058c39c,string,".road"
+0x0058c3a4,string,"%.*s"
+0x0058c3ac,string,"%s%s"
 0x0058c3e4,string,"Error - Too many Headup messages "
 0x0058c408,string,"Couldn't open "
 0x0058c418,string,"SCROLLERS.TXT"
