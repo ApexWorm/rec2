@@ -82,11 +82,6 @@ const tU8 gOther_long_key[16] = {
 // GLOBAL: CARMA2_CHEAT 0x0076abe0
 int gFunk_groove_flags[30];
 
-#ifdef REC2_SW
-// GLOBAL: CARMA2_SW 0x00795220
-br_pixelmap* gCursors[8];
-#endif
-
 // FUNCTION: CARMA2_HW 0x0048f830
 // FUNCTION: CARMA2_SW 0x0048caa0
 // FUNCTION: CARMA2_CHEAT 0x0048f8e0
@@ -1007,7 +1002,7 @@ char * C2_HOOK_FASTCALL GetALineAndDontArgue(FILE* pF, char* pS) {
     return GetALineWithNoPossibleService(pF, pS);
 }
 
-FILE* OldDRfopen(const char* pFilename, const char* pMode) {
+inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
     FILE* fp;
 
     fp = PFfopen(pFilename, pMode);
@@ -1021,7 +1016,6 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         if (g_source_exists == 1) {
             char general_file[256];
             char paths_file[256];
-            char source_check[256];
 
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
@@ -1055,57 +1049,52 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists += 1;
             }
         }
-        if (g_source_exists == 0) {
-            return NULL;
+        if (g_source_exists != 0) {
+            data_pos = strstr(pFilename, "DATA");
+            if (data_pos == NULL) {
+                return NULL;
+            }
+            if (!GetRegisterSourceLocation(source_check)) {
+                return NULL;
+            }
+            if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
+                strcat(source_check, gDir_separator);
+            }
+            strcat(source_check, data_pos);
+            if (!PDCheckDriveExists(source_check)) {
+                return NULL;
+            }
+            fp = PFfopen(source_check, pMode);
         }
-        data_pos = strstr(pFilename, "DATA");
-        if (data_pos == NULL) {
-            return NULL;
-        }
-
-        if (!GetRegisterSourceLocation(source_check)) {
-            return NULL;
-        }
-        if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
-            strcat(source_check, gDir_separator);
-        }
-        strcat(source_check, data_pos);
-        if (!PDCheckDriveExists(source_check)) {
-            return NULL;
-        }
-        return PFfopen(source_check, pMode);
     } else {
         int len;
         char ch;
 
-        if (!gDecode_thing) {
-            return fp;
-        }
         len = strlen(pFilename);
-        if (strcmp(&pFilename[len - 4], ".TXT") != 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP0.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP1.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP2.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP3.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_0.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_1.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_2.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_3.TXT") == 0
-                || strcmp(&pFilename[len - 11], "OPTIONS.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYNAMES.TXT") == 0
-                || strcmp(&pFilename[len - 10], "KEYMAP.TXT") == 0
-                || strcmp(&pFilename[len - 9], "PATHS.TXT") == 0
-                || strcmp(&pFilename[len - 11], "PRATCAM.TXT") == 0) {
-            return fp;
-        }
-        ch = PFfgetc(fp);
-        if (ch == gDecode_thing) {
+        if (gDecode_thing
+                && strcmp(&pFilename[len - 4], ".TXT") == 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP0.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP1.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP2.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP3.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_0.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_1.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_2.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_3.TXT") != 0
+                && strcmp(&pFilename[len - 11], "OPTIONS.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYNAMES.TXT") != 0
+                && strcmp(&pFilename[len - 10], "KEYMAP.TXT") != 0
+                && strcmp(&pFilename[len - 9], "PATHS.TXT") != 0
+                && strcmp(&pFilename[len - 11], "PRATCAM.TXT") != 0) {
+            ch = PFgetc(fp);
+            if (ch != gDecode_thing) {
+                PFfclose(fp);
+                return NULL;
+            }
             PFungetc(ch, fp);
-            return fp;
         }
-        PFfclose(fp);
-        return NULL;
     }
+    return fp;
 }
 
 // FUNCTION: CARMA2_HW 0x004910b0
@@ -1130,13 +1119,13 @@ void C2_HOOK_FASTCALL DoNotAllowOpenToFail(void) {
 // FUNCTION: CARMA2_CHEAT 0x00491220
 FILE* C2_HOOK_FASTCALL DRfopen(const char* pFilename, const char* pMode) {
     FILE *result;
+    char source_location[256];
+    char buffer[256];
 
     result = OldDRfopen(pFilename, pMode);
     if (result == NULL && !gAllow_open_to_fail) {
-        char buffer[256];
-
-        if (GetRegisterSourceLocation(buffer)) {
-            if (!PDCheckDriveExists(buffer)) {
+        if (GetRegisterSourceLocation(source_location)) {
+            if (!PDCheckDriveExists(source_location)) {
                 if (gMisc_strings[0] != NULL) {
                     PDFatalError(GetMiscString(eMiscString_could_not_find_carmageddon_cd));
                 } else {
