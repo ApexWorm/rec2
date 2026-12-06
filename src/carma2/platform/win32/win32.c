@@ -1438,6 +1438,11 @@ void C2_HOOK_FASTCALL PDSaveOriginalPalette(void) {
 // FUNCTION: CARMA2_SW 0x00516190
 // FUNCTION: CARMA2_CHEAT 0x00521c40
 void C2_HOOK_FASTCALL PDInitScreen(void) {
+#ifdef REC2_SW
+    SetWindowPos(gHWnd, NULL, 0, 0, gGraf_specs[gGraf_data_index].total_width, gGraf_specs[gGraf_data_index].total_height, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
+    SSDXWindowPosOrSizeChanged(gHWnd);
+    Win32ServiceMessages();
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0051c300
