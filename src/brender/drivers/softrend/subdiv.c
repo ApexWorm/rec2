@@ -77,7 +77,6 @@ br_uint_32 hitherYonTable[16] = {
 };
 
 #ifdef REC2_MATCHING
-#define BR_NAKED __declspec(naked)
 
 // GLOBAL: CARMA2_HW 0x006707c0
 // GLOBAL: CARMA2_SW 0x0066af50
@@ -294,9 +293,6 @@ br_uint_32 dotProduct;
     __asm pop ebx           \
     __asm pop ebp           \
     __asm ret
-
-#else
-#define BR_NAKED
 #endif
 
 #define COMPUTE_COMPONENT_MID_POINT_VALUES(COMP) \
@@ -329,7 +325,7 @@ br_uint_32 dotProduct;
 // FUNCTION: CARMA2_HW 0x0054c400
 // FUNCTION: CARMA2_SW 0x00547aa0
 // FUNCTION: CARMA2_CHEAT 0x00551ff0
-void BR_NAKED C2_HOOK_CDECL averageVerticesOnScreen(br_soft_renderer* renderer, brp_vertex* dest1, brp_vertex* dest2, brp_vertex* dest3, brp_vertex* src1, brp_vertex* src2, brp_vertex* src3) {
+void C2_NAKED C2_HOOK_CDECL averageVerticesOnScreen(br_soft_renderer* renderer, brp_vertex* dest1, brp_vertex* dest2, brp_vertex* dest3, brp_vertex* src1, brp_vertex* src2, brp_vertex* src3) {
 #ifndef REC2_MATCHING
     br_scalar one_div_w1;
     br_scalar one_div_w2;
@@ -401,7 +397,7 @@ common_components:
 // FUNCTION: CARMA2_HW 0x0054c766
 // FUNCTION: CARMA2_SW 0x00547e06
 // FUNCTION: CARMA2_CHEAT 0x00552356
-br_boolean BR_NAKED C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
+br_boolean C2_NAKED C2_HOOK_CDECL subdivideCheck(brp_vertex* v0, brp_vertex* v1, brp_vertex* v2) {
 #ifndef REC2_MATCHING
     br_scalar z0,z1,z2,zt;
 
@@ -489,7 +485,7 @@ static br_uint_32 OUTCODE_ORDINATE(br_uint_32 lValue, br_uint_32 rValue, br_uint
 // FUNCTION: CARMA2_HW 0x0054c7ef
 // FUNCTION: CARMA2_SW 0x00547e8f
 // FUNCTION: CARMA2_CHEAT 0x005523df
-void BR_NAKED C2_HOOK_CDECL averageVertices(br_soft_renderer* renderer, brp_vertex* dest1, brp_vertex* dest2, brp_vertex* dest3, brp_vertex* src1, brp_vertex* src2, brp_vertex* src3) {
+void C2_NAKED C2_HOOK_CDECL averageVertices(br_soft_renderer* renderer, brp_vertex* dest1, brp_vertex* dest2, brp_vertex* dest3, brp_vertex* src1, brp_vertex* src2, brp_vertex* src3) {
 #ifndef REC2_MATCHING
 
     COMPUTE_COMPONENT_MID_POINT_VALUES(C_X);
