@@ -34,6 +34,7 @@
 
 
 // GLOBAL: CARMA2_HW 0x006abef8
+// GLOBAL: CARMA2_SW 0x006a5448
 // GLOBAL: CARMA2_CHEAT 0x006b3588
 tU32 last_service;
 
@@ -110,6 +111,7 @@ int C2_HOOK_FASTCALL CheckQuit(void) {
     int result;
 
     // GLOBAL: CARMA2_HW 0x006abee0
+    // GLOBAL: CARMA2_SW 0x006a5430
     // GLOBAL: CARMA2_CHEAT 0x006b3570
     static int active;
 
