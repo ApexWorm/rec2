@@ -155,6 +155,7 @@ void C2_HOOK_STDCALL BrPrepareEdges(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520840
+// FUNCTION: CARMA2_SW 0x0051bee0
 // FUNCTION: CARMA2_CHEAT 0x00526430
 int C2_HOOK_CDECL FacesCompare(const void* p1, const void* p2) {
     br_face* f1;
@@ -264,6 +265,7 @@ int C2_HOOK_CDECL TVCompare_MXYZUVN(const void* p1, const void* p2) {
 }
 
 // FUNCTION: CARMA2_HW 0x005209f0
+// FUNCTION: CARMA2_SW 0x0051c090
 // FUNCTION: CARMA2_CHEAT 0x005265e0
 int C2_HOOK_CDECL TVCompare_MVN(const void* p1, const void* p2) {
     prep_vertex* tv1;
@@ -323,6 +325,7 @@ inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520a90
+// FUNCTION: CARMA2_SW 0x0051c130
 // FUNCTION: CARMA2_CHEAT 0x00526680
 void C2_HOOK_STDCALL Smoothing(br_model* model, br_scalar crease_limit, prep_vertex** start, prep_vertex** end) {
     prep_vertex** outer;
