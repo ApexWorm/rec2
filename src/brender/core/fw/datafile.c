@@ -172,6 +172,7 @@ const char* member_type_names[32] = {
 
 // GLOBAL: CARMA2_HW 0x006ad9b0
 // GLOBAL: CARMA2_SW 0x006a7138
+// GLOBAL: CARMA2_CHEAT 0x006b5040
 datafile_stack_t DatafileStack[1024];
 
 #if defined(BRENDER_FIX_BUGS)
