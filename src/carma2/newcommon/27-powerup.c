@@ -792,6 +792,9 @@ void C2_HOOK_FASTCALL LoadPowerups(void) {
 
     C2_HOOK_BUG_ON(sizeof(tPowerup) != 172);
 
+#ifdef REC2_SW
+    gGraf_spec_index = 0;
+#endif
     if (gPowerup_txt_path == NULL) {
         SetDefaultPowerupFilename();
     }
@@ -912,6 +915,9 @@ void C2_HOOK_FASTCALL LoadPowerups(void) {
         gNet_powerup_goodies[i] = GetAnInt(f);
     }
     PFfclose(f);
+#ifdef REC2_SW
+    gGraf_spec_index = 1;
+#endif
 }
 
 inline void C2_HOOK_FASTCALL InitRepulseEffects(void) {
