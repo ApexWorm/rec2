@@ -642,10 +642,11 @@ void C2_HOOK_FASTCALL UnloadDinputFFBEffectAtIndex(int index) {
 // FUNCTION: CARMA2_SW 0x004579b0
 // FUNCTION: CARMA2_CHEAT 0x004580a0
 int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_description* description, const char *name) {
-    int effect_id = gCount_joystick_effects;
-    IDirectInputDevice2A *device = gDirectInputJoystickDevices[joystick_index];
+    int effect_id;
+    IDirectInputDevice2A *device;
     // GLOBAL: CARMA2_HW 0x00684620
     // GLOBAL: CARMA2_SW 0x0067ed60
+    // GLOBAL: CARMA2_CHEAT 0x0068bec8
     static DWORD axis[2];
 
     C2_HOOK_BUG_ON(sizeof(tJoystick_effect_description) != 0x50);
@@ -657,17 +658,19 @@ int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_des
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tJoystick_effect_description, field_0x48, 0x48);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tJoystick_effect_description, field_0x4c, 0x4c);
 
-    if (effect_id >= REC2_ASIZE(gJoystick_effects)) {
+    effect_id = gCount_joystick_effects;
+    if (effect_id >= (int)REC2_ASIZE(gJoystick_effects)) {
         dr_dprintf("Reached hardcoded limit for # of effects.");
         return -1;
     }
+    device = gDirectInputJoystickDevices[joystick_index];
     if (device == NULL || !(gJoystickFFB & (1 << joystick_index))) {
         return -1;
     }
-    gJoystick_effects[effect_id].di_effect.dwDuration = description->time_ms != -1 ? 1000 * description->time_ms : -1;
+    gJoystick_effects[effect_id].di_effect.dwDuration = description->time_ms == 0xffffff ? -1 : 1000 * description->time_ms;
     gJoystick_effects[effect_id].di_effect.dwGain = description->field_0x3c;
     // FIXME: dwTriggerButton contains offset
-    gJoystick_effects[effect_id].di_effect.dwTriggerButton = description->field_0x44 != -1 ? description->field_0x44 + 0x30 : -1;
+    gJoystick_effects[effect_id].di_effect.dwTriggerButton = description->field_0x44 == -1 ? -1 : description->field_0x44 + 0x30;
     gJoystick_effects[effect_id].di_effect.dwTriggerRepeatInterval = description->field_0x48;
     gJoystick_effects[effect_id].field_0x60 = 100 * description->field_0x4c;
     if (description->field_0x40 == 0 || (gDirectInputJoystickInfos[joystick_index].devSubType & 0x2)) {
@@ -695,9 +698,9 @@ int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_des
     gJoystick_effects[effect_id].di_effect.dwFlags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
     gJoystick_effects[effect_id].di_effect.dwSamplePeriod = 0;
     gJoystick_effects[effect_id].di_effect.rglDirection = &gJoystick_effects[effect_id].field_0x60;
+    gJoystick_effects[effect_id].field_0x64 = 0;
     gJoystick_effects[effect_id].di_effect.lpEnvelope = NULL;
     gJoystick_effects[effect_id].di_effect.lpvTypeSpecificParams = &gJoystick_effects[effect_id].type_specific_params;
-    gJoystick_effects[effect_id].field_0x64 = 0;
 
     C2_HOOK_BUG_ON(sizeof(DICONSTANTFORCE) != 0x4);
     C2_HOOK_BUG_ON(sizeof(DIRAMPFORCE) != 0x8);
@@ -707,16 +710,35 @@ int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_des
         gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICONSTANTFORCE);
         break;
     case eJoystick_effect_RampForce:
-    case eJoystick_effect_CustomForce:
-    case eJoystick_effect_Square:
-    case eJoystick_effect_Sine:
-    case eJoystick_effect_Triangle:
-    case eJoystick_effect_SawtoothUp:
         gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIRAMPFORCE);
         break;
+    case eJoystick_effect_CustomForce:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICUSTOMFORCE);
+        break;
+    case eJoystick_effect_Square:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIPERIODIC);
+        break;
+    case eJoystick_effect_Sine:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIPERIODIC);
+        break;
+    case eJoystick_effect_Triangle:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIPERIODIC);
+        break;
+    case eJoystick_effect_SawtoothUp:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIPERIODIC);
+        break;
+    case eJoystick_effect_SawtoothDown:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DIPERIODIC);
+        break;
     case eJoystick_effect_Spring_8:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICONDITION);
+        break;
     case eJoystick_effect_Damper:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICONDITION);
+        break;
     case eJoystick_effect_Inertia:
+        gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICONDITION);
+        break;
     case eJoystick_effect_Friction:
         gJoystick_effects[effect_id].di_effect.cbTypeSpecificParams = sizeof(DICONDITION);
         break;
@@ -735,44 +757,82 @@ int C2_HOOK_FASTCALL CreateDinputEffect(int joystick_index, tJoystick_effect_des
         NULL);
     strcpy(gJoystick_effects[gCount_joystick_effects].name, name);
     gCount_joystick_effects += 1;
-    return effect_id;
+    return gCount_joystick_effects - 1;
 }
 
 // FUNCTION: CARMA2_HW 0x0045a390
-int C2_HOOK_FASTCALL ReadIforceEffectsNames(const char *path, char **names, size_t capacity) {
-    /* Implementation differs */
-
-    FILE *f;
-    tU32 count;
-    size_t i;
+// FUNCTION: CARMA2_SW 0x0045a120
+// FUNCTION: CARMA2_CHEAT 0x0045a810
+int C2_HOOK_FASTCALL ReadIforceEffectsNames(const char* path, char** names, int capacity) {
+    FILE* f;
+    int count;
+    int i;
+    int eof;
+    char c;
     char buffer[128];
+    char name_char[2];
+    char type_char[2];
+    char tail_char[2];
 
+    count = 0;
     f = fopen(path, "rb");
     if (f == NULL) {
         return -1;
     }
     rewind(f);
-    fread(buffer, 1, 4, f);
-    if (memcmp(buffer, "ifpr", 4) != 0) {
+    fread(buffer, 1, 5, f);
+    if (strncmp(buffer, "ifpr", 4) != 0) {
         return 0;
     }
-    fread(&count, 1, sizeof(count), f);
-    for (i = 0; i < count && i < capacity && !feof(f); i++) {
-        tU32 chunk_size;
-        size_t len_name = 0;
-        char c;
-        fread(&chunk_size, 1, sizeof(tU32), f);
-
-        while ((c = fgetc(f)) != '\0' && len_name < REC2_ASIZE(buffer) && !feof(f)) {
-            buffer[len_name] = c;
-            len_name += 1;
+    fseek(f, 7, SEEK_CUR);
+    while (!feof(f) && count < capacity) {
+        strcpy(buffer, "");
+        i = 0;
+        name_char[1] = '\0';
+        name_char[0] = fgetc(f);
+        while (name_char[0] != '\0' && i < (int)REC2_ASIZE(buffer) && !feof(f)) {
+            strcat(buffer, name_char);
+            i++;
+            name_char[0] = fgetc(f);
         }
-        names[i] = malloc(len_name + 1);
-        strncpy(names[i], buffer, len_name);
-        names[i][len_name] = '\0';
-        fseek(f, chunk_size - len_name - 1 - 4, SEEK_CUR);
+        names[count] = malloc(strlen(buffer) + 1);
+        strcpy(names[count], buffer);
+
+        i = 0;
+        type_char[1] = '\0';
+        strcpy(buffer, "");
+        type_char[0] = fgetc(f);
+        while (type_char[0] != '\0' && i < (int)REC2_ASIZE(buffer) && !feof(f)) {
+            strcat(buffer, type_char);
+            i++;
+            type_char[0] = fgetc(f);
+        }
+        fseek(f, 47, SEEK_CUR);
+
+        tail_char[1] = '\0';
+        do {
+            i = 0;
+            strcpy(buffer, "");
+            tail_char[0] = fgetc(f);
+            while (tail_char[0] != '\0' && i < (int)REC2_ASIZE(buffer) && !feof(f)) {
+                strcat(buffer, tail_char);
+                i++;
+                tail_char[0] = fgetc(f);
+            }
+            if (feof(f)) {
+                eof = 1;
+            } else {
+                eof = 0;
+            }
+        } while (strlen(buffer) != 0 && !eof);
+        c = fgetc(f);
+        while (ungetc(c, f) == 0 && !eof) {
+            fseek(f, 1, SEEK_CUR);
+            c = fgetc(f);
+        }
+        count++;
     }
-    return i;
+    return count;
 }
 
 #ifdef REC2_MATCHING
