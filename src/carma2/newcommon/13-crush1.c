@@ -1715,22 +1715,29 @@ void C2_HOOK_FASTCALL SendAllSemiDetachedBits(tNet_game_player_info* pPlayer) {
 }
 
 void C2_HOOK_FASTCALL AddNonCar(tNon_car_spec* pNon_car, const tDriver* pDriver) {
+#ifdef REC2_CHEAT
+    tDriver driver;
+#endif
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gActive_non_car_list) != 99);
     // FIXME: pDriver should be passed by argument, not pointer
 
-    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
 #ifdef REC2_CHEAT
+    driver = *pDriver;
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
         PDEnterDebugger("gActive_non_car_list full up");
     }
-    {
+    pNon_car->driver = driver;
+    gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
+    PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
 #else
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
     } else {
-#endif
         pNon_car->driver = *pDriver;
         gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
         PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
     }
+#endif
 }
 
 // DetachBit
