@@ -850,14 +850,14 @@ void C2_HOOK_FASTCALL LoadPowerups(void) {
         }
         /* Action index */
         action_index = GetAnInt(f);
-        if (action_index >= 0) {
-            the_powerup->got_proc = gGot_procs[action_index];
-            the_powerup->lose_proc = gLose_procs[action_index];
-            the_powerup->periodic_proc = gPeriodic_procs[action_index];
-        } else {
+        if (action_index < 0) {
             the_powerup->got_proc = NULL;
             the_powerup->lose_proc = NULL;
             the_powerup->periodic_proc = NULL;
+        } else {
+            the_powerup->got_proc = gGot_procs[action_index];
+            the_powerup->lose_proc = gLose_procs[action_index];
+            the_powerup->periodic_proc = gPeriodic_procs[action_index];
         }
         /* Number of floating point params */
         the_powerup->number_of_float_params = GetAnInt(f);
@@ -888,14 +888,14 @@ void C2_HOOK_FASTCALL LoadPowerups(void) {
         count_index_groups = GetAnInt(f);
         for (j = 0; j < count_index_groups; j++) {
             index_range = GetAnInt(f);
-            if (index_range >= 0) {
-                gPowerup_respawn_specs[i].bools[index_range] = 1;
-            } else {
+            if (index_range < 0) {
                 /* -index_range powerups starting at the next number */
                 first = GetAnInt(f);
                 for (k = first; k < first - index_range; k++) {
                     gPowerup_respawn_specs[i].bools[k] = 1;
                 }
+            } else {
+                gPowerup_respawn_specs[i].bools[index_range] = 1;
             }
         }
     }
