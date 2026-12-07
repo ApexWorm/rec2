@@ -526,12 +526,12 @@ inline tU32 C2_HOOK_FASTCALL GetNextGoodyTime(tU32 pTime) {
     return pTime + IRandomBetween(gNet_powerup_time_between_goodies_min, gNet_powerup_time_between_goodies_max);
 }
 
-inline void C2_HOOK_FASTCALL DoPowerupTextHeadup(tPowerup* pPowerup, int pGot_it) {
+inline void C2_HOOK_FASTCALL DoPowerupTextHeadup(tPowerup* pPowerup, int pIs_gift) {
     char s[256];
     char* s2;
 
-    if (pGot_it) {
-        sprintf(s, "%s %s", GetMiscString(190), pPowerup->message);
+    if (pIs_gift) {
+        sprintf(s, "%s %s", GetMiscString(eMiscString_free_gift), pPowerup->message);
     } else {
         strcpy(s, pPowerup->message);
     }
@@ -651,6 +651,7 @@ inline int C2_HOOK_FASTCALL ExcludedPowerup(int pIndex, tRace_list_spec* pRace_s
 
 // STUB: CARMA2_HW 0x004d9150
 // STUB: CARMA2_SW 0x004d5680
+// STUB: CARMA2_CHEAT 0x004ded10
 int C2_HOOK_FASTCALL GotPowerupX(tCar_spec* pCar, int pIndex, int pArg3, int pMessage, tU32 pTime) {
     NOT_IMPLEMENTED();
 }
@@ -685,38 +686,41 @@ void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int pMessage
     slot = -1;
     if (pIndex < gNumber_of_powerups) {
         the_powerup = &gPowerup_array[pIndex];
-        if (0 != the_powerup->initial_value) {
+        if (the_powerup->initial_value != 0) {
             if (ExcludedPowerup(pIndex, gCurrent_race.race_spec)) {
                 GotPowerupXX(pCar, 0, pMessage);
             } else {
-            if (pMessage) {
-                DoPowerupTextHeadup(the_powerup, 2 == pMessage);
-            }
-            for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
-                if (pIndex == gInventory[i]) {
-                    slot = i;
-                    break;
+                if (pMessage) {
+                    DoPowerupTextHeadup(the_powerup, pMessage == 2);
                 }
-            }
-            if (0 > slot) {
                 for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
-                    if (gInventory[i] < 0) {
-                        the_powerup->value = 0;
+                    if (pIndex == gInventory[i]) {
                         slot = i;
                         break;
                     }
                 }
-            }
-            if (slot >= 0) {
-                if (slot != gInventory_selected && gInventory_selected >= 0) {
-                    KeyboardPowerupFinished(&gPowerup_array[gInventory[gInventory_selected]], 0);
+                if (slot < 0) {
+                    for (i = 0; i < (int)REC2_ASIZE(gInventory); i++) {
+                        if (gInventory[i] < 0) {
+                            the_powerup->value = 0;
+                            slot = i;
+                            break;
+                        }
+                    }
                 }
-                if (pSelect_inventory || 0 > gInventory_selected) {
-                    gInventory_selected = slot;
+                if (slot < 0) {
+                    return;
                 }
-                the_powerup->value += the_powerup->initial_value;
-                gInventory[slot] = pIndex;
-            }
+                if (slot >= 0) {
+                    if (slot != gInventory_selected && gInventory_selected >= 0) {
+                        KeyboardPowerupFinished(&gPowerup_array[gInventory[gInventory_selected]], 0);
+                    }
+                    if (pSelect_inventory || gInventory_selected < 0) {
+                        gInventory_selected = slot;
+                    }
+                    the_powerup->value += the_powerup->initial_value;
+                    gInventory[slot] = pIndex;
+                }
             }
         } else {
             GotPowerupXX(pCar, pIndex, pMessage);
@@ -910,7 +914,63 @@ void C2_HOOK_FASTCALL LoadPowerups(void) {
     PFfclose(f);
 }
 
-// InitRepulseEffects
+inline void C2_HOOK_FASTCALL InitRepulseEffects(void) {
+    int i;
+    int j;
+    br_pixelmap* repulse;
+    br_model* model;
+    br_material* material;
+    br_face* face;
+    br_vertex* vertex;
+
+    repulse = LoadPixelmap("REPULSE.PIX");
+    if (repulse == NULL) {
+        FatalError(kFatalError_CantFindFile_S, "REPULSE.PIX");
+    }
+    BrMapAdd(repulse);
+    for (i = 0; i < (int)REC2_ASIZE(gRepulse_links); i++) {
+        gRepulse_links[i].actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+        model = BrModelAllocate(NULL, 102, 100);
+        model->flags |= BR_MODF_UPDATEABLE;
+        material = BrMaterialAllocate("");
+        material->colour_map = repulse;
+        material->flags &= ~BR_MATF_LIGHT;
+        material->flags |= BR_MATF_TWO_SIDED;
+        BrMaterialAdd(material);
+        BlendifyMaterial(material, 100);
+        BrMaterialUpdate(material, BR_MATU_ALL);
+        face = model->faces;
+        for (j = 0; j < model->nfaces / 2; j++, face++) {
+            face->material = material;
+            face->vertices[0] = j;
+            face->vertices[1] = j + 1;
+            face->vertices[2] = j + 1 + model->nvertices / 2;
+        }
+        face = &model->faces[model->nfaces / 2];
+        for (j = model->nfaces / 2; j < model->nfaces; j++, face++) {
+            face->material = material;
+            face->vertices[0] = j + 1;
+            face->vertices[1] = j + 2;
+            face->vertices[2] = j + 1 - model->nvertices / 2;
+        }
+        vertex = model->vertices;
+        for (j = 0; j < model->nvertices / 2; j++, vertex++) {
+            BrVector2Set(&vertex->map, (float)(j & 0x1), 0.0f);
+        }
+#ifdef REC2_FIX_BUGS
+        vertex = &model->vertices[model->nvertices / 2];
+#else
+        vertex = &model->vertices[model->nfaces / 2];
+#endif
+        for (j = model->nvertices / 2; j < model->nvertices; j++, vertex++) {
+            BrVector2Set(&vertex->map, (float)(j & 0x1), 1.0f);
+        }
+        gRepulse_links[i].actor->model = model;
+        gRepulse_links[i].actor->render_style = BR_RSTYLE_FACES;
+        gRepulse_links[i].material = material;
+        BrModelAdd(model);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004da290
 // FUNCTION: CARMA2_SW 0x004d6760
@@ -973,7 +1033,52 @@ tPhysics_object* C2_HOOK_FASTCALL MungeShereObject(br_model* pModel, float pWeig
     return collision_info;
 }
 
-// InitTail
+inline void C2_HOOK_FASTCALL InitTail(void) {
+    int i;
+    int is_ball;
+    tTWTVFS twt;
+    br_model* model;
+    tPhysics_object* collision_info;
+    tPhysics_object* parent_collision_info;
+    tPath_name the_path;
+
+    parent_collision_info = NULL;
+    PathCat(the_path, gApplication_path, "TAIL");
+    twt = OpenPackFileAndSetTiffLoading(the_path);
+    LoadAllStuffInDirectory(&gMisc_storage_space, the_path, kRendererShadingType_Specular);
+    ClosePackFileAndSetTiffLoading(twt);
+    for (i = 0; i < gCount_mutant_tail_parts; i++) {
+        is_ball = i == gCount_mutant_tail_parts - 1;
+        if (is_ball) {
+            model = BrModelFind("TAILBALL");
+            collision_info = MungeShereObject(model, gMass_mutant_tail_ball);
+        } else {
+            model = BrModelFind("TAILLINK");
+            collision_info = MungeBoxObject(model, gMass_mutant_tail_link);
+        }
+        collision_info->flags_0x238 = 0x20;
+        collision_info->physics_joint1 = AllocatePhysicsJoint(1, kMem_physics_joint);
+        collision_info->physics_joint1->type = eJoint_ball_n_socket;
+        BrVector3SetFloat(&collision_info->physics_joint1->field_0x08, 0.0f, 0.0f, (br_scalar)((is_ball ? 0.45 : 0.99) * model->bounds.min.v[2]));
+        if (i != 0) {
+            BrVector3SetFloat(&collision_info->physics_joint1->field_0x14, 0.0f, 0.0f, (br_scalar)((is_ball ? 0.45 : 0.99) * model->bounds.max.v[2]));
+            PhysicsAddObject(parent_collision_info, collision_info);
+        } else {
+            gMutant_tail_first_joint = collision_info->physics_joint1;
+            gMutant_tail_object = collision_info;
+            collision_info->physics_joint1->count_limits = 1;
+            BrVector3SetFloat(&collision_info->physics_joint1->limits[0].child, 0.0f, 0.0f, 1.0f);
+            BrVector3SetFloat(&collision_info->physics_joint1->limits[0].parent, 0.0f, 0.0f, 1.0f);
+        }
+        BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis2, 0.0f, 0.0f, 1.0f);
+        BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis3, 0.0f, 1.0f, 0.0f);
+        BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis, 1.0f, 0.0f, 0.0f);
+        BrMatrix34Translate(&collision_info->transform_matrix, 0.0f, 0.0f, 0.0f);
+        BrMatrix34Translate(&collision_info->actor->t.t.mat, 0.0f, 0.0f, 0.0f);
+        parent_collision_info = collision_info;
+    }
+    gMutant_tail_state = 0;
+}
 
 // FUNCTION: CARMA2_HW 0x004d9d00
 // FUNCTION: CARMA2_SW 0x004d61d0
@@ -1013,13 +1118,41 @@ void C2_HOOK_FASTCALL ThisObjectHitAMineSoSpamItUpUsingThisPowerupsSettings(tPhy
     }
 }
 
-// InitMineShit
+// FUNCTION: CARMA2_HW 0x004da530
+// FUNCTION: CARMA2_SW 0x004d6a00
+// FUNCTION: CARMA2_CHEAT 0x004e00f0
+void C2_HOOK_FASTCALL InitMineShit(void) {
+    tPath_name the_path;
+    tTWTVFS twt;
+    int i;
+    br_model* model;
 
-// STUB: CARMA2_HW 0x004d9ea0
-// STUB: CARMA2_SW 0x004d6370
-// STUB: CARMA2_CHEAT 0x004dfa60
+    PathCat(the_path, gApplication_path, "MINE");
+    twt = OpenPackFileAndSetTiffLoading(the_path);
+    LoadAllStuffInDirectory(&gMisc_storage_space, the_path, kRendererShadingType_Specular);
+    ClosePackFileAndSetTiffLoading(twt);
+
+    for (i = 0; i < (int)REC2_ASIZE(gShit_mines); i++) {
+        gShit_mines[i].flags = 0x4;
+        gShit_mines[i].field_0x35 = 0;
+        model = BrModelFind("SHITMINE.ACT");
+        gShit_mines[i].collision_info = MungeShereObject(model, gMass_mine);
+        gShit_mines[i].collision_info->uid = i;
+        gShit_mines[i].collision_info->flags_0x238 = 0x40;
+        gShit_mines[i].collision_info->owner = &gShit_mines[i];
+        BrMatrix34Translate(&gShit_mines[i].collision_info->transform_matrix, 0.0f, 0.0f, 0.0f);
+        BrMatrix34Translate(&gShit_mines[i].collision_info->actor->t.t.mat, 0.0f, 0.0f, 0.0f);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004d9ea0
+// FUNCTION: CARMA2_SW 0x004d6370
+// FUNCTION: CARMA2_CHEAT 0x004dfa60
 void C2_HOOK_FASTCALL InitPowerups(void) {
-    NOT_IMPLEMENTED();
+
+    InitRepulseEffects();
+    InitTail();
+    InitMineShit();
 }
 
 inline void C2_HOOK_FASTCALL RemoveRepulseEffect(int pIndex) {
@@ -1061,7 +1194,7 @@ void C2_HOOK_FASTCALL ResetPowerups(void) {
     int i;
     tPowerup* powerup;
 
-    gRace_powerup_respawn_bools = gPowerup_respawn_specs[gNet_mode != eNet_mode_none].bools;
+    gRace_powerup_respawn_bools = gPowerup_respawn_specs[gNet_mode == eNet_mode_none ? 0 : 1].bools;
     powerup = gPowerup_array;
     for (i = 0; i < gNumber_of_powerups; i++, powerup++) {
         powerup->got_time = 0;
@@ -1296,7 +1429,11 @@ inline void C2_HOOK_FASTCALL DrawPowerupIcons2(tU32 pTime, tHeadup_icon* pHeadup
             if (the_icon->fizzle_stage > 4) {
                 the_icon->fizzle_stage = 4;
             } else if (the_icon->fizzle_stage < 0) {
+#ifdef REC2_FIX_BUGS
+                memmove(the_icon, the_icon + 1, sizeof(tHeadup_icon) * (*pCount_icons - i - 1));
+#else
                 memcpy(the_icon, the_icon + 1, sizeof(tHeadup_icon) * (*pCount_icons - i - 1));
+#endif
                 (*pCount_icons)--;
                 continue;
             }
@@ -1379,9 +1516,19 @@ void C2_HOOK_FASTCALL ToggleInventory(void) {
     }
 }
 
-// RightInventory
+// STUB: CARMA2_HW 0x004daa00
+// STUB: CARMA2_SW 0x004d6ed0
+// STUB: CARMA2_CHEAT 0x004e05c0
+void C2_HOOK_FASTCALL RightInventory(void) {
+    NOT_IMPLEMENTED();
+}
 
-// LeftInventory
+// STUB: CARMA2_HW 0x004dab80
+// STUB: CARMA2_SW 0x004d7050
+// STUB: CARMA2_CHEAT 0x004e0740
+void C2_HOOK_FASTCALL LeftInventory(void) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004dad00
 // FUNCTION: CARMA2_SW 0x004d71d0
@@ -2285,9 +2432,9 @@ void C2_HOOK_FASTCALL PositionMine(tShit_mine* pMine, tCar_spec* pCar) {
 inline void C2_HOOK_FASTCALL MineSound(tShit_mine* pMine) {
 
     if (pMine->flags & 0x40) {
-        DRS3StartSound3D(gCar_outlet, 5405, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, 0x10000, 0x10000);
+        DRS3StartSound3D(gCar_outlet, eSOundId_MortarLaunch_Sonic, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
     } else {
-        DRS3StartSound3D(gCar_outlet, 5404, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, 0x10000, 0x10000);
+        DRS3StartSound3D(gCar_outlet, eSOundId_MineShit_Mine, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
     }
     if (pMine->field_0x30 != NULL && pMine->field_0x30->driver == eDriver_local_human) {
         PlayExclusiveFFBEffect("Mine_Shit", 0);
@@ -2332,10 +2479,11 @@ int C2_HOOK_FASTCALL ShitMine(tPowerup* pPowerup, tCar_spec* pCar) {
                     oldest = i;
                 }
             }
-            if (oldest == -1) {
+            if (oldest != -1) {
+                mine = &gShit_mines[oldest];
+            } else {
                 return pPowerup - gPowerup_array;
             }
-            mine = &gShit_mines[oldest];
         }
         ActivateMine(mine, pPowerup, pCar);
         mine->field_0x30 = pCar;
@@ -3028,7 +3176,20 @@ void C2_HOOK_FASTCALL LoseAllLocalPowerups(tCar_spec* pCar) {
     }
 }
 
-// LoseDodgyPowerups
+// FUNCTION: CARMA2_HW 0x004df070
+// FUNCTION: CARMA2_SW 0x004db570
+// FUNCTION: CARMA2_CHEAT 0x004e4c30
+void C2_HOOK_FASTCALL LoseDodgyPowerups(tCar_spec* pCar) {
+    int i;
+
+    if (pCar != NULL && pCar->driver == eDriver_local_human) {
+        for (i = 0; i < gNumber_of_powerups; i++) {
+            if (pCar->powerups[i] != 0 && (gPowerup_array[i].net_type & eNet_powerup_off_before_snapweld)) {
+                LosePowerup(&gPowerup_array[i]);
+            }
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004df1e0
 // FUNCTION: CARMA2_SW 0x004db6e0
@@ -3492,11 +3653,12 @@ void C2_HOOK_FASTCALL PrintPowerupIconIn3D(int pX, int pY, tHeadup_icon* pIcon, 
     float f;
     float scale;
     br_fixed_ls prev_opacity;
+    br_material* material;
 
     if (pIcon == NULL) {
         pPowerup->icon_actor->render_style = BR_RSTYLE_FACES;
-        BrVector3Set(&pIcon->icon_actor->t.t.translate.t, (float)pX + 16.0f, (float)-(pY + 16), 0.0f);
-        RenderThisHeadup(pIcon->icon_actor);
+        BrVector3Set(&pPowerup->icon_actor->t.t.translate.t, (float)pX + 16.0f, (float)-(pY + 16), 0.0f);
+        RenderThisHeadup(pPowerup->icon_actor);
         return;
     }
     if (pIcon->icon_actor != NULL) {
@@ -3511,13 +3673,15 @@ void C2_HOOK_FASTCALL PrintPowerupIconIn3D(int pX, int pY, tHeadup_icon* pIcon, 
                 BrMatrix34Scale(&pIcon->icon_actor->t.t.mat, 1.01f - f, 1.01f - f, 1.0f);
             }
             BrMatrix34PostRotateZ(&pIcon->icon_actor->t.t.mat, (br_angle)((1.0f - f / 2.0f) * 65536.0f));
-            pIcon->icon_actor->material->extra_prim[1].v.x = BR_FIXED_INT((1.0f - f) * 255.0f);
-            BrMaterialUpdate(pIcon->icon_actor->material, BR_MATU_EXTRA_PRIM);
+            material = pIcon->icon_actor->material;
+            material->extra_prim[1].v.x = BR_FIXED_INT((1.0f - f) * 255.0f);
+            BrMaterialUpdate(material, BR_MATU_EXTRA_PRIM);
         } else {
-            prev_opacity = pIcon->icon_actor->material->extra_prim[1].v.x;
-            pIcon->icon_actor->material->extra_prim[1].v.x = BR_FIXED_INT(255);
-            if (prev_opacity != pIcon->icon_actor->material->extra_prim[1].v.x) {
-                BrMaterialUpdate(pIcon->icon_actor->material, BR_MATU_EXTRA_PRIM);
+            material = pIcon->icon_actor->material;
+            prev_opacity = material->extra_prim[1].v.x;
+            material->extra_prim[1].v.x = BR_FIXED_INT(255);
+            if (prev_opacity != material->extra_prim[1].v.x) {
+                BrMaterialUpdate(material, BR_MATU_EXTRA_PRIM);
             }
             BrMatrix34Identity(&pIcon->icon_actor->t.t.mat);
         }
@@ -3535,10 +3699,6 @@ br_actor* C2_HOOK_FASTCALL CreateBillBoard(br_pixelmap* pTexture) {
     br_model* model;
     int width;
     int height;
-    br_scalar left;
-    br_scalar right;
-    br_scalar top;
-    br_scalar bottom;
 
     width = pTexture->width;
     height = pTexture->height;
@@ -3557,14 +3717,17 @@ br_actor* C2_HOOK_FASTCALL CreateBillBoard(br_pixelmap* pTexture) {
     model->faces[1].vertices[2] = 0;
     model->faces[0].material = NULL;
     model->faces[1].material = NULL;
-    left = (float)-(width / 2);
-    top = (float)+(height / 2);
-    BrVector3Set(&model->vertices[0].p, left,  top, -2.0f);
-    bottom = (float)-(height / 2);
-    BrVector3Set(&model->vertices[1].p, left, bottom, -2.0f);
-    right = (float)+(width / 2);
-    BrVector3Set(&model->vertices[2].p, right, bottom, -2.0f);
-    BrVector3Set(&model->vertices[3].p, right,  top, -2.0f);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'int ' to 'br_scalar ', possible loss of data
+#endif
+    BrVector3Set(&model->vertices[0].p, -(width / 2), height / 2, -2.0f);
+    BrVector3Set(&model->vertices[1].p, -(width / 2), -(height / 2), -2.0f);
+    BrVector3Set(&model->vertices[2].p, width / 2, -(height / 2), -2.0f);
+    BrVector3Set(&model->vertices[3].p, width / 2, height / 2, -2.0f);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
     BrVector2Set(&model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&model->vertices[2].map, 1.0f, 1.0f);
@@ -3675,6 +3838,7 @@ void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar) {
 }
 
 // FUNCTION: CARMA2_HW 0x004e0de0
+// FUNCTION: CARMA2_SW 0x004dd100
 // FUNCTION: CARMA2_CHEAT 0x004e69a0
 void C2_HOOK_FASTCALL PeriodicCloaking(void) {
     int i;
@@ -3685,4 +3849,11 @@ void C2_HOOK_FASTCALL PeriodicCloaking(void) {
             DoCamouflageThing(gCloaked_cars[i]);
         }
     }
+}
+
+// FUNCTION: CARMA2_HW 0x004e0e20
+// FUNCTION: CARMA2_SW 0x004dd140
+// FUNCTION: CARMA2_CHEAT 0x004e69e0
+void C2_HOOK_FASTCALL FUN_004e0e20(void) {
+
 }
