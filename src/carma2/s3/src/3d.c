@@ -22,10 +22,12 @@
 
 // GLOBAL: CARMA2_HW 0x006b2c6c
 // GLOBAL: CARMA2_SW 0x006ac3f4
+// GLOBAL: CARMA2_CHEAT 0x006ba2fc
 float gFLOAT_006b2c6c;
 
 // GLOBAL: CARMA2_HW 0x006b2c4c
 // GLOBAL: CARMA2_SW 0x006ac3d4
+// GLOBAL: CARMA2_CHEAT 0x006ba2dc
 float gFLOAT_006b2c4c;
 
 // GLOBAL: CARMA2_HW 0x006b2c68
@@ -506,9 +508,15 @@ void C2_HOOK_FASTCALL S3UpdateListenerVectors(void) {
     if (gS3_listener_vel_ptr != NULL) {
         S3CopyVector3(&gS3_listener_vel_now, gS3_listener_vel_ptr, gS3_listener_vel_is_brender);
     } else {
+#ifdef REC2_V101A
+        gS3_listener_vel_now.v[0] = (gS3_listener_position_now.v[0] - gS3_listener_position_old.v[0]) / 1000.0f * (float)gS3_delta_time;
+        gS3_listener_vel_now.v[1] = (gS3_listener_position_now.v[1] - gS3_listener_position_old.v[1]) / 1000.0f * (float)gS3_delta_time;
+        gS3_listener_vel_now.v[2] = (gS3_listener_position_now.v[2] - gS3_listener_position_old.v[2]) / 1000.0f * (float)gS3_delta_time;
+#else
         gS3_listener_vel_now.v[0] = (gS3_listener_position_now.v[0] - gS3_listener_position_old.v[0]) * (float)gS3_delta_time / 1000.f;
         gS3_listener_vel_now.v[1] = (gS3_listener_position_now.v[1] - gS3_listener_position_old.v[1]) * (float)gS3_delta_time / 1000.f;
         gS3_listener_vel_now.v[2] = (gS3_listener_position_now.v[2] - gS3_listener_position_old.v[2]) * (float)gS3_delta_time / 1000.f;
+#endif
         gS3_listener_position_old.v[0] = gS3_listener_position_now.v[0];
         gS3_listener_position_old.v[1] = gS3_listener_position_now.v[1];
         gS3_listener_position_old.v[2] = gS3_listener_position_now.v[2];
@@ -754,6 +762,9 @@ int C2_HOOK_FASTCALL S3Calculate3D(tS3_channel* pChannel, int pAmbient) {
 int C2_HOOK_FASTCALL S3Service3D(tS3_channel* pChannel) {
     int updated;
 
+#ifdef REC2_V101A
+    updated = 0;
+#endif
     updated = S3Calculate3D(pChannel, pChannel->sound_source_ptr != NULL && !!pChannel->sound_source_ptr->ambient);
     if (updated) {
         PDS3UpdateChannelVolume(pChannel);
