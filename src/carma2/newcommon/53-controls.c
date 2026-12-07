@@ -36,6 +36,7 @@
 #include "70-packfile.h"
 #include "globvars.h"
 #include "globvrkm.h"
+#include "globvrme.h"
 #include "globvrpb.h"
 #include "joystick.h"
 #include "platform.h"
@@ -1703,6 +1704,133 @@ void C2_HOOK_FASTCALL DisposeAbuseomatic(void) {
     }
 }
 
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00445060
+void C2_HOOK_FASTCALL CheatGotPowerup39(void) {
+
+    GotPowerup(&gProgram_state.current_car, 39);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445070
+void C2_HOOK_FASTCALL CheatGotPowerup35(void) {
+
+    GotPowerup(&gProgram_state.current_car, 35);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445080
+void C2_HOOK_FASTCALL CheatGotPowerup20(void) {
+
+    GotPowerup(&gProgram_state.current_car, 20);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445090
+void C2_HOOK_FASTCALL CheatGotPowerup45(void) {
+
+    GotPowerup(&gProgram_state.current_car, 45);
+}
+
+static void C2_HOOK_FASTCALL ViewOpponentByIndex(int pIndex) {
+
+    if (gNet_mode != eNet_mode_none) {
+        gCar_to_view = gNet_players[pIndex].car;
+        NewTextHeadupSlot(4, 0, 2000, -3, gNet_players[pIndex].player_name);
+    } else {
+        gCar_to_view = gViewable_car_list[pIndex];
+        NewTextHeadupSlot(4, 0, 2000, -3, gCar_to_view->driver_name);
+    }
+    gCamera_yaw = 0;
+    InitialiseExternalCamera();
+    PositionExternalCamera(gCar_to_view, 200);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004450a0
+void C2_HOOK_FASTCALL ViewOpponent0(void) {
+
+    ViewOpponentByIndex(0);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445100
+void C2_HOOK_FASTCALL ViewOpponent1(void) {
+
+    ViewOpponentByIndex(1);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445160
+void C2_HOOK_FASTCALL ViewOpponent2(void) {
+
+    ViewOpponentByIndex(2);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004451c0
+void C2_HOOK_FASTCALL ViewOpponent3(void) {
+
+    ViewOpponentByIndex(3);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445220
+void C2_HOOK_FASTCALL ViewOpponent4(void) {
+
+    ViewOpponentByIndex(4);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445280
+void C2_HOOK_FASTCALL ViewOpponent5(void) {
+
+    ViewOpponentByIndex(5);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445310
+intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext) {
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+    tCar_crush_flap_data* flap_data;
+
+    user_crush = pActor->user;
+    if (user_crush != NULL) {
+        crush_data = user_crush->crush_data;
+        if (crush_data != NULL) {
+            flap_data = crush_data->flap_data;
+            if (flap_data != NULL && !flap_data->field_0x0) {
+                SetFlappage(pActor, pContext, 1, 20.0f);
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004452e0
+void C2_HOOK_FASTCALL FlapEverything(void) {
+
+    DRActorEnumRecurse(gCar_to_view->car_model_actor, FlapEverythingCB, gCar_to_view);
+    NewTextHeadupSlot(4, 0, 1000, -4, "FLAPPAGE IS MINE");
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445380
+intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext) {
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+
+    user_crush = pActor->user;
+    if (user_crush != NULL) {
+        crush_data = user_crush->crush_data;
+        if (crush_data != NULL && crush_data->detach_data != NULL) {
+            if (crush_data->flap_data == NULL || !crush_data->flap_data->kev_o_flap) {
+                SetBitForDetachment(pActor, pContext, 0.0f, 1);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445350
+void C2_HOOK_FASTCALL DetachEverything(void) {
+
+    DRActorEnumRecurse(gCar_to_view->car_model_actor, DetachEverythingCB, gCar_to_view);
+    NewTextHeadupSlot(4, 0, 1000, -4, "FAREWELL MY CHILD");
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x00444ed0
 // FUNCTION: CARMA2_SW 0x00444fb0
 // FUNCTION: CARMA2_CHEAT 0x004453c0
@@ -1714,6 +1842,7 @@ void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void) {
     }
 }
 
+// FUNCTION: CARMA2_CHEAT 0x00445400
 void C2_HOOK_FASTCALL SteelBollock(void) {
 
     SphericizeCar(gCar_to_view);

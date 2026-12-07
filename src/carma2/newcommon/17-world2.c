@@ -105,6 +105,7 @@ void C2_HOOK_FASTCALL InitialiseExtraRenders(void) {
 
 // FUNCTION: CARMA2_HW 0x004e5cc0
 // FUNCTION: CARMA2_SW 0x004e1ce0
+// FUNCTION: CARMA2_CHEAT 0x004eb9d0
 void C2_HOOK_FASTCALL AddExtraRender(br_actor* pActor, br_material* pMaterial) {
 
     gExtra_renders[gCount_extra_renders].actor = pActor;

@@ -155,6 +155,7 @@ void C2_HOOK_STDCALL BrPrepareEdges(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520840
+// FUNCTION: CARMA2_SW 0x0051bee0
 // FUNCTION: CARMA2_CHEAT 0x00526430
 int C2_HOOK_CDECL FacesCompare(const void* p1, const void* p2) {
     br_face* f1;
@@ -264,6 +265,7 @@ int C2_HOOK_CDECL TVCompare_MXYZUVN(const void* p1, const void* p2) {
 }
 
 // FUNCTION: CARMA2_HW 0x005209f0
+// FUNCTION: CARMA2_SW 0x0051c090
 // FUNCTION: CARMA2_CHEAT 0x005265e0
 int C2_HOOK_CDECL TVCompare_MVN(const void* p1, const void* p2) {
     prep_vertex* tv1;
@@ -323,6 +325,7 @@ inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520a90
+// FUNCTION: CARMA2_SW 0x0051c130
 // FUNCTION: CARMA2_CHEAT 0x00526680
 void C2_HOOK_STDCALL Smoothing(br_model* model, br_scalar crease_limit, prep_vertex** start, prep_vertex** end) {
     prep_vertex** outer;
@@ -451,16 +454,14 @@ inline void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     sorted_faces = (struct br_face **)(sorted_vertices + ntemps);
 
     gtvp = temp_verts;
-    for (i = 0, f = 0; f < model->nfaces; f++) {
-        fp = &model->faces[f];
+    for (i = 0, f = 0, fp = model->faces; f < model->nfaces; f++, fp++) {
         sorted_faces[f] = fp;
 
-        for (v = 0; v < 3; v++, i++) {
+        for (v = 0; v < 3; v++, i++, gtvp++) {
             gtvp->v = fp->vertices[v];
             gtvp->f = f;
 
             sorted_vertices[i] = gtvp;
-            gtvp++;
         }
     }
 
@@ -734,21 +735,14 @@ void C2_HOOK_STDCALL RegenerateVertexNormals(v11model* v11m) {
     for (g = 0; g < v11m->ngroups; g++) {
         normals = BrScratchAllocate(v11m->groups[g].nvertices * sizeof(br_vector3));
         BrMemSet(normals, 0, v11m->groups[g].nvertices * sizeof(br_vector3));
-        for (f = 0; f < v11m->groups[g].nfaces; f++) {
-            fp = &v11m->groups[g].faces[f];
-            normals[fp->vertices[0]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[0]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[0]].v[2] += fp->eqn.v[2];
-            normals[fp->vertices[1]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[1]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[1]].v[2] += fp->eqn.v[2];
-            normals[fp->vertices[2]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[2]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[2]].v[2] += fp->eqn.v[2];
+        fp = v11m->groups[g].faces;
+        for (f = 0; f < v11m->groups[g].nfaces; f++, fp++) {
+            BrVector3Accumulate(&normals[fp->vertices[0]], (br_vector3*)&fp->eqn);
+            BrVector3Accumulate(&normals[fp->vertices[1]], (br_vector3*)&fp->eqn);
+            BrVector3Accumulate(&normals[fp->vertices[2]], (br_vector3*)&fp->eqn);
         }
-        for (v = 0; v < v11m->groups[g].nvertices; v++) {
-            vp = &v11m->groups[g].vertices[v];
-            // FIXME: use inlined variant? BR_VECTOR3_NORMALISE (unsure about exact naming)
+        vp = v11m->groups[g].vertices;
+        for (v = 0; v < v11m->groups[g].nvertices; v++, vp++) {
             BrVector3Normalise(&vp->n, &normals[v]);
         }
 

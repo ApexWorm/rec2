@@ -945,17 +945,14 @@ int C2_HOOK_FASTCALL temp(tFrontend_spec* pFrontend) {
 // FUNCTION: CARMA2_SW 0x00466a70
 // FUNCTION: CARMA2_CHEAT 0x00467130
 void C2_HOOK_FASTCALL MungeButtonModels(tFrontend_spec* pFrontend, int pButton_index) {
-    br_model* model;
     int item_index;
     int i;
 
     for (i = 0; i < pFrontend->scrollers[pButton_index].nbDisplayedAtOnce; i++) {
         item_index = pFrontend->scrollers[pButton_index].indexFirstScrollableItem + i;
-        model = gFrontend_brender_items[item_index].model;
-
         gFrontend_brender_items[item_index].model->vertices[2].p.v[0] = gFrontend_brender_items[item_index].model->vertices[3].p.v[0] = gFrontend_brender_items[item_index].model->vertices[1].p.v[0] + pFrontend->items[item_index].width;
         gFrontend_brender_items[item_index].model->vertices[1].p.v[1] = gFrontend_brender_items[item_index].model->vertices[2].p.v[1] = gFrontend_brender_items[item_index].model->vertices[3].p.v[1] - pFrontend->items[item_index].height;
-        BrModelUpdate(model, BR_MODU_VERTEX_POSITIONS);
+        BrModelUpdate(gFrontend_brender_items[item_index].model, BR_MODU_VERTEX_POSITIONS);
     }
 }
 
@@ -3249,15 +3246,17 @@ int C2_HOOK_FASTCALL TryToLoadGame(int pN) {
 int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
     int selected_item_index;
     tU32 prev;
+    tU32 elapsed;
     int mouse_x;
     int mouse_y;
     int i;
 
     ServiceGame();
     selected_item_index = gFrontend_selected_item_index;
-    prev = gFrontend_scroll_last_update;
-    gFrontend_scroll_last_update = PDGetTotalTime();
-    gFrontend_scroll_time_left -= gFrontend_scroll_last_update - prev;
+    prev = PDGetTotalTime();
+    elapsed = prev - gFrontend_scroll_last_update;
+    gFrontend_scroll_last_update = prev;
+    gFrontend_scroll_time_left -= elapsed;
     if (gFrontend_scroll_time_left < 0) {
         gFrontend_scroll_time_left = 0;
     }
@@ -3296,9 +3295,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         tSave_game* save_game;
         char* text_ptr;
         char text[128];
-        int y_text = 125 + i * 27;
-        int y_apo = 128 + i * 27;
-        char date_str[12];
+        char date_str[16];
         char time_str[16];
         int len_date;
 
@@ -3321,7 +3318,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
                 *text_ptr++ = '-';
             }
         }
-        SolidPolyFontText(text, 42, y_text, font, eJust_left, 1);
+        SolidPolyFontText(text, 42, 125 + i * 27, font, eJust_left, 1);
 
 #ifdef __GNUC__
 #pragma GCC diagnostic push
@@ -3335,12 +3332,12 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
 #pragma GCC diagnostic pop
 #endif
 
-        SolidPolyFontText(text, 120, y_text, font, eJust_left, 1);
+        SolidPolyFontText(text, 120, 125 + i * 27, font, eJust_left, 1);
 
         memset(text, 0, sizeof(text));
         strcpy(text, save_game->player_name);
         PolyClipName(text, font, 127);
-        SolidPolyFontText(text, 190, y_text, font, 0, 1);
+        SolidPolyFontText(text, 190, 125 + i * 27, font, 0, 1);
 
         if (save_game->game_completed) {
             sprintf(text, "! %i", 1 + (gRace_list[save_game->current_race_index].group - gRace_groups));
@@ -3349,17 +3346,17 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         } else {
             sprintf(text, "%i", 1 + (gRace_list[save_game->current_race_index].group - gRace_groups));
         }
-        SolidPolyFontText(text, 325, y_text, font, eJust_right, 1);
+        SolidPolyFontText(text, 325, 125 + i * 27, font, eJust_right, 1);
 
-        SolidPolyFontText(MungeCommas(save_game->credits), 366, y_text, font, eJust_left, 1);
+        SolidPolyFontText(MungeCommas(save_game->credits), 366, 125 + i * 27, font, eJust_left, 1);
 
         BuildAPO(save_game->apo_levels[0], save_game->apo_potential[0], i, 0);
         BuildAPO(save_game->apo_levels[1], save_game->apo_potential[1], i, 1);
         BuildAPO(save_game->apo_levels[2], save_game->apo_potential[2], i, 2);
         PrepareAPO(i);
-        PrintAPO(450, y_apo, i, 0);
-        PrintAPO(500, y_apo, i, 1);
-        PrintAPO(550, y_apo, i, 2);
+        PrintAPO(450, 128 + i * 27, i, 0);
+        PrintAPO(500, 128 + i * 27, i, 1);
+        PrintAPO(550, 128 + i * 27, i, 2);
         sprintf(pFrontend->items[15].text, "%i-%i (%i)",
             gFrontend_load_game_index_top + 1,
             gFrontend_load_game_index_top + 8,
@@ -3382,11 +3379,12 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         } else {
             result = pFrontend->items[selected_item_index].field_0xc;
         }
-        next = pFrontend->items[gFrontend_selected_item_index].menuInfo;
-        go_back = 0;
-        if (next == (tFrontend_spec*)(uintptr_t)0x1) {
-            go_back = 1;
+        if (pFrontend->items[gFrontend_selected_item_index].menuInfo == (tFrontend_spec*)(uintptr_t)0x1) {
             next = pFrontend->previous;
+            go_back = 1;
+        } else {
+            next = pFrontend->items[gFrontend_selected_item_index].menuInfo;
+            go_back = 0;
         }
         if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
             if (next == NULL && pFrontend->items[gFrontend_selected_item_index].action != temp) {
@@ -3419,7 +3417,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
                 gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
             }
             for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
-                gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop = gCurrent_frontend_spec->scrollers[i].indexTopItem;
+                gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
             }
             UpdateScrollPositions(gCurrent_frontend_spec);
             return result;
