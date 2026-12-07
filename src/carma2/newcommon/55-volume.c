@@ -73,6 +73,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
 
 // FUNCTION: CARMA2_HW 0x004ff410
 // FUNCTION: CARMA2_SW 0x004facf0
+// FUNCTION: CARMA2_CHEAT 0x005050b0
 void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
     tSpecial_volume* new_special_volume;
     tCar_spec* car;
@@ -137,6 +138,7 @@ void C2_HOOK_FASTCALL ResetCarSpecialVolume(tPhysics_object* pObject) {
 
 // STUB: CARMA2_HW 0x004ff5d0
 // STUB: CARMA2_SW 0x004faeb0
+// STUB: CARMA2_CHEAT 0x00505270
 void C2_HOOK_FASTCALL TestAutoSpecialVolume(tPhysics_object* pObject) {
     NOT_IMPLEMENTED();
 }
