@@ -522,15 +522,15 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     int swoop;
 
     camera_ptr = gCamera->type_data;
-    off_centre_angle = (br_angle)(pFov_factor / 5.0f * (float)camera_ptr->field_of_view);
+    off_centre_angle = (br_angle)((pFov_factor * 0.2f) * camera_ptr->field_of_view);
     swoop = gCountdown && gCamera_height > pPos->v[1] + 0.01f;
     if (swoop) {
-        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         frac = (gCamera_height - pPos->v[1]) / 10.0f;
+        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         BrVector3Scale(&tv, &tv, frac);
         BrVector3Accumulate(&tv, pPos);
         pos = &tv;
-        off_centre_angle = (br_angle)((1.0f - frac) * (float)off_centre_angle);
+        off_centre_angle = (br_angle)((1.0f - frac) * off_centre_angle);
     } else {
         pos = pPos;
     }
@@ -548,7 +548,7 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     pMat->m[2][2] = -vn.v[2];
     BrVector3Sub(&tv2, pos, (br_vector3*)pMat->m[3]);
     dist = BrVector3Dot(&tv2, &vn);
-    BrMatrix34PreRotateX(pMat, off_centre_angle - BrRadianToAngle(atan2f(pMat->m[3][1] - pos->v[1], dist)));
+    BrMatrix34PreRotateX(pMat, (br_angle)(off_centre_angle - BrRadianToAngle(atan2(pMat->m[3][1] - pos->v[1], dist))));
 }
 
 #ifdef REC2_MATCHING
