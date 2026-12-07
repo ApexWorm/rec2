@@ -521,7 +521,9 @@ int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* 
     }
     for (i = 0; i < new_ones; i++) {
         if (temp_array[i] != NULL) {
+#ifdef REC2_V102A
             EnsurePixelmapAllowed(temp_array[i], 1);
+#endif
             switch (AddPixelmapToStorage(pStorage_space, temp_array[i])) {
             case eStorage_allocated:
                 BrMapAdd(temp_array[i]);
@@ -948,6 +950,7 @@ int C2_HOOK_FASTCALL LoadNTrackModels(tBrender_storage* pStorage_space, FILE* pF
 
 // FUNCTION: CARMA2_HW 0x005024b0
 // FUNCTION: CARMA2_SW 0x004fde00
+// FUNCTION: CARMA2_CHEAT 0x00508160
 void C2_HOOK_FASTCALL LoadIfItsAPixelmap(const char* pPath) {
     char s[256];
 
@@ -1098,6 +1101,7 @@ void C2_HOOK_FASTCALL LoadAllMaterialsInDirectory(tBrender_storage* pStorage, co
 
 // FUNCTION: CARMA2_HW 0x00502b20
 // FUNCTION: CARMA2_SW 0x004fe470
+// FUNCTION: CARMA2_CHEAT 0x005087c0
 void C2_HOOK_FASTCALL LoadIfItsAModel(const char* pPath) {
     char s[256];
 
@@ -1118,6 +1122,7 @@ void C2_HOOK_FASTCALL LoadAllModelsInDirectory(tBrender_storage *pStorage, const
 
 // FUNCTION: CARMA2_HW 0x00502b80
 // FUNCTION: CARMA2_SW 0x004fe4d0
+// FUNCTION: CARMA2_CHEAT 0x00508820
 void C2_HOOK_FASTCALL LoadIfItsAShadeTable(const char* pPath) {
     char path[256];
 
