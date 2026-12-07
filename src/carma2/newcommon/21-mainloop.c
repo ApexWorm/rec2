@@ -70,6 +70,21 @@ int gQueued_wasted_messages_count;
 // GLOBAL: CARMA2_CHEAT 0x0069401c
 tU32 gLast_wasted_message_start;
 
+#ifdef REC2_CHEAT
+// STUB: CARMA2_CHEAT 0x00492560
+void C2_HOOK_FASTCALL ToggleInfo(void) {
+
+#ifdef REC2_CHEAT
+    NOT_IMPLEMENTED();
+#endif
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004925b0
+void C2_HOOK_FASTCALL FUN_004925b0(void) {
+
+}
+#endif
+
 // CalculateFrameRate
 
 void C2_HOOK_FASTCALL LoseOldestWastedMassage(void) {
