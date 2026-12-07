@@ -738,6 +738,7 @@ void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, br_scalar pFactor) {
 void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, br_scalar pDelta_time) {
     br_scalar drag;
     br_scalar k;
+    br_scalar m;
     br_vector3 v;
 
     drag = pDelta_time * 0.0005f;
@@ -750,7 +751,8 @@ void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, b
         drag *= pObject->water_depth_factor;
     }
 
-    k = (br_scalar)(BrVector3Length(&pObject->v) * drag * WORLD_SCALE_D / pObject->M);
+    m = pObject->M;
+    k = (br_scalar)(BrVector3Length(&pObject->v) * drag * WORLD_SCALE_D) / m;
     BrVector3Scale(&v, &pObject->v, k);
     DRVector3Diminish(&pObject->v, &v);
 
