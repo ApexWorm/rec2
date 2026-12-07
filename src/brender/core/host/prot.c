@@ -159,7 +159,7 @@ __declspec(naked) br_error C2_HOOK_CDECL HostInterruptCall(br_uint_32 vector, un
         mov         dword ptr [esp + 0x8],edi
         mov         dword ptr [esp + 0xc],ebp
         lea         eax, [esp]
-        push        return_here
+        push        offset return_here
         push        eax
         mov         es, word ptr [edi + 0x24]
         push        es
@@ -274,7 +274,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorDS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%ds, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -297,7 +305,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorCS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%cs, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -320,7 +336,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorSS(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%ss, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
@@ -343,7 +367,15 @@ __declspec(naked) br_error C2_HOOK_CDECL HostSelectorES(br_uint_16 *selp) {
 #else
 br_error C2_HOOK_CDECL HostSelectorES(br_uint_16 *selp) {
 
-    NOT_IMPLEMENTED();
+#if defined(__GNUC__) && (defined(__i386__) || defined(__x86_64__))
+    br_uint_16 sel;
+
+    __asm__("mov %%es, %0" : "=r"(sel));
+    *selp = sel;
+#else
+    /* Flat memory model: drivers only use the selector as a pixelmap qualifier */
+    *selp = 0;
+#endif
     return 0;
 }
 #endif
