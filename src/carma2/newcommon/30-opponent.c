@@ -2757,7 +2757,7 @@ int C2_HOOK_FASTCALL NewNodeOKHere(void) {
         BrVector3Sub(&last_node_to_this,
             &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[gMobile_section].node_indices[1]].pos,
             &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[gMobile_section].node_indices[0]].pos);
-        if (BrVector3Length(&last_node_to_this) == 0.f) {
+        if (BrVector3Length(&last_node_to_this) == 0.0f) {
             return 0;
         }
     }
@@ -2841,7 +2841,7 @@ void C2_HOOK_FASTCALL DropElasticateyNode(void) {
             return;
         } else {
             old_node = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-            if (distance > 10.f) {
+            if (distance > 10.0f) {
                 NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any nodes close enough");
                 return;
             }
@@ -2873,7 +2873,7 @@ void C2_HOOK_FASTCALL DropElasticateyNode(void) {
     if (gProgram_state.AI_vehicles.path_nodes[old_node].number_of_sections != 0) {
         gProgram_state.AI_vehicles.path_sections[gMobile_section].width = gProgram_state.AI_vehicles.path_sections[(tS16)gProgram_state.AI_vehicles.path_nodes[old_node].sections[0]].width;
     } else {
-        gProgram_state.AI_vehicles.path_sections[gMobile_section].width = 1.f;
+        gProgram_state.AI_vehicles.path_sections[gMobile_section].width = 1.0f;
     }
     gProgram_state.AI_vehicles.path_nodes[new_node].number_of_sections = 0;
     gProgram_state.AI_vehicles.path_nodes[new_node].sections[gProgram_state.AI_vehicles.path_nodes[new_node].number_of_sections] = (tU16)gMobile_section;
@@ -2910,16 +2910,16 @@ void C2_HOOK_FASTCALL InsertAndElasticate(void) {
     BrVector3Sub(&wank,
         &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]].pos,
         &intersect);
-    if (BrVector3Length(&wank) == 0.f) {
+    if (BrVector3Length(&wank) == 0.0f) {
         not_perp = 1;
     }
     BrVector3Sub(&wank,
         &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]].pos,
         &intersect);
-    if (BrVector3Length(&wank) == 0.f) {
+    if (BrVector3Length(&wank) == 0.0f) {
         not_perp = 1;
     }
-    if (not_perp || distance > 10.f) {
+    if (not_perp || distance > 10.0f) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Get nearer to the section");
     } else {
         new_section = ReallocExtraPathSections(1);
@@ -2978,14 +2978,14 @@ void C2_HOOK_FASTCALL InsertAndDontElasticate(void) {
     }
     section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
     BrVector3Sub(&wank, &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]].pos, &intersect);
-    if (BrVector3Length(&wank) == 0.f) {
+    if (BrVector3Length(&wank) == 0.0f) {
         not_perp = 1;
     }
     BrVector3Sub(&wank, &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]].pos, &intersect);
-    if (BrVector3Length(&wank) == 0.f) {
+    if (BrVector3Length(&wank) == 0.0f) {
         not_perp = 1;
     }
-    if (not_perp || distance > 10.f) {
+    if (not_perp || distance > 10.0f) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Get nearer to the section");
     } else {
         if (gAlready_elasticating) {
@@ -3033,7 +3033,7 @@ void C2_HOOK_FASTCALL DropNodeOnNodeAndStopElasticating(void) {
         return;
     }
     node_no = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-    if ((tS16)gProgram_state.AI_vehicles.path_sections[gMobile_section].node_indices[0] == node_no || distance > 10.f) {
+    if ((tS16)gProgram_state.AI_vehicles.path_sections[gMobile_section].node_indices[0] == node_no || distance > 10.0f) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any nodes close enough");
     } else if (gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections >= (int)REC2_ASIZE(gProgram_state.AI_vehicles.path_nodes[node_no].sections)) {
         sprintf(str, "Sorry, node #%d already has %d sections attached", node_no, (int)REC2_ASIZE(gProgram_state.AI_vehicles.path_nodes[node_no].sections));
@@ -3071,15 +3071,15 @@ void C2_HOOK_FASTCALL RecalcNearestPathSectionWidth(br_scalar pAdjustment) {
         section_no = gMobile_section;
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any paths close enough");
             return;
         }
     }
     pAdjustment = (int)pAdjustment * pAdjustment + pAdjustment;
     gProgram_state.AI_vehicles.path_sections[section_no].width += pAdjustment;
-    if (gProgram_state.AI_vehicles.path_sections[section_no].width < .05f) {
-        gProgram_state.AI_vehicles.path_sections[section_no].width = .05f;
+    if (gProgram_state.AI_vehicles.path_sections[section_no].width < 0.05f) {
+        gProgram_state.AI_vehicles.path_sections[section_no].width = 0.05f;
     }
     ShowOppoPaths();
     sprintf(str, "Width %2.1f BRU", 2.0 * gProgram_state.AI_vehicles.path_sections[section_no].width);
@@ -3106,7 +3106,7 @@ void C2_HOOK_FASTCALL RecalcNearestPathSectionSpeed(int pMax_not_min, int pAdjus
         section_no = gMobile_section;
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any paths close enough");
             return;
         }
@@ -3164,7 +3164,7 @@ void C2_HOOK_FASTCALL WidenOppoPathSection(void) {
     if (!gOppo_paths_shown) {
         return;
     }
-    RecalcNearestPathSectionWidth(.05f);
+    RecalcNearestPathSectionWidth(0.05f);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x004b3bf0
@@ -3173,7 +3173,7 @@ void C2_HOOK_FASTCALL NarrowOppoPathSection(void) {
     if (!gOppo_paths_shown) {
         return;
     }
-    RecalcNearestPathSectionWidth(-.05f);
+    RecalcNearestPathSectionWidth(-0.05f);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x004b3c10
@@ -3225,7 +3225,7 @@ void C2_HOOK_FASTCALL PullOppoPoint(void) {
         return;
     } else {
         node_no = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any paths close enough");
             return;
         }
@@ -3249,7 +3249,7 @@ void C2_HOOK_FASTCALL ShowNodeInfo(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, str);
     } else {
         node_no = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any nodes close enough");
         } else {
             sprintf(str, "Nearest node #%d has %d attached sections",
@@ -3278,7 +3278,7 @@ void C2_HOOK_FASTCALL ShowSectionInfo1(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, str);
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             sprintf(str, "Nearest section #%d, start node #%d, finish node #%d",
@@ -3309,7 +3309,7 @@ void C2_HOOK_FASTCALL ShowSectionInfo2(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, str);
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             sprintf(str, "Towards start - min %d max %d, finish - min %d, max %d mph",
@@ -3335,7 +3335,7 @@ void C2_HOOK_FASTCALL DeleteOppoPathSection(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             DeleteSection(section_no);
@@ -3357,7 +3357,7 @@ void C2_HOOK_FASTCALL DeleteOppoPathNodeAndSections(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         node_no = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any nodes close enough");
         } else {
             DeleteNode(node_no, 1);
@@ -3379,7 +3379,7 @@ void C2_HOOK_FASTCALL DeleteOppoPathNodeAndJoin(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         node_no = FindNearestPathNode(&gPlayer_car_master_actor->t.t.translate.t, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any nodes close enough");
         } else if (gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections != 2) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Node must have exactly 2 sections attached");
@@ -3415,7 +3415,7 @@ void C2_HOOK_FASTCALL ReverseSectionDirection(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             temp = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0];
@@ -3449,7 +3449,7 @@ void C2_HOOK_FASTCALL CycleSectionType(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             gProgram_state.AI_vehicles.path_sections[section_no].type = (tU8)((gProgram_state.AI_vehicles.path_sections[section_no].type + 1) % 3);
@@ -3473,7 +3473,7 @@ void C2_HOOK_FASTCALL ToggleOneWayNess(void) {
         NewTextHeadupSlot(4, 0, 2000, -1, "Not while you're creating a new section");
     } else {
         section_no = FindNearestPathSection(&gPlayer_car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (distance > 10.f) {
+        if (distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "Can't find any sections close enough");
         } else {
             if (!gProgram_state.AI_vehicles.path_sections[section_no].one_way) {
@@ -3513,7 +3513,7 @@ void C2_HOOK_FASTCALL CopStartPointInfo(void) {
                 closest = i;
             }
         }
-        if (closest < 0 || closest_distance > 10.f) {
+        if (closest < 0 || closest_distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "No cop start points close enough");
         } else {
             sprintf(str, "Nearest cop start point #%d", closest);
@@ -3568,7 +3568,7 @@ void C2_HOOK_FASTCALL DeleteCopStartPoint(void) {
                 closest = i;
             }
         }
-        if (closest < 0 || closest_distance > 10.f) {
+        if (closest < 0 || closest_distance > 10.0f) {
             NewTextHeadupSlot(4, 0, 2000, -1, "No cop start points close enough");
         } else {
             for (i = closest; i < gProgram_state.AI_vehicles.number_of_cops - 1; i++) {
