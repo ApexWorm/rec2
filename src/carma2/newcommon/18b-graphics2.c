@@ -174,66 +174,66 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleMaskedCopy(br_pixelmap* pDest, br_int_1
         dest_ptr += dest_row_wrap;
     }
 #else
-    int y;
-    int x;
+    int y_count;
+    int x_count;
     int dest_row_wrap;
     int source_row_wrap;
+    int x_delta;
     tU16 the_byte;
     tU16* source_ptr;
     tU16* dest_ptr;
-    int dest_x;
-    int dest_y;
 
-    source_ptr = (tU16*)pSource->pixels + pSource->row_bytes * pSource_y / sizeof(tU16) + pSource_x;
-    dest_x = pDest_x;
-    dest_y = pDest_y;
-    dest_ptr = (tU16*)pDest->pixels + dest_y * pDest->row_bytes / sizeof(tU16) + pDest->base_x / sizeof(tU16) + dest_x;
-    source_row_wrap = pSource->row_bytes / sizeof(tU16) - pWidth;
-    dest_row_wrap = pDest->row_bytes / sizeof(tU16) - pWidth;
+    source_ptr = (tU16*)pSource->pixels + pSource->row_bytes * pSource_y / (int)sizeof(tU16) + pSource_x;
+    dest_ptr = (tU16*)pDest->pixels + pDest->row_bytes * pDest_y / (int)sizeof(tU16) + pDest->base_x / (int)sizeof(tU16) + pDest_x;
+    source_row_wrap = pSource->row_bytes / (int)sizeof(tU16) - pWidth;
+    dest_row_wrap = pDest->row_bytes / (int)sizeof(tU16) - pWidth;
 
-    if (dest_y < 0) {
-        pHeight += dest_y;
+    if (pDest_y < 0) {
+        pHeight += pDest_y;
         if (pHeight <= 0) {
             return;
         }
-        source_ptr -= dest_y * pSource->row_bytes / sizeof(tU16);
-        dest_ptr -= dest_y * pDest->row_bytes / sizeof(tU16);
-        dest_y = 0;
+        source_ptr -= pDest_y * pSource->row_bytes / (int)sizeof(tU16);
+        dest_ptr -= pDest_y * pDest->row_bytes / (int)sizeof(tU16);
+        pDest_y = 0;
     }
-    if (dest_y < pDest->height) {
-        if (pDest->height < dest_y + pHeight) {
-            pHeight = pDest->height - dest_y;
+    if (pDest_y >= pDest->height) {
+        return;
+    }
+    if (pDest_y + pHeight > pDest->height) {
+        pHeight = pDest->height - pDest_y;
+    }
+    if (pDest_x < 0) {
+        pWidth += pDest_x;
+        if (pWidth <= 0) {
+            return;
         }
-        if (dest_x < 0) {
-            pWidth += dest_x;
-            if (pWidth <= 0) {
-                return;
+        source_ptr -= pDest_x;
+        dest_ptr -= pDest_x;
+        source_row_wrap -= pDest_x;
+        dest_row_wrap -= pDest_x;
+        pDest_x = 0;
+    }
+    if (pDest_x >= pDest->width) {
+        return;
+    }
+    if (pDest_x + pWidth > pDest->width) {
+        x_delta = pDest_x + pWidth - pDest->width;
+        pWidth -= x_delta;
+        source_row_wrap += x_delta;
+        dest_row_wrap += x_delta;
+    }
+    for (y_count = 0; y_count < pHeight; y_count++) {
+        for (x_count = 0; x_count < pWidth; x_count++) {
+            the_byte = *source_ptr;
+            if (the_byte != 0) {
+                *dest_ptr = the_byte;
             }
-            dest_x = 0;
-            source_ptr -= dest_x;
-            dest_ptr -= dest_x;
-            source_row_wrap -= dest_x;
-            dest_row_wrap -= dest_x;
+            source_ptr++;
+            dest_ptr++;
         }
-        if (dest_x < pDest->width) {
-            if (dest_x + pWidth > pDest->width) {
-                pWidth -= pWidth + dest_x - pDest->width;
-                source_row_wrap += pWidth + dest_x - pDest->width;
-                dest_row_wrap += pWidth + dest_x - pDest->width;
-            }
-            for (y = 0; y < pHeight; y++) {
-                for (x = 0; x < pWidth; x++) {
-                    the_byte = *source_ptr;
-                    if (the_byte != 0) {
-                        *dest_ptr = the_byte;
-                    }
-                    source_ptr++;
-                    dest_ptr++;
-                }
-                source_ptr += source_row_wrap;
-                dest_ptr += dest_row_wrap;
-            }
-        }
+        source_ptr += source_row_wrap;
+        dest_ptr += dest_row_wrap;
     }
 #endif
 }
@@ -606,22 +606,25 @@ void C2_HOOK_FASTCALL DropOutImageThruTop(br_pixelmap* pImage, int pLeft, int pT
 // FUNCTION: CARMA2_CHEAT 0x0047c9d0
 int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 0) {
-        int mode = 1;
-        gCurrent_graf_data = &gGraf_data[mode];
-        gGraf_spec_index = gReal_graf_data_index = gGraf_data_index = mode;
+        gCurrent_graf_data = &gGraf_data[1];
+        gGraf_data_index = 1;
+        gReal_graf_data_index = 1;
+        gGraf_spec_index = 1;
         PDSwitchToHiresMode();
         gRender_screen->pixels = gBack_screen->pixels;
         gRender_screen->row_bytes = gBack_screen->row_bytes;
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -631,6 +634,8 @@ int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047c9e0
 int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 1) {
         gCurrent_graf_data = &gGraf_data[0];
         gGraf_data_index = 0;
@@ -642,12 +647,12 @@ int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }

@@ -1000,11 +1000,32 @@ float C2_HOOK_FASTCALL PointEdgeDistSq(const br_vector3* pP, const br_vector3* p
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0042c0e0
-// STUB: CARMA2_SW 0x0042c170
-// STUB: CARMA2_CHEAT 0x0042c280
+// FUNCTION: CARMA2_HW 0x0042c0e0
+// FUNCTION: CARMA2_SW 0x0042c170
+// FUNCTION: CARMA2_CHEAT 0x0042c280
 void C2_HOOK_FASTCALL SetFlapCheckVertices(tCar_crush_flap_data* pFlap_data, const br_model* pModel, tModel_detail_vertex_data* pVertex_data) {
-    NOT_IMPLEMENTED();
+    br_vector3 hinge_normal;
+    float dist;
+    tU16 i;
+    br_vector3 hinge01;
+    float d;
+    float side;
+    br_vector3 hinge02;
+
+    BrVector3Sub(&hinge01, &pModel->vertices[pFlap_data->hinge1].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Sub(&hinge02, &pModel->vertices[pFlap_data->hinge2].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Cross(&hinge_normal, &hinge01, &hinge02);
+    BrVector3Normalise(&hinge_normal, &hinge_normal);
+    d = BrVector3Dot(&hinge_normal, &pModel->vertices[pFlap_data->hinge0].p);
+    for (i = 0; i < pModel->nvertices; i++) {
+        dist = PointEdgeDistSq(&pModel->vertices[i].p, &pModel->vertices[pFlap_data->hinge0].p, &pModel->vertices[pFlap_data->hinge1].p);
+        side = BrVector3Dot(&hinge_normal, &pModel->vertices[i].p) - d;
+        if (dist > REC2_SQR((1.0f / WORLD_SCALE) * 0.1f) /*0.0002100399f*/ /*REC2_SQR(1 / (10.0f * WORLD_SCALE))*/ && side > -0.0014492754f /*-1 / (100.0f * WORLD_SCALE)*/) {
+            pVertex_data[i].flags |= 0x2;
+        } else {
+            pVertex_data[i].flags &= ~0x2;
+        }
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -1707,22 +1728,29 @@ void C2_HOOK_FASTCALL SendAllSemiDetachedBits(tNet_game_player_info* pPlayer) {
 }
 
 void C2_HOOK_FASTCALL AddNonCar(tNon_car_spec* pNon_car, const tDriver* pDriver) {
+#ifdef REC2_CHEAT
+    tDriver driver;
+#endif
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gActive_non_car_list) != 99);
     // FIXME: pDriver should be passed by argument, not pointer
 
-    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
 #ifdef REC2_CHEAT
+    driver = *pDriver;
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
         PDEnterDebugger("gActive_non_car_list full up");
     }
-    {
+    pNon_car->driver = driver;
+    gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
+    PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
 #else
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
     } else {
-#endif
         pNon_car->driver = *pDriver;
         gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
         PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
     }
+#endif
 }
 
 // DetachBit
@@ -2163,13 +2191,39 @@ intptr_t C2_HOOK_CDECL MakeCarModelsMaterialsSingleSided(br_actor* pActor, void*
 
 // IsOnNonCarHalf
 
-// SplitCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x0042e2e0
+// STUB: CARMA2_SW 0x0042e350
+// STUB: CARMA2_CHEAT 0x0042e480
+void C2_HOOK_FASTCALL SplitCar(tCar_spec* pCar, const tSplit_info* pSplit_info, int pArg3) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // QuantizePlane
 
 // WithinBounds
 
-// SplitCheck
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x004307e0
+// STUB: CARMA2_SW 0x00430810
+// STUB: CARMA2_CHEAT 0x004309b0
+int C2_HOOK_FASTCALL SplitCheck(tCar_spec* pCar, int pArg2, const br_vector3* pPlane, float pArg4, tSplit_info* pSplit_info) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FindForceEdge
 
@@ -2264,7 +2318,24 @@ void C2_HOOK_FASTCALL SetModelForUpdate(br_model* pModel) {
     }
 }
 
-// RandomlyXZSplitCar
+// FUNCTION: CARMA2_HW 0x00435d40
+// FUNCTION: CARMA2_SW 0x00435d70
+// FUNCTION: CARMA2_CHEAT 0x00435f30
+void C2_HOOK_FASTCALL RandomlyXZSplitCar(tCar_spec* pCar) {
+    br_bounds3* bounds;
+    float angle;
+    br_vector3 plane;
+    tSplit_info split_info;
+
+    bounds = &pCar->collision_info->bb1;
+    angle = FRandomBetween(0.0f, REC2_TAU_F);
+    plane.v[0] = (float)sin(angle);
+    plane.v[1] = (float)cos(angle);
+    plane.v[2] = plane.v[0] * ((bounds->min.v[0] + bounds->max.v[0]) * 0.5f) + plane.v[1] * ((bounds->min.v[2] + bounds->max.v[2]) * 0.5f);
+    if (SplitCheck(pCar, 0, &plane, 0.0f, &split_info)) {
+        SplitCar(pCar, &split_info, 0);
+    }
+}
 
 // RandomlyBendCar
 
