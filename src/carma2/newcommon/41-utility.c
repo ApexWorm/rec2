@@ -25,6 +25,8 @@
 #include "platform.h"
 #include "rec2_macros.h"
 
+#include "s3/internal/resource.h"
+
 #include "c2_string.h"
 
 #include <ctype.h>
@@ -32,6 +34,7 @@
 
 
 // GLOBAL: CARMA2_HW 0x006abef8
+// GLOBAL: CARMA2_SW 0x006a5448
 // GLOBAL: CARMA2_CHEAT 0x006b3588
 tU32 last_service;
 
@@ -108,6 +111,7 @@ int C2_HOOK_FASTCALL CheckQuit(void) {
     int result;
 
     // GLOBAL: CARMA2_HW 0x006abee0
+    // GLOBAL: CARMA2_SW 0x006a5430
     // GLOBAL: CARMA2_CHEAT 0x006b3570
     static int active;
 
@@ -235,6 +239,7 @@ float C2_HOOK_STDCALL tandeg(float pAngle) {
 
 // FUNCTION: CARMA2_SW 0x0050ebd0
 // FUNCTION: CARMA2_HW 0x00513790
+// FUNCTION: CARMA2_CHEAT 0x00519180
 tU32 C2_HOOK_FASTCALL GetFileLength(FILE* pF) {
     tU32 the_size;
 
@@ -279,29 +284,10 @@ br_pixelmap* C2_HOOK_FASTCALL DRImageLoad(const char* pPath) {
     tPath_name path_buffer;
     tPath_name directory;
     tPath_name name;
-    size_t length;
-    size_t start;
-    size_t i;
     int error;
 
     strcpy(path_buffer, pPath);
-    length = strlen(path_buffer);
-    start = 0;
-    for (i = length - 1; i != 0; i--) {
-        if (path_buffer[i] == gDir_separator[0]) {
-            start = i;
-            break;
-        }
-    }
-    memcpy(directory, path_buffer, start);
-    directory[start] = '\0';
-    if (directory[0] != '\0') {
-        start++;
-    }
-    for (i = 0; path_buffer[start + i] != '.' && start + i != length; i++) {
-        name[i] = path_buffer[start + i];
-    }
-    name[i] = '\0';
+    SepDirAndFilename(path_buffer, directory, name);
     return DRLdImg(directory, name, gRender_palette, gPixelFlags, &error);
 }
 
@@ -325,7 +311,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRPixelmapLoad(char* pFile_name) {
 // FUNCTION: CARMA2_HW 0x005139a0
 // FUNCTION: CARMA2_SW 0x0050ede0
 // FUNCTION: CARMA2_CHEAT 0x00519390
-void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
+inline void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
     size_t pathLen;
     size_t dirLen;
     size_t i;
@@ -681,17 +667,18 @@ void C2_HOOK_FASTCALL PrintScreenFile(FILE* pF) {
 }
 
 #ifdef REC2_HW
-void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
+inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     int i;
     int j;
     int bit_map_size;
     tU16* pixel_ptr;
+    tU16 pixel;
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
     }
 
-    bit_map_size = gBack_screen->height * 3 * gBack_screen->width;
+    bit_map_size = gBack_screen->width * gBack_screen->height * 3;
 
     // 1. BMP Header
     //    1. 'BM' Signature
@@ -731,29 +718,31 @@ void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     WriteU32L(pF, 256);
 
     // 4. Pixel Data (=LUT)
-    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + bit_map_size - gBack_screen->row_bytes);
+    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + gBack_screen->row_bytes * (gBack_screen->height - 1));
     for (i = 0; i < gBack_screen->height; i++) {
-        for (j = 0; j < gBack_screen->width; j++) {
-            tU8 r, g, b;
-            tU16 pixel = *pixel_ptr++;
+        for (j = 0; j < gBack_screen->width; j++, pixel_ptr++) {
+            pixel = *pixel_ptr;
+#ifdef REC2_V101A
+            WriteU8L(pF, pixel << 3);
+            WriteU8L(pF, (pixel >> 3) & 0xf8);
+            WriteU8L(pF, (pixel >> 8) & 0xf8);
+#else
             if (gBack_screen->type == BR_PMT_RGB_565) {
-                b = pixel << 3;
-                g = (pixel >> 3) & 0xf8;
-                r = (pixel >> 8) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 3) & 0xf8);
+                WriteU8L(pF, (pixel >> 8) & 0xf8);
             } else if (gBack_screen->type == BR_PMT_RGB_555) {
-                b = pixel << 3;
-                g = (pixel >> 2) & 0xf8;
-                r = (pixel >> 7) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 2) & 0xf8);
+                WriteU8L(pF, (pixel >> 7) & 0xf8);
             } else {
-                b = 0;
-                g = 0;
-                r = 0;
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
             }
-            WriteU8L(pF, b);
-            WriteU8L(pF, g);
-            WriteU8L(pF, r);
+#endif
         }
-        pixel_ptr = (tU16*)((tU8*)pixel_ptr + 2 * gBack_screen->width - gBack_screen->row_bytes);
+        pixel_ptr = (tU16*)((tU8*)pixel_ptr - 2 * gBack_screen->width - gBack_screen->row_bytes);
     }
     WriteU16L(pF, 0);
 
@@ -1642,9 +1631,6 @@ int C2_HOOK_FASTCALL PossibleUnlock(int pValue) {
 // FUNCTION: CARMA2_CHEAT 0x0051ca00
 tU16 C2_HOOK_FASTCALL PaletteEntry16Bit(br_pixelmap* pPal, int pEntry) {
     tU32* src_entry;
-    int red;
-    int green;
-    int blue;
 
     src_entry = pPal->pixels;
     switch (gBack_screen->type) {
@@ -1652,15 +1638,9 @@ tU16 C2_HOOK_FASTCALL PaletteEntry16Bit(br_pixelmap* pPal, int pEntry) {
         BrFailure("Unsupported back buffer type.");
         return 0;
     case BR_PMT_RGB_565:
-        red = (src_entry[pEntry] >> 8) & 0xf800;
-        green = (src_entry[pEntry] >> 5) & 0x07e0;
-        blue = (src_entry[pEntry] >> 3) & 0x001f;
-        return red | green | blue;
+        return ((src_entry[pEntry] >> 8) & 0xf800) | ((src_entry[pEntry] >> 5) & 0x7e0) | ((src_entry[pEntry] >> 3) & 0x1f);
     case BR_PMT_RGB_555:
-        red = (src_entry[pEntry] >> 9) & 0x7c00;
-        green = (src_entry[pEntry] >> 6) & 0x03e0;
-        blue = (src_entry[pEntry] >> 3) & 0x001f;
-        return red | green | blue;
+        return ((src_entry[pEntry] >> 9) & 0x7c00) | ((src_entry[pEntry] >> 6) & 0x3e0) | ((src_entry[pEntry] >> 3) & 0x1f);
     }
 }
 
@@ -1695,7 +1675,7 @@ br_pixelmap* C2_HOOK_FASTCALL PaletteOf16Bits(br_pixelmap* pSrc) {
     if (!gPalette_changed || gPalette_source != pSrc) {
         dst_entry = g16bit_palette->pixels;
         for (i = 0; i < 256; i++) {
-            *dst_entry++ = PaletteEntry16Bit(pSrc, i);
+            dst_entry[i] = PaletteEntry16Bit(pSrc, i);
         }
         gPalette_changed = 1;
         gPalette_source = pSrc;
@@ -1719,9 +1699,7 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
         src_start = (tU8*)pSrc->pixels + pSrc->row_bytes * y;
         dst_start = (tU16*)((tU8*)pDst->pixels + pDst->row_bytes * y);
         for (x = 0; x < pDst->width; x++) {
-            *dst_start = palette_entry[*src_start];
-            src_start++;
-            dst_start++;
+            dst_start[x] = palette_entry[src_start[x]];
         }
     }
 }
@@ -1730,10 +1708,12 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
 // FUNCTION: CARMA2_CHEAT 0x0051d7c0
 void C2_HOOK_FASTCALL DRPixelmapCopy(br_pixelmap* dst, br_pixelmap* src) {
 
-    if (dst->type == src->type) {
+    if (dst->type != src->type) {
+        if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
+            Copy8BitTo16Bit(dst, src, gCurrent_palette);
+        }
+    } else {
         BrPixelmapCopy(dst, src);
-    } else if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
-        Copy8BitTo16Bit(dst, src, gCurrent_palette);
     }
 }
 
@@ -1922,6 +1902,20 @@ void C2_HOOK_FASTCALL WhitenVertexRGB(br_model** pModels, int pCount) {
     }
 }
 
+#ifdef REC2_V101A
+// FUNCTION: CARMA2_CHEAT 0x0051e120
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath) {
+    return NULL;
+}
+#endif
+#ifdef REC2_V102A
+// FUNCTION: CARMA2_HW 0x005186f0
+// FUNCTION: CARMA2_SW 0x005123d0
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode) {
+    return NULL;
+}
+#endif
+
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x00518700
 // FUNCTION: CARMA2_SW 0x005123e0
@@ -2006,10 +2000,10 @@ void C2_HOOK_FASTCALL PrintScreen(void) {
     f = OpenUniqueFileB("DUMP", "BMP");
     if (f != NULL) {
 #ifdef REC2_HW
-        if (gBack_screen->type == BR_PMT_INDEX_8) {
-            PrintScreenFile(f);
-        } else {
+        if (gBack_screen->type != BR_PMT_INDEX_8) {
             PrintScreenFile16(f);
+        } else {
+            PrintScreenFile(f);
         }
 #endif
 #ifdef REC2_SW
@@ -2164,18 +2158,18 @@ int C2_HOOK_FASTCALL GetBlenficatiousnessOfMaterial(br_material* pMaterial) {
 char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
     // GLOBAL: CARMA2_HW 0x006b5f20
     // GLOBAL: CARMA2_SW 0x006acc00
+    // GLOBAL: CARMA2_CHEAT 0x006bd5c0
     static char result_buffer[32];
     char buffer[32];
     int len;
     int get_pos;
     int put_pos;
-    int remaining;
 
     sprintf(buffer, "%i", pValue);
     len = (int)strlen(buffer);
-    for (get_pos = 0, put_pos = 0, remaining = len; get_pos < len; get_pos++, put_pos++, remaining--) {
+    for (get_pos = 0, put_pos = 0; get_pos < len; get_pos++, put_pos++) {
 
-        if (remaining % 3 == 0 && get_pos != 0) {
+        if ((len - get_pos) % 3 == 0 && get_pos != 0) {
             result_buffer[put_pos] = gMisc_strings[294][0];
             put_pos++;
         }
@@ -2188,9 +2182,9 @@ char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
 // FUNCTION: CARMA2_HW 0x00518fa0
 // FUNCTION: CARMA2_CHEAT 0x0051e9b0
 void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* pRepl) {
+    int i;
     int len_text;
     int len_repl;
-    int i;
 
     len_text = strlen(pText);
     len_repl = strlen(pRepl);
@@ -2211,8 +2205,8 @@ void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* p
 void C2_HOOK_FASTCALL MungeMetaCharactersChar(char* pText, char pMeta, char pChar) {
     char repl[2];
 
-    repl[1] = '\0';
     repl[0] = pChar;
+    repl[1] = '\0';
     MungeMetaCharacters(pText, pMeta, repl);
 }
 

@@ -28,6 +28,7 @@ tTintedPoly gTintedPolys[10] = {0};
 
 // GLOBAL: CARMA2_HW 0x006a0430
 // GLOBAL: CARMA2_SW 0x0069a488
+// GLOBAL: CARMA2_CHEAT 0x006a7fa8
 br_actor* gTintedPolyCamera;
 
 #ifdef REC2_FIX_BUGS
@@ -74,6 +75,7 @@ br_uint_32 gTintedColourMap_blu;
 
 // GLOBAL: CARMA2_HW 0x006a0440
 // GLOBAL: CARMA2_SW 0x0069a498
+// GLOBAL: CARMA2_CHEAT 0x006a7fb8
 int gFire_poly_short_iteration;
 
 // GLOBAL: CARMA2_HW 0x006a0444
@@ -584,6 +586,13 @@ void C2_HOOK_FASTCALL TurnTintedPolyOn(int pTintedIndex) {
 // FUNCTION: CARMA2_SW 0x004d4770
 // FUNCTION: CARMA2_CHEAT 0x004dde10
 void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
+#ifdef REC2_FIX_BUGS
+    /* FRONTEND_Main turns off gHud_tinted3, which nothing ever creates, so this was called with -1
+     * and read gTintedPolys[-1]; the original's data layout happened to make that harmless */
+    if (pTintedIndex < 0) {
+        return;
+    }
+#endif
 #ifdef REC2_HW
     if (gTintedPolys[pTintedIndex].used) {
 #elif defined(REC2_SW)
@@ -611,7 +620,7 @@ void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
 // FUNCTION: CARMA2_CHEAT 0x004dde50
 void C2_HOOK_FASTCALL RenderTintedPolys(void) {
 #ifdef REC2_HW
-    BrZbsSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(gTintedPolyCamera, gTintedPolyCamera, gBack_screen, gDepth_buffer);
 #endif
 }
 
@@ -696,9 +705,6 @@ static void C2_HOOK_FASTCALL UpdatePulsePoly(int pIndex) {
         switch (gTintedPolys[pIndex].subClass) {
         case 1:
             UpdatePolyVertexColours(pIndex);
-            /* fall through */
-        default:
-            red = grn = blu = pIndex;
             break;
         case 0:
             value = (GetTotalTime() >> gTintedPolys[pIndex].colour) & 0x1ff;
@@ -837,13 +843,16 @@ void C2_HOOK_FASTCALL UpdateFirePoly(int pIndex) {
             /* Average heat left-right-up-below */
             int avg =
                 ((gTintedPolys[pIndex].tints2[j + 1][i + 0]       /* up */
+                + gTintedPolys[pIndex].tints2[j + 0][i - 1]       /* left */
                 + gTintedPolys[pIndex].tints2[j - 1][i + 0]       /* below */
-                + gTintedPolys[pIndex].tints2[j + 0][i + 1]       /* right */
-                + gTintedPolys[pIndex].tints2[j + 0][i - 1]) / 4  /* left */
+                + gTintedPolys[pIndex].tints2[j + 0][i + 1]) / 4  /* right */
                 + gTintedPolys[pIndex].tints2[j][i]) / 2          /* pixel itself */
-            - gTintedPolys[pIndex].tints1[j][i]
-            - gFire_poly_delayed_iteration;
-            gTintedPolys[pIndex].tints3[j][i + 1] = MAX(0, avg);
+            - (gFire_poly_delayed_iteration + gTintedPolys[pIndex].tints1[j][i]);
+            if (avg > 0) {
+                gTintedPolys[pIndex].tints3[j][i - 1] = avg;
+            } else {
+                gTintedPolys[pIndex].tints3[j][i - 1] = 0;
+            }
         }
     }
 
@@ -862,7 +871,7 @@ void C2_HOOK_FASTCALL UpdateFirePoly(int pIndex) {
     for (i = 0; i < FIRE_WIDTH; i++) {
         for (j = 0; j < FIRE_HEIGHT; j++) {
             int idx = gTintedPolys[pIndex].tints3[j][i];
-            BrPixelmapPixelSet(gTintedPolys[pIndex].pixelmap, i, j, gTintedPolys[pIndex].colours[idx]);
+            BrPixelmapPixelSet(gTintedPolys[pIndex].pixelmap, j, i, gTintedPolys[pIndex].colours[idx]);
         }
     }
     BrMapUpdate(gTintedPolys[pIndex].pixelmap, BR_MAPU_ALL);
@@ -886,7 +895,7 @@ void C2_HOOK_FASTCALL UpdateFirePoly(int pIndex) {
 void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
     int i;
 
-    for (i = 0; i < REC2_ASIZE(gTintedPolys); i++) {
+    for (i = 0; i < (int)REC2_ASIZE(gTintedPolys); i++) {
         ProcessTintedPoly(i);
     }
 }
@@ -895,7 +904,7 @@ void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
 // FUNCTION: CARMA2_SW 0x004d50e0
 // FUNCTION: CARMA2_CHEAT 0x004de770
 void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int width, int height) {
-    tTintedPoly* tinted;
+    br_model* model;
     int nb_x;
     int nb_y;
     int step_x;
@@ -907,31 +916,34 @@ void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int wi
     if (pTintedIndex == -1) {
         return;
     }
-    tinted = &gTintedPolys[pTintedIndex];
-    if (tinted->class == 3) {
+    if (gTintedPolys[pTintedIndex].class == 3) {
         nb_x = 4;
         nb_y = 4;
     } else {
         nb_x = 1;
         nb_y = 1;
     }
-    if (tinted->model == NULL) {
+    model = gTintedPolys[pTintedIndex].model;
+    if (model == NULL) {
         return;
     }
     step_x = width / nb_x;
     step_y = height / nb_y;
-    vertex = tinted->model->vertices;
-    for (i = 0; i <= nb_y; i++) {
+    vertex = model->vertices;
+    for (i = 0; i < nb_y + 1; i++) {
         int dy = i * step_y;
-        for (j = 0; j <= nb_x; j++) {
+        for (j = 0; j < nb_x + 1; j++) {
             int dx = j * step_x;
 
-            BrVector3Set(&vertex->p, (br_scalar)(x0 + dx), (br_scalar)(-(y0 + dy)), -1.02f);
+            /* FIXME: BrVector3Set(&vertex->p, ...) */
+            vertex->p.v[0] = (br_scalar)(x0 + dx);
+            vertex->p.v[1] = (br_scalar)(-(y0 + dy));
+            vertex->p.v[2] = -1.02f;
             BrVector2Set(&vertex->map, (br_scalar)dx / (br_scalar)width, (br_scalar)dy / (br_scalar)height);
             vertex++;
         }
     }
-    BrModelUpdate(tinted->model, BR_MODU_VERTICES);
+    BrModelUpdate(model, BR_MODU_VERTICES);
 }
 
 // FUNCTION: CARMA2_HW 0x004d8cf0

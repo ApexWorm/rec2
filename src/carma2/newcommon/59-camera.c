@@ -48,6 +48,7 @@ br_actor* gPed_actor;
 
 // GLOBAL: CARMA2_HW 0x006792b8
 // GLOBAL: CARMA2_SW 0x00673a28
+// GLOBAL: CARMA2_CHEAT 0x00680b68
 int gCamera_frozen;
 
 // GLOBAL: CARMA2_HW 0x006792bc
@@ -87,8 +88,8 @@ tCar_spec* C2_HOOK_FASTCALL GetRaceLeader(void) {
     int score;
     tCar_spec* car;
 
-    car = gNet_players[0].car;
     score = gNet_players[0].last_score_index;
+    car = gNet_players[0].car;
     if (gCurrent_net_game->type == eNet_game_type_foxy && gIt_or_fox >= 0 && gIt_or_fox < gNumber_of_net_players) {
         return gNet_players[gIt_or_fox].car;
     } else {
@@ -282,6 +283,7 @@ void C2_HOOK_FASTCALL MungeCarMaterials(tCar_spec* pCar, int pInternal_cam) {
 
 // FUNCTION: CARMA2_HW 0x0040e790
 // FUNCTION: CARMA2_SW 0x0040e770
+// FUNCTION: CARMA2_CHEAT 0x0040e850
 void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
 
     gAction_replay_camera_mode = pCamPos;
@@ -584,6 +586,7 @@ void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
 
 // FUNCTION: CARMA2_HW 0x00413570
 // FUNCTION: CARMA2_SW 0x004135a0
+// FUNCTION: CARMA2_CHEAT 0x004137d0
 int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
     (void)pPos;
     (void)pCamera_pos;
@@ -607,6 +610,7 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
 
 // FUNCTION: CARMA2_HW 0x00413770
 // FUNCTION: CARMA2_SW 0x004137a0
+// FUNCTION: CARMA2_CHEAT 0x004139d0
 void C2_HOOK_FASTCALL FreezeCamera(void) {
 
     gCamera_frozen = 1;

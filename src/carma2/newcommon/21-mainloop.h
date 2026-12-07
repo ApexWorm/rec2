@@ -17,6 +17,7 @@ extern int gAuto_increase_credits_dt[3];
 extern tU32 gNet_auto_increase_credits_dt[8];
 
 extern tU32 gOld_camera_time;
+extern int gInfo_mode;
 extern tU32 gActual_last_tick_count;
 extern tU32 gAverage_frame_period;
 extern tU32 gLast_tick_count;
@@ -24,6 +25,10 @@ extern int gPed_count;
 extern int gQueued_wasted_messages[5];
 extern int gQueued_wasted_messages_count;
 extern tU32 gLast_wasted_message_start;
+
+extern void C2_HOOK_FASTCALL ToggleInfo(void);
+
+extern void C2_HOOK_FASTCALL FUN_004925b0(void);
 
 // CalculateFrameRate
 
