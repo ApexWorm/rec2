@@ -256,9 +256,9 @@ br_pixelmap* C2_HOOK_CDECL BrPixelmapMatchTypedSized(br_pixelmap* src, br_uint_8
 
     CheckDispatch((br_device_pixelmap*)src);
 
+    tv[3].v.u8 = pixelmap_type;
     tv[1].v.i32 = width;
     tv[2].v.i32 = height;
-    tv[3].v.u8 = pixelmap_type;
 
     switch(match_type) {
         case BR_PMMATCH_OFFSCREEN:
