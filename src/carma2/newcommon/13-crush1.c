@@ -3132,39 +3132,34 @@ void C2_HOOK_FASTCALL DoQueuedNetDetaching(void) {
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_detach_list; i++) {
-        if (gNet_crush_detach_list[i].time > gPHIL_last_physics_tick) {
+        if (gNet_crush_detach_list[i].time <= gPHIL_last_physics_tick) {
+            DetachBit(gNet_crush_detach_list[i].car, gNet_crush_detach_list[i].actor, &gNet_crush_detach_list[i].bounds);
+        } else {
             if (new_count != i) {
                 gNet_crush_detach_list[new_count] = gNet_crush_detach_list[i];
             }
             new_count++;
-        } else {
-            DetachBit(gNet_crush_detach_list[i].car, gNet_crush_detach_list[i].actor, &gNet_crush_detach_list[i].bounds);
         }
     }
     gCount_net_crush_detach_list = new_count;
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_full_detach_bit_list; i++) {
-        if (gNet_crush_full_detach_bit_list[i].time > gPHIL_last_physics_tick) {
+        if (gNet_crush_full_detach_bit_list[i].time <= gPHIL_last_physics_tick) {
+            FullyDetachBit(gNet_crush_full_detach_bit_list[i].car, gNet_crush_full_detach_bit_list[i].object);
+            MungeDetachLists(gNet_crush_full_detach_bit_list[i].car->car_crush_spec);
+        } else {
             if (new_count != i) {
                 gNet_crush_full_detach_bit_list[new_count] = gNet_crush_full_detach_bit_list[i];
             }
             new_count++;
-        } else {
-            FullyDetachBit(gNet_crush_full_detach_bit_list[i].car, gNet_crush_full_detach_bit_list[i].object);
-            MungeDetachLists(gNet_crush_full_detach_bit_list[i].car->car_crush_spec);
         }
     }
     gCount_net_crush_full_detach_bit_list = new_count;
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_reattach_bit_list; i++) {
-        if (gNet_crush_reattach_bit_list[i].time > gPHIL_last_physics_tick) {
-            if (new_count != i) {
-                gNet_crush_reattach_bit_list[new_count] = gNet_crush_reattach_bit_list[i];
-            }
-            new_count++;
-        } else {
+        if (gNet_crush_reattach_bit_list[i].time <= gPHIL_last_physics_tick) {
             car = gNet_crush_reattach_bit_list[i].car;
             actor = gNet_crush_reattach_bit_list[i].actor;
             found = 0;
@@ -3196,6 +3191,11 @@ void C2_HOOK_FASTCALL DoQueuedNetDetaching(void) {
                     }
                 }
             }
+        } else {
+            if (new_count != i) {
+                gNet_crush_reattach_bit_list[new_count] = gNet_crush_reattach_bit_list[i];
+            }
+            new_count++;
         }
     }
     gCount_net_crush_reattach_bit_list = new_count;
