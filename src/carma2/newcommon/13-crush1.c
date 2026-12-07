@@ -2221,7 +2221,7 @@ void C2_HOOK_FASTCALL RandomlyXZSplitCar(tCar_spec* pCar) {
     tSplit_info split_info;
 
     bounds = &pCar->collision_info->bb1;
-    angle = FRandomBetween(0.0f, 6.2831855f);
+    angle = FRandomBetween(0.0f, REC2_TAU);
     plane.v[0] = (float)sin(angle);
     plane.v[1] = (float)cos(angle);
     plane.v[2] = plane.v[0] * ((bounds->min.v[0] + bounds->max.v[0]) * 0.5f) + plane.v[1] * ((bounds->min.v[2] + bounds->max.v[2]) * 0.5f);
