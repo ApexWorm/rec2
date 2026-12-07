@@ -2792,6 +2792,7 @@ address,type,x-text
 0x0066a990,string,"Keyboard input lost; reacquiring..."
 0x0066a9b4,string,"ACTIVE but couldn't get keyboard device state on 1st attempt"
 0x0066a9f4,string,"PDForEveryFileRecurse() - Calling action proc with file '%s' in dir '%s'"
+0x0066aa40,string,".."
 0x0066aa44,string,"*PDForEveryFileRecurse() - NEW DIRECTORY '%s'"
 0x0066aaac,string,"Zlib filesystem"
 0x0066aabc,string,"Parallel camera has zero width"
