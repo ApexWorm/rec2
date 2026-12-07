@@ -1393,6 +1393,7 @@ int C2_HOOK_FASTCALL GetOpponentsRealSection(tOpponent_spec* pOpponent_spec, int
 
 // FUNCTION: CARMA2_HW 0x004aea00
 // FUNCTION: CARMA2_SW 0x004aab70
+// FUNCTION: CARMA2_CHEAT 0x004aff10
 int C2_HOOK_FASTCALL GetOpponentsFirstSection(const tOpponent_spec* pOpponent_spec) {
     if (pOpponent_spec->current_objective == eOOT_pursue_and_twat) {
         if (pOpponent_spec->pursue_car_data.state == ePCS_following_trail) {
