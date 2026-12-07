@@ -39,6 +39,21 @@ This will be done in two stages:
 - [libtiff](https://libtiff.gitlab.io/libtiff/): this library is used to convert tiff images to BRender pixelmaps
 - [zlib](https://zlib.net/): there is limited support for compressed textures
 
+## Native Linux build
+
+The SDL3 platform builds natively on Linux, as 32-bit x86 only: the game's structures and BRender's token lists assume 4-byte pointers.
+Install a multilib C/C++ toolchain, CMake 3.25 or newer, Ninja, and the 32-bit development packages of [SDL3](https://libsdl.org/).
+With `-DREC2_VENDORED=OFF`, also install 32-bit libtiff and zlib.
+Point `SDL3_DIR` at the 32-bit SDL3 CMake package if CMake does not find it.
+
+```sh
+cmake -S . -B build/linux-i686 -G Ninja   -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/linux-i686.cmake   -DREC2_PLATFORM=SDL3 -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux-i686 --target rec2_hw
+```
+
+Run it from the game directory (the one containing `DATA/`).
+The SDL3 platform renders with the `glrend` BRender driver, which needs desktop OpenGL 2.1 with framebuffer objects.
+
 ## Goals
 
 - Exact same behavior as the original
