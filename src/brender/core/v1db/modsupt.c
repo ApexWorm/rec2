@@ -72,6 +72,9 @@ br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1
     br_vector3 tr;
     br_vector3 sc;
     int i;
+    // GLOBAL: CARMA2_HW 0x00663348
+    // GLOBAL: CARMA2_SW 0x0065dae0
+    // GLOBAL: CARMA2_CHEAT 0x0066ac00
     static br_vector3 axis_vectors[6] = {
         { {  1.f,  0.f,  0.f } },
         { {  0.f,  1.f,  0.f } },
@@ -83,7 +86,7 @@ br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1
 
     BrMatrix34Identity(transform);
 
-    BrVector3Cross(&axis_3, axis_vectors + axis_0, axis_vectors + axis_1);
+    BrVector3Cross(&axis_3, axis_vectors + axis_1, axis_vectors + axis_0);
 
     for (i = 0; i < 3; i++) {
         transform->m[i][0] = axis_vectors[axis_0].v[i];
