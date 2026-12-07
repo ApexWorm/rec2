@@ -48,6 +48,7 @@ br_actor* gPed_actor;
 
 // GLOBAL: CARMA2_HW 0x006792b8
 // GLOBAL: CARMA2_SW 0x00673a28
+// GLOBAL: CARMA2_CHEAT 0x00680b68
 int gCamera_frozen;
 
 // GLOBAL: CARMA2_HW 0x006792bc
@@ -607,6 +608,7 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
 
 // FUNCTION: CARMA2_HW 0x00413770
 // FUNCTION: CARMA2_SW 0x004137a0
+// FUNCTION: CARMA2_CHEAT 0x004139d0
 void C2_HOOK_FASTCALL FreezeCamera(void) {
 
     gCamera_frozen = 1;
