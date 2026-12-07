@@ -343,9 +343,9 @@ void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer)
             continue;
         }
 
-        combined_codes = rend.temp_vertices[fp->vertices[0]].flags |
-            rend.temp_vertices[fp->vertices[1]].flags |
-            rend.temp_vertices[fp->vertices[2]].flags;
+        combined_codes = rend.temp_vertices[fp->vertices[2]].flags;
+        combined_codes |= rend.temp_vertices[fp->vertices[1]].flags;
+        combined_codes |= rend.temp_vertices[fp->vertices[0]].flags;
 
         if ((combined_codes & OUTCODES_NOT) != OUTCODES_NOT) {
             rend.nvisible_faces -= 1;
