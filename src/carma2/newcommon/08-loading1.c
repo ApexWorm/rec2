@@ -685,7 +685,7 @@ void C2_HOOK_CDECL SubsStringJob(char *pFormat, ...) {
 static void StripCRNLPrefix(char *line) {
 
     while (line[0] == ' ' || line[0] == '\t') {
-        memmove(line, &line[1], strlen(line) - 1);
+        memmove(line, &line[1], strlen(line));
     }
 }
 
@@ -693,37 +693,25 @@ static void C2_HOOK_FASTCALL DecodeLine2(char* pS) {
     int len;
     int seed;
     int i;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
     seed = len % 16;
     for (i = 0; i < len; i++) {
-        c = pS[i];
-        if (i >= 2) {
-            if (pS[i - 1] == '/' && pS[i - 2] == '/') {
-                key = gOther_long_key;
-            }
+        if (i > 2 && pS[i - 1] == '/' && pS[i - 2] == '/') {
+            key = gOther_long_key;
         }
-        if (c == '\t') {
-            c = 0x9f;
+        if (pS[i] == '\t') {
+            pS[i] = (char)0x9f;
         }
-
-        c -= 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
@@ -734,15 +722,14 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
     int seed;
     int i;
     int comment_count;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     comment_count = 0;
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
 
     seed = len % 16;
@@ -752,24 +739,16 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
             key = gOther_long_key;
         }
         if (pS[i] == '/') {
-            comment_count += 1;
+            comment_count++;
         } else {
             comment_count = 0;
         }
         if (pS[i] == '\t') {
             pS[i] = (char)0x9f;
         }
-
-        c = pS[i] - 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
