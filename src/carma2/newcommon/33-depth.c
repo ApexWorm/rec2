@@ -56,26 +56,32 @@ br_model* gForward_sky_model;
 int gDepth_cueing_on = 1;
 
 // GLOBAL: CARMA2_HW 0x00591190
+// GLOBAL: CARMA2_SW 0x0058c188
 // GLOBAL: CARMA2_CHEAT 0x00597ae8
 tDepth_effect_type gSwap_depth_effect_type = eDepth_effect_none;
 
 // GLOBAL: CARMA2_HW 0x0079ec4c
+// GLOBAL: CARMA2_SW 0x007951ac
 // GLOBAL: CARMA2_CHEAT 0x007a62ec
 int gSwap_depth_effect_start;
 
 // GLOBAL: CARMA2_HW 0x0079ec48
+// GLOBAL: CARMA2_SW 0x007951a8
 // GLOBAL: CARMA2_CHEAT 0x007a62e8
 int gSwap_depth_effect_end;
 
 // GLOBAL: CARMA2_HW 0x0079ec34
+// GLOBAL: CARMA2_SW 0x00795194
 // GLOBAL: CARMA2_CHEAT 0x007a62d4
 int gSwap_depth_effect_colour_blue;
 
 // GLOBAL: CARMA2_HW 0x0079ec3c
+// GLOBAL: CARMA2_SW 0x0079519c
 // GLOBAL: CARMA2_CHEAT 0x007a62dc
 int gSwap_depth_effect_colour_red;
 
 // GLOBAL: CARMA2_HW 0x0079ec40
+// GLOBAL: CARMA2_SW 0x007951a0
 // GLOBAL: CARMA2_CHEAT 0x007a62e0
 int gSwap_depth_effect_colour_green;
 
@@ -124,7 +130,9 @@ br_actor* gForward_sky_actor;
 // GLOBAL: CARMA2_CHEAT 0x007a62e4
 tSpecial_volume* gLast_camera_special_volume;
 
+#ifdef REC2_HW
 static void C2_HOOK_FASTCALL FrobFog(void);
+#endif
 
 int C2_HOOK_CDECL Log2(int pNumber) {
     int i;
@@ -217,6 +225,7 @@ void C2_HOOK_FASTCALL FogCars(void) {
     }
 }
 
+#ifdef REC2_HW
 void C2_HOOK_FASTCALL FrobFog(void) {
     int i;
     br_material* material;
@@ -247,6 +256,7 @@ void C2_HOOK_FASTCALL FrobFog(void) {
     }
     FogAccordingToGPSCDE(gDefault_track_material);
 }
+#endif
 
 // FUNCTION: CARMA2_HW 0x00445500
 // FUNCTION: CARMA2_SW 0x00445330
@@ -286,11 +296,12 @@ void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
     }
 }
 
-#ifdef REC2_MATCHING
+#if defined(REC2_HW) && defined(REC2_MATCHING)
 #pragma auto_inline(off)
 #endif
 
 // FUNCTION: CARMA2_HW 0x00445340
+// FUNCTION: CARMA2_SW 0x00445280
 // FUNCTION: CARMA2_CHEAT 0x00445860
 void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8) {
 
@@ -300,31 +311,31 @@ void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* 
     }
     gProgram_state.current_depth_effect.sky_texture = pSky_texture;
 
-    gHorizon_material->colour_map = pSky_texture;
+    gHorizon_material->colour_map = gProgram_state.current_depth_effect.sky_texture;
     BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
     MungeSkyVs(gForward_sky_model, gHorizon_material);
-
-    gProgram_state.current_depth_effect.colour.red = pRed;
-    gProgram_state.current_depth_effect.colour.green = pGreen;
-    gProgram_state.current_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.default_depth_effect.colour.red = pRed;
-    gProgram_state.default_depth_effect.colour.green = pGreen;
-    gProgram_state.default_depth_effect.colour.blue = pBlue;
 
     gProgram_state.current_depth_effect.type = pType;
     gProgram_state.current_depth_effect.start = pStart;
     gProgram_state.current_depth_effect.end = pEnd;
+    gProgram_state.current_depth_effect.colour.red = pRed;
+    gProgram_state.current_depth_effect.colour.green = pGreen;
+    gProgram_state.current_depth_effect.colour.blue = pBlue;
 
     gProgram_state.default_depth_effect.type = pType;
     gProgram_state.default_depth_effect.start = pStart;
     gProgram_state.default_depth_effect.end = pEnd;
+    gProgram_state.default_depth_effect.colour.red = pRed;
+    gProgram_state.default_depth_effect.colour.green = pGreen;
+    gProgram_state.default_depth_effect.colour.blue = pBlue;
+#ifdef REC2_HW
     if (gNo_fog && pParam_8) {
         FrobFog();
     }
+#endif
 }
 
-#ifdef REC2_MATCHING
+#if defined(REC2_HW) && defined(REC2_MATCHING)
 #pragma auto_inline(on)
 #endif
 
@@ -447,11 +458,94 @@ void C2_HOOK_FASTCALL RenderLollipops(br_pixelmap* pRender_buffer, br_pixelmap* 
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00446680
-// STUB: CARMA2_SW 0x00446700
-// STUB: CARMA2_CHEAT 0x00446ba0
+// FUNCTION: CARMA2_HW 0x00446680
+// FUNCTION: CARMA2_SW 0x00446700
+// FUNCTION: CARMA2_CHEAT 0x00446ba0
 void C2_HOOK_FASTCALL DoWobbleCamera(br_actor* pCamera) {
-    NOT_IMPLEMENTED();
+    float f_time;
+    // GLOBAL: CARMA2_HW 0x00591194
+    // GLOBAL: CARMA2_SW 0x0058c18c
+    // GLOBAL: CARMA2_CHEAT 0x00597aec
+    static float mag00 = 0.02f;
+    // GLOBAL: CARMA2_HW 0x00591198
+    // GLOBAL: CARMA2_SW 0x0058c190
+    // GLOBAL: CARMA2_CHEAT 0x00597af0
+    static float mag01 = 0.02f;
+    // GLOBAL: CARMA2_HW 0x0059119c
+    // GLOBAL: CARMA2_SW 0x0058c194
+    // GLOBAL: CARMA2_CHEAT 0x00597af4
+    static float mag02 = 0.02f;
+    // GLOBAL: CARMA2_HW 0x005911a0
+    // GLOBAL: CARMA2_SW 0x0058c198
+    // GLOBAL: CARMA2_CHEAT 0x00597af8
+    static float mag10 = 0.15f;
+    // GLOBAL: CARMA2_HW 0x005911a4
+    // GLOBAL: CARMA2_SW 0x0058c19c
+    // GLOBAL: CARMA2_CHEAT 0x00597afc
+    static float mag11 = 0.05f;
+    // GLOBAL: CARMA2_HW 0x005911a8
+    // GLOBAL: CARMA2_SW 0x0058c1a0
+    // GLOBAL: CARMA2_CHEAT 0x00597b00
+    static float mag12 = 0.02f;
+    // GLOBAL: CARMA2_HW 0x0067c4e4
+    // GLOBAL: CARMA2_SW 0x00676c5c
+    // GLOBAL: CARMA2_CHEAT 0x00683d8c
+    static float mag20;
+    // GLOBAL: CARMA2_HW 0x0067c4e8
+    // GLOBAL: CARMA2_SW 0x00676c60
+    // GLOBAL: CARMA2_CHEAT 0x00683d90
+    static float mag21;
+    // GLOBAL: CARMA2_HW 0x0067c4ec
+    // GLOBAL: CARMA2_SW 0x00676c64
+    // GLOBAL: CARMA2_CHEAT 0x00683d94
+    static float mag22;
+    // GLOBAL: CARMA2_HW 0x005911ac
+    // GLOBAL: CARMA2_SW 0x0058c1a4
+    // GLOBAL: CARMA2_CHEAT 0x00597b04
+    static float period00 = 3000.f;
+    // GLOBAL: CARMA2_HW 0x005911b0
+    // GLOBAL: CARMA2_SW 0x0058c1a8
+    // GLOBAL: CARMA2_CHEAT 0x00597b08
+    static float period01 = 3000.f;
+    // GLOBAL: CARMA2_HW 0x005911b4
+    // GLOBAL: CARMA2_SW 0x0058c1ac
+    // GLOBAL: CARMA2_CHEAT 0x00597b0c
+    static float period02 = 4000.f;
+    // GLOBAL: CARMA2_HW 0x005911b8
+    // GLOBAL: CARMA2_SW 0x0058c1b0
+    // GLOBAL: CARMA2_CHEAT 0x00597b10
+    static float period10 = 2200.f;
+    // GLOBAL: CARMA2_HW 0x005911bc
+    // GLOBAL: CARMA2_SW 0x0058c1b4
+    // GLOBAL: CARMA2_CHEAT 0x00597b14
+    static float period11 = 3300.f;
+    // GLOBAL: CARMA2_HW 0x005911c0
+    // GLOBAL: CARMA2_SW 0x0058c1b8
+    // GLOBAL: CARMA2_CHEAT 0x00597b18
+    static float period12 = 3100.f;
+    // GLOBAL: CARMA2_HW 0x005911c4
+    // GLOBAL: CARMA2_SW 0x0058c1bc
+    // GLOBAL: CARMA2_CHEAT 0x00597b1c
+    static float period20 = 2800.f;
+    // GLOBAL: CARMA2_HW 0x005911c8
+    // GLOBAL: CARMA2_SW 0x0058c1c0
+    // GLOBAL: CARMA2_CHEAT 0x00597b20
+    static float period21 = 2500.f;
+    // GLOBAL: CARMA2_HW 0x005911cc
+    // GLOBAL: CARMA2_SW 0x0058c1c4
+    // GLOBAL: CARMA2_CHEAT 0x00597b24
+    static float period22 = 3900.f;
+
+    f_time = (float)GetTotalTime();
+    pCamera->t.t.mat.m[0][0] += FastScalarSin((int)fmod(360.0f * (f_time / period00), 360.0f)) * mag00;
+    pCamera->t.t.mat.m[0][1] += FastScalarSin((int)fmod(360.0f * (f_time / period01), 360.0f)) * mag01;
+    pCamera->t.t.mat.m[0][2] += FastScalarSin((int)fmod(360.0f * (f_time / period02), 360.0f)) * mag02;
+    pCamera->t.t.mat.m[1][0] += FastScalarSin((int)fmod(360.0f * (f_time / period10), 360.0f)) * mag10;
+    pCamera->t.t.mat.m[1][1] += FastScalarSin((int)fmod(360.0f * (f_time / period11), 360.0f)) * mag11;
+    pCamera->t.t.mat.m[1][2] += FastScalarSin((int)fmod(360.0f * (f_time / period12), 360.0f)) * mag12;
+    pCamera->t.t.mat.m[2][0] += FastScalarSin((int)fmod(360.0f * (f_time / period20), 360.0f)) * mag20;
+    pCamera->t.t.mat.m[2][1] += FastScalarSin((int)fmod(360.0f * (f_time / period21), 360.0f)) * mag21;
+    pCamera->t.t.mat.m[2][2] += FastScalarSin((int)fmod(360.0f * (f_time / period22), 360.0f)) * mag22;
 }
 
 #ifdef REC2_MATCHING
@@ -815,28 +909,20 @@ int C2_HOOK_FASTCALL GetDepthCueingOn(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00446fa0
-// STUB: CARMA2_SW 0x004471e0
+// FUNCTION: CARMA2_SW 0x004471e0
 // FUNCTION: CARMA2_CHEAT 0x004474c0
 void C2_HOOK_FASTCALL SetDepthCueingOn(int pOn) {
-#ifdef REC2_HW
+
     if (gDepth_cueing_on != pOn && gHorizon_material != NULL) {
         ToggleDepthCueingQuietly();
     }
     gDepth_cueing_on = pOn;
-#endif
-#ifdef REC2_SW
-    if (gDepth_cueing_on != pOn && gHorizon_material != NULL) {
-        ToggleDepthCueingQuietly();
-    }
-    gDepth_cueing_on = pOn;
-#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00447070
-// STUB: CARMA2_SW 0x00447350
+// FUNCTION: CARMA2_SW 0x00447350
 // FUNCTION: CARMA2_CHEAT 0x00447590
 void C2_HOOK_FASTCALL ToggleDepthCueingQuietly(void) {
-#ifdef REC2_HW
     int temp_red;
     int temp_green;
     int temp_blue;
@@ -865,16 +951,11 @@ void C2_HOOK_FASTCALL ToggleDepthCueingQuietly(void) {
     gSwap_depth_effect_colour_red = temp_red;
     gSwap_depth_effect_colour_green = temp_green;
     gSwap_depth_effect_colour_blue = temp_blue;
-#endif
-#ifdef REC2_SW
-    NOT_IMPLEMENTED();
-#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00447110
 // FUNCTION: CARMA2_SW 0x00447490
 // FUNCTION: CARMA2_CHEAT 0x00447630
-// STUB: CARMA2_SW 0x00447490
 void C2_HOOK_FASTCALL ToggleDepthCueing(void) {
     int enabled;
 
