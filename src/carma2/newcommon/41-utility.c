@@ -1267,7 +1267,11 @@ void C2_HOOK_FASTCALL BlendifyMaterialTablishly(br_material* pMaterial, int pPer
             s = "BLEND25.TAB";
             break;
         default:
+#ifdef REC2_CHEAT
+            PDFatalError("Invalid alpha");
+#else
             return;
+#endif
         }
         pMaterial->index_blend = BrTableFind(s);
         if (pMaterial->index_blend == NULL) {
@@ -1282,6 +1286,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
 
     // GLOBAL: CARMA2_HW 0x00661688
     // GLOBAL: CARMA2_SW 0x0065bfe0
+    // GLOBAL: CARMA2_CHEAT 0x00668ec0
     static br_token_value alpha25[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x40) } },
@@ -1289,6 +1294,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616a0
     // GLOBAL: CARMA2_SW 0x0065bff8
+    // GLOBAL: CARMA2_CHEAT 0x00668ed8
     static br_token_value alpha50[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x80) } },
@@ -1296,6 +1302,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616b8
     // GLOBAL: CARMA2_SW 0x0065c010
+    // GLOBAL: CARMA2_CHEAT 0x00668ef0
     static br_token_value alpha75[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0xc0) } },
@@ -1303,6 +1310,9 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
 
     switch (pPercent) {
+    case 0:
+        pMaterial->extra_prim = NULL;
+        break;
     case 25:
         pMaterial->extra_prim = alpha25;
         break;
@@ -1312,10 +1322,15 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     case 75:
         pMaterial->extra_prim = alpha75;
         break;
-    case 0:
     case 100:
         pMaterial->extra_prim = NULL;
         break;
+#ifdef REC2_CHEAT
+#ifdef REC2_CHEAT
+    default:
+        PDFatalError("Invalid alpha");
+#endif
+#endif
     }
 }
 
@@ -2082,6 +2097,7 @@ intptr_t C2_HOOK_CDECL DumpVisibleActorsCB(br_actor* pActor, void* pData) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518cf0
+// FUNCTION: CARMA2_SW 0x005127b0
 // FUNCTION: CARMA2_CHEAT 0x0051e6e0
 const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor) {
 
@@ -2180,6 +2196,7 @@ char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518fa0
+// FUNCTION: CARMA2_SW 0x00512a80
 // FUNCTION: CARMA2_CHEAT 0x0051e9b0
 void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* pRepl) {
     int i;
