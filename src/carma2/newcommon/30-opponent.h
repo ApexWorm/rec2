@@ -290,4 +290,44 @@ extern void C2_HOOK_FASTCALL RecordOpponentTwattageOccurrence(tCar_spec* pTwatte
 
 // GetOpponentMood
 
+#ifdef REC2_CHEAT
+extern int gMellow_opponents;
+extern int gOppo_paths_shown;
+extern const char* gPath_section_type_names[3];
+
+extern void C2_HOOK_FASTCALL ToggleOpponentProcessing(void);
+extern void C2_HOOK_FASTCALL ToggleMellowOpponents(void);
+extern void C2_HOOK_FASTCALL HideOppoPaths(void);
+extern void C2_HOOK_FASTCALL ShowOppoPathsMode(void);
+extern tS16 C2_HOOK_FASTCALL FindNearestPathNode(const br_vector3* pActor_coords, br_scalar* pDistance);
+extern int C2_HOOK_FASTCALL NewNodeOKHere(void);
+extern void C2_HOOK_FASTCALL InsertThisNodeInThisSectionHere(tS16 pInserted_node, tS16 pSection_no, const br_vector3* pWhere);
+extern void C2_HOOK_FASTCALL DropElasticateyNode(void);
+extern void C2_HOOK_FASTCALL InsertAndElasticate(void);
+extern void C2_HOOK_FASTCALL InsertAndDontElasticate(void);
+extern void C2_HOOK_FASTCALL DropDeadEndNode(void);
+extern void C2_HOOK_FASTCALL DropNodeOnNodeAndStopElasticating(void);
+extern void C2_HOOK_FASTCALL RecalcNearestPathSectionWidth(br_scalar pAdjustment);
+extern void C2_HOOK_FASTCALL RecalcNearestPathSectionSpeed(int pMax_not_min, int pAdjustment);
+extern void C2_HOOK_FASTCALL WidenOppoPathSection(void);
+extern void C2_HOOK_FASTCALL NarrowOppoPathSection(void);
+extern void C2_HOOK_FASTCALL IncreaseSectionMinSpeed(void);
+extern void C2_HOOK_FASTCALL DecreaseSectionMinSpeed(void);
+extern void C2_HOOK_FASTCALL IncreaseSectionMaxSpeed(void);
+extern void C2_HOOK_FASTCALL DecreaseSectionMaxSpeed(void);
+extern void C2_HOOK_FASTCALL PullOppoPoint(void);
+extern void C2_HOOK_FASTCALL ShowNodeInfo(void);
+extern void C2_HOOK_FASTCALL ShowSectionInfo1(void);
+extern void C2_HOOK_FASTCALL ShowSectionInfo2(void);
+extern void C2_HOOK_FASTCALL DeleteOppoPathSection(void);
+extern void C2_HOOK_FASTCALL DeleteOppoPathNodeAndSections(void);
+extern void C2_HOOK_FASTCALL DeleteOppoPathNodeAndJoin(void);
+extern void C2_HOOK_FASTCALL ReverseSectionDirection(void);
+extern void C2_HOOK_FASTCALL CycleSectionType(void);
+extern void C2_HOOK_FASTCALL ToggleOneWayNess(void);
+extern void C2_HOOK_FASTCALL CopStartPointInfo(void);
+extern void C2_HOOK_FASTCALL DropCopStartPoint(void);
+extern void C2_HOOK_FASTCALL DeleteCopStartPoint(void);
+#endif
+
 #endif // GUARD_30_OPPONENT_H
