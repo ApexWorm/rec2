@@ -488,15 +488,19 @@ int gCockpit_on;
 
 
 // GLOBAL: CARMA2_HW 0x006aaf44
+// GLOBAL: CARMA2_SW 0x006a4994
 int gTree_surgery_pass1_count;
 
 // GLOBAL: CARMA2_HW 0x006aaf10
+// GLOBAL: CARMA2_SW 0x006a4960
 int gTree_surgery_pass2_count;
 
 // GLOBAL: CARMA2_HW 0x006aaf18
+// GLOBAL: CARMA2_SW 0x006a4968
 tTree_surgery_pass1 gTree_surgery_pass1[5];
 
 // GLOBAL: CARMA2_HW 0x006aaa60
+// GLOBAL: CARMA2_SW 0x006a44b0
 tTree_surgery_pass2 gTree_surgery_pass2[25];
 
 
@@ -593,10 +597,14 @@ br_scalar gYon_multiplier = 1.f;
 //VFILE* gDiagnostic_file;
 //br_vector3 gDisabled_vector;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x0065c680
+tU32 gI_am_cheating = 0x564e78b9;
+#else
 // GLOBAL: CARMA2_HW 0x0068b8e0
 // GLOBAL: CARMA2_SW 0x00685e40
-// GLOBAL: CARMA2_CHEAT 0x0065c680
 tU32 gI_am_cheating;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068b8e4
 // GLOBAL: CARMA2_SW 0x00685e44
