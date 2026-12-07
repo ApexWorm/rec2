@@ -216,10 +216,15 @@ int gCurrent_cursor_index;
 // GLOBAL: CARMA2_CHEAT 0x007a6350
 int gMouse_last_x_coord;
 
+#ifdef REC2_SW
+// GLOBAL: CARMA2_SW 0x00795220
+br_pixelmap* gCursors[8] = { 0 };
+#endif
+
 // GLOBAL: CARMA2_HW 0x0079ecb4
 // GLOBAL: CARMA2_SW 0x00795240
 // GLOBAL: CARMA2_CHEAT 0x007a6354
-int gMouse_last_y_coord;
+int gMouse_last_y_coord = 0;
 
 // GLOBAL: CARMA2_HW 0x0067be94
 // GLOBAL: CARMA2_SW 0x00676604
