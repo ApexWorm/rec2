@@ -2315,7 +2315,7 @@ inline int C2_HOOK_FASTCALL MoveCarToSensiblePlace(tCar_spec* pCar) {
     br_scalar step;
     int i;
 
-    step = 0.007246377f;
+    step = 0.007246377f; /* FIXME: 1.0f / (20.0f * WORLD_SCALE) */
     BrVector3Set(&last_direction, 0.0f, 0.0f, 0.0f);
     BrVector3Copy(&original_pos, (br_vector3*)pCar->collision_info->transform_matrix.m[3]);
     for (i = 0; i < 10; i++) {
@@ -2326,7 +2326,7 @@ inline int C2_HOOK_FASTCALL MoveCarToSensiblePlace(tCar_spec* pCar) {
             step *= 2.0f;
         } else {
             BrVector3Copy(&last_direction, &direction);
-            step = 0.007246377f;
+            step = 0.007246377f; /* FIXME: 1.0f / (20.0f * WORLD_SCALE) */
         }
         BrVector3Scale(&direction, &direction, step);
         BrVector3Accumulate((br_vector3*)pCar->collision_info->transform_matrix.m[3], &direction);
