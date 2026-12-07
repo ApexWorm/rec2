@@ -314,6 +314,7 @@ int gStatbarRightHUD_dim_y = 0xa;
 
 
 // GLOBAL: CARMA2_HW 0x00655ed4
+// GLOBAL: CARMA2_CHEAT 0x0065c754
 int gTimerLeftHUD_dim_w = 0x40;
 
 // GLOBAL: CARMA2_HW 0x00655ed8
