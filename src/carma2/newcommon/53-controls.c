@@ -1345,11 +1345,28 @@ void C2_HOOK_FASTCALL ToggleMap(void) {
 
 // FUNCTION: CARMA2_HW 0x004446e0
 // FUNCTION: CARMA2_SW 0x004447c0
-// STUB: CARMA2_CHEAT 0x00444800
+// FUNCTION: CARMA2_CHEAT 0x00444800
 void C2_HOOK_FASTCALL ToggleArrow(void) {
 
 #ifdef REC2_CHEAT
-    NOT_IMPLEMENTED();
+    if (gArrow_mode) {
+        gArrow_actor->render_style = BR_RSTYLE_NONE;
+        gProgram_state.current_car.car_model_actor->render_style = BR_RSTYLE_FACES;
+        gArrow_mode = 0;
+        if (gInfo_on) {
+            ToggleInfo();
+        }
+    } else {
+        if (gArrow_actor->parent == NULL) {
+            BrActorAdd(gProgram_state.current_car.car_master_actor, gArrow_actor);
+        }
+        gArrow_actor->render_style = BR_RSTYLE_FACES;
+        gProgram_state.current_car.car_model_actor->render_style = BR_RSTYLE_NONE;
+        gArrow_mode = 1;
+        if (!gInfo_on) {
+            ToggleInfo();
+        }
+    }
 #endif
 }
 

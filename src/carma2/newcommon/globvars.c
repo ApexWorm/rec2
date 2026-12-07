@@ -533,7 +533,10 @@ int gArrow_mode;
 // GLOBAL: CARMA2_CHEAT 0x007546e0
 int gRace_head_ups[22];
 
-//int gInfo_on;
+// GLOBAL: CARMA2_HW 0x0068b860
+// GLOBAL: CARMA2_SW 0x00685dc0
+// GLOBAL: CARMA2_CHEAT 0x00693108
+int gInfo_on;
 
 // GLOBAL: CARMA2_HW 0x0068b86c
 // GLOBAL: CARMA2_SW 0x00685dcc
