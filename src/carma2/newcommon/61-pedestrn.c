@@ -1154,6 +1154,7 @@ void C2_HOOK_FASTCALL CalcCollisionObjectThings(tPhysics_object* pObject, br_bou
 
 // STUB: CARMA2_HW 0x00408c30
 // STUB: CARMA2_SW 0x00408c30
+// STUB: CARMA2_CHEAT 0x00408c40
 int C2_HOOK_FASTCALL MakeCharacterCollideworthy2(tPed_character_instance* pCharacter, int pArg2, int pArg3, int pArg4) {
     NOT_IMPLEMENTED();
 }

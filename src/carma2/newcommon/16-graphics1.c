@@ -183,6 +183,11 @@ int gHud_actor_storage_size;
 // GLOBAL: CARMA2_CHEAT 0x0070c500
 br_actor* gHud_actor_storage[128];
 
+// GLOBAL: CARMA2_HW 0x006a2128
+// GLOBAL: CARMA2_SW 0x0069c180
+// GLOBAL: CARMA2_CHEAT 0x006a9ca0
+br_actor* gLollipops[100];
+
 // GLOBAL: CARMA2_HW 0x006a22c4
 // GLOBAL: CARMA2_SW 0x0069c31c
 // GLOBAL: CARMA2_CHEAT 0x006a9e3c
@@ -476,6 +481,23 @@ void C2_HOOK_FASTCALL LollipopizeActor(br_actor* pSubject_actor, const br_matrix
 // FUNCTION: CARMA2_CHEAT 0x004ea480
 void C2_HOOK_FASTCALL ResetLollipopQueue(void) {
     gNumber_of_lollipops = 0;
+}
+
+// FUNCTION: CARMA2_HW 0x004e4910
+// FUNCTION: CARMA2_SW 0x004e0ca0
+// FUNCTION: CARMA2_CHEAT 0x004ea490
+int C2_HOOK_FASTCALL AddToLollipopQueue(br_actor* pActor, int pIndex) {
+
+    if (pIndex < 0) {
+        if (gNumber_of_lollipops < (int)REC2_ASIZE(gLollipops)) {
+            gLollipops[gNumber_of_lollipops] = pActor;
+            gNumber_of_lollipops++;
+            return gNumber_of_lollipops - 1;
+        }
+        return -1;
+    }
+    gLollipops[pIndex] = pActor;
+    return pIndex;
 }
 
 // RenderLollipops
