@@ -283,6 +283,7 @@ void C2_HOOK_FASTCALL MungeCarMaterials(tCar_spec* pCar, int pInternal_cam) {
 
 // FUNCTION: CARMA2_HW 0x0040e790
 // FUNCTION: CARMA2_SW 0x0040e770
+// FUNCTION: CARMA2_CHEAT 0x0040e850
 void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
 
     gAction_replay_camera_mode = pCamPos;

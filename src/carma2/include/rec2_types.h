@@ -3430,7 +3430,8 @@ typedef struct tPowerup{
     undefined4 got_time;
     int duration;
     tU32 lose_time;
-    int group_inclusion;
+    tU16 group_inclusion;
+    undefined field_0x12[2];
     br_pixelmap * icon;
     int fizzle_type;
     int number_of_float_params;
@@ -3440,7 +3441,8 @@ typedef struct tPowerup{
     int prat_cam_event;
     int value;
     int initial_value;
-    tNet_powerup_type net_type;
+    tU8 net_type; /* tNet_powerup_type flags */
+    undefined field_0x39[3];
     tGot_proc* got_proc;
     tLose_proc* lose_proc;
     tPeriodic_proc* periodic_proc;
@@ -4289,6 +4291,27 @@ typedef struct tCar_bit_spec {
     undefined4* field_0xc; /* FIXME: use correct data type  */
     tU32 field_0x10;
 } tCar_bit_spec;
+
+typedef struct {
+    undefined field_0x0[0x20];
+    float field_0x20;
+    br_vector3 field_0x24;
+    br_vector3 field_0x30;
+    undefined field_0x3c[2];
+    br_angle field_0x3e;
+    undefined field_0x40[0x44 - 0x40];
+    br_vector3 field_0x44;
+    br_vector3 field_0x50;
+    br_vector3 field_0x5c;
+    br_vector3 field_0x68;
+    int field_0x74;
+} tBend_point_spec;
+
+typedef struct tBend_point_context {
+    undefined4 field_0x0;
+    br_matrix34 field_0x4;
+    tBend_point_spec* field_0x34;
+} tBend_point_context;
 
 typedef struct tCar_crush_spec {
     int count_shapes;
