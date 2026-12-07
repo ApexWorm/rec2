@@ -39,6 +39,7 @@ void C2_HOOK_CDECL BrAddHead(br_list* list, br_node* node) {
 
 // FUNCTION: CARMA2_HW 0x005299a0
 // FUNCTION: CARMA2_SW 0x00524510
+// FUNCTION: CARMA2_CHEAT 0x0052f590
 void C2_HOOK_CDECL BrAddTail(br_list* list, br_node* node) {
     node->next = (struct br_node *)&(list->_null);
     node->prev = list->tail;
@@ -48,6 +49,7 @@ void C2_HOOK_CDECL BrAddTail(br_list* list, br_node* node) {
 
 // FUNCTION: CARMA2_HW 0x005299c0
 // FUNCTION: CARMA2_SW 0x00524530
+// FUNCTION: CARMA2_CHEAT 0x0052f5b0
 br_node* C2_HOOK_CDECL BrRemHead(br_list* list) {
     br_node* n;
 
@@ -64,6 +66,7 @@ br_node* C2_HOOK_CDECL BrRemHead(br_list* list) {
 
 // FUNCTION: CARMA2_HW 0x005299e0
 // FUNCTION: CARMA2_SW 0x00524550
+// FUNCTION: CARMA2_CHEAT 0x0052f5d0
 br_node* C2_HOOK_CDECL BrRemTail(br_list* list) {
     br_node* n;
 
