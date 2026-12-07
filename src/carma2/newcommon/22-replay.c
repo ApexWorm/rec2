@@ -109,9 +109,9 @@ const int gPow2_array[32] = {
 // GLOBAL: CARMA2_CHEAT 0x00594690
 tU8 gCamera_type_allowed_replay[9] = {
 #ifdef REC2_V101A
-    1, 1, 1, 1, 1, 0, 0, 1, 1,
-#else
     1, 1, 1, 1, 1, 1, 1, 1, 1,
+#else
+    1, 1, 1, 1, 1, 0, 0, 1, 1,
 #endif
 };
 
@@ -119,8 +119,8 @@ tU8 gCamera_type_allowed_replay[9] = {
 // GLOBAL: CARMA2_SW 0x0058a610
 // GLOBAL: CARMA2_CHEAT 0x005946a0
 tU8 gCamera_type_allowed_gameplay[9] = {
-#ifdef REC2_101A
-    1, 0, 0, 0, 1, 1, 1, 1, 1,
+#ifdef REC2_V101A
+    1, 0, 0, 1, 1, 1, 1, 1, 1,
 #else
     1, 0, 0, 0, 1, 0, 0, 1, 1,
 #endif
@@ -133,6 +133,7 @@ int gAR_camera_type = 2;
 
 // GLOBAL: CARMA2_HW 0x0058f6a4
 // GLOBAL: CARMA2_SW 0x0058a6a4
+// GLOBAL: CARMA2_CHEAT 0x00594734
 int gCar_car_collisions = 1;
 
 // GLOBAL: CARMA2_HW 0x0058f6b0

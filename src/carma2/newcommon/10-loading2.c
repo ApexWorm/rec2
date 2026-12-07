@@ -226,6 +226,7 @@ tHeadup_info gHeadup_image_info[45] = {
 #ifdef REC2_MATCHING
 // GLOBAL: CARMA2_HW 0x00657488
 // GLOBAL: CARMA2_SW 0x00651e38
+// GLOBAL: CARMA2_CHEAT 0x0065dd18
 const char* gDev_car_pix_names[2][6] = {
     { "CARFRANK.PIX", "CARANNIE.PIX", "CARFR2.PIX", "CARFR3.PIX", "CARFR4.PIX", "CARFR5.PIX" },
     { "CARFRANK.PIX", "CARANNIE.PIX", "CARAN2.PIX", "CARAN3.PIX", "CARAN4.PIX", "CARAN5.PIX" },
@@ -233,6 +234,7 @@ const char* gDev_car_pix_names[2][6] = {
 
 // GLOBAL: CARMA2_HW 0x006574b8
 // GLOBAL: CARMA2_SW 0x00651e68
+// GLOBAL: CARMA2_CHEAT 0x0065dd48
 const char* gDev_car_names[6] = {
     "BLKEAGLE.TXT", "ANNIE.TXT", "ED101.TXT", "OFFROAD.TXT", "APC.TXT", "YANK.TXT"
 };
@@ -345,7 +347,6 @@ void C2_HOOK_FASTCALL LoadBunchOFloatParameters(tFloat_bunch_info *pBunch) {
 
 void C2_HOOK_FASTCALL GetHithers(void) {
     char s[256];
-    int result;
     int position;
     float camera_hither;
     float cockpit_hither;
@@ -353,12 +354,13 @@ void C2_HOOK_FASTCALL GetHithers(void) {
 
     /* Hithers, general then cockpit mode */
     GetALineAndDontArgue(gTempFile, s);
-    result = sscanf(&s[strspn(s, whitespace)], "%f%n", &camera_hither, &position);
-    if (result == 0) {
+    position = strspn(s, whitespace);
+    if (sscanf(&s[position], "%f%n", &camera_hither, &position) == 0) {
         FatalError(kFatalError_Mysterious_SS, s, "GENERAL.TXT");
     }
     gCamera_hither = camera_hither;
-    if (sscanf(&s[position + strspn(&s[position], "\t ,")], "%f", &cockpit_hither) == 0) {
+    position += strspn(&s[position], whitespace);
+    if (sscanf(&s[position], "%f", &cockpit_hither) == 0) {
         cockpit_hither = gCamera_hither;
     }
     gCamera_hither *= 2;
