@@ -64,32 +64,32 @@ br_uint_32 C2_HOOK_CDECL BrModelAddMany(br_model** items, int n) {
 
     r = 0;
     for (i = 0; i < n; i++) {
-        BrRegistryAdd(&v1db.reg_models, items[i]);
-        BrModelUpdate(items[i], BR_MODU_ALL);
-        if (items[i] != NULL) {
-            r++;
+
+        if (BrModelAdd(*items++) != NULL) {
+            r += 1;
         }
     }
     return r;
 }
 
 // FUNCTION: CARMA2_HW 0x0051edc0
+// FUNCTION: CARMA2_SW 0x0051a460
 // FUNCTION: CARMA2_CHEAT 0x005249b0
 br_uint_32 C2_HOOK_CDECL BrModelRemoveMany(br_model** items, int n) {
     int i;
-    int r;
+    int r = 0;
 
-    r = 0;
     for (i = 0; i < n; i++) {
-        BrModelClear(items[n]);
-        if (BrRegistryRemove(&v1db.reg_models, items[n]) != NULL) {
+        if (BrModelRemove(*items++) != NULL) {
             r++;
         }
     }
+
     return r;
 }
 
 // FUNCTION: CARMA2_HW 0x0051ee00
+// FUNCTION: CARMA2_SW 0x0051a4a0
 // FUNCTION: CARMA2_CHEAT 0x005249f0
 br_uint_32 C2_HOOK_CDECL BrModelFindMany(const char* pattern, br_model** items, int max) {
 
