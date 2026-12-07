@@ -151,6 +151,7 @@ const GUID* gJoystick_effect_guids[13] = {
 int gJoy1_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac7e8
+// GLOBAL: CARMA2_SW 0x006a5d38
 // GLOBAL: CARMA2_CHEAT 0x006b3e78
 JOYINFOEX gJoy1_info;
 
@@ -160,6 +161,7 @@ JOYINFOEX gJoy1_info;
 int gJoy2_valid;
 
 // GLOBAL: CARMA2_HW 0x006ac820
+// GLOBAL: CARMA2_SW 0x006a5d70
 // GLOBAL: CARMA2_CHEAT 0x006b3eb0
 JOYINFOEX gJoy2_info;
 
@@ -177,9 +179,11 @@ int gINT_00595f9c = 1;
 int gLast_joystick_index = -1;
 
 // GLOBAL: CARMA2_HW 0x006ad094
+// GLOBAL: CARMA2_CHEAT 0x006b4724
 tU32 gUINT_006ad094;
 
 // GLOBAL: CARMA2_HW 0x006ad0b8
+// GLOBAL: CARMA2_CHEAT 0x006b4748
 int gINT_006ad0b8;
 
 // GLOBAL: CARMA2_HW 0x0059630c
@@ -210,19 +214,6 @@ static int C2_HOOK_FASTCALL InitDirectInput(void) {
         gDirectInputJoystickEnumerated = 0;
     }
     return 0;
-}
-
-void C2_HOOK_FASTCALL CloseDirectInput(void) {
-
-    if (gDirectInputDevice != NULL) {
-        IDirectInputDevice_Unacquire(gDirectInputDevice);
-        IDirectInputDevice_Release(gDirectInputDevice);
-        gDirectInputDevice = NULL;
-    }
-    if (gDirectInput != NULL) {
-        IDirectInput_Release(gDirectInput);
-        gDirectInput = NULL;
-    }
 }
 
 static int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {
@@ -327,89 +318,94 @@ tDirectInputJoystickInfo* C2_HOOK_FASTCALL JoystickDInputGetInfo(int pJoystickIn
 
 // FUNCTION: CARMA2_HW 0x00459c70
 // FUNCTION: CARMA2_SW 0x00459a00
+// FUNCTION: CARMA2_CHEAT 0x0045a0f0
 BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, void *pContext) {
     HRESULT hResult;
-    IDirectInputDeviceA *device;
-    IDirectInputDevice2A *device2;
-    int nb;
+    IDirectInputDeviceA* device;
     IDirectInputA* pDirectInput = pContext;
-    DIPROPRANGE diphRange;
-    DIPROPDWORD zoneProp;
 
     C2_HOOK_ASSERT(sizeof(tJoystickInputState) == 0x50);
 
-    nb = gCountEnumeratedJoystickDinputDevices;
 #ifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wstringop-truncation"
 #endif
-    strncpy(gDirectInputJoystickInfos[nb].productName, pDeviceInstance->tszProductName, sizeof(gDirectInputJoystickInfos[nb].productName));
+    strncpy(gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].productName, pDeviceInstance->tszProductName, sizeof(gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].productName));
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
-    gDirectInputJoystickInfos[nb].productName[sizeof(gDirectInputJoystickInfos[nb].productName) - 1] = '\0';
-    switch (pDeviceInstance->dwDevType) {
+    gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].productName[sizeof(gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].productName) - 1] = '\0';
+    switch (GET_DIDEVICE_SUBTYPE(pDeviceInstance->dwDevType)) {
     case DIDEVTYPEJOYSTICK_GAMEPAD:
-        gDirectInputJoystickInfos[nb].count_buttons = 4;
+        gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].devSubType = 4;
         break;
     case DIDEVTYPEJOYSTICK_WHEEL:
-        gDirectInputJoystickInfos[nb].count_buttons = 2;
+        gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].devSubType = 2;
         break;
     default:
-        gDirectInputJoystickInfos[nb].count_buttons = 1;
+        gDirectInputJoystickInfos[gCountEnumeratedJoystickDinputDevices].devSubType = 1;
         break;
     }
-    hResult = IDirectInput_CreateDevice(pDirectInput, &pDeviceInstance->guidInstance, &device, NULL);
-    if (hResult != DI_OK) {
+    if (IDirectInput_CreateDevice(pDirectInput, &pDeviceInstance->guidInstance, &device, NULL) != DI_OK) {
         dr_dprintf("Could not create dinput object\n");
         return DIENUM_CONTINUE;
     }
-    hResult = IDirectInputDevice_SetDataFormat(device, &c_dfDIJoystick);
-    if (hResult != DI_OK) {
+    if (IDirectInputDevice_SetDataFormat(device, &c_dfDIJoystick) != DI_OK) {
         dr_dprintf("Could not set dinput device data format\n");
-        IDirectInputDevice2_Release(device);
+        IDirectInputDevice_Release(device);
         return DIENUM_CONTINUE;
     }
-    hResult = IDirectInputDevice_QueryInterface(device, &IID_IDirectInputDevice2A,
-                                                (void **)&gDirectInputJoystickDevices[nb]);
-    IDirectInputDevice2_Release(device);
-    if (hResult != DI_OK) {
+    if (IDirectInputDevice_QueryInterface(device, &IID_IDirectInputDevice2A, (void**)&gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices]) != DI_OK) {
         dr_dprintf("QueryInterface did not return DI_OK\n");
+        IDirectInputDevice_Release(device);
         return DIENUM_CONTINUE;
     }
-    device2 = gDirectInputJoystickDevices[nb];
-    if (device2 == NULL) {
-        dr_dprintf("Could not set dinput coop level\n");
-        return DIENUM_STOP;
+    hResult = DIERR_GENERIC;
+    if (gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices] != NULL) {
+        hResult = IDirectInputDevice2_SetCooperativeLevel(gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices], gHWnd, DISCL_BACKGROUND | DISCL_EXCLUSIVE);
     }
-    hResult = IDirectInputDevice2_SetCooperativeLevel(device2, gHWnd, DISCL_BACKGROUND | DISCL_EXCLUSIVE);
     if (hResult != DI_OK) {
         dr_dprintf("Could not set dinput coop level\n");
         return DIENUM_STOP;
     }
-    diphRange.diph.dwSize = sizeof(diphRange);
-    diphRange.diph.dwHeaderSize = sizeof(diphRange.diph);
-    diphRange.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-    diphRange.diph.dwHow = DIPH_BYOFFSET;
-    diphRange.lMin = 0;
-    diphRange.lMax = 0xffff;
-    hResult = IDirectInputDevice2_SetProperty(device2, DIPROP_RANGE, (DIPROPHEADER*)&diphRange);
-    if (hResult != DI_OK) {
-        dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
-        IDirectInputDevice2_Release(device2);
-        return DIENUM_CONTINUE;
+    {
+        DIPROPRANGE range;
+
+        range.diph.dwSize = sizeof(range);
+        range.diph.dwHeaderSize = sizeof(range.diph);
+        range.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+        range.diph.dwHow = DIPH_BYOFFSET;
+        range.lMin = 0;
+        range.lMax = 0xffff;
+        hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
+        if (hResult == DI_OK) {
+            range.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+            hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
+        }
+        if (hResult != DI_OK) {
+            dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
+            IDirectInputDevice_Release(device);
+        }
     }
-    zoneProp.diph.dwSize = sizeof(zoneProp);
-    zoneProp.diph.dwHeaderSize = sizeof(zoneProp.diph);
-    diphRange.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-    zoneProp.diph.dwHow = DIPH_BYOFFSET;
-    zoneProp.dwData = 1000;
-    hResult = IDirectInputDevice2_SetProperty(device2, DIPROP_DEADZONE, (DIPROPHEADER*)&diphRange);
-    if (hResult != DI_OK) {
-        dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
-        IDirectInputDevice2_Release(device2);
-        return DIENUM_CONTINUE;
+    {
+        DIPROPDWORD dead_zone;
+
+        dead_zone.diph.dwSize = sizeof(dead_zone);
+        dead_zone.diph.dwHeaderSize = sizeof(dead_zone.diph);
+        dead_zone.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+        dead_zone.diph.dwHow = DIPH_BYOFFSET;
+        dead_zone.dwData = 1000;
+        hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
+        if (hResult == DI_OK) {
+            dead_zone.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+            hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
+        }
+        if (hResult != DI_OK) {
+            dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
+            IDirectInputDevice_Release(device);
+        }
     }
+    IDirectInputDevice_Release(device);
     gCountEnumeratedJoystickDinputDevices++;
     return DIENUM_CONTINUE;
 }
@@ -1168,45 +1164,6 @@ void C2_HOOK_FASTCALL KeyBegin(void) {
     gScan_code[118] = DIK_SPACE;
 }
 
-// FUNCTION: CARMA2_HW 0x0051cbf0
-// FUNCTION: CARMA2_SW 0x00518200
-// FUNCTION: CARMA2_CHEAT 0x005226a0
-void C2_HOOK_FASTCALL Win32InitInputDevice(void) {
-    HRESULT hRes;
-    GUID guid_sysKeyboard;
-
-    hRes = DirectInputCreateA(gHInstance, DIRECTINPUT_VERSION, &gDirectInput, NULL);
-    if (hRes != S_OK) {
-        PDFatalError("Unable to create DirectInput object - please check that DirectX is installed");
-    }
-
-    guid_sysKeyboard = GUID_SysKeyboard;
-    hRes = IDirectInput_CreateDevice(gDirectInput, &guid_sysKeyboard, &gDirectInputDevice, NULL);
-    if (hRes != S_OK) {
-        PDFatalError("Direct Input: Can't create device");
-    }
-
-    hRes = IDirectInputDevice_SetDataFormat(gDirectInputDevice, &c_dfDIKeyboard);
-    if (hRes != S_OK) {
-        PDFatalError("Direct Input: Can't create device");
-    }
-
-    hRes = IDirectInputDevice_SetCooperativeLevel(gDirectInputDevice, gHWnd, DISCL_FOREGROUND | DISCL_NONEXCLUSIVE);
-    if (hRes != S_OK) {
-        PDFatalError("Direct Input: Can't set keyboard cooperative level");
-    }
-
-    hRes = IDirectInputDevice_Acquire(gDirectInputDevice);
-    if (!SUCCEEDED(hRes)) {
-        dr_dprintf("ERROR: Can't aquire keyboard; HRESULT %x", hRes);
-    }
-    if (JoystickDInputBegin()) {
-        CollectJoystickButtonInfos();
-        LoadJoystickPreferences();
-    }
-    gJoystick_deadzone = 8000;
-}
-
 // FUNCTION: CARMA2_HW 0x00459690
 // FUNCTION: CARMA2_SW 0x00459420
 // FUNCTION: CARMA2_CHEAT 0x00459b10
@@ -1281,97 +1238,17 @@ void C2_HOOK_FASTCALL PDSetKeysFromJoystick(int *keys) {
     }
 }
 
-// FUNCTION: CARMA2_HW 0x0051cef0
-// FUNCTION: CARMA2_SW 0x00518670
-// FUNCTION: CARMA2_CHEAT 0x00522a10
-void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
-    BYTE diKeys[256];
-    HRESULT res;
-    int i;
-
-    gKeys_pressed = 0;
-    Win32ServiceMessages();
-    if (gWindowActiveState != 2) {
-        *pKeys = 0;
-        return;
-    }
-    if (gTime_app_activated != 0) {
-        if (PDGetTotalTime() < gTime_app_activated + 1000) {
-            *pKeys = 0;
-            return;
-        }
-    }
-    gTime_app_activated = 0;
-    res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
-    if (res != DI_OK) {
-        dr_dprintf("ACTIVE but couldn't get keyboard device state on 1st attempt");
-        dr_dprintf("Keyboard input lost; reacquiring...");
-        if (gDirectInputDevice != NULL) {
-            IDirectInputDevice_Acquire(gDirectInputDevice);
-        }
-        res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
-        if (res != DI_OK) {
-            dr_dprintf("Couldn't get keyboard device state on 2nd attempt");
-            dr_dprintf("Zeroing pKeys");
-            *pKeys = 0;
-            return;
-        }
-        dr_dprintf("Keyboard reacquired OK.");
-    }
-    for (i = 0; i < 151; i++) {
-        int scan_code;
-
-        scan_code = gScan_code[12 + i];
-        if (scan_code == 0) {
-            continue;
-        }
-        if (scan_code == 0xff) {
-            switch (i) {
-            case 0:
-                if ((diKeys[gScan_code[20]] & 0x80) || (diKeys[gScan_code[17]] & 0x80)) {
-                    pKeys[0] = pMark;
-                } else if (pKeys[0] == pMark) {
-                    pKeys[0] = 0;
-                }
-                break;
-            case 1:
-                if ((diKeys[gScan_code[21]] & 0x80) || (diKeys[gScan_code[18]] & 0x80)) {
-                    pKeys[1] = pMark;
-                } else if (pKeys[1] == pMark) {
-                    pKeys[1] = 0;
-                }
-                break;
-            case 2:
-            case 3:
-                if ((diKeys[gScan_code[22]] & 0x80) || (diKeys[gScan_code[19]] & 0x80)) {
-                    pKeys[2] = pMark;
-                    pKeys[3] = pMark;
-                } else if (pKeys[2] == pMark || pKeys[3] == pMark) {
-                    pKeys[2] = 0;
-                    pKeys[3] = 0;
-                }
-                break;
-            }
-        } else {
-            if (diKeys[scan_code] & 0x80) {
-                pKeys[i] = pMark;
-                gKeys_pressed = gKeys_pressed << 8 | (i + 1);
-            } else if (pKeys[i] == pMark) {
-                pKeys[i] = 0;
-            }
-        }
-    }
-}
-
 // FUNCTION: CARMA2_HW 0x0051d1d0
 // FUNCTION: CARMA2_SW 0x00518ae0
 // FUNCTION: CARMA2_CHEAT 0x00522dc0
 void C2_HOOK_FASTCALL PDReadJoysticks(void) {
 
+#ifdef REC2_HW
     if (gJoystick_index != -1) {
         gJoy1_valid = 1;
         return;
     }
+#endif
     if (gJoy1_valid) {
         if (joyGetPosEx(0, &gJoy1_info) != JOYERR_NOERROR) {
             gJoy1_valid = 0;
@@ -1487,6 +1364,7 @@ int C2_HOOK_FASTCALL GetDirectInputJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2c0
 // FUNCTION: CARMA2_SW 0x00518bb0
+// FUNCTION: CARMA2_CHEAT 0x00522eb0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
     if (gJoy1_valid) {
@@ -1497,6 +1375,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d2e0
 // FUNCTION: CARMA2_SW 0x00518bd0
+// FUNCTION: CARMA2_CHEAT 0x00522ed0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
     if (gJoy1_valid) {
@@ -1507,6 +1386,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d300
 // FUNCTION: CARMA2_SW 0x00518bf0
+// FUNCTION: CARMA2_CHEAT 0x00522ef0
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
     if (gJoy1_valid) {
@@ -1517,6 +1397,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d320
 // FUNCTION: CARMA2_SW 0x00518c10
+// FUNCTION: CARMA2_CHEAT 0x00522f10
 tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
     if (gJoy1_valid) {
@@ -1527,6 +1408,7 @@ tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d230
 // FUNCTION: CARMA2_SW 0x00518b30
+// FUNCTION: CARMA2_CHEAT 0x00522e20
 int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
     if (gJoystick_index != -1) {
@@ -1537,6 +1419,7 @@ int C2_HOOK_FASTCALL PDGetJoy1X(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d250
 // FUNCTION: CARMA2_SW 0x00518b50
+// FUNCTION: CARMA2_CHEAT 0x00522e40
 int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
     if (gJoystick_index != -1) {
@@ -1547,11 +1430,14 @@ int C2_HOOK_FASTCALL PDGetJoy1Y(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d340
 // FUNCTION: CARMA2_SW 0x00518c30
+// FUNCTION: CARMA2_CHEAT 0x00522f30
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 5  ) {
         return gJoy1_info.dwButtons & (1 << 4);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 0);
     }
@@ -1560,11 +1446,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d370
 // FUNCTION: CARMA2_SW 0x00518c50
+// FUNCTION: CARMA2_CHEAT 0x00522f60
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 6) {
         return gJoy1_info.dwButtons & (1 << 5);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 1);
     }
@@ -1573,11 +1462,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button2(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3a0
 // FUNCTION: CARMA2_SW 0x00518c70
+// FUNCTION: CARMA2_CHEAT 0x00522f90
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 7) {
         return gJoy1_info.dwButtons & (1 << 6);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 2);
     }
@@ -1586,11 +1478,14 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button3(void) {
 
 // FUNCTION: CARMA2_HW 0x0051d3d0
 // FUNCTION: CARMA2_SW 0x00518c90
+// FUNCTION: CARMA2_CHEAT 0x00522fc0
 tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && gUINT_006ad094 >= 8) {
         return gJoy1_info.dwButtons & (1 << 7);
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwButtons & (1 << 3);
     }
@@ -1598,11 +1493,15 @@ tU32 C2_HOOK_FASTCALL PDGetJoy2Button4(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d270
+// FUNCTION: CARMA2_SW 0x00518b70
+// FUNCTION: CARMA2_CHEAT 0x00522e60
 int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 
+#ifdef REC2_HW
     if (gJoy1_valid && (gINT_006ad0b8 & 0x2)) {
         return gJoy1_info.dwRpos;
     }
+#endif
     if (gJoy2_valid) {
         return gJoy2_info.dwXpos;
     }
@@ -1610,6 +1509,8 @@ int C2_HOOK_FASTCALL PDGetJoy2X(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051d2a0
+// FUNCTION: CARMA2_SW 0x00518b90
+// FUNCTION: CARMA2_CHEAT 0x00522e90
 int C2_HOOK_FASTCALL PDGetJoy2Y(void) {
 
     if (gJoy2_valid) {
@@ -1641,7 +1542,7 @@ void C2_HOOK_FASTCALL StartDinputEffect(int pIndex) {
 
     effect = gDirectInputEffects[pIndex];
     if (effect != NULL) {
-        IDirectInputEffect_Start(effect, 1, DIES_NODOWNLOAD);
+        IDirectInputEffect_Start(effect, 1, 0);
     }
 }
 

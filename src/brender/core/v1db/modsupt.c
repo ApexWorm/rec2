@@ -13,12 +13,11 @@
 #include "core/fw/resource.h"
 #include "core/math/matrix34.h"
 
+#include "brender/br_inline_funcs.h"
 #include "c2_math.h"
 
-// FIXME: move this definition (+BR_MAC3+BR_MAC4) to br_defs.h (and remove from matrix34.c matrix4.c ...)
-#define BR_MAC2(A, B, C, D) ((A) * (B) + (C) * (D))
-
 // FUNCTION: CARMA2_HW 0x00521490
+// FUNCTION: CARMA2_SW 0x0051cb30
 // FUNCTION: CARMA2_CHEAT 0x00527080
 void C2_HOOK_CDECL BrModelApplyMap(br_model* model, int map_type, br_matrix34* xform) {
     int v;
@@ -31,36 +30,42 @@ void C2_HOOK_CDECL BrModelApplyMap(br_model* model, int map_type, br_matrix34* x
         BrMatrix34Identity(&default_xform);
         xform = &default_xform;
     }
-    for (v = 0; v < model->nvertices; v++, vp++) {
-        vp = &model->vertices[v];
+
+    for (v = 0, vp = model->vertices; v < model->nvertices; v++, vp++) {
         BrMatrix34ApplyP(&mv, &vp->p, xform);
+
         switch (map_type) {
-        case BR_APPLYMAP_PLANE:
-            vp->map.v[0] = (mv.v[0] + 1.f) * 0.5f;
-            vp->map.v[1] = (mv.v[1] + 1.f) * 0.5f;
-            break;
-        case BR_APPLYMAP_SPHERE:
-            vp->map.v[0] = BrAngleToDegrees(BR_ATAN2(-mv.v[2], mv.v[0])) / 360.f;
-            d = BR_MAC2(mv.v[0], mv.v[0], mv.v[2], mv.v[2]);
-            vp->map.v[1] = 1.f - BrAngleToDegrees(BR_ATAN2(d, mv.v[1])) / 180.f;
-            break;
-        case BR_APPLYMAP_CYLINDER:
-            vp->map.v[0] = BrAngleToDegrees(BR_ATAN2(-mv.v[2], mv.v[0])) / 360.f;
-            vp->map.v[1] = (mv.v[1] + 1.f) * 0.5f;
-            break;
-        case BR_APPLYMAP_DISC:
-            vp->map.v[0] = BrAngleToDegrees(BR_ATAN2(-mv.v[1], mv.v[0])) / 360.f;
-            vp->map.v[1] = (br_scalar)sqrt(BR_MAC2(mv.v[0], mv.v[0], mv.v[1], mv.v[1]));
-            break;
         case BR_APPLYMAP_NONE:
-            vp->map.v[0] = 0.f;
-            vp->map.v[1] = 0.f;
+            vp->map.v[0] = 0.0f;
+            vp->map.v[1] = 0.0f;
+            break;
+
+        case BR_APPLYMAP_PLANE:
+            vp->map.v[0] = BR_MUL(mv.v[0] + 1.0f, 0.5f);
+            vp->map.v[1] = BR_MUL(mv.v[1] + 1.0f, 0.5f);
+            break;
+
+        case BR_APPLYMAP_SPHERE:
+            vp->map.v[0] = BR_DIV(BrAngleToDegree(BR_ATAN2(-mv.v[2], mv.v[0])), 360.0f);
+            d = BR_LENGTH2(mv.v[0], mv.v[2]);
+            vp->map.v[1] = 1.0f - BR_DIV(BrAngleToDegree(BR_ATAN2(d, mv.v[1])), 180.0f);
+            break;
+
+        case BR_APPLYMAP_CYLINDER:
+            vp->map.v[0] = BR_DIV(BrAngleToDegree(BR_ATAN2(-mv.v[2], mv.v[0])), 360.0f);
+            vp->map.v[1] = BR_MUL(mv.v[1] + 1.0f, 0.5f);
+            break;
+
+        case BR_APPLYMAP_DISC:
+            vp->map.v[0] = BR_DIV(BrAngleToDegree(BR_ATAN2(-mv.v[1], mv.v[0])), 360.0f);
+            vp->map.v[1] = BR_LENGTH2(mv.v[0], mv.v[1]);
             break;
         }
     }
 }
 
 // FUNCTION: CARMA2_HW 0x00521660
+// FUNCTION: CARMA2_SW 0x0051cd00
 // FUNCTION: CARMA2_CHEAT 0x00527250
 br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1, br_matrix34* transform) {
     br_vector3 axis_3;
@@ -77,27 +82,30 @@ br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1
     };
 
     BrMatrix34Identity(transform);
-    axis_3.v[0] = axis_vectors[axis_1].v[2] * axis_vectors[axis_0].v[1] - axis_vectors[axis_1].v[1] * axis_vectors[axis_0].v[2];
-    axis_3.v[1] = axis_vectors[axis_1].v[0] * axis_vectors[axis_0].v[2] - axis_vectors[axis_1].v[2] * axis_vectors[axis_0].v[0];
-    axis_3.v[2] = axis_vectors[axis_1].v[1] * axis_vectors[axis_0].v[0] - axis_vectors[axis_1].v[0] * axis_vectors[axis_0].v[1];
+
+    BrVector3Cross(&axis_3, axis_vectors + axis_0, axis_vectors + axis_1);
+
     for (i = 0; i < 3; i++) {
         transform->m[i][0] = axis_vectors[axis_0].v[i];
         transform->m[i][1] = axis_vectors[axis_1].v[i];
         transform->m[i][2] = axis_3.v[i];
     }
+
     for (i = 0; i < 3; i++) {
-        tr.v[i] = -(model->bounds.max.v[i] * .5f + model->bounds.min.v[i] * .5f);
+        tr.v[i] = -(BR_CONST_DIV(model->bounds.max.v[i], 2) + BR_CONST_DIV(model->bounds.min.v[i], 2));
     }
+
     for (i = 0; i < 3; i++) {
-        if (model->bounds.max.v[i] == model->bounds.min.v[i]) {
-            sc.v[i] = 1.f;
+        if (model->bounds.max.v[i] != model->bounds.min.v[i]) {
+            sc.v[i] = BR_RCP(BR_CONST_DIV(model->bounds.max.v[i], 2) - BR_CONST_DIV(model->bounds.min.v[i], 2));
         } else {
-            sc.v[i] = 1.f / (model->bounds.max.v[i] * .5f - model->bounds.min.v[i] * .5f);
+            sc.v[i] = 1.0f;
         }
     }
 
     BrMatrix34PreScale(transform, sc.v[0], sc.v[1], sc.v[2]);
     BrMatrix34PreTranslate(transform, tr.v[0], tr.v[1], tr.v[2]);
+
     return transform;
 }
 

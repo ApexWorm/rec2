@@ -146,6 +146,8 @@ static br_uint_32 OUTCODE_ORDINATE(br_uint_32 lValue, br_uint_32 rValue, br_uint
 }
 
 // FUNCTION: CARMA2_HW 0x0054c7ef
+// FUNCTION: CARMA2_SW 0x00547e8f
+// FUNCTION: CARMA2_CHEAT 0x005523df
 void C2_HOOK_CDECL averageVertices(br_soft_renderer* renderer, brp_vertex* dest1, brp_vertex* dest2, brp_vertex* dest3, brp_vertex* src1, brp_vertex* src2, brp_vertex* src3) {
 
     COMPUTE_COMPONENT_MID_POINT_VALUES(C_X);
