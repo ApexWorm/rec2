@@ -28,6 +28,7 @@ tTintedPoly gTintedPolys[10] = {0};
 
 // GLOBAL: CARMA2_HW 0x006a0430
 // GLOBAL: CARMA2_SW 0x0069a488
+// GLOBAL: CARMA2_CHEAT 0x006a7fa8
 br_actor* gTintedPolyCamera;
 
 #ifdef REC2_FIX_BUGS
