@@ -1267,7 +1267,11 @@ void C2_HOOK_FASTCALL BlendifyMaterialTablishly(br_material* pMaterial, int pPer
             s = "BLEND25.TAB";
             break;
         default:
+#ifdef REC2_CHEAT
+            PDFatalError("Invalid alpha");
+#else
             return;
+#endif
         }
         pMaterial->index_blend = BrTableFind(s);
         if (pMaterial->index_blend == NULL) {
@@ -1306,6 +1310,9 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
 
     switch (pPercent) {
+    case 0:
+        pMaterial->extra_prim = NULL;
+        break;
     case 25:
         pMaterial->extra_prim = alpha25;
         break;
@@ -1315,10 +1322,15 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     case 75:
         pMaterial->extra_prim = alpha75;
         break;
-    case 0:
     case 100:
         pMaterial->extra_prim = NULL;
         break;
+#ifdef REC2_CHEAT
+#ifdef REC2_CHEAT
+    default:
+        PDFatalError("Invalid alpha");
+#endif
+#endif
     }
 }
 
