@@ -1120,6 +1120,7 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
     }
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a0a00
 void C2_HOOK_FASTCALL NetFreeExcessMemory(void) {
 
     while (gDynamic_messages != NULL && *(&gDynamic_messages->message.contents.raw.header.type + gMessage_header_size) == eNetMsg_none) {

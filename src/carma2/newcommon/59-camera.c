@@ -585,6 +585,7 @@ void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
 
 // FUNCTION: CARMA2_HW 0x00413570
 // FUNCTION: CARMA2_SW 0x004135a0
+// FUNCTION: CARMA2_CHEAT 0x004137d0
 int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
     (void)pPos;
     (void)pCamera_pos;
