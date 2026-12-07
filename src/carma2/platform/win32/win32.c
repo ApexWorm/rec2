@@ -437,8 +437,8 @@ void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
         fclose(f);
     }
 #endif
-#ifdef REC2_HW
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL) {
         if (gBack_screen->pixels != NULL) {
             PossibleUnlock(1);
@@ -1563,10 +1563,12 @@ void C2_HOOK_FASTCALL SSDXStartDirectDraw(void) {
     surface_pixels = SSDXLockAttachedSurface();
     if (surface_pixels != NULL) {
         gOffscreen_pixels = surface_pixels;
-        if (gINT_006a6c3c) {
-            gBack_screen->pixels = gOffscreen_map->pixels;
-        } else {
-            gBack_screen->pixels = gOffscreen_pixels;
+        if (gBack_screen != NULL) {
+            if (gINT_006a6c3c) {
+                gBack_screen->pixels = gOffscreen_map->pixels;
+            } else {
+                gBack_screen->pixels = surface_pixels;
+            }
         }
     }
     dr_dprintf("Done first surface lock; gOffscreen_pixels 0x%p", gOffscreen_pixels);
