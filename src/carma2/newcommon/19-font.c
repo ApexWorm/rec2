@@ -155,6 +155,7 @@ int gDRFont_to_polyfont_mapping[24] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0059ad28
+// GLOBAL: CARMA2_SW 0x00595c70
 // GLOBAL: CARMA2_CHEAT 0x005a15a8
 int gRender_poly_text = 1;
 
@@ -235,6 +236,7 @@ int C2_HOOK_FASTCALL GetSpacing(int pFont_index) {
 }
 
 // FUNCTION: CARMA2_HW 0x00463850
+// FUNCTION: CARMA2_SW 0x004632c0
 // FUNCTION: CARMA2_CHEAT 0x00463cc0
 void C2_HOOK_FASTCALL SolidPolyFontTextInABox(int pFont, const char* pText, int pX, int pY, int pWidth, int pHeight, tJustification pJustification, undefined4 pParam_8) {
 
@@ -243,6 +245,7 @@ void C2_HOOK_FASTCALL SolidPolyFontTextInABox(int pFont, const char* pText, int 
 }
 
 // FUNCTION: CARMA2_HW 0x004638b0
+// FUNCTION: CARMA2_SW 0x00463320
 // FUNCTION: CARMA2_CHEAT 0x00463d20
 void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft, int pTop, int pRight, int pBottom, tJustification pJust, int pRender) {
     char s[256];
@@ -325,7 +328,7 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
 }
 
 // FUNCTION: CARMA2_HW 0x00463ad0
-// FUNCTION: CARMA2_SW 0x004632c0
+// FUNCTION: CARMA2_SW 0x00463540
 // FUNCTION: CARMA2_CHEAT 0x00463f40
 void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText, int pLeft, int pTop, int pRight, int pBottom, tJustification pJust, undefined4 pUnknown, double pBlend) {
     char s[256];
