@@ -42,18 +42,22 @@
 br_model* compareModel;
 
 // GLOBAL: CARMA2_HW 0x006ad4e4
+// GLOBAL: CARMA2_SW 0x006a6c6c
 // GLOBAL: CARMA2_CHEAT 0x006b4b70
 static pm_temp_edge** pm_edge_scratch;
 
 // GLOBAL: CARMA2_HW 0x006ad4dc
+// GLOBAL: CARMA2_SW 0x006a6c64
 // GLOBAL: CARMA2_CHEAT 0x006b4b68
 static struct pm_temp_edge * pm_edge_table;
 
 // GLOBAL: CARMA2_HW 0x006ad4e8
+// GLOBAL: CARMA2_SW 0x006a6c70
 // GLOBAL: CARMA2_CHEAT 0x006b4b74
 static pm_temp_edge** pm_edge_hash;
 
 // GLOBAL: CARMA2_HW 0x006ad4ec
+// GLOBAL: CARMA2_SW 0x006a6c74
 // GLOBAL: CARMA2_CHEAT 0x006b4b78
 static int num_edges;
 
@@ -85,7 +89,7 @@ int C2_HOOK_STDCALL addEdge(br_uint_16 first, br_uint_16 last) {
 // FUNCTION: CARMA2_HW 0x00520560
 // FUNCTION: CARMA2_SW 0x0051bc00
 // FUNCTION: CARMA2_CHEAT 0x00526150
-void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
+inline void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
     br_size_t scratch_size;
     br_face* mfp;
     v11face* fp;
@@ -132,6 +136,9 @@ void C2_HOOK_STDCALL prepareEdges(v11group* group, br_model* model) {
     BrScratchFree(pm_edge_hash);
 }
 
+// FUNCTION: CARMA2_HW 0x0051f2b0
+// FUNCTION: CARMA2_SW 0x0051a950
+// FUNCTION: CARMA2_CHEAT 0x00524ea0
 void C2_HOOK_STDCALL BrPrepareEdges(br_model* model) {
     int g;
     struct v11model *v11m;
@@ -148,6 +155,7 @@ void C2_HOOK_STDCALL BrPrepareEdges(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520840
+// FUNCTION: CARMA2_SW 0x0051bee0
 // FUNCTION: CARMA2_CHEAT 0x00526430
 int C2_HOOK_CDECL FacesCompare(const void* p1, const void* p2) {
     br_face* f1;
@@ -257,6 +265,7 @@ int C2_HOOK_CDECL TVCompare_MXYZUVN(const void* p1, const void* p2) {
 }
 
 // FUNCTION: CARMA2_HW 0x005209f0
+// FUNCTION: CARMA2_SW 0x0051c090
 // FUNCTION: CARMA2_CHEAT 0x005265e0
 int C2_HOOK_CDECL TVCompare_MVN(const void* p1, const void* p2) {
     prep_vertex* tv1;
@@ -300,7 +309,7 @@ br_fraction C2_HOOK_STDCALL BrScalarToFractionClamp(br_scalar s) {
     return s;
 }
 
-void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
     br_vector4 v4;
     br_face* fp;
     int f;
@@ -316,6 +325,7 @@ void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
 }
 
 // FUNCTION: CARMA2_HW 0x00520a90
+// FUNCTION: CARMA2_SW 0x0051c130
 // FUNCTION: CARMA2_CHEAT 0x00526680
 void C2_HOOK_STDCALL Smoothing(br_model* model, br_scalar crease_limit, prep_vertex** start, prep_vertex** end) {
     prep_vertex** outer;
@@ -387,7 +397,7 @@ void C2_HOOK_STDCALL CopyFace(v11group* group, int f, br_face* src, br_model* mo
     group->face_user[f] = src - model->faces;
 }
 
-void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     br_qsort_cbfn* vertex_compare_groups;
     void (C2_HOOK_STDCALL*smoothing_fn)(br_model*, br_scalar, prep_vertex**, prep_vertex**);
     br_size_t block_size;
@@ -444,16 +454,14 @@ void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     sorted_faces = (struct br_face **)(sorted_vertices + ntemps);
 
     gtvp = temp_verts;
-    for (i = 0, f = 0; f < model->nfaces; f++) {
-        fp = &model->faces[f];
+    for (i = 0, f = 0, fp = model->faces; f < model->nfaces; f++, fp++) {
         sorted_faces[f] = fp;
 
-        for (v = 0; v < 3; v++, i++) {
+        for (v = 0; v < 3; v++, i++, gtvp++) {
             gtvp->v = fp->vertices[v];
             gtvp->f = f;
 
             sorted_vertices[i] = gtvp;
-            gtvp++;
         }
     }
 
@@ -598,7 +606,7 @@ void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
     BrScratchFree(temp_verts);
 }
 
-void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
     float d;
     float max = 0.0f;
     int v;
@@ -616,7 +624,7 @@ void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
     model->radius = BrFloatSqrt(max);
 }
 
-void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
+inline void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
     int axis;
     int v;
     br_vertex* vp;
@@ -674,6 +682,10 @@ static int MaterialPrimsSupportBlending(const br_material* pMaterial) {
     return 0;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x0051f630
 // FUNCTION: CARMA2_SW 0x0051acd0
 // FUNCTION: CARMA2_CHEAT 0x00525220
@@ -685,6 +697,10 @@ int C2_HOOK_STDCALL IsMaterialTransparent(const br_material* material) {
         return 0;
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0051f6a0
 // FUNCTION: CARMA2_SW 0x0051ad40
@@ -719,21 +735,14 @@ void C2_HOOK_STDCALL RegenerateVertexNormals(v11model* v11m) {
     for (g = 0; g < v11m->ngroups; g++) {
         normals = BrScratchAllocate(v11m->groups[g].nvertices * sizeof(br_vector3));
         BrMemSet(normals, 0, v11m->groups[g].nvertices * sizeof(br_vector3));
-        for (f = 0; f < v11m->groups[g].nfaces; f++) {
-            fp = &v11m->groups[g].faces[f];
-            normals[fp->vertices[0]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[0]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[0]].v[2] += fp->eqn.v[2];
-            normals[fp->vertices[1]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[1]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[1]].v[2] += fp->eqn.v[2];
-            normals[fp->vertices[2]].v[0] += fp->eqn.v[0];
-            normals[fp->vertices[2]].v[1] += fp->eqn.v[1];
-            normals[fp->vertices[2]].v[2] += fp->eqn.v[2];
+        fp = v11m->groups[g].faces;
+        for (f = 0; f < v11m->groups[g].nfaces; f++, fp++) {
+            BrVector3Accumulate(&normals[fp->vertices[0]], (br_vector3*)&fp->eqn);
+            BrVector3Accumulate(&normals[fp->vertices[1]], (br_vector3*)&fp->eqn);
+            BrVector3Accumulate(&normals[fp->vertices[2]], (br_vector3*)&fp->eqn);
         }
-        for (v = 0; v < v11m->groups[g].nvertices; v++) {
-            vp = &v11m->groups[g].vertices[v];
-            // FIXME: use inlined variant? BR_VECTOR3_NORMALISE (unsure about exact naming)
+        vp = v11m->groups[g].vertices;
+        for (v = 0; v < v11m->groups[g].nvertices; v++, vp++) {
             BrVector3Normalise(&vp->n, &normals[v]);
         }
 

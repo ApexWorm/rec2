@@ -15,7 +15,7 @@
 #include "19-font.h"
 #include "32-spark.h"
 #include "41-utility.h"
-#include "47-win95net.h"
+#include "52-errors.h"
 #include "53-controls.h"
 #include "68-timer.h"
 #include "platform.h"
@@ -29,8 +29,12 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <winsock.h>
-#include <wsipx.h>
+
+#ifdef REC2_V101A
+#define NET_MESSAGE_MAGIC 0x763a505a
+#else
+#define NET_MESSAGE_MAGIC 0x763a5059
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068d95c
 // GLOBAL: CARMA2_SW 0x006879b4
@@ -43,6 +47,8 @@ int gJoin_poll_index;
 int gBastard_has_answered;
 
 // GLOBAL: CARMA2_HW 0x0068d984
+// GLOBAL: CARMA2_SW 0x006879dc
+// GLOBAL: CARMA2_CHEAT 0x00695224
 tU32 gAsk_time;
 
 // GLOBAL: CARMA2_HW 0x0068d98c
@@ -88,6 +94,16 @@ tU32 gLast_flush_message;
 // GLOBAL: CARMA2_SW 0x0068acac
 // GLOBAL: CARMA2_CHEAT 0x006984f4
 int gJoin_list_mode;
+
+// GLOBAL: CARMA2_HW 0x00690c58
+// GLOBAL: CARMA2_SW 0x0068acb0
+// GLOBAL: CARMA2_CHEAT 0x006984f8
+float gReceive_packet_count;
+
+// GLOBAL: CARMA2_HW 0x00690c5c
+// GLOBAL: CARMA2_SW 0x0068acb4
+// GLOBAL: CARMA2_CHEAT 0x006984fc
+float gSend_packet_count;
 
 // GLOBAL: CARMA2_HW 0x0074b7dc
 // GLOBAL: CARMA2_SW 0x00741e9c
@@ -176,6 +192,26 @@ tU16 gGuarantee_number = 1;
 // GLOBAL: CARMA2_CHEAT 0x00660654
 int INT_00659d34 = -1;
 
+// GLOBAL: CARMA2_HW 0x0065a138
+// GLOBAL: CARMA2_SW 0x00654a50
+// GLOBAL: CARMA2_CHEAT 0x00660a58
+float gReceive_packet_rate = 10.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a13c
+// GLOBAL: CARMA2_SW 0x00654a54
+// GLOBAL: CARMA2_CHEAT 0x00660a5c
+float gSend_packet_rate = 10.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a140
+// GLOBAL: CARMA2_SW 0x00654a58
+// GLOBAL: CARMA2_CHEAT 0x00660a60
+float gReceive_period = 1.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a144
+// GLOBAL: CARMA2_SW 0x00654a5c
+// GLOBAL: CARMA2_CHEAT 0x00660a64
+float gSend_period = 1.0f;
+
 // GLOBAL: CARMA2_HW 0x0068d958
 // GLOBAL: CARMA2_SW 0x006879b0
 // GLOBAL: CARMA2_CHEAT 0x006951f8
@@ -183,6 +219,7 @@ int gNext_guarantee;
 
 // GLOBAL: CARMA2_HW 0x0068d990
 // GLOBAL: CARMA2_SW 0x006879e8
+// GLOBAL: CARMA2_CHEAT 0x00695230
 tGuaranteed_message gGuarantee_list[200] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00690230
@@ -464,7 +501,7 @@ void C2_HOOK_FASTCALL NetLeaveGameLowLevel(void) {
     if (gNet_mode == eNet_mode_host) {
         PDNetHostFinishGame(gCurrent_net_game);
     } else {
-        PDNetLeaveGame();
+        PDNetLeaveGame(gCurrent_join_poll_game);
     }
 }
 
@@ -563,6 +600,10 @@ int C2_HOOK_FASTCALL NetSendMessageToAddress(tNet_game_details* pDetails, tNet_m
     }
     pMessage->header.field_0x8 = gLocal_net_ID;
     pMessage->header.field_0x10 = PDGetTotalTime();
+#ifdef REC2_V101A
+    pMessage->header.checksum_v101a = 0;
+    pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
     return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
 }
 
@@ -579,6 +620,10 @@ int C2_HOOK_FASTCALL NetReallySendMessageToPlayer(tNet_game_details* pNet_game, 
     pMessage->header.field_0x10 = PDGetTotalTime();
     for (i = 0; i < gNumber_of_net_players; i++) {
         if (gNet_players[i].ID == pPlayer_id) {
+#ifdef REC2_V101A
+            pMessage->header.checksum_v101a = 0;
+            pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
             return PDNetSendMessageToAddress(pNet_game, pMessage, &gNet_players[i].pd_net_info);
         }
     }
@@ -619,6 +664,10 @@ int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_mess
     if (gNet_mode != eNet_mode_none) {
         pMessage->header.field_0x8 = gLocal_net_ID;
         pMessage->header.field_0x10 = PDGetTotalTime();
+#ifdef REC2_V101A
+        pMessage->header.checksum_v101a = 0;
+        pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
         return PDNetSendMessageToAddress(pDetails, pMessage, &pDetails->pd_net_info);
     } else {
         return -3;
@@ -654,11 +703,170 @@ int C2_HOOK_FASTCALL NetSendMessageToAllPlayers(tNet_game_details* pDetails, tNe
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0049f440
-// STUB: CARMA2_SW 0x0049b5c0
-// STUB: CARMA2_CHEAT 0x0049fce0
+// FUNCTION: CARMA2_HW 0x0049f440
+// FUNCTION: CARMA2_SW 0x0049b5c0
+// FUNCTION: CARMA2_CHEAT 0x0049fce0
 tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
-    NOT_IMPLEMENTED();
+    tU32 size;
+    char s[256];
+
+    C2_HOOK_BUG_ON(sizeof(tNet_message_headup) != 0x82);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_gameplay) != 0x18);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_start_race) != 0xf6);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_netsynch) != 0x2);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_powerup) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_scores) != 0x38);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_oil_spill) != 0x14);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_car_crush) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_semi_detach_bit) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_detach_bit) != 0x1c);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_bit) != 0x10);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+
+    switch (pType) {
+    case 0x01:
+        size = 0x7c;
+        break;
+    case 0x02:
+        size = 0xd8;
+        break;
+    case 0x03:
+        size = 0xe4;
+        break;
+    case eNet_message_chunk_type_start_race:
+        size = sizeof(tNet_message_chunk_start_race);
+        break;
+    case 0x05:
+        size = pSize_decider + 4;
+        break;
+    case eNet_message_chunk_type_headup:
+        size = sizeof(tNet_message_headup);
+        break;
+    case 0x1a:
+        switch (pSize_decider) {
+        case 0:
+            size = 0x18;
+            break;
+        case 1:
+            size = 0x24;
+            break;
+        case 2:
+            size = 0x3c;
+            break;
+        }
+        break;
+    case eNet_message_chunk_type_gameplay:
+        size = sizeof(tNet_message_chunk_gameplay);
+        break;
+    case 0x1c:
+        size = 0x40;
+        break;
+    case 0x1d:
+        size = 0x68;
+        break;
+    case 0x00:
+    case 0x06:
+    case 0x08:
+    case 0x09:
+        size = 0x2;
+        break;
+    case eNet_message_chunk_type_netsynch:
+        size = sizeof(tNet_message_chunk_netsynch);
+        break;
+    case 0x07:
+        size = 0xf8;
+        break;
+    case 0x1e:
+        size = 0x94;
+        break;
+    case eNet_message_chunk_type_player_scores:
+        size = sizeof(tNet_message_chunk_scores);
+        break;
+    case 0x21:
+        size = 0x38;
+        break;
+    case 0x22:
+        size = 0x64;
+        break;
+    case eNet_message_chunk_type_detach_bit:
+        size = sizeof(tNet_message_chunk_detach_bit);
+        break;
+    case eNet_message_chunk_type_car_crush:
+        size = sizeof(tNet_message_car_crush);
+        break;
+    case eNet_message_chunk_type_semi_detach_bit:
+        size = sizeof(tNet_message_chunk_semi_detach_bit);
+        break;
+    case 0x25:
+        size = 0x30;
+        break;
+    case 0x0f:
+        size = 0x10;
+        break;
+    case eNet_message_chunk_type_reattach_bit:
+        size = sizeof(tNet_message_chunk_reattach_bit);
+        break;
+    case 0x28:
+        size = 0x3c;
+        break;
+    case 0x17:
+    case 0x19:
+    case 0x23:
+        size = 0xc;
+        break;
+    case eNet_message_chunk_type_reattach_all_bits:
+        size = sizeof(tNet_message_chunk_reattach_all_bits);
+        break;
+    case eNet_message_chunk_type_powerup:
+        size = sizeof(tNet_message_chunk_powerup);
+        break;
+    case eNet_message_chunk_type_oil_spill:
+        size = sizeof(tNet_message_chunk_oil_spill);
+        break;
+    case 0x2d:
+        size = 0x14;
+        break;
+    case 0x2e:
+        size = pSize_decider + 12;
+        break;
+    case 0x0a:
+    case 0x12:
+    case 0x13:
+    case 0x14:
+    case 0x15:
+        size = 0x8;
+        break;
+    case eNet_message_chunk_type_view_car:
+        size = sizeof(tNet_message_chunk_view_car);
+        break;
+    case eNet_message_chunk_type_toggle_doors:
+        size = sizeof(tNet_message_chunk_toggle_doors);
+        break;
+    case 0x10:
+    case 0x11:
+    case 0x27:
+    case 0x29:
+    case 0x2a:
+        size = pSize_decider;
+        break;
+    case eNet_message_chunk_type_mine_explosion:
+        size = pSize_decider;
+        break;
+    case 0x32:
+        size = 0x20;
+        break;
+    default:
+        size = 4;
+        break;
+    }
+    size += size & 1;
+    if (size > 0xff) {
+        sprintf(s, " type %d", pType);
+        FatalError(kFatalError_NetContentsTooBig_S, s);
+    }
+    return size;
 }
 
 #ifdef REC2_MATCHING
@@ -879,6 +1087,9 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
         }
     }
     if (pointer == NULL) {
+#ifdef REC2_CHEAT
+        NewTextHeadupSlot(4, 0, 500, -1, "ALLOCATING MEMORY !!!");
+#endif
         pointer = new_message = BrMemAllocate(pSize + offsetof(tNet_message_memory, message) + gMessage_header_size, kMem_dynamic_message);
         if (new_message != NULL) {
             new_message->next = NULL;
@@ -895,7 +1106,14 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
     if (pointer != NULL) {
         message = (tNet_message*)((tU8*)pointer + gMessage_header_size);
         message->header.field_0xc = 1;
-        message->header.field_0x4 = 0x763a5059;
+        message->header.field_0x4 = NET_MESSAGE_MAGIC;
+#ifdef REC2_CHEAT
+        for (i = 0; i < gNext_guarantee; i++) {
+            if (gGuarantee_list[i].message == message && !gGuarantee_list[i].recieved) {
+                PDFatalError("Temp debug stuff");
+            }
+        }
+#endif
         return message;
     } else {
         return NULL;
@@ -925,10 +1143,22 @@ void C2_HOOK_FASTCALL DisposeExcessMemory(void) {
 // FUNCTION: CARMA2_SW 0x0049c0d0
 // FUNCTION: CARMA2_CHEAT 0x004a0a40
 int C2_HOOK_FASTCALL NetDisposeMessage(tNet_game_details* pDetails, tNet_message* pMessage) {
+#ifdef REC2_CHEAT
+    int i;
+#endif
 
     if (pMessage->header.field_0x14 == 0xff) {
         return -1;
     }
+#ifdef REC2_CHEAT
+    if (pMessage->header.field_0x14 != 0) {
+        for (i = 0; i < gNext_guarantee; i++) {
+            if (gGuarantee_list[i].message == pMessage && !gGuarantee_list[i].recieved) {
+                PDFatalError("Temp debug stuff");
+            }
+        }
+    }
+#endif
     pMessage->contents.raw.header.type = eNetMsg_none;
     return 0;
 }
@@ -1107,7 +1337,7 @@ void C2_HOOK_FASTCALL NetReceiveAndProcessMessages(void) {
             if (message != NULL) {
                 if (message->header.field_0x14 != 0) {
                     receive_time = GetRaceTime();
-                    if (message->header.field_0x4 == 0x763a5059) {
+                    if (message->header.field_0x4 == NET_MESSAGE_MAGIC) {
                         CheckCheckSum(message);
                         StatReceivePacket();
                         ReceivedMessage(message, sender_address, receive_time);
@@ -1261,12 +1491,13 @@ void C2_HOOK_FASTCALL NetGuaranteedSendMessageToHost(tNet_game_details* pDetails
 
 // FUNCTION: CARMA2_HW 0x004a5ca0
 // FUNCTION: CARMA2_SW 0x004a1e20
+// FUNCTION: CARMA2_CHEAT 0x004a6c10
 void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress, tPlayer_ID pPlayer, void* pNotifyFail) {
     int i;
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gGuarantee_list) != 200);
     C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
-    C2_HOOK_BUG_ON(sizeof(SOCKADDR_IPX) != 14);
+    C2_HOOK_BUG_ON(PD_NET_ADDRESS_SIZE > sizeof(gGuarantee_list[0].pd_address));
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_raw, data, 2);
 
     if (pMessage->header.field_0x14 != 0xff) {
@@ -1294,7 +1525,7 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         gGuarantee_list[gNext_guarantee].next_resend_time = gGuarantee_list[gNext_guarantee].send_time + 100;
         gGuarantee_list[gNext_guarantee].resend_period = 100;
         if (pAddress != NULL) {
-            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, sizeof(SOCKADDR_IPX));
+            memcpy(gGuarantee_list[gNext_guarantee].pd_address, pAddress, PD_NET_ADDRESS_SIZE);
             gGuarantee_list[gNext_guarantee].field_0x30 = 1;
         } else {
             gGuarantee_list[gNext_guarantee].field_0x30 = 0;
@@ -1348,13 +1579,19 @@ int C2_HOOK_FASTCALL NetGuaranteedSendMessageToPlayer(tNet_game_details* pDetail
 
 // FUNCTION: CARMA2_HW 0x004a6020
 // FUNCTION: CARMA2_SW 0x004a21a0
+// FUNCTION: CARMA2_CHEAT 0x004a70a0
 int C2_HOOK_FASTCALL NetGuaranteedSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress, void* pNotifyFail) {
 
     if (gNet_mode != eNet_mode_none || gJoin_list_mode) {
         pMessage->header.field_0x8 = gLocal_net_ID;
         pMessage->header.field_0x10 = PDGetTotalTime();
         AddToGuaranteeList(pMessage, pAddress, 0, pNotifyFail);
+#ifdef REC2_V101A
+        pMessage->header.checksum_v101a = 0;
+        pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#else
         GetCheckSum(pMessage);
+#endif
         return PDNetSendMessageToAddress(pDetails, pMessage, pAddress);
     } else {
         return -3;
@@ -1412,18 +1649,72 @@ tNet_game_player_info* C2_HOOK_FASTCALL NetPlayerFromCar(tCar_spec* pCar) {
 // FUNCTION: CARMA2_HW 0x004a69f0
 // FUNCTION: CARMA2_SW 0x004a2b70
 // FUNCTION: CARMA2_CHEAT 0x004a7be0
-void C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+tU32 C2_HOOK_FASTCALL GetCheckSum(tNet_message* pMessage) {
+#ifdef REC2_V101A
+    tU32 result;
+    int i;
+    tU32* ptr;
+    tU8* byte_ptr;
+
+    result = 0;
+    ptr = (tU32*)pMessage;
+    for (i = 0; i < pMessage->header.field_0x16 >> 2; i++) {
+        result += *ptr;
+        ptr++;
+    }
+    byte_ptr = (tU8*)ptr;
+    for (i *= 4; i < pMessage->header.field_0x16; i++) {
+        result += *byte_ptr;
+        byte_ptr++;
+    }
+    return result;
+#else
     (void)pMessage;
+
+#ifdef REC2_FIX_BUGS
+    return 0;
+#endif
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004a6a00
 // FUNCTION: CARMA2_SW 0x004a2b80
 void C2_HOOK_FASTCALL CheckCheckSum(tNet_message* pMessage) {
+#ifdef REC2_CHEAT
+    tU32 checksum;
+
+    checksum = pMessage->header.checksum_v101a;
+    pMessage->header.checksum_v101a = 0;
+    if (checksum != GetCheckSum(pMessage)) {
+        FatalError(kFatalError_NetworkMessageCorrupt);
+    }
+#else
     (void)pMessage;
+#endif
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a7c20
 void C2_HOOK_FASTCALL StatReceivePacket(void) {
+#ifdef REC2_V101A
+    tU32 time;
+
+    time = PDGetTotalTime();
+    gReceive_packet_count = ((gReceive_packet_count * 29.0f) / 30.0f) + 1.0f;
+    gReceive_period = ((gReceive_period * 29.0f) / 30.0f) + (time - gUINT_0074a690);
+    gUINT_0074a690 = time;
+    gReceive_packet_rate = gReceive_packet_count * 1000.0f / gReceive_period;
+#endif
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a7ca0
 void C2_HOOK_FASTCALL StatSendPacket(void) {
+#ifdef REC2_V101A
+    tU32 time;
+
+    time = PDGetTotalTime();
+    gSend_packet_count = ((gSend_packet_count * 29.0f) / 30.0f) + 1.0f;
+    gSend_period = ((gSend_period * 29.0f) / 30.0f) + (time - gUINT_0074a718);
+    gUINT_0074a718 = time;
+    gSend_packet_rate = gSend_packet_count * 1000.0f / gSend_period;
+#endif
 }
