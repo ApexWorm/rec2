@@ -541,7 +541,7 @@ tU32* C2_HOOK_FASTCALL KevKeyService(void) {
         code2 = keys * keys + (code2 << 3) + (code2 >> 29);
         last_time = PDGetTotalTime();
     } else if (PDGetTotalTime() > last_time + 1000) {
-        return_val[0] = (sum << 21) + (code >> 11);
+        return_val[0] = (sum << 21) | (code >> 11);
         return_val[1] = code2;
         code = 0;
         code2 = 0;
