@@ -315,21 +315,19 @@ void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* 
     BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
     MungeSkyVs(gForward_sky_model, gHorizon_material);
 
+    gProgram_state.current_depth_effect.type = pType;
+    gProgram_state.current_depth_effect.start = pStart;
+    gProgram_state.current_depth_effect.end = pEnd;
     gProgram_state.current_depth_effect.colour.red = pRed;
     gProgram_state.current_depth_effect.colour.green = pGreen;
     gProgram_state.current_depth_effect.colour.blue = pBlue;
 
-    gProgram_state.default_depth_effect.colour.red = pRed;
-    gProgram_state.default_depth_effect.colour.green = pGreen;
-    gProgram_state.default_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.current_depth_effect.type = pType;
-    gProgram_state.current_depth_effect.start = pStart;
-    gProgram_state.current_depth_effect.end = pEnd;
-
     gProgram_state.default_depth_effect.type = pType;
     gProgram_state.default_depth_effect.start = pStart;
     gProgram_state.default_depth_effect.end = pEnd;
+    gProgram_state.default_depth_effect.colour.red = pRed;
+    gProgram_state.default_depth_effect.colour.green = pGreen;
+    gProgram_state.default_depth_effect.colour.blue = pBlue;
     if (gNo_fog && pParam_8) {
         FrobFog();
     }
