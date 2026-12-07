@@ -1712,7 +1712,7 @@ void C2_HOOK_FASTCALL CheatGotPowerup45(void) {
     GotPowerup(&gProgram_state.current_car, 45);
 }
 
-static void C2_HOOK_FASTCALL ViewCarByIndex(int pIndex) {
+static void C2_HOOK_FASTCALL ViewOpponentByIndex(int pIndex) {
 
     if (gNet_mode != eNet_mode_none) {
         gCar_to_view = gNet_players[pIndex].car;
@@ -1727,39 +1727,39 @@ static void C2_HOOK_FASTCALL ViewCarByIndex(int pIndex) {
 }
 
 // FUNCTION: CARMA2_CHEAT 0x004450a0
-void C2_HOOK_FASTCALL ViewCar0(void) {
+void C2_HOOK_FASTCALL ViewOpponent0(void) {
 
-    ViewCarByIndex(0);
+    ViewOpponentByIndex(0);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x00445100
-void C2_HOOK_FASTCALL ViewCar1(void) {
+void C2_HOOK_FASTCALL ViewOpponent1(void) {
 
-    ViewCarByIndex(1);
+    ViewOpponentByIndex(1);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x00445160
-void C2_HOOK_FASTCALL ViewCar2(void) {
+void C2_HOOK_FASTCALL ViewOpponent2(void) {
 
-    ViewCarByIndex(2);
+    ViewOpponentByIndex(2);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x004451c0
-void C2_HOOK_FASTCALL ViewCar3(void) {
+void C2_HOOK_FASTCALL ViewOpponent3(void) {
 
-    ViewCarByIndex(3);
+    ViewOpponentByIndex(3);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x00445220
-void C2_HOOK_FASTCALL ViewCar4(void) {
+void C2_HOOK_FASTCALL ViewOpponent4(void) {
 
-    ViewCarByIndex(4);
+    ViewOpponentByIndex(4);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x00445280
-void C2_HOOK_FASTCALL ViewCar5(void) {
+void C2_HOOK_FASTCALL ViewOpponent5(void) {
 
-    ViewCarByIndex(5);
+    ViewOpponentByIndex(5);
 }
 
 // FUNCTION: CARMA2_CHEAT 0x00445310

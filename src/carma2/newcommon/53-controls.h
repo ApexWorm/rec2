@@ -234,17 +234,17 @@ extern void C2_HOOK_FASTCALL CheatGotPowerup20(void);
 
 extern void C2_HOOK_FASTCALL CheatGotPowerup45(void);
 
-extern void C2_HOOK_FASTCALL ViewCar0(void);
+extern void C2_HOOK_FASTCALL ViewOpponent0(void);
 
-extern void C2_HOOK_FASTCALL ViewCar1(void);
+extern void C2_HOOK_FASTCALL ViewOpponent1(void);
 
-extern void C2_HOOK_FASTCALL ViewCar2(void);
+extern void C2_HOOK_FASTCALL ViewOpponent2(void);
 
-extern void C2_HOOK_FASTCALL ViewCar3(void);
+extern void C2_HOOK_FASTCALL ViewOpponent3(void);
 
-extern void C2_HOOK_FASTCALL ViewCar4(void);
+extern void C2_HOOK_FASTCALL ViewOpponent4(void);
 
-extern void C2_HOOK_FASTCALL ViewCar5(void);
+extern void C2_HOOK_FASTCALL ViewOpponent5(void);
 
 extern intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext);
 
