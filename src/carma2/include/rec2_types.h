@@ -402,6 +402,11 @@ typedef struct {
 } tCompressed_vector4;
 
 typedef struct {
+    br_vector3 normal;
+    br_scalar d;
+} tSplit_info;
+
+typedef struct {
     tCompressed_vector3 m0;
     tCompressed_vector3 m1;
     tCompressed_vector3 p;
@@ -1242,8 +1247,8 @@ typedef struct tPolyFont {
     br_uint_32 interCharacterSpacing;
     br_uint_32 asciiOffset;
     br_uint_32 fontCharacterHeight;
-    br_uint_32 widthOfBlank;
-    br_uint_32 fontSize;
+    int widthOfBlank;
+    int fontSize;
     br_uint_32 unknown_0x5c;
     int available;
     tPolyFontGlyph glyphs[256]; /* unsure about offset */
@@ -4037,7 +4042,7 @@ typedef struct {
     void (C2_HOOK_FASTCALL * load_form)(tPed_form* pPed_form, FILE* pF);
     void (C2_HOOK_FASTCALL * dispose_form)(tPed_form*);
     void (C2_HOOK_FASTCALL * load_personality)(tPed_personality*, FILE*);
-    void (C2_HOOK_FASTCALL * dispose_personality)(undefined4*);
+    void (C2_HOOK_FASTCALL * dispose_personality)(tPed_personality*);
 } tPedForms_vtable;
 
 typedef enum {
@@ -4283,9 +4288,30 @@ typedef struct tCar_bit_spec {
     br_actor* field_0x0;
     br_actor* field_0x4;
     tPhysics_object* field_0x8;
-    undefined4* field_0xc;
+    undefined4* field_0xc; /* FIXME: use correct data type  */
     tU32 field_0x10;
 } tCar_bit_spec;
+
+typedef struct {
+    undefined field_0x0[0x20];
+    float field_0x20;
+    br_vector3 field_0x24;
+    br_vector3 field_0x30;
+    undefined field_0x3c[2];
+    br_angle field_0x3e;
+    undefined field_0x40[0x44 - 0x40];
+    br_vector3 field_0x44;
+    br_vector3 field_0x50;
+    br_vector3 field_0x5c;
+    br_vector3 field_0x68;
+    int field_0x74;
+} tBend_point_spec;
+
+typedef struct tBend_point_context {
+    undefined4 field_0x0;
+    br_matrix34 field_0x4;
+    tBend_point_spec* field_0x34;
+} tBend_point_context;
 
 typedef struct tCar_crush_spec {
     int count_shapes;
@@ -4345,19 +4371,30 @@ typedef struct tCar_crush_spec {
 typedef struct tCrush_net_detach_list_item {
     br_actor* actor;
     tCar_spec* car;
-    undefined field_0x8[28];
+    tU32 time;
+    br_bounds3 bounds;
 } tCrush_net_detach_list_item;
 
 typedef struct tCrush_net_semi_detach_bit_list_item {
     br_actor* actor;
     tCar_spec* car;
-    undefined field_0x8[68];
+    tU32 time;
+    br_vector3 point_1;
+    br_vector3 point_2;
+    br_vector3 point_3;
+    br_bounds3 bounds;
+    float value;
 } tCrush_net_semi_detach_bit_list_item;
+
+typedef struct {
+    tU8 id;
+    br_actor* actor;
+} tFindBitWithID_context;
 
 typedef struct tCrush_net_full_detach_bit_list_item {
     tCar_spec* car;
     tPhysics_object* object;
-    undefined field_0x8[0xc - 0x8];
+    tU32 time;
 } tCrush_net_full_detach_bit_list_item;
 
 typedef struct tCrush_net_reattach_bit_list_item {
@@ -4807,8 +4844,8 @@ typedef struct {
 typedef struct tPed_movement_spec{
     tU32 min_time_between;
     tU32 max_time_between;
-    float min_walk_speed_factor;
-    float max_walk_speed_factor;
+    int min_walk_speed_factor;
+    int max_walk_speed_factor;
     br_angle max_random_angle;
     tU8 padding_0x12[2];
 } tPed_movement_spec;
@@ -5450,6 +5487,7 @@ typedef struct {
 } tRepair_animation;
 
 typedef enum {
+    // FIXME: complete NetGetContentsSize when adding a new member
     eNet_message_chunk_type_5 = 0x5,
     eNet_message_chunk_poll_car_details = 0x6,
     eNet_message_chunk_type_race_over = 0xa,
@@ -5462,6 +5500,7 @@ typedef enum {
     eNet_message_chunk_type_oil_spill = 0x1f,
     eNet_message_chunk_type_car_crush = 0x20,
     eNet_message_chunk_type_semi_detach_bit = 0x24,
+    eNet_message_chunk_type_fully_detach_bit = 0x25,
     eNet_message_chunk_type_reattach_bit = 0x26,
     eNet_message_chunk_type_reattach_all_bits = 0x2b,
     eNet_message_chunk_type_toggle_doors = 0x2c,
@@ -5532,10 +5571,10 @@ typedef struct {
 } tNet_message_chunk_semi_detach_bit;
 
 typedef struct {
-    int ID;
-    tU8 field_0x4;
-    undefined field_0x5[0x8 - 0x5];
-    tU32 field_0x8;
+    tNet_message_chunk_header header;
+    tPlayer_ID player;
+    tU8 id;
+    tU32 time;
     tCompressed_vector3 bounds_min;
     tCompressed_vector3 bounds_max;
 } tNet_message_chunk_detach_bit;
@@ -5567,6 +5606,10 @@ typedef struct {
     int param_3;
     int param_4;
 } tNet_message_chunk_gameplay;
+
+typedef struct {
+    tNet_message_chunk_header header;
+} tNet_message_chunk_netsynch;
 
 typedef struct {
     tNet_message_chunk_header header;
@@ -5690,6 +5733,7 @@ typedef struct {
 } tNet_message_chunk_recover;
 
 typedef union {
+    // FIXME: complete NetGetContentsSize when adding a new member
     tNet_message_chunk_raw raw;
     tNet_message_chunk_race_over race_over; /* type = 0xa */
     tNet_message_chunk_start_race start_race; /* type = 0xc */
@@ -5700,6 +5744,7 @@ typedef union {
     tNet_message_chunk_oil_spill oil_spill; /* type = 0x1f*/
     tNet_message_car_crush car_crush; /* type = 0x20 */
     tNet_message_chunk_semi_detach_bit semi_detach_bit; /* type = 0x24 */
+    tNet_message_chunk_semi_detach_bit fully_detach_bit; /* type = 0x25, value unused */
     tNet_message_chunk_reattach_bit reattach_bit; /* type = 0x26 */
     tNet_message_chunk_reattach_all_bits reattach_all_bits; /* type = 0x2b */
     tNet_message_chunk_toggle_doors toggle_doors; /* type = 0x2c */
@@ -5716,7 +5761,7 @@ typedef struct {
     undefined4 field_0xc;
     undefined4 field_0x10;
 #ifdef REC2_V101A
-    undefined4 field_extra_v101a; /* FIXME: unknown location (<0x14) */
+    undefined4 checksum_v101a;
 #endif
     undefined2 field_0x14;
     undefined2 field_0x16;
@@ -5831,6 +5876,7 @@ enum {
     eMiscString_is_undead = 185,
     eMiscString_is_the_fox = 187,
     eMiscString_you_re_the_fox = 188,
+    eMiscString_free_gift = 190,
     eMiscString_driven_to_destruction_description = 194,
     eMiscString_car_crusher_description = 195,
     eMiscString_smashy_things_description = 196,
@@ -6101,7 +6147,9 @@ enum {
     kFatalError_CantOpen_S = 0x6b,
     kFatalError_CannotLoadAGeneratedShadeTable = 0x6d,
     kFatalError_NetworkCodeSelfCheck = 0x6e,
+    kFatalError_NetworkMessageCorrupt = 0x6f,
     kFatalError_RanOutOfFunkGrooveSlotBunches = 0x71,
+    kFatalError_NetContentsTooBig_S = 0x72,
     kFatalError_FileIsCorrupted_S = 0x73,
     kFatalError_CantFindFile_S = 0x75,
     kFatalError_CantLoadCrushDataFile_S = 0x76,
@@ -6135,6 +6183,7 @@ enum {
     kFatalError_CannotFindPedSpawnMaterial_S = 0xa4,
     kFatalError_CannotMovePedIndexOutOfRangeForMaterial_S = 0xa5,
     kFatalError_CannotGroupPedIndexOutOfRangeForMaterial_S = 0xa6,
+    kFatalError_PHILIntegrityFailure_S = 0xa7,
     kFatalError_CantFindPedTexture_S = 0xa8,
     kFatalError_CannotFindGibletModel_S = 0xa9,
     kFatalError_WrongCrushDataFileVersion_SDD = 0xab,
@@ -6216,6 +6265,8 @@ enum {
     eSoundId_Cop_Siren = 5350,
     eSoundId_Explosion = 5400,
     eSoundId_FlaskGone = 5401,
+    eSOundId_MineShit_Mine = 5404,
+    eSOundId_MortarLaunch_Sonic = 5405,
     eSoundId_Countdown_Go = 8000,
     eSoundId_Countdown_One = 8001,
     eSoundId_Countdown_Two = 8002,
