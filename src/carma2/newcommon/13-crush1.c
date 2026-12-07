@@ -2701,17 +2701,20 @@ inline intptr_t C2_HOOK_CDECL FireOffBitsCB(br_actor* pActor, void* pContext) {
     tPhysics_object* object;
     br_vector3 car_pos;
     br_vector3 dir;
+    br_vector3 tv;
     int found;
     int i;
+    int id;
 
     car = pContext;
     user_crush = pActor->user;
     if (user_crush == NULL || user_crush->crush_data == NULL || user_crush->crush_data->detach_data == NULL) {
         return 0;
     }
+    id = user_crush->crush_data->id;
     found = 0;
     for (i = 0; i < (int)REC2_ASIZE(gFire_off_crush_ids); i++) {
-        if (gFire_off_crush_ids[i] == user_crush->crush_data->id) {
+        if (gFire_off_crush_ids[i] == id) {
             found = 1;
             break;
         }
@@ -2725,10 +2728,10 @@ inline intptr_t C2_HOOK_CDECL FireOffBitsCB(br_actor* pActor, void* pContext) {
     }
     BrMatrix34ApplyP(&car_pos, &car->collision_info->cmpos, &car->collision_info->actor->t.t.mat);
     BrMatrix34ApplyP(&dir, &object->cmpos, &object->actor->t.t.mat);
-    BrVector3Sub(&dir, &dir, &car_pos);
-    BrVector3Normalise(&dir, &dir);
-    BrVector3Scale(&dir, &dir, 8.0f / WORLD_SCALE);
-    BrVector3Accumulate(&object->v, &dir);
+    BrVector3Sub(&tv, &dir, &car_pos);
+    BrVector3Normalise(&tv, &tv);
+    BrVector3Scale(&tv, &tv, 8.0f / WORLD_SCALE);
+    BrVector3Accumulate(&object->v, &tv);
     BrVector3Accumulate(&object->v, &car->collision_info->v);
     return 0;
 }
