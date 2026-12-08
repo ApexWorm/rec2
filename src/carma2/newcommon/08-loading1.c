@@ -348,11 +348,11 @@ int C2_HOOK_FASTCALL GetAnInt(FILE* pF) {
 // FUNCTION: CARMA2_SW 0x0048cdc0
 // FUNCTION: CARMA2_CHEAT 0x0048fc00
 unsigned int C2_HOOK_FASTCALL BinIntegerToInteger(unsigned int pValue) {
-    unsigned int result;
+    int result;
 
     result = 0;
     for (; pValue != 0; pValue /= 10) {
-        result = (result << 1) | (pValue % 10);
+        result = (pValue % 10) | (result << 1);
     }
     return result;
 }
