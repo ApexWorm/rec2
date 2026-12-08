@@ -1502,9 +1502,9 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
                 str = strtok(NULL, "\t ,/");
             }
             pRace_list[i].count_powerup_exclusions = j;
-            if (pRace_list[i].count_powerup_exclusions != 0) {
-                pRace_list[i].powerup_exclusions = BrMemAllocate(pRace_list[i].count_powerup_exclusions * sizeof(int), kMem_misc);
-                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, pRace_list[i].count_powerup_exclusions * sizeof(int));
+            if (j != 0) {
+                pRace_list[i].powerup_exclusions = BrMemAllocate(j * sizeof(int), kMem_misc);
+                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, j * sizeof(int));
             }
             /* Disable time awards */
             pRace_list[i].no_time_awards = GetAnInt(f);
@@ -1584,30 +1584,33 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
         BrMemFree(gRace_groups);
     }
     gRace_groups = BrMemAllocate((gCountRaceGroups == 0 ? 1 : gCountRaceGroups) * sizeof(tRace_group_spec), kMem_misc);
-    gRace_groups[0].count_races = 0;
-    gRace_groups[0].races = pRace_list;
-    current_group = &gRace_groups[0];
+    current_group = gRace_groups;
+    current_group->count_races = 0;
+    current_group->races = pRace_list;
     for (i = 0; i < *pCount; i++) {
         if (pRace_list[i].opponent_nastiness_level <= 0.0f) {
             pRace_list[i].opponent_nastiness_level = (br_scalar)((br_scalar)i / ((br_scalar)*pCount - 1.0)
                 * (opponent_nastiness_last_race - opponent_nastiness_first_race)
                 + opponent_nastiness_first_race);
         }
-        count_opponents = pRace_list[i].count_opponents;
-        if (count_opponents < 0) {
+        if (pRace_list[i].count_opponents < 0) {
             count_opponents = (int)((br_scalar)i / ((br_scalar)*pCount - 1.0)
                 * (opponent_count_last_race - opponent_count_first_race)
                 + opponent_count_first_race);
+        } else {
+            count_opponents = pRace_list[i].count_opponents;
         }
         pRace_list[i].count_opponents = 0;
-        if (pRace_list[i].count_explicit_opponents < count_opponents) {
+        if (count_opponents <= pRace_list[i].count_explicit_opponents) {
+            pRace_list[i].count_explicit_opponents = count_opponents;
+        } else {
             factor = (br_scalar)((br_scalar)i / ((br_scalar)*pCount - 1.0));
             softness = factor * (opponent_softness_last_race - opponent_softness_first_race) + opponent_softness_first_race;
-            hardness = factor * (opponent_hardness_last_race - opponent_hardness_first_race) + opponent_hardness_first_race - softness;
+            hardness = factor * (opponent_hardness_last_race - opponent_hardness_first_race) + opponent_hardness_first_race;
             for (j = pRace_list[i].count_explicit_opponents; j < count_opponents; j++) {
                 hardness_oppo = (int)((br_scalar)(j - pRace_list[i].count_explicit_opponents)
-                    / ((br_scalar)(count_opponents - pRace_list[i].count_explicit_opponents) - 1.0)
-                    * hardness
+                    / ((br_scalar)count_opponents - (br_scalar)pRace_list[i].count_explicit_opponents - 1.0)
+                    * (hardness - softness)
                     + softness);
                 if (hardness_oppo < 1) {
                     pRace_list[i].explicit_opponents[j] = -1;
@@ -1617,8 +1620,6 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
                     pRace_list[i].explicit_opponents[j] = -hardness_oppo;
                 }
             }
-        } else {
-            pRace_list[i].count_explicit_opponents = count_opponents;
         }
         pRace_list[i].count_explicit_opponents = count_opponents;
         pRace_list[i].group = current_group;
