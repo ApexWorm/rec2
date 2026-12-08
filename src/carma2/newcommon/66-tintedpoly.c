@@ -951,12 +951,14 @@ void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int wi
         int dy = i * step_y;
         for (j = 0; j < nb_x + 1; j++) {
             int dx = j * step_x;
+            br_scalar u = (br_scalar)dx / (br_scalar)width;
+            br_scalar v = (br_scalar)dy / (br_scalar)height;
 
-            /* FIXME: BrVector3Set(&vertex->p, ...) */
             vertex->p.v[0] = (br_scalar)(x0 + dx);
             vertex->p.v[1] = (br_scalar)(-(y0 + dy));
             vertex->p.v[2] = -1.02f;
-            BrVector2Set(&vertex->map, (br_scalar)dx / (br_scalar)width, (br_scalar)dy / (br_scalar)height);
+            vertex->map.v[0] = u;
+            vertex->map.v[1] = v;
             vertex++;
         }
     }

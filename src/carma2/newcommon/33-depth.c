@@ -166,7 +166,7 @@ int C2_HOOK_CDECL Log2(int pNumber) {
 
 br_scalar C2_HOOK_FASTCALL DepthCueingShiftToDistance(int pDistance) {
 
-    return gCamera_yon * (br_scalar)pow(10.0, 0.1 * (double)pDistance);
+    return (br_scalar)(gCamera_yon * pow(10.0, 0.1 * (double)pDistance));
 }
 
 // FUNCTION: CARMA2_HW 0x004451a0
@@ -178,11 +178,11 @@ void C2_HOOK_FASTCALL FogAccordingToGPSCDE(br_material* pMaterial) {
     int green;
     int blue;
 
+    start = gProgram_state.current_depth_effect.start;
+    end = gProgram_state.current_depth_effect.end;
     red = gProgram_state.current_depth_effect.colour.red;
     green = gProgram_state.current_depth_effect.colour.green;
     blue = gProgram_state.current_depth_effect.colour.blue;
-    start = gProgram_state.current_depth_effect.start;
-    end = gProgram_state.current_depth_effect.end;
 
     switch (gProgram_state.current_depth_effect.type) {
     case eDepth_effect_none:
@@ -262,18 +262,18 @@ void C2_HOOK_FASTCALL FrobFog(void) {
 // FUNCTION: CARMA2_SW 0x00445330
 // FUNCTION: CARMA2_CHEAT 0x00445a20
 void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
-    int i;
+    tU8 i;
+    int j;
     float tex_y;
     float f_height;
     int height;
-    int vertex_idx;
 
     if (pMaterial->colour_map == NULL) {
         return;
     }
     if (pMaterial->flags & BR_MATF_MAP_INTERPOLATION) {
         height = pMaterial->colour_map->height - 2;
-        tex_y = 1.0f / (float)pMaterial->colour_map->height;
+        tex_y = (float)(1.0 / pMaterial->colour_map->height);
     } else {
         height = pMaterial->colour_map->height;
         tex_y = 0.0f;
@@ -285,13 +285,10 @@ void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
         pModel->vertices[i].map.v[1] = tex_y;
     }
     f_height = (float)height;
-    vertex_idx = 12;
-    for (i = 0; i < 17; vertex_idx+=4, i++) {
-        int j;
-
-        pModel->vertices[vertex_idx].map.v[1] = tex_y + (float)(17 - i) * f_height / 18.0f / pMaterial->colour_map->height;
+    for (i = 12; i < 80; i += 4) {
+        pModel->vertices[i].map.v[1] = tex_y + (float)(17 - (i - 12) / 4) * f_height / 18.0f / pMaterial->colour_map->height;
         for (j = 1; j < 4; j++) {
-            pModel->vertices[vertex_idx + j].map.v[1] = pModel->vertices[vertex_idx].map.v[1];
+            pModel->vertices[i + j].map.v[1] = pModel->vertices[i].map.v[1];
         }
     }
 }
