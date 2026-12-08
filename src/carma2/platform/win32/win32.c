@@ -1028,21 +1028,21 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
         for (i = 0; i < 151; i++) {
             int scan_code;
 
-            scan_code = gScan_code[12 + i];
+            scan_code = gScan_code[i];
             if (scan_code == 0) {
                 continue;
             }
             if (scan_code == 0xff) {
                 switch (i) {
                 case 0:
-                    if ((diKeys[gScan_code[20]] & 0x80) || (diKeys[gScan_code[17]] & 0x80)) {
+                    if ((diKeys[gScan_code[8]] & 0x80) || (diKeys[gScan_code[5]] & 0x80)) {
                         pKeys[0] = pMark;
                     } else if (pKeys[0] == pMark) {
                         pKeys[0] = 0;
                     }
                     break;
                 case 1:
-                    if ((diKeys[gScan_code[21]] & 0x80) || (diKeys[gScan_code[18]] & 0x80)) {
+                    if ((diKeys[gScan_code[9]] & 0x80) || (diKeys[gScan_code[6]] & 0x80)) {
                         pKeys[1] = pMark;
                     } else if (pKeys[1] == pMark) {
                         pKeys[1] = 0;
@@ -1050,7 +1050,7 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
                     break;
                 case 2:
                 case 3:
-                    if ((diKeys[gScan_code[22]] & 0x80) || (diKeys[gScan_code[19]] & 0x80)) {
+                    if ((diKeys[gScan_code[10]] & 0x80) || (diKeys[gScan_code[7]] & 0x80)) {
                         pKeys[2] = pMark;
                         pKeys[3] = pMark;
                     } else if (pKeys[2] == pMark || pKeys[3] == pMark) {

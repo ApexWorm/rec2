@@ -31,10 +31,12 @@
 
 // GLOBAL: CARMA2_HW 0x0065a3bc
 // GLOBAL: CARMA2_SW 0x00654cd4
+// GLOBAL: CARMA2_CHEAT 0x00660d48
 const char* gCop_name = "Faceless Cop";
 
 // GLOBAL: CARMA2_HW 0x0065a3c0
 // GLOBAL: CARMA2_SW 0x00654cd8
+// GLOBAL: CARMA2_CHEAT 0x00660d4c
 const char* gDrone_name = "Innocent Civilian";
 
 // GLOBAL: CARMA2_HW 0x0065a3c4
@@ -69,14 +71,17 @@ int gNumber_of_cops_before_faffage;
 
 // GLOBAL: CARMA2_HW 0x00691758
 // GLOBAL: CARMA2_SW 0x0068b7b0
+// GLOBAL: CARMA2_CHEAT 0x00699108
 int gNum_of_opponents_completing_race;
 
 // GLOBAL: CARMA2_HW 0x00691740
 // GLOBAL: CARMA2_SW 0x0068b798
+// GLOBAL: CARMA2_CHEAT 0x006990ec
 int gNum_of_opponents_getting_near;
 
 // GLOBAL: CARMA2_HW 0x00691718
 // GLOBAL: CARMA2_SW 0x0068b770
+// GLOBAL: CARMA2_CHEAT 0x00698fc0
 int gNum_of_opponents_pursuing;
 
 // GLOBAL: CARMA2_HW 0x0069175c
@@ -792,8 +797,8 @@ void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spec* pOpp
             section_no_index++;
             if (section_no_index >= pOpponent_spec->nnext_sections) {
                 ShiftOpponentsProjectedRoute(pOpponent_spec, section_no_index - 1);
-                TopUpRandomRoute(pOpponent_spec, -1);
                 section_no_index = 0;
+                TopUpRandomRoute(pOpponent_spec, -1);
             }
         }
     }
