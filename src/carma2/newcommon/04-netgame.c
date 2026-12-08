@@ -494,7 +494,7 @@ void C2_HOOK_FASTCALL DeclareWinner(int pWinner_index) {
     if (gCurrent_net_game->type == eNet_game_type_4 || gCurrent_net_game->type == eNet_game_type_fight_to_death) {
         gNet_players[pWinner_index].score += gGame_scores[11];
     }
-    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(189));
+    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(eMiscString_is_the_winner));
     for (i = 0; i < gNumber_of_net_players; i++) {
         if (gCurrent_net_game->type != eNet_game_type_4 && gCurrent_net_game->type != eNet_game_type_fight_to_death) {
             best_score_index = gNet_players[i].last_score_index;
@@ -568,7 +568,7 @@ void C2_HOOK_FASTCALL PlayerIsInfected(tNet_game_player_info* pPlayer) {
             pPlayer->car->power_up_levels[i] = pPlayer->car->power_up_slots[i];
         }
         if (gNet_mode == eNet_mode_host) {
-            sprintf(s, "%s", GetMiscString(186));
+            sprintf(s, "%s", GetMiscString(eMiscString_you_are_undead));
             NetSendHeadupToPlayer(s, pPlayer->ID);
             for (i = 0; i < gNumber_of_net_players; i++) {
                 if (&gNet_players[i] != pPlayer) {
