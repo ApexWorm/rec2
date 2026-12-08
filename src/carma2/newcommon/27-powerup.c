@@ -1196,18 +1196,18 @@ inline void C2_HOOK_FASTCALL InitTail(void) {
             BrVector3SetFloat(&collision_info->physics_joint1->field_0x14, 0.0f, 0.0f, (br_scalar)((is_ball ? 0.45 : 0.99) * model->bounds.max.v[2]));
             PhysicsAddObject(parent_collision_info, collision_info);
         } else {
-            gMutant_tail_first_joint = collision_info->physics_joint1;
             gMutant_tail_object = collision_info;
+            gMutant_tail_first_joint = collision_info->physics_joint1;
             collision_info->physics_joint1->count_limits = 1;
             BrVector3SetFloat(&collision_info->physics_joint1->limits[0].child, 0.0f, 0.0f, 1.0f);
             BrVector3SetFloat(&collision_info->physics_joint1->limits[0].parent, 0.0f, 0.0f, 1.0f);
         }
+        parent_collision_info = collision_info;
         BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis2, 0.0f, 0.0f, 1.0f);
         BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis3, 0.0f, 1.0f, 0.0f);
         BrVector3SetFloat(&collision_info->physics_joint1->hinge_axis, 1.0f, 0.0f, 0.0f);
         BrMatrix34Translate(&collision_info->transform_matrix, 0.0f, 0.0f, 0.0f);
         BrMatrix34Translate(&collision_info->actor->t.t.mat, 0.0f, 0.0f, 0.0f);
-        parent_collision_info = collision_info;
     }
     gMutant_tail_state = 0;
 }
@@ -2662,16 +2662,9 @@ int C2_HOOK_FASTCALL ShitMine(tPowerup* pPowerup, tCar_spec* pCar) {
         BrVector3Sub(&dir, &mine_pos, &car_pos);
         BrVector3Normalise(&normal, &dir);
         /* FIXME: dir += normal * 0.15 (no BrVector3 macro for it) */
-#if defined(_MSC_VER) && _MSC_VER >= 1400
-#pragma warning(push)
-#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
-#endif
-        dir.v[0] += normal.v[0] * 0.15;
-        dir.v[1] += normal.v[1] * 0.15;
-        dir.v[2] += normal.v[2] * 0.15;
-#if defined(_MSC_VER) && _MSC_VER >= 1400
-#pragma warning(pop)
-#endif
+        dir.v[0] = (br_scalar)(dir.v[0] + normal.v[0] * 0.15);
+        dir.v[1] = (br_scalar)(dir.v[1] + normal.v[1] * 0.15);
+        dir.v[2] = (br_scalar)(dir.v[2] + normal.v[2] * 0.15);
         if (!TestForObjectInSensiblePlace(mine->collision_info, gPHIL_list_collision_infos, &dir, &gWorld_callbacks)) {
             HitAShatOutMine(mine->collision_info, gObject_blocking_sensible_place, 1.0f);
         } else if (RayCastThruFaceList2(&car_pos, &dir, &normal, &t, &collision_pos,
