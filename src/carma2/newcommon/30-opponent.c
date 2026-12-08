@@ -797,8 +797,8 @@ void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spec* pOpp
             section_no_index++;
             if (section_no_index >= pOpponent_spec->nnext_sections) {
                 ShiftOpponentsProjectedRoute(pOpponent_spec, section_no_index - 1);
-                TopUpRandomRoute(pOpponent_spec, -1);
                 section_no_index = 0;
+                TopUpRandomRoute(pOpponent_spec, -1);
             }
         }
     }
