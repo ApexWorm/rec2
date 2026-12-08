@@ -15,7 +15,7 @@
 
 #define REC2_ASIZE(ARR)  ((sizeof(ARR))/sizeof(*(ARR)))
 
-#define REC2_ALIGN(VALUE, N) ((VALUE) + ((N) - 1) & ~((N) - 1))
+#define REC2_ALIGN(VALUE, N) (((VALUE) + (N) - 1) & ~((N) - 1))
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
