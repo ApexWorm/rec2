@@ -760,10 +760,10 @@ tU32 C2_HOOK_FASTCALL GetTotalTime(void) {
     if (gAction_replay_mode) {
         return gLast_replay_frame_time;
     } else {
-        if (gNet_mode != eNet_mode_none) {
-            return gLast_tick_count + gFrame_period;
-        } else {
+        if (gNet_mode == eNet_mode_none) {
             return gLast_tick_count + gFrame_period - gLost_time;
+        } else {
+            return gLast_tick_count + gFrame_period;
         }
     }
 }
