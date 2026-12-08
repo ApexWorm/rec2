@@ -730,6 +730,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_game_scores) != 0x94);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_status_report) != 0x4);
+    C2_HOOK_BUG_ON(REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) != 0xc);
 
     switch (pType) {
     case 0x01:
@@ -834,8 +836,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x2d:
         size = 0x14;
         break;
-    case 0x2e:
-        size = pSize_decider + 12;
+    case eNet_message_chunk_type_group_status:
+        size = REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) + pSize_decider;
         break;
     case 0x0a:
     case 0x12:
@@ -862,6 +864,9 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
         break;
     case 0x32:
         size = 0x20;
+        break;
+    case eNet_message_chunk_type_status_report:
+        size = sizeof(tNet_message_chunk_status_report);
         break;
     default:
         size = 4;
