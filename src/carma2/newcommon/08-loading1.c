@@ -59,6 +59,8 @@ tU32 gTime_stamp_for_this_munging;
 int gAllow_open_to_fail = 1;
 
 // GLOBAL: CARMA2_HW 0x00658614
+// GLOBAL: CARMA2_SW 0x00652ff4
+// GLOBAL: CARMA2_CHEAT 0x0065eea4
 int g_source_exists = 1;
 
 // GLOBAL: CARMA2_HW 0x006585f0
@@ -81,11 +83,6 @@ const tU8 gOther_long_key[16] = {
 // GLOBAL: CARMA2_SW 0x00759aa0
 // GLOBAL: CARMA2_CHEAT 0x0076abe0
 int gFunk_groove_flags[30];
-
-#ifdef REC2_SW
-// GLOBAL: CARMA2_SW 0x00795220
-br_pixelmap* gCursors[8];
-#endif
 
 // FUNCTION: CARMA2_HW 0x0048f830
 // FUNCTION: CARMA2_SW 0x0048caa0
@@ -353,11 +350,11 @@ int C2_HOOK_FASTCALL GetAnInt(FILE* pF) {
 // FUNCTION: CARMA2_SW 0x0048cdc0
 // FUNCTION: CARMA2_CHEAT 0x0048fc00
 unsigned int C2_HOOK_FASTCALL BinIntegerToInteger(unsigned int pValue) {
-    unsigned int result;
+    int result;
 
     result = 0;
     for (; pValue != 0; pValue /= 10) {
-        result = (result << 1) | (pValue % 10);
+        result = (pValue % 10) | (result << 1);
     }
     return result;
 }
@@ -690,7 +687,7 @@ void C2_HOOK_CDECL SubsStringJob(char *pFormat, ...) {
 static void StripCRNLPrefix(char *line) {
 
     while (line[0] == ' ' || line[0] == '\t') {
-        memmove(line, &line[1], strlen(line) - 1);
+        memmove(line, &line[1], strlen(line));
     }
 }
 
@@ -698,37 +695,25 @@ static void C2_HOOK_FASTCALL DecodeLine2(char* pS) {
     int len;
     int seed;
     int i;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
     seed = len % 16;
     for (i = 0; i < len; i++) {
-        c = pS[i];
-        if (i >= 2) {
-            if (pS[i - 1] == '/' && pS[i - 2] == '/') {
-                key = gOther_long_key;
-            }
+        if (i > 2 && pS[i - 1] == '/' && pS[i - 2] == '/') {
+            key = gOther_long_key;
         }
-        if (c == '\t') {
-            c = 0x9f;
+        if (pS[i] == '\t') {
+            pS[i] = (char)0x9f;
         }
-
-        c -= 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
@@ -739,15 +724,14 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
     int seed;
     int i;
     int comment_count;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     comment_count = 0;
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
 
     seed = len % 16;
@@ -757,24 +741,16 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
             key = gOther_long_key;
         }
         if (pS[i] == '/') {
-            comment_count += 1;
+            comment_count++;
         } else {
             comment_count = 0;
         }
         if (pS[i] == '\t') {
             pS[i] = (char)0x9f;
         }
-
-        c = pS[i] - 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
@@ -1021,10 +997,12 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         if (g_source_exists == 1) {
             char general_file[256];
             char paths_file[256];
+            FILE* paths_fp;
 
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
             strcat(general_file, "GENERAL.TXT");
+            paths_file[0] = '\0';
             strcpy(paths_file, gApplication_path);
             strcat(paths_file, gDir_separator);
             strcat(paths_file, "PATHS.TXT");
@@ -1032,19 +1010,19 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists = 0;
                 return NULL;
             }
-            fp = PFfopen(paths_file, "rt");
-            if (fp == NULL) {
+            paths_fp = PFfopen(paths_file, "rt");
+            if (paths_fp == NULL) {
                 g_source_exists = 0;
                 return NULL;
             }
             source_check[0] = '\0';
             PossibleService();
-            GetALineWithNoPossibleService(fp, source_check);
+            GetALineWithNoPossibleService(paths_fp, source_check);
             if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
                 strcat(source_check, gDir_separator);
             }
             strcat(source_check, general_file);
-            PFfclose(fp);
+            PFfclose(paths_fp);
             if (!PDCheckDriveExists(source_check)) {
                 PDFatalError("Carmageddon CD not in drive.");
                 if (gCD_fully_installed) {

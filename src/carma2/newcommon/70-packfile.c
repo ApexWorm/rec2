@@ -456,21 +456,23 @@ void C2_HOOK_FASTCALL PFForEveryFile(const char* pThe_path, tPDForEveryFileRecur
 // FUNCTION: CARMA2_HW 0x004b4d30
 // FUNCTION: CARMA2_SW 0x004b0ea0
 // FUNCTION: CARMA2_CHEAT 0x004ba600
-void C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data) {
+int C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data) {
     int twt;
     int i;
     tPath_name twt_filePath;
+    tTwatVfsMountPoint* mp;
 
     for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
-        if (gTwatVfsMountPoints[twt].header != NULL && DRStricmp(gTwatVfsMountPoints[twt].path, path) == 0) {
-            for (i = 0; i < gTwatVfsMountPoints[twt].header->nbFiles; i++) {
-                PathCat(twt_filePath, path, gTwatVfsMountPoints[twt].header->fileHeaders[i].filename);
+        if (gTwatVfsMountPoints[twt].header != NULL && DRStricmp(path, gTwatVfsMountPoints[twt].path) == 0) {
+            mp = &gTwatVfsMountPoints[twt];
+            for (i = 0; i < ((tTwatHeader*)mp->data)->nbFiles; i++) {
+                PathCat(twt_filePath, path, ((tTwatHeader*)mp->data)->fileHeaders[i].filename);
                 pCallback(twt_filePath, data);
             }
-            return;
+            return 0;
         }
     }
-    PDEnumPath(path, pCallback, data);
+    return PDEnumPath(path, pCallback, data);
 }
 
 // FUNCTION: CARMA2_HW 0x004b4df0
