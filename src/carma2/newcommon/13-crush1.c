@@ -978,6 +978,8 @@ intptr_t C2_HOOK_CDECL InitModelCrushDataCB(br_actor* pActor, void* pData) {
 
 // InitModelCrushData
 
+static float C2_HOOK_FASTCALL PointPointDistSq(const br_vector3* pA, const br_vector3* pB);
+
 // FUNCTION: CARMA2_HW 0x0042c300
 // FUNCTION: CARMA2_SW 0x0042c390
 // FUNCTION: CARMA2_CHEAT 0x0042c4a0
@@ -997,8 +999,7 @@ float C2_HOOK_FASTCALL PointEdgeDistSq(const br_vector3* pP, const br_vector3* p
     }
     BrVector3Scale(&pProj, &pAB, proj);
     BrVector3Add(&pProj, &pProj, pA);
-    BrVector3Sub(&pProj, pP, &pProj);
-    return BrVector3LengthSquared(&pProj);
+    return PointPointDistSq(pP, &pProj);
 }
 
 #ifdef REC2_MATCHING
@@ -3778,4 +3779,9 @@ void C2_HOOK_FASTCALL SetAllShapeStatusFlags(tCar_crush_network_shapes* pShapes)
             pShapes->items[i].field_0x4 = 1;
         }
     }
+}
+
+static float C2_HOOK_FASTCALL PointPointDistSq(const br_vector3* pA, const br_vector3* pB) {
+
+    return Vector3DistanceSquared(pA, pB);
 }
