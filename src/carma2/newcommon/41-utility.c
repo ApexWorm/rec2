@@ -760,10 +760,10 @@ tU32 C2_HOOK_FASTCALL GetTotalTime(void) {
     if (gAction_replay_mode) {
         return gLast_replay_frame_time;
     } else {
-        if (gNet_mode != eNet_mode_none) {
-            return gLast_tick_count + gFrame_period;
-        } else {
+        if (gNet_mode == eNet_mode_none) {
             return gLast_tick_count + gFrame_period - gLost_time;
+        } else {
+            return gLast_tick_count + gFrame_period;
         }
     }
 }
@@ -1036,17 +1036,12 @@ void C2_HOOK_FASTCALL PossibleService(void) {
 // FUNCTION: CARMA2_SW 0x00510a80
 // FUNCTION: CARMA2_CHEAT 0x0051b000
 void C2_HOOK_FASTCALL DRMatrix34TApplyP(br_vector3* pA, const br_vector3* pB, const br_matrix34* pC) {
-    br_scalar t1;
-    br_scalar t2;
-    br_scalar t3;
+    br_vector3 tv;
 
-    t1 = pB->v[0] - pC->m[3][0];
-    t2 = pB->v[1] - pC->m[3][1];
-    t3 = pB->v[2] - pC->m[3][2];
-
-    pA->v[0] = pC->m[0][2] * t3 + pC->m[0][0] * t1 + pC->m[0][1] * t2;
-    pA->v[1] = pC->m[1][2] * t3 + pC->m[1][0] * t1 + pC->m[1][1] * t2;
-    pA->v[2] = pC->m[2][2] * t3 + pC->m[2][0] * t1 + pC->m[2][1] * t2;
+    BrVector3Sub(&tv, pB, (const br_vector3*)pC->m[3]);
+    pA->v[0] = BrVector3Dot(&tv, (const br_vector3*)pC->m[0]);
+    pA->v[1] = BrVector3Dot(&tv, (const br_vector3*)pC->m[1]);
+    pA->v[2] = BrVector3Dot(&tv, (const br_vector3*)pC->m[2]);
 }
 
 // FUNCTION: CARMA2_HW 0x00515690
@@ -1070,7 +1065,7 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleFill(br_pixelmap* dst, br_int_16 x, br_
 // FUNCTION: CARMA2_CHEAT 0x0051b0f0
 int C2_HOOK_FASTCALL NormalSideOfPlane(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD) {
 
-    return (BrVector3Dot(pNormal, pPoint) - pD) * BrVector3Dot(pNormal, pNormal) >= 0.0f;
+    return DistanceFromFaceND(pPoint, pNormal, pD) * BrVector3LengthSquared(pNormal) >= 0.0f;
 }
 
 // FUNCTION: CARMA2_HW 0x00515780
