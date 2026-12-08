@@ -41,9 +41,10 @@ int gASCII_table[151];
 // GLOBAL: CARMA2_CHEAT 0x006b3c18
 int gASCII_shift_table[151];
 
-// GLOBAL: CARMA2_HW 0x006b3470
-// GLOBAL: CARMA2_CHEAT 0x006bab10
-int gScan_code[256];
+// GLOBAL: CARMA2_HW 0x006b34a0
+// GLOBAL: CARMA2_SW 0x006a61b8
+// GLOBAL: CARMA2_CHEAT 0x006bab40
+int gScan_code[151];
 
 
 // GLOBAL: CARMA2_HW 0x006acc78
@@ -316,11 +317,61 @@ tDirectInputJoystickInfo* C2_HOOK_FASTCALL JoystickDInputGetInfo(int pJoystickIn
     return info;
 }
 
+static inline int C2_HOOK_FASTCALL SetDInputJoystickCoopLevel(IDirectInputDevice2A* pDevice, DWORD pFlags) {
+    if (pDevice != NULL) {
+        if (IDirectInputDevice2_SetCooperativeLevel(pDevice, gHWnd, pFlags) == DI_OK) {
+            return 1;
+        }
+    }
+    dr_dprintf("Could not set dinput coop level\n");
+    return 0;
+}
+
+static inline void C2_HOOK_FASTCALL SetDInputAxisRange(IDirectInputDeviceA* pDevice, LONG pMin, LONG pMax) {
+    DIPROPRANGE range;
+
+    range.diph.dwSize = sizeof(range);
+    range.diph.dwHeaderSize = sizeof(range.diph);
+    range.diph.dwHow = DIPH_BYOFFSET;
+    range.lMin = pMin;
+    range.lMax = pMax;
+    range.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_RANGE, &range.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+        return;
+    }
+    range.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_RANGE, &range.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+    }
+}
+
+static inline void C2_HOOK_FASTCALL SetDInputAxisDeadzone(IDirectInputDeviceA* pDevice, DWORD pDeadzone) {
+    DIPROPDWORD dead_zone;
+
+    dead_zone.diph.dwSize = sizeof(dead_zone);
+    dead_zone.diph.dwHeaderSize = sizeof(dead_zone.diph);
+    dead_zone.diph.dwHow = DIPH_BYOFFSET;
+    dead_zone.dwData = pDeadzone;
+    dead_zone.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_DEADZONE, &dead_zone.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+        return;
+    }
+    dead_zone.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_DEADZONE, &dead_zone.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x00459c70
 // FUNCTION: CARMA2_SW 0x00459a00
 // FUNCTION: CARMA2_CHEAT 0x0045a0f0
 BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, void *pContext) {
-    HRESULT hResult;
     IDirectInputDeviceA* device;
     IDirectInputA* pDirectInput = pContext;
 
@@ -360,51 +411,11 @@ BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, 
         IDirectInputDevice_Release(device);
         return DIENUM_CONTINUE;
     }
-    hResult = DIERR_GENERIC;
-    if (gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices] != NULL) {
-        hResult = IDirectInputDevice2_SetCooperativeLevel(gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices], gHWnd, DISCL_BACKGROUND | DISCL_EXCLUSIVE);
-    }
-    if (hResult != DI_OK) {
-        dr_dprintf("Could not set dinput coop level\n");
+    if (!SetDInputJoystickCoopLevel(gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices], DISCL_BACKGROUND | DISCL_EXCLUSIVE)) {
         return DIENUM_STOP;
     }
-    {
-        DIPROPRANGE range;
-
-        range.diph.dwSize = sizeof(range);
-        range.diph.dwHeaderSize = sizeof(range.diph);
-        range.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-        range.diph.dwHow = DIPH_BYOFFSET;
-        range.lMin = 0;
-        range.lMax = 0xffff;
-        hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
-        if (hResult == DI_OK) {
-            range.diph.dwObj = offsetof(tJoystickInputState, yaxis);
-            hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
-        }
-        if (hResult != DI_OK) {
-            dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
-            IDirectInputDevice_Release(device);
-        }
-    }
-    {
-        DIPROPDWORD dead_zone;
-
-        dead_zone.diph.dwSize = sizeof(dead_zone);
-        dead_zone.diph.dwHeaderSize = sizeof(dead_zone.diph);
-        dead_zone.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-        dead_zone.diph.dwHow = DIPH_BYOFFSET;
-        dead_zone.dwData = 1000;
-        hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
-        if (hResult == DI_OK) {
-            dead_zone.diph.dwObj = offsetof(tJoystickInputState, yaxis);
-            hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
-        }
-        if (hResult != DI_OK) {
-            dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
-            IDirectInputDevice_Release(device);
-        }
-    }
+    SetDInputAxisRange(device, 0, 0xffff);
+    SetDInputAxisDeadzone(device, 1000);
     IDirectInputDevice_Release(device);
     gCountEnumeratedJoystickDinputDevices++;
     return DIENUM_CONTINUE;
@@ -1124,113 +1135,113 @@ void C2_HOOK_FASTCALL KeyBegin(void) {
     gASCII_shift_table[45] = 'Y';
     gASCII_shift_table[46] = 'Z';
 
-    gScan_code[12] = 0xff;
-    gScan_code[13] = 0xff;
-    gScan_code[14] = 0xff;
-    gScan_code[15] = 0xff;
-    gScan_code[16] = DIK_CAPITAL;
-    gScan_code[17] = DIK_RSHIFT;
-    gScan_code[18] = DIK_RMENU;
-    gScan_code[19] = DIK_RCONTROL;
-    gScan_code[20] = DIK_LSHIFT;
-    gScan_code[21] = DIK_LMENU;
-    gScan_code[22] = DIK_LCONTROL;
-    gScan_code[23] = DIK_0;
-    gScan_code[24] = DIK_1;
-    gScan_code[25] = DIK_2;
-    gScan_code[26] = DIK_3;
-    gScan_code[27] = DIK_4;
-    gScan_code[28] = DIK_5;
-    gScan_code[29] = DIK_6;
-    gScan_code[30] = DIK_7;
-    gScan_code[31] = DIK_8;
-    gScan_code[32] = DIK_9;
-    gScan_code[33] = DIK_A;
-    gScan_code[34] = DIK_B;
-    gScan_code[35] = DIK_C;
-    gScan_code[36] = DIK_D;
-    gScan_code[37] = DIK_E;
-    gScan_code[38] = DIK_F;
-    gScan_code[39] = DIK_G;
-    gScan_code[40] = DIK_H;
-    gScan_code[41] = DIK_I;
-    gScan_code[42] = DIK_J;
-    gScan_code[43] = DIK_K;
-    gScan_code[44] = DIK_L;
-    gScan_code[45] = DIK_M;
-    gScan_code[46] = DIK_N;
-    gScan_code[47] = DIK_O;
-    gScan_code[48] = DIK_P;
-    gScan_code[49] = DIK_Q;
-    gScan_code[50] = DIK_R;
-    gScan_code[51] = DIK_S;
-    gScan_code[52] = DIK_T;
-    gScan_code[53] = DIK_U;
-    gScan_code[54] = DIK_V;
-    gScan_code[55] = DIK_W;
-    gScan_code[56] = DIK_X;
-    gScan_code[57] = DIK_Y;
-    gScan_code[58] = DIK_Z;
-    gScan_code[59] = DIK_GRAVE;
-    gScan_code[60] = DIK_MINUS;
-    gScan_code[61] = DIK_EQUALS;
-    gScan_code[62] = DIK_BACK;
-    gScan_code[63] = DIK_RETURN;
-    gScan_code[64] = DIK_NUMPADENTER;
-    gScan_code[65] = DIK_TAB;
-    gScan_code[66] = DIK_SLASH;
-    gScan_code[67] = DIK_BACKSLASH;
-    gScan_code[68] = DIK_SEMICOLON;
-    gScan_code[69] = DIK_APOSTROPHE;
-    gScan_code[70] = DIK_PERIOD;
-    gScan_code[71] = DIK_COMMA;
-    gScan_code[72] = DIK_LBRACKET;
-    gScan_code[73] = DIK_RBRACKET;
-    gScan_code[74] = 0;
-    gScan_code[75] = DIK_ESCAPE;
-    gScan_code[76] = DIK_INSERT;
-    gScan_code[77] = DIK_DELETE;
-    gScan_code[78] = DIK_HOME;
-    gScan_code[79] = DIK_END;
-    gScan_code[80] = DIK_PRIOR;
-    gScan_code[81] = DIK_NEXT;
-    gScan_code[82] = DIK_LEFT;
-    gScan_code[83] = DIK_RIGHT;
-    gScan_code[84] = DIK_UP;
-    gScan_code[85] = DIK_DOWN;
-    gScan_code[86] = DIK_NUMLOCK;
-    gScan_code[87] = DIK_DIVIDE;
-    gScan_code[88] = DIK_MULTIPLY;
-    gScan_code[89] = DIK_SUBTRACT;
-    gScan_code[90] = DIK_ADD;
-    gScan_code[91] = DIK_DECIMAL;
-    gScan_code[92] = 0;
-    gScan_code[93] = DIK_NUMPAD0;
-    gScan_code[94] = DIK_NUMPAD1;
-    gScan_code[95] = DIK_NUMPAD2;
-    gScan_code[96] = DIK_NUMPAD3;
-    gScan_code[97] = DIK_NUMPAD4;
-    gScan_code[98] = DIK_NUMPAD5;
-    gScan_code[99] = DIK_NUMPAD6;
-    gScan_code[100] = DIK_NUMPAD7;
-    gScan_code[101] = DIK_NUMPAD8;
-    gScan_code[102] = DIK_NUMPAD9;
-    gScan_code[103] = DIK_F1;
-    gScan_code[104] = DIK_F2;
-    gScan_code[105] = DIK_F3;
-    gScan_code[106] = DIK_F4;
-    gScan_code[107] = DIK_F5;
-    gScan_code[108] = DIK_F6;
-    gScan_code[109] = DIK_F7;
-    gScan_code[110] = DIK_F8;
-    gScan_code[111] = DIK_F9;
-    gScan_code[112] = DIK_F10;
-    gScan_code[113] = DIK_F11;
-    gScan_code[114] = DIK_F12;
-    gScan_code[115] = DIK_SYSRQ;
-    gScan_code[116] = DIK_SCROLL;
-    gScan_code[117] = 0xff;
-    gScan_code[118] = DIK_SPACE;
+    gScan_code[11] = DIK_0;
+    gScan_code[12] = DIK_1;
+    gScan_code[13] = DIK_2;
+    gScan_code[14] = DIK_3;
+    gScan_code[15] = DIK_4;
+    gScan_code[16] = DIK_5;
+    gScan_code[17] = DIK_6;
+    gScan_code[18] = DIK_7;
+    gScan_code[19] = DIK_8;
+    gScan_code[20] = DIK_9;
+    gScan_code[21] = DIK_A;
+    gScan_code[22] = DIK_B;
+    gScan_code[23] = DIK_C;
+    gScan_code[24] = DIK_D;
+    gScan_code[25] = DIK_E;
+    gScan_code[26] = DIK_F;
+    gScan_code[27] = DIK_G;
+    gScan_code[28] = DIK_H;
+    gScan_code[29] = DIK_I;
+    gScan_code[30] = DIK_J;
+    gScan_code[31] = DIK_K;
+    gScan_code[32] = DIK_L;
+    gScan_code[33] = DIK_M;
+    gScan_code[34] = DIK_N;
+    gScan_code[35] = DIK_O;
+    gScan_code[36] = DIK_P;
+    gScan_code[37] = DIK_Q;
+    gScan_code[38] = DIK_R;
+    gScan_code[39] = DIK_S;
+    gScan_code[40] = DIK_T;
+    gScan_code[41] = DIK_U;
+    gScan_code[42] = DIK_V;
+    gScan_code[43] = DIK_W;
+    gScan_code[44] = DIK_X;
+    gScan_code[45] = DIK_Y;
+    gScan_code[46] = DIK_Z;
+    gScan_code[47] = DIK_GRAVE;
+    gScan_code[48] = DIK_MINUS;
+    gScan_code[49] = DIK_EQUALS;
+    gScan_code[50] = DIK_BACK;
+    gScan_code[51] = DIK_RETURN;
+    gScan_code[52] = DIK_NUMPADENTER;
+    gScan_code[4] = DIK_CAPITAL;
+    gScan_code[53] = DIK_TAB;
+    gScan_code[54] = DIK_SLASH;
+    gScan_code[55] = DIK_BACKSLASH;
+    gScan_code[56] = DIK_SEMICOLON;
+    gScan_code[57] = DIK_APOSTROPHE;
+    gScan_code[58] = DIK_PERIOD;
+    gScan_code[59] = DIK_COMMA;
+    gScan_code[60] = DIK_LBRACKET;
+    gScan_code[61] = DIK_RBRACKET;
+    gScan_code[63] = DIK_ESCAPE;
+    gScan_code[64] = DIK_INSERT;
+    gScan_code[65] = DIK_DELETE;
+    gScan_code[66] = DIK_HOME;
+    gScan_code[67] = DIK_END;
+    gScan_code[68] = DIK_PRIOR;
+    gScan_code[69] = DIK_NEXT;
+    gScan_code[70] = DIK_LEFT;
+    gScan_code[71] = DIK_RIGHT;
+    gScan_code[72] = DIK_UP;
+    gScan_code[73] = DIK_DOWN;
+    gScan_code[74] = DIK_NUMLOCK;
+    gScan_code[75] = DIK_DIVIDE;
+    gScan_code[76] = DIK_MULTIPLY;
+    gScan_code[77] = DIK_SUBTRACT;
+    gScan_code[78] = DIK_ADD;
+    gScan_code[79] = DIK_DECIMAL;
+    gScan_code[81] = DIK_NUMPAD0;
+    gScan_code[82] = DIK_NUMPAD1;
+    gScan_code[83] = DIK_NUMPAD2;
+    gScan_code[84] = DIK_NUMPAD3;
+    gScan_code[80] = 0;
+    gScan_code[62] = 0;
+    gScan_code[85] = DIK_NUMPAD4;
+    gScan_code[86] = DIK_NUMPAD5;
+    gScan_code[87] = DIK_NUMPAD6;
+    gScan_code[88] = DIK_NUMPAD7;
+    gScan_code[89] = DIK_NUMPAD8;
+    gScan_code[90] = DIK_NUMPAD9;
+    gScan_code[91] = DIK_F1;
+    gScan_code[92] = DIK_F2;
+    gScan_code[93] = DIK_F3;
+    gScan_code[94] = DIK_F4;
+    gScan_code[95] = DIK_F5;
+    gScan_code[96] = DIK_F6;
+    gScan_code[97] = DIK_F7;
+    gScan_code[98] = DIK_F8;
+    gScan_code[99] = DIK_F9;
+    gScan_code[100] = DIK_F10;
+    gScan_code[101] = DIK_F11;
+    gScan_code[102] = DIK_F12;
+    gScan_code[103] = DIK_SYSRQ;
+    gScan_code[104] = DIK_SCROLL;
+    gScan_code[106] = DIK_SPACE;
+    gScan_code[5] = DIK_RSHIFT;
+    gScan_code[6] = DIK_RMENU;
+    gScan_code[7] = DIK_RCONTROL;
+    gScan_code[8] = DIK_LSHIFT;
+    gScan_code[9] = DIK_LMENU;
+    gScan_code[10] = DIK_LCONTROL;
+    gScan_code[3] = 0xff;
+    gScan_code[105] = 0xff;
+    gScan_code[0] = 0xff;
+    gScan_code[1] = 0xff;
+    gScan_code[2] = 0xff;
 }
 
 // FUNCTION: CARMA2_HW 0x00459690
