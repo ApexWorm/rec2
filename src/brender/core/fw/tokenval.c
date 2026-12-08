@@ -460,24 +460,25 @@ br_error C2_HOOK_STDCALL ValueSet(void* block, br_token_value* tv, br_tv_templat
         goto store_floats_as_fixed;
     case 26:
         t = 16;
-store_fixed_as_floats:
-        for (i = 0; i < t; i++) {
-            ((float*)mem)[i] = (float)((double)((br_fixed_ls*)tv->v.p)[i] / 65536.0);
-        }
-        break;
+        goto store_fixed_as_floats;
     case 27:
         t = 16;
+        goto store_floats_as_fixed;
+    case 24:
+        t = 12;
+store_fixed_as_floats:
+        for (i = 0; i < t; i++) {
+            br_fixed_ls* x = (br_fixed_ls*)tv->v.p;
+            ((float*)mem)[i] = (float)((double)x[i] / 65536.0);
+        }
+        break;
+    case 25:
+        t = 12;
 store_floats_as_fixed:
         for (i = 0; i < t; i++) {
             ((br_fixed_ls*)mem)[i] = (br_fixed_ls)(((float*)tv->v.p)[i] * 65536.0f);
         }
         break;
-    case 24:
-        t = 12;
-        goto store_fixed_as_floats;
-    case 25:
-        t = 12;
-        goto store_floats_as_fixed;
     case 4:
         t = 2;
         goto copy_integers;
@@ -898,6 +899,7 @@ void C2_HOOK_STDCALL DumpObject(br_object* h, char* prefix, char* info, br_putli
 }
 
 // FUNCTION: CARMA2_HW 0x0052e9e0
+// FUNCTION: CARMA2_SW 0x0052a080
 // FUNCTION: CARMA2_CHEAT 0x005345d0
 void C2_HOOK_CDECL BrTokenValueDump(br_token_value* tv, char* prefix, br_putline_cbfn* putline, void* arg) {
 #ifdef REC2_MATCHING

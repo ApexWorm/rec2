@@ -4188,8 +4188,9 @@ int C2_HOOK_FASTCALL Controls_Ok(tFrontend_spec* pFrontend) {
         ScrollSet_DisplayEntry(&gControls_scroller, i);
         RefreshScrollSet(pFrontend);
         prev_item = gFrontend_selected_item_index;
-        gFrontend_selected_item_index = ScrollSet_GetItem(&gControls_scroller, i);
-        if (gFrontend_selected_item_index == -1) {
+        i = ScrollSet_GetItem(&gControls_scroller, i);
+        gFrontend_selected_item_index = i;
+        if (i == -1) {
             PDFatalError("Screwed up in Controls_Ok().");
             return 0;
         }
