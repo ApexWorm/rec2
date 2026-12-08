@@ -257,7 +257,7 @@ void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
         case BRT_SPOT:
             BrMatrix34TApplyV(&alp->direction, &alp->s->direction, &self->state.matrix.model_to_view);
             BrVector3Normalise(&alp->direction, &alp->direction);
-            break;
+            /* FALLTHROUGH */
         case BRT_POINT:
         case BRT_POINT_LOCAL_1:
         case BRT_POINT_LOCAL_2:
@@ -271,8 +271,8 @@ void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
     for (l = 0; l < scache.nlights_view; l++, alp++) {
         switch (alp->type) {
         case BRT_DIRECT:
-            BrVector3Copy(&alp->half, &alp->s->direction);
-            alp->half.v[2] += 1.f;
+            alp->half = alp->s->direction;
+            alp->half.v[2] += 1.0f;
             BrVector3Normalise(&alp->half, &alp->half);
             break;
         default:
