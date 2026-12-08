@@ -415,6 +415,7 @@ void C2_HOOK_FASTCALL CycleTargetLock(void) {
 
 // FUNCTION: CARMA2_HW 0x00494840
 // FUNCTION: CARMA2_SW 0x00491b40
+// FUNCTION: CARMA2_CHEAT 0x00494a70
 void C2_HOOK_FASTCALL CycleMapOptions(void) {
 
     gCheckpoint_finder_enabled = !gCheckpoint_finder_enabled;
