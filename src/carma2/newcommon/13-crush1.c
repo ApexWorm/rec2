@@ -1183,8 +1183,8 @@ float C2_HOOK_FASTCALL PointTriangleDistSq(const br_vector3* pP, const br_vector
     BrVector3Normalise(&normal, &normal);
     BrVector3Sub(&offset, pP, pA);
     distance = BrVector3Dot(&offset, &normal);
-    BrVector3Scale(&projected, &normal, distance);
-    BrVector3Sub(&projected, pP, &projected);
+    BrVector3Scale(&normal, &normal, distance);
+    BrVector3Sub(&projected, pP, &normal);
     if (OutsideEdgeLine(&projected, pA, &ab, pC)) {
         return PointEdgeDistSq(pP, pA, pB);
     }
