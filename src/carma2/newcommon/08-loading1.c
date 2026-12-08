@@ -59,6 +59,8 @@ tU32 gTime_stamp_for_this_munging;
 int gAllow_open_to_fail = 1;
 
 // GLOBAL: CARMA2_HW 0x00658614
+// GLOBAL: CARMA2_SW 0x00652ff4
+// GLOBAL: CARMA2_CHEAT 0x0065eea4
 int g_source_exists = 1;
 
 // GLOBAL: CARMA2_HW 0x006585f0
@@ -1000,6 +1002,7 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
             strcat(general_file, "GENERAL.TXT");
+            paths_file[0] = '\0';
             strcpy(paths_file, gApplication_path);
             strcat(paths_file, gDir_separator);
             strcat(paths_file, "PATHS.TXT");
