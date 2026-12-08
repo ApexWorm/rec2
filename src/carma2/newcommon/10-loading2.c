@@ -1458,11 +1458,17 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
     f = OpenRaceFile();
     GetAnInt(f);
     gDev_initial_race = 0;
+    /* Default number of opponents in first race */
     opponent_count_first_race = GetAScalar(f);
+    /* Default number of opponents in last race */
     opponent_count_last_race = GetAScalar(f);
+    /* Softness,hardest rank of opponents in first race */
     GetPairOfFloats(f, &opponent_softness_first_race, &opponent_hardness_first_race);
+    /* Softness,hardest rank of opponents in last race */
     GetPairOfFloats(f, &opponent_softness_last_race, &opponent_hardness_last_race);
+    /* Opponent nastiness influencer for first race */
     opponent_nastiness_first_race = GetAScalar(f);
+    /* Opponent nastiness influencer for last race */
     opponent_nastiness_last_race = GetAScalar(f);
     gCountRaceGroups = 0;
     i = 0;
@@ -1471,21 +1477,28 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
         if (strcmp(pRace_list[i].name, "END") == 0) {
             last_race = 1;
         } else {
+            /* Text file name */
             GetAString(f, pRace_list[i].file_name);
+            /* Name of interface element */
             GetAString(f, pRace_list[i].interface_name);
+            /* Number of opponents (-1 = use default) */
             pRace_list[i].count_opponents = GetAnInt(f);
+            /* Number of explicit opponents */
             pRace_list[i].count_explicit_opponents = GetAnInt(f);
             for (j = 0; j < pRace_list[i].count_explicit_opponents; j++) {
                 pRace_list[i].explicit_opponents[j] = GetAnInt(f);
             }
+            /* Opponent nastiness level (-1 = use default) */
             pRace_list[i].opponent_nastiness_level = GetAScalar(f);
+            /* Powerup exclusions */
             GetALineAndDontArgue(f, s);
             str = strtok(s, "\t ,/");
-            for (j = 0; str != NULL; j++) {
+            for (j = 0; str != NULL; ) {
                 sscanf(str, "%d", &powerup_exclusions[j]);
                 if (powerup_exclusions[j] < 0) {
                     break;
                 }
+                j++;
                 str = strtok(NULL, "\t ,/");
             }
             pRace_list[i].count_powerup_exclusions = j;
@@ -1493,51 +1506,71 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
                 pRace_list[i].powerup_exclusions = BrMemAllocate(pRace_list[i].count_powerup_exclusions * sizeof(int), kMem_misc);
                 memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, pRace_list[i].count_powerup_exclusions * sizeof(int));
             }
+            /* Disable time awards */
             pRace_list[i].no_time_awards = GetAnInt(f);
+            /* Boundary race (mission) */
             pRace_list[i].is_boundary = GetAnInt(f);
             if (pRace_list[i].is_boundary) {
                 gCountRaceGroups++;
             }
+            /* Race type (0 = Carma1, 1 = Cars, 2 = Peds, 3 = Checkpoints, 4 = Smash, 5 = smash'n'ped) */
             pRace_list[i].race_type = GetAnInt(f);
+            /* Initial timer count for each skill level */
             GetThreeInts(f, &pRace_list[i].initial_timer[0], &pRace_list[i].initial_timer[1], &pRace_list[i].initial_timer[2]);
             switch (pRace_list[i].race_type) {
             case kRaceType_Carma1:
-            case kRaceType_Checkpoints:
+                /* # laps */
                 pRace_list[i].count_laps = GetAnInt(f);
                 break;
             case kRaceType_Cars:
+                /* Number of opponents that must be killed (-1 means all) */
                 pRace_list[i].options.cars.count_opponents = GetAnInt(f);
                 for (j = 0; j < pRace_list[i].options.cars.count_opponents; j++) {
                     pRace_list[i].options.cars.opponents[j] = GetAnInt(f);
                 }
                 break;
             case kRaceType_Peds:
+                /* Number of ped groups (-1 means all) */
                 pRace_list[i].options.peds.count_ped_groups = GetAnInt(f);
                 for (j = 0; j < pRace_list[i].options.peds.count_ped_groups; j++) {
                     pRace_list[i].options.peds.ped_groups[j] = GetAnInt(f);
                 }
                 break;
+            case kRaceType_Checkpoints:
+                /* # laps */
+                pRace_list[i].count_laps = GetAnInt(f);
+                break;
             case kRaceType_Smash:
+                /* Smash variable number */
                 pRace_list[i].options.smash.var_smash_number = GetAnInt(f);
+                /* Smash variable target */
                 pRace_list[i].options.smash.var_smash_target = GetAnInt(f);
                 break;
             case kRaceType_SmashNPed:
+                /* Smash variable number */
                 pRace_list[i].options.smash_and_peds.var_smash_number = GetAnInt(f);
+                /* Smash variable target */
                 pRace_list[i].options.smash_and_peds.var_smash_target = GetAnInt(f);
+                /* Ped group index for required extra kills */
                 pRace_list[i].options.smash_and_peds.ped_group_index = GetAnInt(f);
                 break;
             default:
                 break;
             }
+            /* Race completed bonus for each skill level (all laps raced or target met) */
             GetThreeInts(f, &pRace_list[i].completion_bonus[0], &pRace_list[i].completion_bonus[1], &pRace_list[i].completion_bonus[2]);
             if (pRace_list[i].race_type == kRaceType_Carma1) {
+                /* Race completed bonus (all peds killed) for each skill level */
                 GetThreeInts(f, &pRace_list[i].completion_bonus_peds[0], &pRace_list[i].completion_bonus_peds[1], &pRace_list[i].completion_bonus_peds[2]);
+                /* Race completed bonus (all oppos wasted) for each skill level */
                 GetThreeInts(f, &pRace_list[i].completion_bonus_opponents[0], &pRace_list[i].completion_bonus_opponents[1], &pRace_list[i].completion_bonus_opponents[2]);
             }
+            /* Race description */
             GetALineAndDontArgue(f, pRace_list[i].description);
             if (DRStricmp(pRace_list[i].description, "none") == 0) {
                 pRace_list[i].description[0] = '\0';
             }
+            /* Expansion */
             pRace_list[i].expansion = GetAnInt(f) & 0x1;
             if (pRace_type_index < 0 || pRace_list[i].race_type == kRaceType_Carma1) {
                 i++;
