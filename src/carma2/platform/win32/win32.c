@@ -182,6 +182,7 @@ int gScreenHeight;
 int gKeyboardBufferLength;
 
 // GLOBAL: CARMA2_HW 0x006ace88
+// GLOBAL: CARMA2_SW 0x006a6628
 // GLOBAL: CARMA2_CHEAT 0x006b4518
 unsigned char gKeyboardBuffer[20];
 
@@ -211,6 +212,7 @@ LARGE_INTEGER gPerformanceCounterFrequency_us;
 
 
 // GLOBAL: CARMA2_HW 0x006ad49c
+// GLOBAL: CARMA2_SW 0x006a6c2c
 // GLOBAL: CARMA2_CHEAT 0x006b4b28
 tU32 gTime_app_activated;
 
@@ -435,8 +437,8 @@ void C2_NORETURN C2_HOOK_FASTCALL PDFatalError(const char *pThe_str) {
         fclose(f);
     }
 #endif
-#ifdef REC2_HW
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL) {
         if (gBack_screen->pixels != NULL) {
             PossibleUnlock(1);
@@ -494,7 +496,9 @@ int C2_HOOK_FASTCALL PDGetKeyboardCharacter(void) {
             memmove(&gKeyboardBuffer[0], &gKeyboardBuffer[1], gKeyboardBufferLength - 1);
         }
         gKeyboardBufferLength -= 1;
+#ifdef REC2_HW
         dr_dprintf("KEY RETURNED %d", key);
+#endif
         return key;
     }
     return 0;
@@ -527,6 +531,8 @@ void C2_HOOK_FASTCALL CloseDirectInput(void) {
 // FUNCTION: CARMA2_CHEAT 0x005219c0
 C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
     // GLOBAL: CARMA2_HW 0x006ad4d8
+    // GLOBAL: CARMA2_SW 0x006a6c60
+    // GLOBAL: CARMA2_CHEAT 0x006b4b64
     static int been_here;
 
 #ifdef REC2_HW
@@ -539,7 +545,7 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
         SSDXRelease();
         CloseDirectInput();
         ShowCursor(TRUE);
-        if (gHWnd != NULL) {
+        if (gHWnd) {
             dr_dprintf("Resizing main window...");
             SetWindowPos(gHWnd, NULL, -100, -100, 64, 64, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
         }
@@ -551,7 +557,7 @@ C2_NORETURN void C2_HOOK_FASTCALL PDShutdownSystem(void) {
             dr_dprintf("Displaying fatal error...");
             MessageBoxA(NULL, gFatalErrorMessage, "Carmageddon Fatal Error", MB_ICONERROR);
         }
-        if (gHWnd != NULL) {
+        if (gHWnd) {
             dr_dprintf("Destroying window...");
             DestroyWindow(gHWnd);
             gHWnd = NULL;
@@ -809,14 +815,10 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
     }
 
     for (i = pFirst_colour; i <= last_colour; i++) {
-        tU32 c;
-
-        c = pixels[i];
-
         gPD_palette_entries[i].peFlags = 0;
-        gPD_palette_entries[i].peRed = BR_RED(c);
-        gPD_palette_entries[i].peGreen = BR_GRN(c);
-        gPD_palette_entries[i].peBlue = BR_BLU(c);
+        gPD_palette_entries[i].peRed = BR_RED(pixels[i]);
+        gPD_palette_entries[i].peGreen = BR_GRN(pixels[i]);
+        gPD_palette_entries[i].peBlue = BR_BLU(pixels[i]);
     }
     SSDXSetPaletteEntries(gPD_palette_entries, 0, REC2_ASIZE(gPD_palette_entries));
 #endif
@@ -842,8 +844,83 @@ void C2_HOOK_FASTCALL PDSetPaletteEntries(br_pixelmap *pPalette, int pFirst_colo
 // FUNCTION: CARMA2_SW 0x00517bf0
 // FUNCTION: CARMA2_CHEAT 0x00522320
 void C2_HOOK_FASTCALL PDSetPalette(br_pixelmap *pixelmap) {
+#ifdef REC2_SW
+    PDSetPaletteEntries(pixelmap, 0, 256);
+#endif
+#ifdef REC2_HW
     BrPixelmapPaletteSet(gScreen, pixelmap);
+#endif
 }
+
+#if defined(REC2_MATCHING) && defined(REC2_HW) && !defined(REC2_CHEAT)
+#pragma auto_inline(off)
+#endif
+// FUNCTION: CARMA2_HW 0x0051cad0
+// FUNCTION: CARMA2_SW 0x00517d60
+void C2_HOOK_CDECL Win32ServiceMessages(void) {
+    MSG msg;
+
+#ifdef REC2_SW
+    SSDXUnlockAttachedSurface();
+#endif
+#ifdef REC2_HW
+    dr_dprintf("Win32ServiceMessages() - START");
+#endif
+    while (1) {
+#if defined(REC2_HW) && !defined(REC2_CHEAT)
+        if (gWindowActiveState == 1) {
+            SetForegroundWindow(gHWnd);
+        }
+#endif
+
+        if (gWindowActiveState) {
+            if (PeekMessageA(&msg, NULL, 0, 0, TRUE) == 0) {
+#ifdef REC2_HW
+                dr_dprintf("Win32ServiceMessages() - breaking cos PeekMessage() returned 0");
+#endif
+                break;
+            }
+        }
+        if (!gWindowActiveState) {
+            if (GetMessageA(&msg, NULL, 0, 0) == -1) {
+#ifdef REC2_HW
+                dr_dprintf("Win32ServiceMessages() - breaking cos GetMessage() returned -1");
+#endif
+                break;
+            }
+        }
+        if (msg.message == WM_QUIT) {
+            dr_dprintf("WM_QUIT received.");
+#ifdef REC2_HW
+            if (gWindowActiveState == 2) {
+#else
+            if (gWindowActiveState != 0) {
+#endif
+                dr_dprintf("Active, so lock the surface");
+#ifdef REC2_SW
+                FUN_005171c0();
+#endif
+                dr_dprintf("QuitGame being called...");
+                QuitGame();
+            }
+            PDShutdownSystem();
+        }
+        TranslateMessage(&msg);
+#ifdef REC2_HW
+        dr_dprintf("Win32ServiceMessages() - dispatching message...");
+#endif
+        DispatchMessageA(&msg);
+    }
+#ifdef REC2_HW
+    dr_dprintf("Win32ServiceMessages() - END");
+#endif
+#ifdef REC2_SW
+    FUN_005171c0();
+#endif
+}
+#if defined(REC2_MATCHING) && defined(REC2_HW) && !defined(REC2_CHEAT)
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0051cbe0
 // FUNCTION: CARMA2_SW 0x00517fb0
@@ -926,7 +1003,11 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
 
     gKeys_pressed = 0;
     Win32ServiceMessages();
+#ifdef REC2_HW
     if (gWindowActiveState == 2 && (gTime_app_activated == 0 || PDGetTotalTime() >= gTime_app_activated + 1000)) {
+#else
+    if (gWindowActiveState != 0 && (gTime_app_activated == 0 || PDGetTotalTime() >= gTime_app_activated + 1000)) {
+#endif
         gTime_app_activated = 0;
         res = IDirectInputDevice_GetDeviceState(gDirectInputDevice, sizeof(diKeys), diKeys);
         if (res != DI_OK) {
@@ -947,21 +1028,21 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
         for (i = 0; i < 151; i++) {
             int scan_code;
 
-            scan_code = gScan_code[12 + i];
+            scan_code = gScan_code[i];
             if (scan_code == 0) {
                 continue;
             }
             if (scan_code == 0xff) {
                 switch (i) {
                 case 0:
-                    if ((diKeys[gScan_code[20]] & 0x80) || (diKeys[gScan_code[17]] & 0x80)) {
+                    if ((diKeys[gScan_code[8]] & 0x80) || (diKeys[gScan_code[5]] & 0x80)) {
                         pKeys[0] = pMark;
                     } else if (pKeys[0] == pMark) {
                         pKeys[0] = 0;
                     }
                     break;
                 case 1:
-                    if ((diKeys[gScan_code[21]] & 0x80) || (diKeys[gScan_code[18]] & 0x80)) {
+                    if ((diKeys[gScan_code[9]] & 0x80) || (diKeys[gScan_code[6]] & 0x80)) {
                         pKeys[1] = pMark;
                     } else if (pKeys[1] == pMark) {
                         pKeys[1] = 0;
@@ -969,7 +1050,7 @@ void C2_HOOK_FASTCALL PDSetKeyArray(int* pKeys, int pMark) {
                     break;
                 case 2:
                 case 3:
-                    if ((diKeys[gScan_code[22]] & 0x80) || (diKeys[gScan_code[19]] & 0x80)) {
+                    if ((diKeys[gScan_code[10]] & 0x80) || (diKeys[gScan_code[7]] & 0x80)) {
                         pKeys[2] = pMark;
                         pKeys[3] = pMark;
                     } else if (pKeys[2] == pMark || pKeys[3] == pMark) {
@@ -1170,6 +1251,7 @@ void C2_HOOK_FASTCALL MAMSLock(void **pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0051d640
 // FUNCTION: CARMA2_SW 0x00517a70
+// FUNCTION: CARMA2_CHEAT 0x00523230
 void C2_HOOK_FASTCALL PDForEveryFileRecurse(const char *pThe_path, tPDForEveryFileRecurse_cbfn pAction_routine) {
     char found_path[256];
     WIN32_FIND_DATAA find_data;
@@ -1303,6 +1385,20 @@ static void C2_HOOK_CDECL OnErrorCallback(char *text) {
 #endif
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", str1, str2);
+#ifdef REC2_CHEAT
+    {
+        time_t now;
+        FILE* f;
+
+        time(&now);
+        f = fopen("Last_Error.TXT", "at");
+        if (f != NULL) {
+            fprintf(f, "When: %sError:\n%s\n---\n", ctime(&now), gFatalErrorMessage);
+            fflush(f);
+            fclose(f);
+        }
+    }
+#endif
     gExit_code = 700;
 #ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
@@ -1344,6 +1440,11 @@ void C2_HOOK_FASTCALL PDSaveOriginalPalette(void) {
 // FUNCTION: CARMA2_SW 0x00516190
 // FUNCTION: CARMA2_CHEAT 0x00521c40
 void C2_HOOK_FASTCALL PDInitScreen(void) {
+#ifdef REC2_SW
+    SetWindowPos(gHWnd, NULL, 0, 0, gGraf_specs[gGraf_data_index].total_width, gGraf_specs[gGraf_data_index].total_height, SWP_NOSENDCHANGING | SWP_NOACTIVATE | SWP_NOZORDER);
+    SSDXWindowPosOrSizeChanged(gHWnd);
+    Win32ServiceMessages();
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0051c300
@@ -1463,10 +1564,12 @@ void C2_HOOK_FASTCALL SSDXStartDirectDraw(void) {
     surface_pixels = SSDXLockAttachedSurface();
     if (surface_pixels != NULL) {
         gOffscreen_pixels = surface_pixels;
-        if (gINT_006a6c3c) {
-            gBack_screen->pixels = gOffscreen_map->pixels;
-        } else {
-            gBack_screen->pixels = gOffscreen_pixels;
+        if (gBack_screen != NULL) {
+            if (gINT_006a6c3c) {
+                gBack_screen->pixels = gOffscreen_map->pixels;
+            } else {
+                gBack_screen->pixels = surface_pixels;
+            }
         }
     }
     dr_dprintf("Done first surface lock; gOffscreen_pixels 0x%p", gOffscreen_pixels);
@@ -1656,9 +1759,14 @@ void C2_HOOK_FASTCALL PDRevertPalette(void) {
 // FUNCTION: CARMA2_CHEAT 0x005223c0
 void C2_HOOK_FASTCALL PDMouseButtons(int *pLeftButtonDown, int *pRightButtonDown) {
     *pLeftButtonDown = gMouseLButtonDown;
+#ifdef REC2_HW
     if (pRightButtonDown != NULL) {
         *pRightButtonDown = gMouseRButtonDown;
     }
+#endif
+#ifdef REC2_SW
+    *pRightButtonDown = gMouseRButtonDown;
+#endif
 }
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)

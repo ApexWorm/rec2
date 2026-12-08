@@ -676,6 +676,11 @@ inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
+#ifdef REC2_V101A
+        if (gBack_screen->pixels == NULL) {
+            PDFatalError("gBack_screen lock failed");
+        }
+#endif
     }
 
     bit_map_size = gBack_screen->width * gBack_screen->height * 3;
@@ -742,7 +747,7 @@ inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
             }
 #endif
         }
-        pixel_ptr = (tU16*)((tU8*)pixel_ptr - 2 * gBack_screen->width - gBack_screen->row_bytes);
+        pixel_ptr = (tU16*)((tU8*)pixel_ptr - (gBack_screen->row_bytes + 2 * gBack_screen->width));
     }
     WriteU16L(pF, 0);
 
@@ -760,10 +765,10 @@ tU32 C2_HOOK_FASTCALL GetTotalTime(void) {
     if (gAction_replay_mode) {
         return gLast_replay_frame_time;
     } else {
-        if (gNet_mode != eNet_mode_none) {
-            return gLast_tick_count + gFrame_period;
-        } else {
+        if (gNet_mode == eNet_mode_none) {
             return gLast_tick_count + gFrame_period - gLost_time;
+        } else {
+            return gLast_tick_count + gFrame_period;
         }
     }
 }
@@ -1040,17 +1045,12 @@ void C2_HOOK_FASTCALL PossibleService(void) {
 // FUNCTION: CARMA2_SW 0x00510a80
 // FUNCTION: CARMA2_CHEAT 0x0051b000
 void C2_HOOK_FASTCALL DRMatrix34TApplyP(br_vector3* pA, const br_vector3* pB, const br_matrix34* pC) {
-    br_scalar t1;
-    br_scalar t2;
-    br_scalar t3;
+    br_vector3 tv;
 
-    t1 = pB->v[0] - pC->m[3][0];
-    t2 = pB->v[1] - pC->m[3][1];
-    t3 = pB->v[2] - pC->m[3][2];
-
-    pA->v[0] = pC->m[0][2] * t3 + pC->m[0][0] * t1 + pC->m[0][1] * t2;
-    pA->v[1] = pC->m[1][2] * t3 + pC->m[1][0] * t1 + pC->m[1][1] * t2;
-    pA->v[2] = pC->m[2][2] * t3 + pC->m[2][0] * t1 + pC->m[2][1] * t2;
+    BrVector3Sub(&tv, pB, (const br_vector3*)pC->m[3]);
+    pA->v[0] = BrVector3Dot(&tv, (const br_vector3*)pC->m[0]);
+    pA->v[1] = BrVector3Dot(&tv, (const br_vector3*)pC->m[1]);
+    pA->v[2] = BrVector3Dot(&tv, (const br_vector3*)pC->m[2]);
 }
 
 // FUNCTION: CARMA2_HW 0x00515690
@@ -1074,7 +1074,7 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleFill(br_pixelmap* dst, br_int_16 x, br_
 // FUNCTION: CARMA2_CHEAT 0x0051b0f0
 int C2_HOOK_FASTCALL NormalSideOfPlane(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD) {
 
-    return (BrVector3Dot(pNormal, pPoint) - pD) * BrVector3Dot(pNormal, pNormal) >= 0.0f;
+    return DistanceFromFaceND(pPoint, pNormal, pD) * BrVector3LengthSquared(pNormal) >= 0.0f;
 }
 
 // FUNCTION: CARMA2_HW 0x00515780
@@ -1271,7 +1271,11 @@ void C2_HOOK_FASTCALL BlendifyMaterialTablishly(br_material* pMaterial, int pPer
             s = "BLEND25.TAB";
             break;
         default:
+#ifdef REC2_CHEAT
+            PDFatalError("Invalid alpha");
+#else
             return;
+#endif
         }
         pMaterial->index_blend = BrTableFind(s);
         if (pMaterial->index_blend == NULL) {
@@ -1286,6 +1290,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
 
     // GLOBAL: CARMA2_HW 0x00661688
     // GLOBAL: CARMA2_SW 0x0065bfe0
+    // GLOBAL: CARMA2_CHEAT 0x00668ec0
     static br_token_value alpha25[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x40) } },
@@ -1293,6 +1298,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616a0
     // GLOBAL: CARMA2_SW 0x0065bff8
+    // GLOBAL: CARMA2_CHEAT 0x00668ed8
     static br_token_value alpha50[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x80) } },
@@ -1300,6 +1306,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616b8
     // GLOBAL: CARMA2_SW 0x0065c010
+    // GLOBAL: CARMA2_CHEAT 0x00668ef0
     static br_token_value alpha75[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0xc0) } },
@@ -1307,6 +1314,9 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
 
     switch (pPercent) {
+    case 0:
+        pMaterial->extra_prim = NULL;
+        break;
     case 25:
         pMaterial->extra_prim = alpha25;
         break;
@@ -1316,10 +1326,15 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     case 75:
         pMaterial->extra_prim = alpha75;
         break;
-    case 0:
     case 100:
         pMaterial->extra_prim = NULL;
         break;
+#ifdef REC2_CHEAT
+#ifdef REC2_CHEAT
+    default:
+        PDFatalError("Invalid alpha");
+#endif
+#endif
     }
 }
 
@@ -2107,6 +2122,7 @@ intptr_t C2_HOOK_CDECL DumpVisibleActorsCB(br_actor* pActor, void* pData) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518cf0
+// FUNCTION: CARMA2_SW 0x005127b0
 // FUNCTION: CARMA2_CHEAT 0x0051e6e0
 const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor) {
 
@@ -2205,6 +2221,7 @@ char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518fa0
+// FUNCTION: CARMA2_SW 0x00512a80
 // FUNCTION: CARMA2_CHEAT 0x0051e9b0
 void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* pRepl) {
     int i;

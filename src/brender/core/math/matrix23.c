@@ -146,14 +146,14 @@ br_scalar C2_HOOK_CDECL BrMatrix23Inverse(br_matrix23* B, const br_matrix23* A) 
     br_scalar pos = BR_SCALAR(0.0f);
     br_scalar neg = BR_SCALAR(0.0f);
 
-    det = A(0, 0) * A(1, 1);
+    det = BR_MUL(A(0, 0), A(1, 1));
     if (det >= BR_SCALAR(0.0f)) {
         pos += det;
     } else {
         neg += det;
     }
 
-    det = -A(1, 0) * A(0, 1);
+    det = BR_MUL(-A(1, 0), A(0, 1));
     if (det >= BR_SCALAR(0.0f)) {
         pos += det;
     } else {
@@ -172,12 +172,12 @@ br_scalar C2_HOOK_CDECL BrMatrix23Inverse(br_matrix23* B, const br_matrix23* A) 
 
     idet = BR_RCP(det);
 
-    B(0, 0) = A(1, 1) * idet;
-    B(0, 1) = -(A(0, 1) * idet);
-    B(1, 0) = -(A(1, 0) * idet);
-    B(1, 1) = A(0, 0) * idet;
-    B(2, 0) = (A(1, 0) * A(2, 1) - A(1, 1) * A(2, 0)) * idet;
-    B(2, 1) = (A(0, 1) * A(2, 0) - A(0, 0) * A(2, 1)) * idet;
+    B(0, 0) = BR_MUL(A(1, 1), idet);
+    B(0, 1) = -BR_MUL(A(0, 1), idet);
+    B(1, 0) = -BR_MUL(A(1, 0), idet);
+    B(1, 1) = BR_MUL(A(0, 0), idet);
+    B(2, 0) = BR_MUL(BR_MUL(A(1, 0), A(2, 1)) - BR_MUL(A(1, 1), A(2, 0)), idet);
+    B(2, 1) = BR_MUL(BR_MUL(A(0, 1), A(2, 0)) - BR_MUL(A(0, 0), A(2, 1)), idet);
 
     return det;
 }
@@ -191,8 +191,8 @@ void C2_HOOK_CDECL BrMatrix23LPInverse(br_matrix23* B, const br_matrix23* A) {
     B(0, 1) = -A(0, 1);
     B(1, 0) = -A(1, 0);
     B(1, 1) = A(0, 0);
-    B(2, 0) = A(1, 0) * A(2, 1) - A(1, 1) * A(2, 0);
-    B(2, 1) = A(0, 1) * A(2, 0) - A(0, 0) * A(2, 1);
+    B(2, 0) = BR_MUL(A(1, 0), A(2, 1)) - BR_MUL(A(1, 1), A(2, 0));
+    B(2, 1) = BR_MUL(A(0, 1), A(2, 0)) - BR_MUL(A(0, 0), A(2, 1));
 }
 
 // FUNCTION: CARMA2_HW 0x00534e30
