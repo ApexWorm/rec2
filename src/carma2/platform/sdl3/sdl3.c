@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "sdl3.h"
 
 #include <SDL3/SDL.h>
@@ -73,7 +81,7 @@ int gUnknown_int_0074cf48;
 tJoystick_info g_Joystick_infos[16];
 int g_Count_Joystick_infos;
 
-char gExtendedAsciiToNormalAscii[128] = {
+const char gExtendedAsciiToNormalAscii[128] = {
     ' ', ' ',  ' ',  ' ', ' ',  ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
     ' ', '\'', '\'', ' ', ' ',  ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
     ' ', '~',  'c',  '$', '*',  'Y', '|', ' ', '"', 'c', 'a', '<', '-', '-', 'R', '-',
@@ -245,7 +253,7 @@ C2_NORETURN void PDShutdownSystem(void) {
 
     gBack_screen = NULL;
     if (been_here) {
-        PDDisposeActionReplayBuffer();
+        PDCloseReplayFile();
         exit(127);
     } else {
         been_here = 1;
@@ -274,7 +282,7 @@ C2_NORETURN void PDShutdownSystem(void) {
         }
         dr_dprintf("End of PDShutdownSystem()");
         CloseDiagnostics();
-        PDDisposeActionReplayBuffer();
+        PDCloseReplayFile();
         SDL_Quit();
         exit(gExit_code);
     }
@@ -401,11 +409,13 @@ int PDFileUnlock(const char *pThe_path) {
 #endif
 }
 
-void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
+int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
     int count;
-    int i;
+    int callback_res;
     char **files;
+    int i;
 
+    callback_res = 0;
     files = SDL_GlobDirectory(path, "*.*", 0, &count);
     for (i = 0; i < count; i++) {
         tPath_name found_path;
@@ -421,11 +431,13 @@ void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data) {
         if (info.type != SDL_PATHTYPE_FILE) {
             continue;
         }
-        if (pCallback(found_path, data) != 0) {
+        callback_res = pCallback(found_path, data);
+        if (pCallback != 0) {
             break;
         }
     }
     SDL_free(files);
+    return callback_res;
 }
 
 int PDmkdir(const char *path) {
@@ -545,9 +557,11 @@ static void OnErrorCallback(char* text) {
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", msg, text);
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
         PossibleUnlock(1);
     }
+#endif
     if (gBr_initialized) {
         DRBrEnd();
     }
@@ -691,6 +705,12 @@ void C2_HOOK_FASTCALL PDExtractDirectory(char *pDest, const char *pPath) {
 void PDPageInProcessMemory(void) {
 }
 
+void C2_HOOK_FASTCALL PDSwitchToHiresMode(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
+}
+
 void PDFileDelete(const char *pPath, int pIgnore_read_only) {
 
     if (pIgnore_read_only) {
@@ -711,7 +731,7 @@ void PDFileDelete(const char *pPath, int pIgnore_read_only) {
     SDL_RemovePath(pPath);
 }
 
-void PDDisposeActionReplayBuffer(void) {
+void PDCloseReplayFile(void) {
 }
 
 int PDmemicmp(const char* str1, const char* str2, size_t count) {

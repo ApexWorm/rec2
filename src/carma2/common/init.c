@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "init.h"
 
 #include "car.h"
@@ -120,7 +128,7 @@ void C2_HOOK_FASTCALL InitialiseApplication(int pArgc, const char **pArgv) {
     C2_HOOK_BUG_ON(offsetof(tCar_spec, no_of_processes_recording_my_trail) != 5108);
     C2_HOOK_BUG_ON(offsetof(tCar_spec, my_trail) != 5112);
     C2_HOOK_BUG_ON(offsetof(tCar_spec, last_person_we_hit) != 5476);
-    C2_HOOK_BUG_ON(offsetof(tCar_spec, maybe_blood_remaining) != 5852);
+    C2_HOOK_BUG_ON(offsetof(tCar_spec, oil_wheel_friction) != 5852);
     C2_HOOK_BUG_ON(offsetof(tCar_spec, softness_factor) != 0x18d0);
     C2_HOOK_BUG_ON(sizeof(tCar_spec) != 6500);
 
@@ -1466,7 +1474,7 @@ void C2_HOOK_FASTCALL InitRace(void) {
     gShow_peds_on_map = 0;
 
     PossibleService();
-    SetCarSuspGiveAndHeight(&gProgram_state.current_car REC2_THISCALL_EDX, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
+    SetCarSuspGiveAndHeight(&gProgram_state.current_car, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
     ResetPowerups();
     PossibleService();
     ResetSparks();

@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "cpuid.h"
 
 #include "c2_hooks.h"
@@ -11,7 +19,9 @@
 #ifdef REC2_MATCHING
 
 // GLOBAL: CARMA2_HW 0x0054053f
-br_token cpu_types[] = {
+// GLOBAL: CARMA2_SW 0x0053bbdf
+// GLOBAL: CARMA2_CHEAT 0x0054612f
+const br_token cpu_types[] = {
     BRT_INTEL_386,
     BRT_INTEL_386,
     BRT_INTEL_386,
@@ -22,7 +32,9 @@ br_token cpu_types[] = {
 };
 
 // FUNCTION: CARMA2_HW 0x005404b0
-C2_NAKED void C2_HOOK_CDECL CPUInfo(br_token* cpu_type, br_uint_32* features) {
+// FUNCTION: CARMA2_SW 0x0053bb50
+// FUNCTION: CARMA2_CHEAT 0x005460a0
+C2_MATCHING_NAKED void C2_HOOK_CDECL CPUInfo(br_token* cpu_type, br_uint_32* features) {
     __asm {
         push              ebp
         mov               ebp,esp

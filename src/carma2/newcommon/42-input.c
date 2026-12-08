@@ -1,4 +1,14 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "42-input.h"
+
+#include "globvars.h"
 
 #include "41-utility.h"
 #include "25-grafdata.h"
@@ -11,92 +21,150 @@
 #define ROLLING_LETTER_LOOP_RANDOM 96
 
 // GLOBAL: CARMA2_HW 0x0074b5e0
-int gKey_mapping[77];
+// GLOBAL: CARMA2_SW 0x00741ca0
+// GLOBAL: CARMA2_CHEAT 0x00752c80
+int gKey_mapping[77] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x0074b714
+// GLOBAL: CARMA2_SW 0x00741dd4
+int gINT_0074b714 = 0;
 
 // GLOBAL: CARMA2_HW 0x0068c1c4
+// GLOBAL: CARMA2_SW 0x0068620c
+// GLOBAL: CARMA2_CHEAT 0x00693a64
 int gEdge_trigger_mode;
 
 // GLOBAL: CARMA2_HW 0x00657200
+// GLOBAL: CARMA2_SW 0x00651bb8
 int gGo_ahead_keys[3] = { 51, 52, 106 };
 
 // GLOBAL: CARMA2_HW 0x0074b5c0
+// GLOBAL: CARMA2_SW 0x00741c80
+// GLOBAL: CARMA2_CHEAT 0x00752c60
 tJoy_array gJoy_array;
 
 // GLOBAL: CARMA2_HW 0x0068bee0
+// GLOBAL: CARMA2_SW 0x00685f28
+// GLOBAL: CARMA2_CHEAT 0x00693780
 tKey_array gKey_array;
 
 // GLOBAL: CARMA2_HW 0x0068bed4
+// GLOBAL: CARMA2_SW 0x00685f1c
+// GLOBAL: CARMA2_CHEAT 0x00693774
 int gKey_poll_counter;
 
 // GLOBAL: CARMA2_HW 0x006571f8
+// GLOBAL: CARMA2_SW 0x00651bb0
+// GLOBAL: CARMA2_CHEAT 0x0065da88
 tMouse_coord gCurrent_mouse_position = {-1, -1};
 
 // GLOBAL: CARMA2_HW 0x0068c144
+// GLOBAL: CARMA2_SW 0x0068618c
+// GLOBAL: CARMA2_CHEAT 0x006939e4
 tU32 gLast_roll;
 
 // GLOBAL: CARMA2_HW 0x0068c140
+// GLOBAL: CARMA2_SW 0x00686188
+// GLOBAL: CARMA2_CHEAT 0x006939e0
 int gCurrent_cursor;
 
 // GLOBAL: CARMA2_HW 0x0068be88
+// GLOBAL: CARMA2_SW 0x00685ed0
+// GLOBAL: CARMA2_CHEAT 0x00693728
 tRolling_letter* gRolling_letters;
 
 // GLOBAL: CARMA2_HW 0x0068be90
+// GLOBAL: CARMA2_SW 0x00685ed8
+// GLOBAL: CARMA2_CHEAT 0x00693730
 int gLetter_x_coords[15];
 
 // GLOBAL: CARMA2_HW 0x0068bed0
+// GLOBAL: CARMA2_SW 0x00685f18
+// GLOBAL: CARMA2_CHEAT 0x00693770
 int gVisible_length;
 
 // GLOBAL: CARMA2_HW 0x0068be48
+// GLOBAL: CARMA2_SW 0x00685e90
+// GLOBAL: CARMA2_CHEAT 0x006936e8
 int gLetter_y_coords[15];
 
 // GLOBAL: CARMA2_HW 0x0068be84
+// GLOBAL: CARMA2_SW 0x00685ecc
 int gThe_length;
 
 // GLOBAL: CARMA2_HW 0x0068c150
+// GLOBAL: CARMA2_SW 0x00686198
 char gCurrent_typing[110];
 
 // GLOBAL: CARMA2_HW 0x0068c1c0
+// GLOBAL: CARMA2_SW 0x00686208
 int gCurrent_position;
 
 // GLOBAL: CARMA2_HW 0x0068c1c8
+// GLOBAL: CARMA2_SW 0x00686210
+// GLOBAL: CARMA2_CHEAT 0x00693a68
 tU32 gLast_poll_keys;
 
 // GLOBAL: CARMA2_HW 0x006621e4
+// GLOBAL: CARMA2_SW 0x0065cadc
+// GLOBAL: CARMA2_CHEAT 0x00669a50
 int gINT_006621e4 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621e8
+// GLOBAL: CARMA2_SW 0x0065cae0
+// GLOBAL: CARMA2_CHEAT 0x00669a54
 int gINT_006621e8 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621ec
+// GLOBAL: CARMA2_SW 0x0065cae4
+// GLOBAL: CARMA2_CHEAT 0x00669a58
 int gINT_006621ec = 1;
 
 // GLOBAL: CARMA2_HW 0x006621f0
+// GLOBAL: CARMA2_SW 0x0065cae8
+// GLOBAL: CARMA2_CHEAT 0x00669a5c
 int gINT_006621f0 = 1;
 
 // GLOBAL: CARMA2_HW 0x0068be44
+// GLOBAL: CARMA2_SW 0x00685e8c
+// GLOBAL: CARMA2_CHEAT 0x006936e4
 int gJoy1_x;
 
 // GLOBAL: CARMA2_HW 0x0068c13c
+// GLOBAL: CARMA2_SW 0x00686184
+// GLOBAL: CARMA2_CHEAT 0x006939dc
 int gJoy1_y;
 
 // GLOBAL: CARMA2_HW 0x0068be40
+// GLOBAL: CARMA2_SW 0x00685e88
+// GLOBAL: CARMA2_CHEAT 0x006936e0
 int gJoy2_x;
 
 // GLOBAL: CARMA2_HW 0x0068becc
+// GLOBAL: CARMA2_SW 0x00685f14
+// GLOBAL: CARMA2_CHEAT 0x0069376c
 int gJoy2_y;
 
 // GLOBAL: CARMA2_HW 0x0065720c
+// GLOBAL: CARMA2_SW 0x00651bc4
+// GLOBAL: CARMA2_CHEAT 0x0065da9c
 int gLast_key_down = -1000;
 
 // GLOBAL: CARMA2_HW 0x0068c1d0
+// GLOBAL: CARMA2_SW 0x00686218
+// GLOBAL: CARMA2_CHEAT 0x00693a70
 tU32 gLast_key_down_time;
 
 // GLOBAL: CARMA2_HW 0x0068bed8
+// GLOBAL: CARMA2_SW 0x00685f20
+// GLOBAL: CARMA2_CHEAT 0x00693778
 int gModifiers_down;
 
 
 // FUNCTION: CARMA2_HW 0x00482770
-void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
+// FUNCTION: CARMA2_SW 0x0047f8b0
+// FUNCTION: CARMA2_CHEAT 0x00482a90
+inline void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
     int i;
 
     for (i = 0; i < 44; i++) {
@@ -211,6 +279,8 @@ void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
 }
 
 // FUNCTION: CARMA2_HW 0x00481eb0
+// FUNCTION: CARMA2_SW 0x0047eff0
+// FUNCTION: CARMA2_CHEAT 0x004821d0
 void C2_HOOK_FASTCALL PollKeys(void) {
 
     gKey_poll_counter += 1;
@@ -221,6 +291,8 @@ void C2_HOOK_FASTCALL PollKeys(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00482160
+// FUNCTION: CARMA2_SW 0x0047f2a0
+// FUNCTION: CARMA2_CHEAT 0x00482480
 void C2_HOOK_FASTCALL CyclePollKeys(void) {
     int i;
 
@@ -251,6 +323,8 @@ void C2_HOOK_FASTCALL ResetPollKeys(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x004821c0
+// FUNCTION: CARMA2_SW 0x0047f300
+// FUNCTION: CARMA2_CHEAT 0x004824e0
 void C2_HOOK_FASTCALL CheckKeysForMouldiness(void) {
 
     if (PDGetTotalTime() - gLast_poll_keys > 500) {
@@ -261,6 +335,8 @@ void C2_HOOK_FASTCALL CheckKeysForMouldiness(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x004824c0
+// FUNCTION: CARMA2_SW 0x0047f600
+// FUNCTION: CARMA2_CHEAT 0x004827e0
 int C2_HOOK_FASTCALL EitherMouseButtonDown(void) {
     tMouse_coord pos;
     tMouse_coord prev_pos = gCurrent_mouse_position;
@@ -286,7 +362,7 @@ int C2_HOOK_FASTCALL EitherMouseButtonDown(void) {
 static int C2_HOOK_FASTCALL AnyModifiersDown(void) {
     int i;
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i <= 10; i++) {
         if (gKey_array[i] != 0) {
             return 1;
         }
@@ -295,6 +371,8 @@ static int C2_HOOK_FASTCALL AnyModifiersDown(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00482590
+// FUNCTION: CARMA2_SW 0x0047f6d0
+// FUNCTION: CARMA2_CHEAT 0x004828b0
 tKey_down_result C2_HOOK_FASTCALL EdgeTriggeryKey(int pKey_index, int pReset) {
     tU32 now;
 
@@ -307,43 +385,45 @@ tKey_down_result C2_HOOK_FASTCALL EdgeTriggeryKey(int pKey_index, int pReset) {
     if (!gEdge_trigger_mode) {
         return gKey_array[pKey_index];
     }
-    if (gKey_array[pKey_index] == 0) {
+    if (gKey_array[pKey_index] != 0) {
+        now = PDGetTotalTime();
+        if (pKey_index == gLast_key_down) {
+            if (gModifiers_down != AnyModifiersDown()) {
+                gLast_key_down = -gLast_key_down;
+                gLast_key_down_time = 0;
+                return tKey_down_no;
+            } else if (now - gLast_key_down_time >= 300) {
+                gLast_key_down_time = now;
+                return tKey_down_repeat;
+            } else {
+                return tKey_down_still;
+            }
+        }
+        if (pKey_index == -gLast_key_down) {
+            return tKey_down_no;
+        }
+        if (pKey_index > 10) {
+            gLast_key_down_time = now;
+            gLast_key_down = pKey_index;
+            gModifiers_down = AnyModifiersDown();
+            return tKey_down_yes;
+        } else {
+            gLast_key_down_time = 0;
+            gLast_key_down = -1000;
+            return tKey_down_yes;
+        }
+    } else {
         if (pKey_index == gLast_key_down) {
             gLast_key_down_time = 0;
             gLast_key_down = -1000;
         }
         return tKey_down_no;
     }
-    now = PDGetTotalTime();
-    if (pKey_index == gLast_key_down) {
-        if (gModifiers_down == AnyModifiersDown()) {
-            if (now - gLast_key_down_time < 300) {
-                return tKey_down_still;
-            } else {
-                gLast_key_down_time = now;
-                return tKey_down_repeat;
-            }
-        } else {
-            gLast_key_down_time = 0;
-            gLast_key_down = -gLast_key_down;
-            return tKey_down_no;
-        }
-    }
-    if (pKey_index == -gLast_key_down) {
-        return tKey_down_no;
-    }
-    if (pKey_index < 11) {
-        gLast_key_down_time = 0;
-        gLast_key_down = -1000;
-        return tKey_down_yes;
-    }
-    gLast_key_down = pKey_index;
-    gLast_key_down_time = now;
-    gModifiers_down = AnyModifiersDown();
-    return tKey_down_yes;
 }
 
 // FUNCTION: CARMA2_HW 0x00482550
+// FUNCTION: CARMA2_SW 0x0047f690
+// FUNCTION: CARMA2_CHEAT 0x00482870
 int C2_HOOK_FASTCALL PDKeyDown(int pKey_index) {
     tKey_down_result result;
 
@@ -354,9 +434,16 @@ int C2_HOOK_FASTCALL PDKeyDown(int pKey_index) {
     return result == tKey_down_yes || result == tKey_down_repeat;
 }
 
-// PDKeyDown3
+// FUNCTION: CARMA2_HW 0x004829f0
+// FUNCTION: CARMA2_CHEAT 0x00482d10
+int C2_HOOK_FASTCALL PDKeyDown3(int pIndex) {
+
+    return gKey_array[pIndex];
+}
 
 // FUNCTION: CARMA2_HW 0x00482a00
+// FUNCTION: CARMA2_SW 0x0047fb40
+// FUNCTION: CARMA2_CHEAT 0x00482d20
 int C2_HOOK_FASTCALL PDAnyKeyDown(void) {
     int i;
 
@@ -383,6 +470,8 @@ int C2_HOOK_FASTCALL PDAnyKeyDown(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00482d70
+// FUNCTION: CARMA2_SW 0x0047feb0
+// FUNCTION: CARMA2_CHEAT 0x00483090
 int C2_HOOK_FASTCALL AnyKeyDown(void) {
     int the_key;
 
@@ -390,35 +479,110 @@ int C2_HOOK_FASTCALL AnyKeyDown(void) {
     return (the_key != -1 && the_key != 4) || EitherMouseButtonDown();
 }
 
-// KevKeyService
+// FUNCTION: CARMA2_HW 0x00482f10
+// FUNCTION: CARMA2_SW 0x00480050
+// FUNCTION: CARMA2_CHEAT 0x00483230
+tU32* C2_HOOK_FASTCALL KevKeyService(void) {
+    // GLOBAL: CARMA2_HW 0x00657210
+    // GLOBAL: CARMA2_SW 0x00651bc8
+    // GLOBAL: CARMA2_CHEAT 0x0065daa0
+    static tU32 last_key = -1;
+    // GLOBAL: CARMA2_HW 0x00657214
+    // GLOBAL: CARMA2_SW 0x00651bcc
+    // GLOBAL: CARMA2_CHEAT 0x0065daa4
+    static tU32 last_single_key = -1;
+    // GLOBAL: CARMA2_HW 0x0068be8c
+    // GLOBAL: CARMA2_SW 0x00685ed4
+    // GLOBAL: CARMA2_CHEAT 0x0069372c
+    static tU32 last_time;
+    // GLOBAL: CARMA2_HW 0x0068c1d4
+    // GLOBAL: CARMA2_SW 0x0068621c
+    // GLOBAL: CARMA2_CHEAT 0x00693a74
+    static tU32 sum;
+    // GLOBAL: CARMA2_HW 0x0068c1d8
+    // GLOBAL: CARMA2_SW 0x00686220
+    // GLOBAL: CARMA2_CHEAT 0x00693a78
+    static tU32 code;
+    // GLOBAL: CARMA2_HW 0x0068c1dc
+    // GLOBAL: CARMA2_SW 0x00686224
+    // GLOBAL: CARMA2_CHEAT 0x00693a7c
+    static tU32 code2;
+    // GLOBAL: CARMA2_HW 0x0068c1e0
+    // GLOBAL: CARMA2_SW 0x00686228
+    // GLOBAL: CARMA2_CHEAT 0x00693a80
+    static tU32 return_val[2];
+    tU32 keys;
+
+    return_val[0] = 0;
+    return_val[1] = 0;
+    keys = gKeys_pressed;
+    if (keys >= 0x6b) {
+        if (keys > 0x6b00 || (last_single_key != (keys & 0xff) && last_single_key != keys >> 8)) {
+            sum = 0;
+            code = 0;
+            return return_val;
+        }
+        if (last_single_key == (keys & 0xff)) {
+            keys = keys >> 8;
+        } else if (last_single_key == keys >> 8) {
+            keys = keys & 0xff;
+        } else {
+            sum = 0;
+            code = 0;
+            return return_val;
+        }
+    } else {
+        last_single_key = keys;
+    }
+    if (keys != last_key && keys > 0) {
+        sum += keys;
+        code += keys << 11;
+        code = (code >> 17) + (code << 4);
+        code2 = keys * keys + (code2 << 3) + (code2 >> 29);
+        last_time = PDGetTotalTime();
+    } else if (PDGetTotalTime() > last_time + 1000) {
+        return_val[0] = (sum << 21) + (code >> 11);
+        return_val[1] = code2;
+        code = 0;
+        code2 = 0;
+        sum = 0;
+    }
+    last_key = keys;
+    return return_val;
+}
 
 // FUNCTION: CARMA2_HW 0x00483040
+// FUNCTION: CARMA2_SW 0x00480180
+// FUNCTION: CARMA2_CHEAT 0x00483360
 int C2_HOOK_FASTCALL KeyIsDown(int pKey_index) {
     int i;
 
     CheckKeysForMouldiness();
-    switch (pKey_index) {
-    case -2:
+    if (pKey_index == -2) {
         return 1;
-    case -1:
+    } else if (pKey_index == -1) {
         for (i = 0; i < REC2_ASIZE(gGo_ahead_keys); i++) {
             if (gKey_array[gGo_ahead_keys[i]]) {
                 return 1;
             }
         }
         return 0;
-    default:
+    } else {
         return gKey_array[gKey_mapping[pKey_index]];
     }
 }
 
 // FUNCTION: CARMA2_HW 0x004833a0
+// FUNCTION: CARMA2_SW 0x004804e0
+// FUNCTION: CARMA2_CHEAT 0x004836c0
 int C2_HOOK_FASTCALL KeyIsDownNoMouldiness(int pKey_index) {
 
     return gKey_array[gKey_mapping[pKey_index]];
 }
 
 // FUNCTION: CARMA2_HW 0x004833b0
+// FUNCTION: CARMA2_SW 0x004804f0
+// FUNCTION: CARMA2_CHEAT 0x004836d0
 void C2_HOOK_FASTCALL WaitForNoKeys(void) {
 
     do {
@@ -432,6 +596,8 @@ void C2_HOOK_FASTCALL WaitForNoKeys(void) {
 #endif
 
 // FUNCTION: CARMA2_HW 0x00483c10
+// FUNCTION: CARMA2_SW 0x00480d50
+// FUNCTION: CARMA2_CHEAT 0x00483f30
 void C2_HOOK_FASTCALL GetMousePosition(int *pX, int *pY) {
 
     PDGetMousePosition(pX, pY);
@@ -454,6 +620,8 @@ void C2_HOOK_FASTCALL GetMousePosition(int *pX, int *pY) {
 #endif
 
 // FUNCTION: CARMA2_HW 0x00483c90
+// FUNCTION: CARMA2_SW 0x00480dd0
+// FUNCTION: CARMA2_CHEAT 0x00483fb0
 void C2_HOOK_FASTCALL InitRollingLetters(void) {
     int i;
 
@@ -470,12 +638,16 @@ void C2_HOOK_FASTCALL InitRollingLetters(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00483ce0
+// FUNCTION: CARMA2_SW 0x00480e20
+// FUNCTION: CARMA2_CHEAT 0x00484000
 void C2_HOOK_FASTCALL EndRollingLetters(void) {
 
     BrMemFree(gRolling_letters);
 }
 
 // FUNCTION: CARMA2_HW 0x00483cf0
+// FUNCTION: CARMA2_SW 0x00480e30
+// FUNCTION: CARMA2_CHEAT 0x00484010
 int C2_HOOK_FASTCALL AddRollingLetter(char pChar, int pX, int pY, tRolling_type rolling_type) {
     tRolling_letter* let;
     int i;
@@ -509,6 +681,24 @@ int C2_HOOK_FASTCALL AddRollingLetter(char pChar, int pX, int pY, tRolling_type 
     return -1;
 }
 
+// FUNCTION: CARMA2_HW 0x00483dd0
+// FUNCTION: CARMA2_SW 0x00480f10
+// FUNCTION: CARMA2_CHEAT 0x004840f0
+void C2_HOOK_FASTCALL AddRollingString(char* pStr, int pX, int pY, tRolling_type pRolling_type) {
+    int i;
+
+    for (i = 0; (size_t)i < strlen(pStr); i++) {
+        AddRollingLetter(pStr[i], pX + gCurrent_graf_data->rolling_letter_x_pitch * i, pY, pRolling_type);
+    }
+}
+
+#ifdef REC2_MATCHING
+// FUNCTION: CARMA2_HW 0x00483e90
+void C2_HOOK_FASTCALL FUN_00483e90(void) {
+    /* Unused */
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x00483fd0
 void C2_HOOK_FASTCALL BlankSlot(int pIndex, int pName_length, int pVisible_length) {
     int i;
@@ -520,6 +710,8 @@ void C2_HOOK_FASTCALL BlankSlot(int pIndex, int pName_length, int pVisible_lengt
 }
 
 // FUNCTION: CARMA2_HW 0x00484000
+// FUNCTION: CARMA2_SW 0x00481140
+// FUNCTION: CARMA2_CHEAT 0x00484320
 int C2_HOOK_FASTCALL ChangeCharTo(int pSlot_index, int pChar_index, char pNew_char) {
     int x_coord;
     int y_coord;
@@ -558,7 +750,19 @@ int C2_HOOK_FASTCALL ChangeCharTo(int pSlot_index, int pChar_index, char pNew_ch
     return AddRollingLetter(pNew_char, x_coord, y_coord, new_type);
 }
 
+// FUNCTION: CARMA2_HW 0x004840d0
+// FUNCTION: CARMA2_SW 0x00481210
+void C2_HOOK_FASTCALL StopTyping(int pSlot_index) {
+    int i;
+
+    for (i = 0; i < gThe_length; i++) {
+        ChangeCharTo(pSlot_index, i, (char)((size_t)i < strlen(gCurrent_typing) ? gCurrent_typing[i] : ' '));
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x00484120
+// FUNCTION: CARMA2_SW 0x00481260
+// FUNCTION: CARMA2_CHEAT 0x00484440
 void C2_HOOK_FASTCALL RevertTyping(int pSlot_index, char* pRevert_str) {
     int i;
 
@@ -575,6 +779,25 @@ void C2_HOOK_FASTCALL StartTyping(int pSlot_index, char* pText, int pVisible_len
     gCurrent_position = (int)strlen(gCurrent_typing);
     gVisible_length = pVisible_length;
     gCurrent_cursor = ChangeCharTo(pSlot_index, gCurrent_position, ROLLING_LETTER_LOOP_RANDOM);
+}
+
+// FUNCTION: CARMA2_HW 0x00484510
+// FUNCTION: CARMA2_SW 0x00481650
+void C2_HOOK_FASTCALL SetSlotXY(int pSlot_index, int pX_coord, int pY_coord) {
+    gLetter_x_coords[pSlot_index] = pX_coord;
+    gLetter_y_coords[pSlot_index] = pY_coord;
+}
+
+// FUNCTION: CARMA2_HW 0x00484530
+// FUNCTION: CARMA2_SW 0x00481670
+void C2_HOOK_FASTCALL GetTypedName(char* pDestn, int pMax_length) {
+
+    if (strlen(gCurrent_typing) > (size_t)pMax_length) {
+        memcpy(pDestn, gCurrent_typing, pMax_length);
+        pDestn[pMax_length] = '\0';
+    } else {
+        strcpy(pDestn, gCurrent_typing);
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x00484590
@@ -598,6 +821,8 @@ void C2_HOOK_FASTCALL KillCursor(int pSlot_index) {
 }
 
 // FUNCTION: CARMA2_HW 0x00484600
+// FUNCTION: CARMA2_SW 0x00481740
+// FUNCTION: CARMA2_CHEAT 0x00484920
 void C2_HOOK_FASTCALL EdgeTriggerModeOn(void) {
 
     gEdge_trigger_mode = 1;
@@ -605,6 +830,8 @@ void C2_HOOK_FASTCALL EdgeTriggerModeOn(void) {
 
 
 // FUNCTION: CARMA2_HW 0x00484610
+// FUNCTION: CARMA2_SW 0x00481750
+// FUNCTION: CARMA2_CHEAT 0x00484930
 void C2_HOOK_FASTCALL EdgeTriggerModeOff(void) {
 
     gEdge_trigger_mode = 0;

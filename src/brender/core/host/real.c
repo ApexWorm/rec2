@@ -1,14 +1,27 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "real.h"
 
 #include "c2_stdlib.h"
+#include "c2_hooks.h"
 
 // GLOBAL: CARMA2_HW 0x0067052a
+// GLOBAL: CARMA2_SW 0x0066acba
+// GLOBAL: CARMA2_CHEAT 0x00677dda
 br_uint_16 _RealSelector;
 
 #ifdef REC2_MATCHING
 #pragma pack(push, 2)
 
 // GLOBAL: CARMA2_HW 0x00670518
+// GLOBAL: CARMA2_SW 0x0066aca8
+// GLOBAL: CARMA2_CHEAT 0x00677dc8
 // pl_registers
 
 struct {
@@ -26,16 +39,33 @@ struct {
 
 
 // FUNCTION: CARMA2_HW 0x00540086
-br_error C2_HOOK_CDECL HostSelectorReal(br_uint_16 *selp) {
+// FUNCTION: CARMA2_SW 0x0053b726
+// FUNCTION: CARMA2_CHEAT 0x00545c76
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostSelectorReal(br_uint_16 *selp) {
+#ifdef REC2_MATCHING
+    __asm {
+        push    ebp
+        mov     ebp, esp
+        mov     eax, dword ptr [ebp + 8]
+        mov     dx, word ptr [_RealSelector]
+        mov     word ptr [eax], dx
+        xor     eax, eax
+        leave
+        ret
+    }
+#else
 
     *selp = _RealSelector;
     return 0;
+#endif
 }
 
-#ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053ff34
-__declspec(naked) br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memory *mem, br_uint_32 size_arg) {
+// FUNCTION: CARMA2_SW 0x0053b5d4
+// FUNCTION: CARMA2_CHEAT 0x00545b24
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memory *mem, br_uint_32 size_arg) {
 
+#ifdef REC2_MATCHING
     __asm {
         push    ebp
         mov     ebp, esp
@@ -50,18 +80,18 @@ __declspec(naked) br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memor
         leave
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL HostRealAllocate(struct host_real_memory *mem, br_uint_32 size_arg) {
-
+    NOT_IMPLEMENTED();
     return 0;
-}
 #endif
+}
+
+// FUNCTION: CARMA2_HW 0x0053ff51
+// FUNCTION: CARMA2_SW 0x0053b5f1
+// FUNCTION: CARMA2_CHEAT 0x00545b41
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *mem) {
 
 #ifdef REC2_MATCHING
-// FUNCTION: CARMA2_HW 0x0053ff51
-__declspec(naked) br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *mem) {
-
     __asm {
         push  ebp
         mov   ebp, esp
@@ -71,18 +101,18 @@ __declspec(naked) br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *m
         leave
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL HostRealFree(struct host_real_memory *mem) {
-
+    NOT_IMPLEMENTED();
     return 0;
-}
 #endif
+}
+
+// FUNCTION: CARMA2_HW 0x0053ff5a
+// FUNCTION: CARMA2_SW 0x0053b5fa
+// FUNCTION: CARMA2_CHEAT 0x00545b4a
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector, br_uint_16 *offp, br_uint_16 *vsegp) {
 
 #ifdef REC2_MATCHING
-// FUNCTION: CARMA2_HW 0x0053ff5a
-__declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector, br_uint_16 *offp, br_uint_16 *vsegp) {
-
     __asm {
         push  ebp
         mov   ebp,esp
@@ -101,17 +131,17 @@ __declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector,
         leave
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL HostRealInterruptGet(br_uint_32 vector, br_uint_16 *offp, br_uint_16 *vsegp) {
-
+    NOT_IMPLEMENTED();
     return 0x2503;
-}
 #endif
+}
 
-#ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x0053ff7e
-__declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector, br_uint_32 voff, br_uint_32 vseg) {
+// FUNCTION: CARMA2_SW 0x0053b61e
+// FUNCTION: CARMA2_CHEAT 0x00545b6e
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector, br_uint_32 voff, br_uint_32 vseg) {
+#ifdef REC2_MATCHING
     __asm {
         push    ebp
         mov     ebp,esp
@@ -127,18 +157,18 @@ __declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector,
         leave
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL HostRealInterruptSet(br_uint_32 vector, br_uint_32 voff, br_uint_32 vseg) {
-
+    NOT_IMPLEMENTED();
     return 0x2505;
-}
 #endif
+}
+
+// FUNCTION: CARMA2_HW 0x0053ff9c
+// FUNCTION: CARMA2_SW 0x0053b63c
+// FUNCTION: CARMA2_CHEAT 0x00545b8c
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL HostRealInterruptCall(br_uint_32 vector, union host_regs *regs) {
 
 #ifdef REC2_MATCHING
-// FUNCTION: CARMA2_HW 0x0053ff9c
-__declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptCall(br_uint_32 vector, union host_regs *regs) {
-
     __asm {
         push     ebp
         mov      ebp, esp
@@ -202,17 +232,18 @@ __declspec(naked) br_error C2_HOOK_CDECL HostRealInterruptCall(br_uint_32 vector
         leave
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL HostRealInterruptCall(br_uint_32 vector, union host_regs *regs) {
+    NOT_IMPLEMENTED();
     return 0x2511;
-}
 #endif
+}
+
+// FUNCTION: CARMA2_HW 0x00540062
+// FUNCTION: CARMA2_SW 0x0053b702
+// FUNCTION: CARMA2_CHEAT 0x00545c52
+C2_MATCHING_NAKED br_error C2_HOOK_CDECL RealSelectorBegin(void) {
 
 #ifdef REC2_MATCHING
-// FUNCTION: CARMA2_HW 0x00540062
-__declspec(naked) br_error C2_HOOK_CDECL RealSelectorBegin(void) {
-
     __asm {
         push    ebx
         cmp     word ptr [_RealSelector], 0x0
@@ -229,15 +260,14 @@ __declspec(naked) br_error C2_HOOK_CDECL RealSelectorBegin(void) {
         pop     ebx
         ret
     }
-}
 #else
-br_error C2_HOOK_CDECL RealSelectorBegin(void) {
-
     return 0x1002;
-}
 #endif
+}
 
 // FUNCTION: CARMA2_HW 0x00540085
+// FUNCTION: CARMA2_SW 0x0053b725
+// FUNCTION: CARMA2_CHEAT 0x00545c75
 void C2_HOOK_CDECL RealSelectorEnd(void) {
 
     // empty

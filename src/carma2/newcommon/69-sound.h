@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_69_SOUND_H
 #define GUARD_69_SOUND_H
 
@@ -9,9 +17,17 @@
 
 #include <stdio.h>
 
+extern tS3_outlet* gCar_outlet;
+
+extern int gSound_detail_level;
+
 extern tS3_outlet* gEffects_outlet;
 
+extern tS3_outlet* gCar_outlet;
+
 extern tS3_outlet* gPedestrians_outlet;
+
+extern tS3_outlet* gCar_outlet;
 
 extern int gCD_fully_installed;
 
@@ -35,11 +51,15 @@ extern tS3_error_codes C2_HOOK_FASTCALL DRS3LoadSound(tS3_sound_id pThe_sound);
 
 extern void C2_HOOK_FASTCALL DRS3Service(void);
 
+extern int C2_HOOK_FASTCALL DRS3ReleaseSound(tS3_sound_id pThe_sound);
+
 extern int C2_HOOK_FASTCALL DRS3SoundStillPlaying(int pTag);
 
 extern void C2_HOOK_FASTCALL DRS3ShutDown(void);
 
 extern int C2_HOOK_FASTCALL DRS3SetOutletVolume(tS3_outlet* pOutlet, int pVolume);
+
+extern int C2_HOOK_FASTCALL DRS3SetVolume(int pVolume);
 
 extern int C2_HOOK_FASTCALL DRS3StopOutletSound(tS3_outlet* pOutlet);
 

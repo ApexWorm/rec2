@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
@@ -7,7 +15,7 @@
 #include "52-errors.h"
 #include "globvars.h"
 #include "40-main.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 
 int main(int argc, char *argv[]) {
     int i;
@@ -27,7 +35,7 @@ int main(int argc, char *argv[]) {
         } else if (SDL_strcmp(argv[i], "-AFE") == 0) {
             gAFE = 1;
 //        } else if (SDL_strcmp(argv[i], "-SCALEMOUSE") == 0) {
-//            gScaleMouse = 1;
+//            gScale_mouse = 1;
         } else {
             dr_dprintf("Unknown argument: \"%s\"", argv[i]);
             return 1;

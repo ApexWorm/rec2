@@ -1,8 +1,23 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_53_CONTROLS_H
 #define GUARD_53_CONTROLS_H
 
 #include "c2_hooks.h"
+#include "rec2_types.h"
 
+extern int gAllow_car_flying;
+extern int gINT_0067c470;
+extern int gEntering_message;
+extern int gInvulnerability;
+extern tU32 gToo_poor_for_recovery_timeout;
+extern tCamera_key_flags gCamera_key_flags;
 extern int gCheckpoint_finder_enabled;
 extern float gMap_render_x;
 extern float gMap_render_y;
@@ -13,84 +28,120 @@ extern int gHeadup_map_x;
 extern int gHeadup_map_y;
 extern int gHeadup_map_w;
 extern int gHeadup_map_h;
+extern int gRecovery_voucher_count;
+extern int gToo_late;
+extern int gRecover_timer;
+extern int gHad_auto_recover;
+extern int gCancel_recover;
+extern tRace_over_reason gRace_over_reason;
+extern tU32 gPalette_fade_time;
+extern tEdit_func* gEdit_funcs[eEdit_mode_count][18][8];
+extern tToggle_element gToggle_array[];
+extern const char* gEdit_mode_names[12];
 
-// CompleteRace
+extern void C2_HOOK_FASTCALL CompleteRace(void);
 
-// AbortRace
+extern void C2_HOOK_FASTCALL AbortRace(void);
 
-// F4Key
+extern void C2_HOOK_FASTCALL F4Key(void);
 
-// SetFlag
+extern void C2_HOOK_FASTCALL SetFlag(tU32 pFlag);
 
-// FinishRace
+extern void C2_HOOK_FASTCALL FinishRace(int pArg);
 
 extern void C2_HOOK_FASTCALL EnsureSpecialVolumesHidden(void);
 
 extern void C2_HOOK_FASTCALL ShowSpecialVolumesIfRequ(void);
 
-// DoEditModeKey
+extern void C2_HOOK_FASTCALL DoEditModeKey(int pIndex);
 
-// F5Key
+extern void C2_HOOK_FASTCALL F5Key(void);
 
-// F6Key
+extern void C2_HOOK_FASTCALL F6Key(void);
 
-// F7Key
+extern void C2_HOOK_FASTCALL F7Key(void);
 
-// F8Key
+extern void C2_HOOK_FASTCALL F8Key(void);
 
-// F10Key
+extern void C2_HOOK_FASTCALL F10Key(void);
 
-// F11Key
+extern void C2_HOOK_FASTCALL F11Key(void);
 
 extern void C2_HOOK_FASTCALL F12Key(void);
 
-// NumberKey0
+extern void C2_HOOK_FASTCALL NumberKey0(void);
 
-// NumberKey1
+extern void C2_HOOK_FASTCALL NumberKey1(void);
 
-// NumberKey2
+extern void C2_HOOK_FASTCALL NumberKey2(void);
 
-// NumberKey3
+extern void C2_HOOK_FASTCALL NumberKey3(void);
 
-// NumberKey4
+extern void C2_HOOK_FASTCALL NumberKey4(void);
 
-// NumberKey5
+extern void C2_HOOK_FASTCALL NumberKey5(void);
 
-// NumberKey6
+extern void C2_HOOK_FASTCALL NumberKey6(void);
 
-// NumberKey7
+extern void C2_HOOK_FASTCALL NumberKey7(void);
 
-// NumberKey8
+extern void C2_HOOK_FASTCALL NumberKey8(void);
 
-// NumberKey9
+extern void C2_HOOK_FASTCALL NumberKey9(void);
 
-// LookLeft
+extern void C2_HOOK_FASTCALL LookLeft(void);
 
-// LookForward
+extern void C2_HOOK_FASTCALL LookForward(void);
 
-// LookRight
+extern void C2_HOOK_FASTCALL LookRight(void);
 
 extern void C2_HOOK_FASTCALL DamageTest(void);
 
-// ToggleMiniMap
+extern void C2_HOOK_FASTCALL TDamageEngine(void);
 
-// CheckToggles
+extern void C2_HOOK_FASTCALL TDamageDriver(void);
 
-// CarWorldOffFallenCheckThingy
+extern void C2_HOOK_FASTCALL TDamageTrans(void);
 
-// HasCarFallenOffWorld
+extern void C2_HOOK_FASTCALL TDamageSteering(void);
+
+extern void C2_HOOK_FASTCALL TDamageLFWheel(void);
+
+extern void C2_HOOK_FASTCALL TDamageLFBrake(void);
+
+extern void C2_HOOK_FASTCALL TDamageLRBrake(void);
+
+extern void C2_HOOK_FASTCALL TDamageLRWheel(void);
+
+extern void C2_HOOK_FASTCALL TDamageRFWheel(void);
+
+extern void C2_HOOK_FASTCALL TDamageRFBrake(void);
+
+extern void C2_HOOK_FASTCALL TDamageRRBrake(void);
+
+extern void C2_HOOK_FASTCALL TDamageRRWheel(void);
+
+extern void C2_HOOK_FASTCALL FUN_004420d0(void);
+
+extern void C2_HOOK_FASTCALL ToggleMiniMap(void);
+
+extern void C2_HOOK_FASTCALL CheckToggles(int pRacing);
+
+extern int C2_HOOK_FASTCALL CarWorldOffFallenCheckThingy(tCar_spec* pCar, int pCheck_around);
+
+extern int C2_HOOK_FASTCALL HasCarFallenOffWorld(tCar_spec* pCar);
 
 // CheckForBeingOutOfThisWorld
 
 // CheckHornLocal
 
-// CheckHorn3D
+extern void C2_HOOK_FASTCALL CheckHorn3D(tCar_spec* pCar);
 
 // CheckHorns
 
 // SetQuickRecovery
 
-// SetRecovery
+extern void C2_HOOK_FASTCALL SetRecovery(void);
 
 // RecoverCar
 
@@ -100,39 +151,39 @@ extern void C2_HOOK_FASTCALL DamageTest(void);
 
 // CheckRecoveryOfCars
 
-// TradeInAPO
+extern int C2_HOOK_FASTCALL TradeInAPO(int pCost);
 
-// CheckOtherRacingKeys
+extern void C2_HOOK_FASTCALL CheckOtherRacingKeys(void);
 
-// CheckRecoverCost
+extern int C2_HOOK_FASTCALL CheckRecoverCost(void);
 
 // SortOutRecover
 
-// SetFlipUpCar
+extern void C2_HOOK_FASTCALL SetFlipUpCar(tCar_spec* pCar);
 
-// AlignChildren
+extern void C2_HOOK_FASTCALL AlignChildren(tPhysics_object* pCollision_info);
 
-// FlipUpCar
+extern void C2_HOOK_FASTCALL FlipUpCar(tCar_spec* pCar_spec);
 
-// GetPowerup
+extern void C2_HOOK_FASTCALL GetPowerup(int pNum);
 
-// CheckSystemKeys
+extern void C2_HOOK_FASTCALL CheckSystemKeys(int pRacing);
 
-// CheckForCheatingGits
+extern void C2_HOOK_FASTCALL CheckForCheatingGits(void);
 
 // CheckKevKeys
 
-// BrakeInstantly
+extern void C2_HOOK_FASTCALL BrakeInstantly(void);
 
-// PollCarControls
+extern void C2_HOOK_FASTCALL PollCarControls(tU32 pTime_difference);
 
-// PollCameraControls
+extern void C2_HOOK_FASTCALL PollCameraControls(tU32 pCamera_period);
 
-// SetFlag2
+extern void C2_HOOK_FASTCALL SetFlag2(int pArg);
 
-// ToggleFlying
+extern void C2_HOOK_FASTCALL ToggleFlying(void);
 
-// CycleInvulnerability
+extern void C2_HOOK_FASTCALL CycleInvulnerability(void);
 
 extern void C2_HOOK_FASTCALL ToggleTimerFreeze(void);
 
@@ -140,42 +191,76 @@ extern void C2_HOOK_FASTCALL EarnDosh(void);
 
 extern void C2_HOOK_FASTCALL LoseDosh(void);
 
-extern void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg);
+extern void C2_HOOK_FASTCALL ToggleHeadupMap(void);
 
-// HackyMapFixForMac3dfx
+extern void C2_HOOK_FASTCALL HackyMapFixForMac3dfx(void);
 
-// ToggleMap
+extern void C2_HOOK_FASTCALL ToggleMap(void);
 
-// GetRecoverVoucherCount
+extern void C2_HOOK_FASTCALL ToggleArrow(void);
 
-// AddVouchers
+extern int C2_HOOK_FASTCALL GetRecoverVoucherCount(void);
 
-// ResetRecoveryVouchers
+extern void C2_HOOK_FASTCALL AddVouchers(int pCount);
 
-// CycleYonFactor
+extern void C2_HOOK_FASTCALL ResetRecoveryVouchers(void);
 
-// CycleSoundDetailLevel
+extern void C2_HOOK_FASTCALL CycleYonFactor(void);
 
-// CycleCarSimplificationLevel
+extern void C2_HOOK_FASTCALL CycleSoundDetailLevel(void);
+
+extern void C2_HOOK_FASTCALL CycleCarSimplificationLevel(void);
 
 extern void C2_HOOK_FASTCALL ToggleAccessoryRendering(void);
 
-// UserSendMessage
+extern void C2_HOOK_FASTCALL UserSendMessage(void);
 
-// EnterUserMessage
+extern void C2_HOOK_FASTCALL SteelBollock(void);
 
-// DisplayUserMessage
+extern void C2_HOOK_FASTCALL EnterUserMessage(void);
+
+extern void C2_HOOK_FASTCALL DisplayUserMessage(void);
 
 extern void C2_HOOK_FASTCALL InitAbuseomatic(void);
 
 extern void C2_HOOK_FASTCALL DisposeAbuseomatic(void);
 
-// ChangeCameraTypeInGame
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL CheatGotPowerup39(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup35(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup20(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup45(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent0(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent1(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent2(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent3(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent4(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent5(void);
+
+extern intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL FlapEverything(void);
+
+extern intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL DetachEverything(void);
+#endif
+
+extern void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void);
 
 // SteelBollock
 
-// RichardsSphere
+extern void C2_HOOK_FASTCALL RichardsSphere(int pNum);
 
-// ToggleHeadupLevel
+extern void C2_HOOK_FASTCALL ToggleHeadupLevel(void);
 
 #endif // GUARD_53_CONTROLS_H

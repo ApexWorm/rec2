@@ -1,17 +1,67 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "29-raycast.h"
 
+#include "16-graphics1.h"
 #include "globvars.h"
+#include "rec2_macros.h"
 
 // GLOBAL: CARMA2_HW 0x006a20d0
+// GLOBAL: CARMA2_SW 0x0069c128
+// GLOBAL: CARMA2_CHEAT 0x006a9c48
 br_actor* gY_picking_camera;
+
+// GLOBAL: CARMA2_HW 0x006a20d4
+// GLOBAL: CARMA2_SW 0x0069c12c
+// GLOBAL: CARMA2_CHEAT 0x006a9c4c
+br_model* gBelow_model;
+
+// GLOBAL: CARMA2_HW 0x006a20d8
+// GLOBAL: CARMA2_SW 0x0069c130
+// GLOBAL: CARMA2_CHEAT 0x006a9c50
+int gBelow_face_index;
+
+// GLOBAL: CARMA2_HW 0x006a20dc
+// GLOBAL: CARMA2_SW 0x0069c134
+// GLOBAL: CARMA2_CHEAT 0x006a9c54
+float gLowest_y_above;
+
+// GLOBAL: CARMA2_HW 0x006a20e0
+// GLOBAL: CARMA2_SW 0x0069c138
+// GLOBAL: CARMA2_CHEAT 0x006a9c58
+float gCurrent_y;
+
+// GLOBAL: CARMA2_HW 0x006a20e4
+// GLOBAL: CARMA2_SW 0x0069c13c
+// GLOBAL: CARMA2_CHEAT 0x006a9c5c
+br_model* gAbove_model;
+
+// GLOBAL: CARMA2_HW 0x006a20e8
+// GLOBAL: CARMA2_SW 0x0069c140
+// GLOBAL: CARMA2_CHEAT 0x006a9c60
+int gAbove_face_index;
 
 // GLOBAL: CARMA2_HW 0x006a20f0
 // GLOBAL: CARMA2_SW 0x0069c148
+// GLOBAL: CARMA2_CHEAT 0x006a9c68
 br_matrix34 gPick_model_to_view__raycast;
+
+// GLOBAL: CARMA2_HW 0x006a2120
+// GLOBAL: CARMA2_SW 0x0069c178
+// GLOBAL: CARMA2_CHEAT 0x006a9c98
+float gHighest_y_below;
 
 // DRActorToRoot
 
 // FUNCTION: CARMA2_HW 0x004e3660
+// FUNCTION: CARMA2_SW 0x004df9f0
+// FUNCTION: CARMA2_CHEAT 0x004e91e0
 void C2_HOOK_FASTCALL InitRayCasting(void) {
     br_camera* camera_ptr;
 
@@ -37,22 +87,61 @@ void C2_HOOK_FASTCALL InitRayCasting(void) {
 
 // DRVector2AccumulateScale
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-
-// STUB: CARMA2_HW 0x004e3a30
-// STUB: CARMA2_SW 0x004dfdc0
+// FUNCTION: CARMA2_HW 0x004e3a30
+// FUNCTION: CARMA2_SW 0x004dfdc0
+// FUNCTION: CARMA2_CHEAT 0x004e95b0
 int C2_HOOK_FASTCALL PickBoundsTestRay__raycast(br_bounds* b, br_vector3* rp, br_vector3* rd, br_scalar t_near, br_scalar t_far, br_scalar* new_t_near, br_scalar* new_t_far) {
-    NOT_IMPLEMENTED();
-}
+    int i;
+    br_scalar inverse;
+    br_scalar t;
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
+    for (i = 0; i < (int)REC2_ASIZE(rd->v); i++) {
+        if (rd->v[i] > 2 * BR_SCALAR_EPSILON) {
+            inverse = rd->v[i];
+            inverse = 1.0f / inverse;
+            t = (rp->v[i] - b->max.v[i]) * inverse;
+            if (t > BR_SCALAR_MAX) {
+                t_near = BR_SCALAR_MAX;
+            } else if (t > t_near) {
+                t_near = t;
+            }
+            t = (rp->v[i] - b->min.v[i]) * inverse;
+            if (t < BR_SCALAR_MIN) {
+                t_far = BR_SCALAR_MIN;
+            } else if (t < t_far) {
+                t_far = t;
+            }
+        } else if (rd->v[i] < -2 * BR_SCALAR_EPSILON) {
+            inverse = rd->v[i];
+            inverse = 1.0f / inverse;
+            t = (rp->v[i] - b->max.v[i]) * inverse;
+            if (t < BR_SCALAR_MIN) {
+                t_far = BR_SCALAR_MIN;
+            } else if (t < t_far) {
+                t_far = t;
+            }
+            t = (rp->v[i] - b->min.v[i]) * inverse;
+            if (t > BR_SCALAR_MAX) {
+                t_near = BR_SCALAR_MAX;
+            } else if (t > t_near) {
+                t_near = t;
+            }
+        } else if (rp->v[i] > b->max.v[i] || rp->v[i] < b->min.v[i]) {
+            return 0;
+        }
+    }
+    if (t_near <= t_far) {
+        *new_t_near = t_near;
+        *new_t_far = t_far;
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004e3840
 // FUNCTION: CARMA2_SW 0x004dfbd0
+// FUNCTION: CARMA2_CHEAT 0x004e93c0
 int C2_HOOK_FASTCALL ActorPick2D(br_actor* pActor, br_model* pModel, br_material* pMaterial, dr_pick2d_cbfn* pCallback, void* pArg) {
     br_actor* a;
     br_model* this_model;
@@ -130,6 +219,7 @@ int C2_HOOK_FASTCALL ActorPick2D(br_actor* pActor, br_model* pModel, br_material
 
 // STUB: CARMA2_HW 0x004e3d90
 // STUB: CARMA2_SW 0x004e0120
+// STUB: CARMA2_CHEAT 0x004e9910
 int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, dr_modelpick2d_raycast_cbfn* pCallback, void* pArg) {
 
     NOT_IMPLEMENTED();
@@ -139,14 +229,32 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
 #pragma auto_inline(on)
 #endif
 
-// STUB: CARMA2_HW 0x004e4300
-// STUB: CARMA2_SW 0x004e0690
+// FUNCTION: CARMA2_HW 0x004e4300
+// FUNCTION: CARMA2_SW 0x004e0690
+// FUNCTION: CARMA2_CHEAT 0x004e9e80
 int C2_HOOK_CDECL FindHighestPolyCallBack__raycast(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pArg) {
-    NOT_IMPLEMENTED();
+    br_scalar the_y;
+
+    the_y = pPoint->v[1];
+    if (the_y <= gCurrent_y) {
+        if (the_y > gHighest_y_below) {
+            gHighest_y_below = the_y;
+            gBelow_face_index = pF;
+            gBelow_model = pModel;
+        }
+    } else {
+        if (the_y < gLowest_y_above) {
+            gLowest_y_above = the_y;
+            gAbove_face_index = pF;
+            gAbove_model = pModel;
+        }
+    }
+    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x004e3d50
 // FUNCTION: CARMA2_SW 0x004e00e0
+// FUNCTION: CARMA2_CHEAT 0x004e98d0
 int C2_HOOK_CDECL FindHighestCallBack__raycast(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
 
     if (gProgram_state.current_car.car_actor != pActor) {
@@ -155,17 +263,34 @@ int C2_HOOK_CDECL FindHighestCallBack__raycast(br_actor* pActor, br_model* pMode
     return 0;
 }
 
-// FindBestY
-
-// STUB: CARMA2_HW 0x004e45b0
-// STUB: CARMA2_SW 0x004e0940
-int C2_HOOK_CDECL FindYVerticallyBelowPolyCallBack(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pContext) {
-
+// STUB: CARMA2_HW 0x004e3bc0
+// STUB: CARMA2_SW 0x004dff50
+// STUB: CARMA2_CHEAT 0x004e9740
+void C2_HOOK_FASTCALL FindBestY(br_vector3* pPosition, br_actor* pWorld, br_scalar pStarting_height, br_scalar* pNearest_y_above, br_scalar* pNearest_y_below, br_model** pNearest_above_model, br_model** pNearest_below_model, int* pNearest_above_face_index, int* pNearest_below_face_index) {
     NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_HW 0x004e45b0
+// FUNCTION: CARMA2_SW 0x004e0940
+// FUNCTION: CARMA2_CHEAT 0x004ea130
+int C2_HOOK_CDECL FindYVerticallyBelowPolyCallBack(br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT, int pF, int pE, int pV, br_vector3* pPoint, br_vector2* pMap, void* pContext) {
+    br_scalar the_y;
+
+    if (pMaterial != NULL && pMaterial->identifier != NULL
+            && (pMaterial->identifier[0] == '!' || pMaterial->identifier[0] == '>')) {
+        return 0;
+    }
+    the_y = pPoint->v[1];
+    if (the_y > gHighest_y_below) {
+        gHighest_y_below = the_y;
+        gMaterial_below = pMaterial;
+    }
+    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x004e4570
 // FUNCTION: CARMA2_SW 0x004e0900
+// FUNCTION: CARMA2_CHEAT 0x004ea0f0
 int C2_HOOK_CDECL FindYVerticallyBelowCallBack(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, float pT_near, float pT_far, void* pArg) {
 
     if (gProgram_state.current_car.car_actor != pActor) {
@@ -180,6 +305,7 @@ int C2_HOOK_CDECL FindYVerticallyBelowCallBack(br_actor* pActor, br_model* pMode
 
 // STUB: CARMA2_HW 0x004e4370
 // STUB: CARMA2_SW 0x004e0700
+// STUB: CARMA2_CHEAT 0x004e9ef0
 br_scalar C2_HOOK_FASTCALL FindYVerticallyBelow(br_vector3* pPosition) {
     NOT_IMPLEMENTED();
 }
@@ -190,6 +316,7 @@ br_scalar C2_HOOK_FASTCALL FindYVerticallyBelow(br_vector3* pPosition) {
 
 // FUNCTION: CARMA2_HW 0x004e4600
 // FUNCTION: CARMA2_SW 0x004e0990
+// FUNCTION: CARMA2_CHEAT 0x004ea180
 br_scalar C2_HOOK_FASTCALL FindYVerticallyBelow2(br_vector3* pCast_point) {
     br_scalar result;
     int number_of_attempts;

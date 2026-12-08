@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef D3D_BACKEND_H
 #define D3D_BACKEND_H
 
@@ -9,10 +17,10 @@
 #include <ddraw.h>
 #include <d3d.h>
 
-#define QUEUE_RENDER_STATE(TYPE, VALUE) do {                                            \
+#define QUEUE_RENDER_STATE(TYPE, VALUE) do {                                  \
         gQueued_render_states[gCount_queued_render_states].type = (TYPE);     \
         gQueued_render_states[gCount_queued_render_states].value = (VALUE);   \
-        gCount_queued_render_states += 1;                                          \
+        gCount_queued_render_states += 1;                                     \
     } while (0)
 
 typedef struct {

@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "72-interface.h"
 #include "72-interface-main.h"
 #include "72-interface-network.h"
@@ -5,6 +13,8 @@
 #include "c2_string.h"
 
 // FUNCTION: CARMA2_HW 0x004677d0
+// FUNCTION: CARMA2_SW 0x00467550
+// FUNCTION: CARMA2_CHEAT 0x00467c20
 int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY) {
     int i;
 
@@ -14,8 +24,8 @@ int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY
                 && pX <= gFrontend_brender_items[i].model->vertices[3].p.v[0]
                 && pY >= -gFrontend_brender_items[i].model->vertices[0].p.v[1]
                 && pY <= -gFrontend_brender_items[i].model->vertices[1].p.v[1]
-                && pFrontend->items[i].enabled > 0 /* default or disabled */
-                && pFrontend->items[i].visible) {
+                && gCurrent_frontend_spec->items[i].enabled > 0 /* default or disabled */
+                && gCurrent_frontend_spec->items[i].visible) {
             return i;
                 }
     }
@@ -23,19 +33,21 @@ int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY
 }
 
 void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend) {
-    const tRace_list_spec* race_list_item;
     int i;
+    int index;
 
-    race_list_item = &gRace_list[pFrontend->scrollers[1].indexTopItem - pFrontend->scrollers[1].indexFirstScrollableItem];
-    for (i = pFrontend->scrollers[1].indexFirstScrollableItem; i <= pFrontend->scrollers[1].indexLastScrollableItem; race_list_item++, i++) {
+    index = pFrontend->scrollers[1].indexTopItem - pFrontend->scrollers[1].indexFirstScrollableItem;
+    for (i = pFrontend->scrollers[1].indexFirstScrollableItem; i <= pFrontend->scrollers[1].indexLastScrollableItem; i++) {
 
-        strcpy(pFrontend->items[i].text, race_list_item->name);
+        strcpy(pFrontend->items[i].text, gRace_list[index++].name);
     }
     FuckWithWidths(pFrontend);
     MungeButtonModels(pFrontend, 0);
 }
 
 // FUNCTION: CARMA2_HW 0x00467a70
+// FUNCTION: CARMA2_SW 0x004677f0
+// FUNCTION: CARMA2_CHEAT 0x00467ec0
 void C2_HOOK_FASTCALL UpdateScrollPositions(tFrontend_spec* pFrontend) {
 
     if (gCurrent_frontend_spec == &gFrontend_MAIN) {

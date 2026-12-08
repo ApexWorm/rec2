@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_V1DBFILE_H
 #define REC2_V1DBFILE_H
 
@@ -37,7 +45,7 @@ int C2_HOOK_STDCALL FopRead_FACE_MATERIAL(br_datafile* df, br_uint_32 id, br_uin
 
 int C2_HOOK_STDCALL FopRead_MODEL(br_datafile* df, br_uint_32 id, br_uint_32 length, br_uint_32 count);
 
-int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, br_model* mp);
+int C2_HOOK_STDCALL FopWrite_MODEL(br_datafile* df, const br_model* mp);
 
 int C2_HOOK_STDCALL FopRead_OLD_MODEL_1(br_datafile* df, br_uint_32 id, br_uint_32 length, br_uint_32 count);
 
@@ -113,9 +121,9 @@ int C2_HOOK_STDCALL FopRead_CAMERA(br_datafile* df, br_uint_32 id, br_uint_32 le
 
 br_uint_32 C2_HOOK_CDECL BrModelLoadMany(char* filename, br_model** models, br_uint_16 num);
 
-int C2_HOOK_CDECL PtrCompare(void* a, void* b);
+int C2_HOOK_CDECL PtrCompare(const void* a, const void* b);
 
-br_uint_32 C2_HOOK_CDECL WriteModel(br_model* mp, br_datafile* df);
+br_uint_32 C2_HOOK_CDECL WriteModel(const br_model* mp, br_datafile* df);
 
 br_uint_32 C2_HOOK_CDECL BrModelSaveMany(char* filename, br_model** models, br_uint_16 num);
 

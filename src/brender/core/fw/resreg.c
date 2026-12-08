@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "resreg.h"
 
 #include "fwsetup.h"
@@ -7,6 +15,8 @@
 #include "c2_stdlib.h"
 
 // FUNCTION: CARMA2_HW 0x00527fd0
+// FUNCTION: CARMA2_SW 0x00523670
+// FUNCTION: CARMA2_CHEAT 0x0052dbc0
 br_resource_class* C2_HOOK_CDECL BrResClassAdd(br_resource_class* rclass) {
     br_resource_class* r;
 
@@ -18,6 +28,8 @@ br_resource_class* C2_HOOK_CDECL BrResClassAdd(br_resource_class* rclass) {
 }
 
 // FUNCTION: CARMA2_HW 0x00528000
+// FUNCTION: CARMA2_SW 0x005236a0
+// FUNCTION: CARMA2_CHEAT 0x0052dbf0
 br_resource_class* C2_HOOK_CDECL BrResClassRemove(br_resource_class* rclass) {
     br_resource_class* r;
 
@@ -29,12 +41,16 @@ br_resource_class* C2_HOOK_CDECL BrResClassRemove(br_resource_class* rclass) {
 }
 
 // FUNCTION: CARMA2_HW 0x00528030
+// FUNCTION: CARMA2_SW 0x005236d0
+// FUNCTION: CARMA2_CHEAT 0x0052dc20
 br_resource_class* C2_HOOK_CDECL BrResClassFind(char* pattern) {
 
     return BrRegistryFind(&fw.reg_resource_classes, pattern);
 }
 
 // FUNCTION: CARMA2_HW 0x00528040
+// FUNCTION: CARMA2_SW 0x005236e0
+// FUNCTION: CARMA2_CHEAT 0x0052dc30
 br_resclass_find_cbfn* C2_HOOK_CDECL BrResClassFindHook(br_resclass_find_cbfn* hook) {
     br_resclass_find_cbfn* old;
 
@@ -44,6 +60,8 @@ br_resclass_find_cbfn* C2_HOOK_CDECL BrResClassFindHook(br_resclass_find_cbfn* h
 }
 
 // FUNCTION: CARMA2_HW 0x00528050
+// FUNCTION: CARMA2_SW 0x005236f0
+// FUNCTION: CARMA2_CHEAT 0x0052dc40
 br_uint_32 C2_HOOK_CDECL BrResClassAddMany(br_resource_class** items, int n) {
     int i;
 
@@ -54,6 +72,8 @@ br_uint_32 C2_HOOK_CDECL BrResClassAddMany(br_resource_class** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x00528090
+// FUNCTION: CARMA2_SW 0x00523730
+// FUNCTION: CARMA2_CHEAT 0x0052dc80
 br_uint_32 C2_HOOK_CDECL BrResClassRemoveMany(br_resource_class** items, int n) {
     int i;
     int r;
@@ -68,18 +88,24 @@ br_uint_32 C2_HOOK_CDECL BrResClassRemoveMany(br_resource_class** items, int n) 
 }
 
 // FUNCTION: CARMA2_HW 0x005280e0
+// FUNCTION: CARMA2_SW 0x00523780
+// FUNCTION: CARMA2_CHEAT 0x0052dcd0
 br_uint_32 C2_HOOK_CDECL BrResClassFindMany(char* pattern, br_resource_class** items, int max) {
 
     return BrRegistryFindMany(&fw.reg_resource_classes, pattern, (void**)items, max);
 }
 
 // FUNCTION: CARMA2_HW 0x00528100
+// FUNCTION: CARMA2_SW 0x005237a0
+// FUNCTION: CARMA2_CHEAT 0x0052dcf0
 br_uint_32 C2_HOOK_CDECL BrResClassCount(char* pattern) {
 
     return BrRegistryCount(&fw.reg_resource_classes, pattern);
 }
 
 // FUNCTION: CARMA2_HW 0x00528110
+// FUNCTION: CARMA2_SW 0x005237b0
+// FUNCTION: CARMA2_CHEAT 0x0052dd00
 br_uint_32 C2_HOOK_CDECL BrResClassEnum(char* pattern, br_resclass_enum_cbfn* callback, void* arg) {
 
     return BrRegistryEnum(&fw.reg_resource_classes, pattern, (br_enum_cbfn*)callback, arg);

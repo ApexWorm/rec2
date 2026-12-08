@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_41_UTILITY_H
 #define GUARD_41_UTILITY_H
 
@@ -50,9 +58,9 @@ extern int C2_HOOK_FASTCALL DRLoadMultiplePix(char* pName, br_pixelmap** pMaps, 
 
 extern int C2_HOOK_FASTCALL DRPixelmapLoadMany(const char* texturePathNoExt, br_pixelmap** pixelmaps, size_t capacity);
 
-// WaitFor
+extern void C2_HOOK_FASTCALL WaitFor(tU32);
 
-extern intptr_t DRActorEnumRecurse(br_actor* pActor, br_actor_enum_cbfn* callback, void* arg);
+extern intptr_t C2_HOOK_FASTCALL DRActorEnumRecurse(br_actor* pActor, br_actor_enum_cbfn* callback, void* pContext);
 
 extern intptr_t C2_HOOK_CDECL CompareActorID(br_actor* pActor, void* pArg);
 
@@ -62,15 +70,19 @@ extern br_uint_32 C2_HOOK_FASTCALL DRActorEnumRecurseWithMat(br_actor* pActor, b
 
 extern br_uint_32 C2_HOOK_FASTCALL DRActorEnumRecurseWithTrans(br_actor* pActor, br_matrix34* pMatrix, recurse_with_trans_cbfn* pCall_back, void* pArg);
 
-// DRActorEnumRecurseWithSnart
+extern intptr_t C2_HOOK_FASTCALL DRActorEnumRecurseWithSnart(br_actor* pActor, br_matrix34* pMat, tDRActorEnumRecurseWithSnart_cbfn* pCallback, void* pContext);
 
 extern int C2_HOOK_FASTCALL sign(int pNumber);
+
+extern float C2_HOOK_FASTCALL fsign(float pValue);
 
 extern FILE* C2_HOOK_FASTCALL OpenUniqueFileB(char* pPrefix, char* pExtension);
 
 extern void C2_HOOK_FASTCALL PrintScreenFile(FILE* pF);
 
+#ifdef REC2_HW
 extern void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF);
+#endif
 
 extern tU32 C2_HOOK_FASTCALL GetTotalTime(void);
 
@@ -84,7 +96,11 @@ extern void C2_HOOK_FASTCALL TimerString(tU32 pTime, char* pStr, undefined4 pArg
 
 extern const char* C2_HOOK_FASTCALL GetMiscString(int pIndex);
 
+extern void C2_HOOK_FASTCALL CopyMiscString(int pIndex, char* pDestination);
+
 extern int C2_HOOK_FASTCALL Flash(tU32 pPeriod, tU32* pLast_change, int* pCurrent_state);
+
+extern void C2_HOOK_FASTCALL MaterialCopy(br_material* pDestination, const br_material* pSource);
 
 extern double C2_HOOK_FASTCALL RGBDifferenceSqr(tRGB_colour* pColour_1, tRGB_colour* pColour_2);
 
@@ -104,13 +120,15 @@ extern void C2_HOOK_FASTCALL PossibleService(void);
 
 extern void C2_HOOK_FASTCALL DRMatrix34TApplyP(br_vector3* pA, const br_vector3* pB, const br_matrix34* pC);
 
-extern void C2_HOOK_FASTCALL DRPixelmapRectangleCopy(br_pixelmap* dst, br_int_16 dx, br_int_16 dy, br_pixelmap* src, br_int_16 sx, br_int_16 sy, br_int_16 w, br_int_16 h);
+extern void C2_HOOK_FASTCALL DRPixelmapRectangleCopy(br_pixelmap* dst, br_int_16 dx, br_int_16 dy, br_pixelmap* src, br_int_16 sx, br_int_16 sy, br_uint_16 w, br_uint_16 h);
 
 extern int C2_HOOK_FASTCALL NormalSideOfPlane(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD);
 
 extern br_material* C2_HOOK_FASTCALL DRMaterialClone(br_material* pMaterial, int pSet_identifier);
 
 extern int C2_HOOK_FASTCALL DRStricmp(const char* p1, const char* p2);
+
+extern void C2_HOOK_FASTCALL DRstrupr(char* s);
 
 extern void C2_HOOK_FASTCALL DRstrlwr(char* s);
 
@@ -126,6 +144,8 @@ extern intptr_t C2_HOOK_CDECL FindMaterialCB(br_actor* pActor, void* data);
 
 extern br_material* C2_HOOK_FASTCALL FindMaterial(const char* pName, br_actor* pActor, int pRecursive);
 
+extern void C2_HOOK_FASTCALL GetBlendTableName(int pPercent, char* pDest);
+
 extern void C2_HOOK_FASTCALL BlendifyMaterialTablishly(br_material* pMaterial, int pPercent);
 
 extern void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pPercent);
@@ -136,13 +156,17 @@ extern void C2_HOOK_FASTCALL DRModelUpdateAndKevificateMaterials(br_model* pMode
 
 extern int C2_HOOK_FASTCALL DRModelUpdateDeluxTurbo(br_actor* pActor, br_model* pModel, br_uint_16 pFlags);
 
-// DistanceFromFace
+extern br_scalar C2_HOOK_FASTCALL DistanceFromFace(const br_vector3* pPoint, const tFace_ref* pFace);
 
 extern void C2_HOOK_FASTCALL DRBoundsCopy(br_bounds3* pDest, const br_bounds3* pSrc);
 
 extern int C2_HOOK_FASTCALL TestForNan(const float* f);
 
+extern int C2_HOOK_FASTCALL DRVector2TestForNan(const br_vector2* pVector);
+
 extern int C2_HOOK_FASTCALL DRVector3TestForNan(const br_vector3* pV);
+
+extern int C2_HOOK_FASTCALL DRVector4TestForNan(const float* pV);
 
 extern void C2_HOOK_FASTCALL DRScaleModel(br_model* pModel, float pScale);
 
@@ -164,13 +188,15 @@ extern void C2_HOOK_FASTCALL CompressMatrix34(tCompressed_matrix3* pCompressed_m
 
 extern void C2_HOOK_FASTCALL ExpandMatrix34(br_matrix34* pMatrix, const tCompressed_matrix3* pCompressed, int pInactive);
 
+#ifdef REC2_HW
 extern void C2_HOOK_FASTCALL PossibleLock(int pValue);
 
 extern int C2_HOOK_FASTCALL PossibleUnlock(int pValue);
+#endif
 
 extern tU16 C2_HOOK_FASTCALL PaletteEntry16Bit(br_pixelmap* pPal, int pEntry);
 
-// Colour24BitTo16Bit
+extern tU16 C2_HOOK_FASTCALL Colour24BitTo16Bit(br_colour pColour);
 
 extern br_pixelmap* C2_HOOK_FASTCALL PaletteOf16Bits(br_pixelmap* pSrc);
 
@@ -186,19 +212,27 @@ extern void C2_HOOK_FASTCALL GlorifyMaterial(br_material** pMaterials, int pCoun
 
 extern int C2_HOOK_FASTCALL FindBestColourMatch(br_colour pColour);
 
+extern br_actor* C2_HOOK_FASTCALL CreateBoundsActor(br_actor* pParent, const br_bounds* pBounds);
+
+extern void C2_HOOK_FASTCALL DisposeActorAndModel(br_actor* pActor);
+
 extern void C2_HOOK_FASTCALL WhitenVertexRGB(br_model** pModels, int pCount);
 
 extern void C2_HOOK_FASTCALL BRPM_convert(br_pixelmap* pMap, int pPixel_type);
 
 extern void C2_HOOK_FASTCALL PrintScreen(void);
 
-// FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport
+extern intptr_t C2_HOOK_CDECL DumpVisibleActorsCB(br_actor* pActor, void* pData);
+
+extern const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor);
+
+extern tU32 C2_HOOK_FASTCALL FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(br_pixelmap* pm, tU32 red, tU32 grn, tU32 blu, tU32 alp);
 
 // GetBlenficatiousnessOfMaterialTablishly
 
 // GetBlenficatiousnessOfMaterialPrimitively
 
-// GetBlenficatiousnessOfMaterial
+extern int C2_HOOK_FASTCALL GetBlenficatiousnessOfMaterial(br_material* pMaterial);
 
 extern char* C2_HOOK_FASTCALL MungeCommas(int pValue);
 
@@ -208,9 +242,15 @@ extern void C2_HOOK_FASTCALL MungeMetaCharactersChar(char* pText, char pMeta, ch
 
 extern void C2_HOOK_FASTCALL MungeMetaCharactersNum(char* pText, char pMeta, int pNum);
 
-extern void C2_HOOK_FASTCALL DrPixelmapRectangleCopyPossibleLock(br_pixelmap* dst, br_int_32 dx, br_int_32 dy, br_pixelmap* src, br_int_32 sx, br_int_32 sy, br_int_32 w, br_int_32 h);
+extern void C2_HOOK_FASTCALL DrPixelmapRectangleCopyPossibleLock(br_pixelmap* dst, br_int_16 dx, br_int_16 dy, br_pixelmap* src, br_int_16 sx, br_int_16 sy, br_int_16 w, br_int_16 h);
+
+extern void C2_HOOK_FASTCALL DRPixelmapRectangleFill(br_pixelmap* dst, br_int_16 x, br_int_16 y, br_uint_16 w, br_uint_16 h, br_uint_32 colour);
 
 extern void C2_HOOK_FASTCALL PixelmapSwapByteOrder(br_pixelmap* pMap);
+
+extern void C2_HOOK_FASTCALL ConvertRGB565ToARGB1555(br_uint_16* pPixel);
+
+extern void C2_HOOK_FASTCALL ConvertARGB4444ToARGB1555(br_uint_16* pPixel);
 
 extern void C2_HOOK_FASTCALL EnsurePixelmapAllowed(br_pixelmap* pMap, undefined4 pArg2);
 

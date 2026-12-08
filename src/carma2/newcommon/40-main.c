@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "40-main.h"
 
 #include "globvars.h"
@@ -17,11 +25,16 @@
 #include "60-phil.h"
 #include "28-world3.h"
 #include "11-world1.h"
-#include "18-graphics2.h"
+#include "18b-graphics2.h"
+#include "05-drmem.h"
+#include "42-input.h"
+#include "53-controls.h"
 
 #include <string.h>
 
 // FUNCTION: CARMA2_HW 0x00491f70
+// FUNCTION: CARMA2_SW 0x0048f1e0
+// FUNCTION: CARMA2_CHEAT 0x00492020
 C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     SaveOptions();
     if (gSave_game_out_of_sync) {
@@ -29,12 +42,14 @@ C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     }
     MovieStopRecordingIfNecessary();
     PHILDisable();
+#ifdef REC2_V102A
     dr_dprintf("QuitGame() - Point 1");
     if (gProgram_state.racing && gAdditional_actors != NULL && gAdditional_actors->children != NULL) {
         dr_dprintf("QuitGame() - Point 2");
         AutoSaveAdditionalStuff();
         dr_dprintf("QuitGame() - Point 3");
     }
+#endif
     gProgram_state.racing = 0;
     SaveOptions();
     if (gNet_mode != eNet_mode_none) {
@@ -49,24 +64,54 @@ C2_NORETURN void C2_HOOK_FASTCALL QuitGame(void) {
     }
     PDRevertPalette();
     StopMusic();
+#ifdef REC2_HW
     if (gBr_initialized) {
         DRBrEnd();
     }
+#endif
     PDShutdownSystem();
     CloseDiagnostics();
     exit(0);
 }
 
-// ServiceTheGame
+inline void C2_HOOK_FASTCALL ServiceTheGame(int pRacing) {
 
-// STUB: CARMA2_HW 0x00492180
+    CheckMemory();
+    if (!pRacing) {
+        CyclePollKeys();
+    }
+    PollKeys();
+    rand();
+    if (PDServiceSystem(gFrame_period)) {
+        QuitGame();
+    }
+    if (!pRacing) {
+        CheckSystemKeys(0);
+        if (gSound_enabled) {
+            SoundService();
+        }
+    }
+    NetService(pRacing);
+}
+
+// FUNCTION: CARMA2_HW 0x00492180
+// FUNCTION: CARMA2_SW 0x0048f3d0
+// FUNCTION: CARMA2_CHEAT 0x004921a0
 void C2_HOOK_FASTCALL ServiceGame(void) {
+
+    ServiceTheGame(0);
+}
+
+// STUB: CARMA2_HW 0x004922a0
+// STUB: CARMA2_SW 0x0048f4e0
+// STUB: CARMA2_CHEAT 0x00492270
+void C2_HOOK_FASTCALL ServiceGameInRace(void) {
     NOT_IMPLEMENTED();
 }
 
-// ServiceGameInRace
-
 // FUNCTION: CARMA2_HW 0x004924a0
+// FUNCTION: CARMA2_SW 0x0048f6d0
+// FUNCTION: CARMA2_CHEAT 0x00492430
 void C2_HOOK_FASTCALL GameMain(int pArgc, const char** pArgv) {
     tPath_name location;
 

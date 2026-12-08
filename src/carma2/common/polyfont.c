@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "polyfont.h"
 
 #include "drmem.h"
@@ -847,7 +855,7 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char* pText, int pX, int pY,
     tvs[0].t = BRT_BLEND_B;
     tvs[0].v.b = 1;
     tvs[1].t = BRT_OPACITY_X;
-    tvs[1].v.x = BR_FIXED_INT(pOpacity_factor * 255.);
+    tvs[1].v.x = BR_FIXED_INT(pOpacity_factor * 255.0);
     tvs[2].t = BR_NULL_TOKEN;
     tvs[2].v.u32 = 0;
 

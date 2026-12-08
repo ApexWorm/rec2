@@ -1,10 +1,28 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_27_POWERUP_H
 #define GUARD_27_POWERUP_H
 
 #include "c2_hooks.h"
 #include "rec2_types.h"
 
+extern br_model* gModel_powerup_armor;
+extern br_model* gModel_powerup_power;
+extern br_model* gModel_powerup_offence;
+extern int gInventory[20];
+extern int gINT_006a0a6c;
+extern int gINT_006a0a5c;
+extern int gInventory_selected;
+
+extern tRepulse_link gRepulse_links[6];
 extern tHeadup_icon gPickedup_powerups[20];
+extern br_pixelmap* gFizzle_in[3];
 extern tSlot_info gCost_APO;
 extern tSlot_info gTrade_in_value_APO;
 extern tSlot_info gSubstitution_value_APO;
@@ -13,144 +31,158 @@ extern int gNet_powerup_time_replacement;
 extern int gPickup_respawn_min_time_ms;
 extern int gPickup_respawn_max_extra_time_ms;
 extern int gBlind_pedestrians;
+extern int gCount_killed_peds;
 extern int gPed_dismemberfest;
 extern int gPanicking_peds;
 extern float gPed_gravity_multiplier;
 extern int gCount_mutant_tail_parts;
+extern tPhysics_joint* gMutant_tail_first_joint;
+extern int gMutant_tail_state;
+extern tPhysics_object* gMutant_tail_object;
+extern tRespawn_powerup gRespawn_powerups[100];
+extern tU8* gRace_powerup_respawn_bools;
 extern float gMass_mutant_tail_link;
 extern float gMass_mutant_tail_ball;
 extern float gMass_mine;
 extern int gInstant_handbrake;
+extern int gInventory_cycling;
+extern int gNumber_of_icons;
+extern tU32 gInventory_timeout;
+extern tU32* gReal_render_palette;
+extern int gCollision_info_uid_counter;
+extern tShit_mine gShit_mines[20];
 
-// GetNextGoodyTime
+extern char* C2_HOOK_FASTCALL GetPowerupMessage(int pPowerup_index);
 
-// DoPowerupTextHeadup
+extern tU32 C2_HOOK_FASTCALL GetNextGoodyTime(tU32 pTime);
 
-// QueueIconGoing
+extern void C2_HOOK_FASTCALL DoPowerupTextHeadup(tPowerup* pPowerup, int pGot_it);
 
-// QueueIconComing
+extern void C2_HOOK_FASTCALL QueueIconGoing(tPowerup* pPowerup, tHeadup_icon* pHeadup_icons, int* pCount_icons, int pMax_count_icons);
 
-// LosePowerupX
+extern void C2_HOOK_FASTCALL QueueIconComing(tPowerup* pPowerup, tHeadup_icon* pHeadup_icons, int* pCount_icons);
 
-// LosePowerup
+extern void C2_HOOK_FASTCALL LosePowerupX(tPowerup* pPowerup, int pTell_net_players);
+
+extern void C2_HOOK_FASTCALL LosePowerup(tPowerup* pPowerup);
 
 // LoseKeyboardPowerupN
 
-// KeyboardPowerupFinished
+extern void C2_HOOK_FASTCALL KeyboardPowerupFinished(tPowerup* pPowerup, int pSelect_new);
 
-// LoseAllSimilarPowerups
+extern void C2_HOOK_FASTCALL LoseAllSimilarPowerups(tPowerup* pPowerup);
 
-// ExcludedPowerup
+extern int C2_HOOK_FASTCALL ExcludedPowerup(int pIndex, tRace_list_spec* pRace_spec);
 
-// GotPowerupX
+extern int C2_HOOK_FASTCALL GotPowerupX(tCar_spec* pCar, int pIndex, int pArg3, int pMessage, tU32 pTime);
 
-// GotPowerupXX
+extern int C2_HOOK_FASTCALL GotPowerupXX(tCar_spec* pCar, int pIndex, int pMessage);
 
-// GotPowerupEarwig
+extern void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int pMessage, int pSelect_inventory);
 
-// AutoGoody
+extern void C2_HOOK_FASTCALL AutoGoody(tU32 pTime);
 
-// GotPowerup
+extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex);
 
-// DRMapFindMeAPixie
+extern br_pixelmap* C2_HOOK_FASTCALL DRMapFindMeAPixie(const char* pName);
 
 extern void C2_HOOK_FASTCALL LoadPowerups(void);
 
-// InitRepulseEffects
+extern void C2_HOOK_FASTCALL InitRepulseEffects(void);
 
-// MungeBoxObject
+extern tPhysics_object* C2_HOOK_FASTCALL MungeBoxObject(br_model* pModel, float pMass);
 
-// MungeShereObject
+extern tPhysics_object* C2_HOOK_FASTCALL MungeShereObject(br_model* pModel, float pWeight);
 
-// InitTail
+extern void C2_HOOK_FASTCALL InitTail(void);
 
-// ThisObjectHitAMineSoSpamItUpUsingThisPowerupsSettings
+extern void C2_HOOK_FASTCALL ThisObjectHitAMineSoSpamItUpUsingThisPowerupsSettings(tPhysics_object* pObject, int pPowerup_index);
 
-// InitMineShit
+extern void C2_HOOK_FASTCALL InitMineShit(void);
 
 extern void C2_HOOK_FASTCALL InitPowerups(void);
 
-// RemoveRepulseEffect
+extern void C2_HOOK_FASTCALL RemoveRepulseEffect(int pIndex);
 
-// ResetRepulseEffects
+extern void C2_HOOK_FASTCALL ResetRepulseEffects(void);
 
-// EmptyInventory
+extern void C2_HOOK_FASTCALL EmptyInventory(void);
 
-// ResetPowerups
+extern void C2_HOOK_FASTCALL ResetPowerups(void);
 
 extern void C2_HOOK_FASTCALL CloseDownPowerUps(void);
 
-// NewRepulseRay
+extern void C2_HOOK_FASTCALL NewRepulseRay(tU32 pTime, tCar_spec* pCar, tCar_spec* pVictim_car, br_vector3* pPos_origin, br_vector3* pPos_victim, float pRadius1, float pRadius2);
 
 // RemoveRepulsiveReferences
 
-// MungeRepulseRays
+extern void C2_HOOK_FASTCALL MungeRepulseRays(tU32 pTime);
 
-// AdjustRepulseRay
+extern void C2_HOOK_FASTCALL AdjustRepulseRay(int pIndex, br_vector3* pOrigin, br_vector3* pVictim, tU32 pTime);
 
-// ResetRepulseRay
+extern void C2_HOOK_FASTCALL ResetRepulseRay(void);
 
-// DrawSinglePowerupIcon
+extern int C2_HOOK_FASTCALL DrawSinglePowerupIcon(int pDraw, int pTime, tPowerup* pPowerup, tHeadup_icon* pIcon, int pX, int pY, int pUpdate_x);
 
-// DrawPowerupIcons2
+extern void C2_HOOK_FASTCALL DrawPowerupIcons2(tU32 pTime, tHeadup_icon* pHeadup_icons, int* pCount_icons, int pMax_count_icons, int pX, int pY);
 
-// DrawKeyPowerups
+extern void C2_HOOK_FASTCALL DrawKeyPowerups(tU32 pTime);
 
-// ToggleInventory
+extern void C2_HOOK_FASTCALL ToggleInventory(void);
 
-// RightInventory
+extern void C2_HOOK_FASTCALL RightInventory(void);
 
-// LeftInventory
+extern void C2_HOOK_FASTCALL LeftInventory(void);
 
-// DrawPowerups
+extern void C2_HOOK_FASTCALL DrawPowerups(tU32 pTime);
 
-// MungeKeyboardPowerup
+extern void C2_HOOK_FASTCALL MungeKeyboardPowerup(void);
 
-// DoPowerupPeriodics
+extern void C2_HOOK_FASTCALL DoPowerupPeriodics(tU32 pFrame_period);
 
-// CheckRespawnQueue
+extern void C2_HOOK_FASTCALL CheckRespawnQueue(tU32 pTime);
 
-// MungePowerupStuff
+extern void C2_HOOK_FASTCALL MungePowerupStuff(tU32 pFrame_period);
 
 // GotPowerupN
 
-// GotPowerup0
+extern void C2_HOOK_FASTCALL GotPowerup0(void);
 
-// GotPowerup1
+extern void C2_HOOK_FASTCALL GotPowerup1(void);
 
-// GotPowerup2
+extern void C2_HOOK_FASTCALL GotPowerup2(void);
 
-// GotPowerup3
+extern void C2_HOOK_FASTCALL GotPowerup3(void);
 
-// GotPowerup4
+extern void C2_HOOK_FASTCALL GotPowerup4(void);
 
-// GotPowerup5
+extern void C2_HOOK_FASTCALL GotPowerup5(void);
 
-// GotPowerup6
+extern void C2_HOOK_FASTCALL GotPowerup6(void);
 
-// GotPowerup7
+extern void C2_HOOK_FASTCALL GotPowerup7(void);
 
-// GotPowerup8
+extern void C2_HOOK_FASTCALL GotPowerup8(void);
 
-// GotPowerup9
+extern void C2_HOOK_FASTCALL GotPowerup9(void);
 
-// GotCredits
+extern int C2_HOOK_FASTCALL GotCredits(tPowerup* pPowerup, tCar_spec* pCar);
 
-// GainAPO2
+extern int C2_HOOK_FASTCALL GainAPO2(tCar_spec* pCar, int pIndex, int pAmount);
 
 // GainAPOPot2
 
-// GainAPO
+extern int C2_HOOK_FASTCALL GainAPO(tPowerup* pPowerup, tCar_spec* pCar);
 
-// GotTimeOrPower
+extern int C2_HOOK_FASTCALL GotTimeOrPower(tPowerup* pPowerup, tCar_spec* pCar);
 
-// GainAPOPotential
+extern int C2_HOOK_FASTCALL GainAPOPotential(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetPedSpeed(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetPedSize
+extern int C2_HOOK_FASTCALL SetPedSize(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetPedHeadSize
+extern int C2_HOOK_FASTCALL SetPedHeadSize(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetPedExplode(tPowerup* pPowerup, tCar_spec* pCar);
 
@@ -158,7 +190,7 @@ extern int C2_HOOK_FASTCALL SetPedBrittle(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetInvulnerability(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetInvulnerability
+extern void C2_HOOK_FASTCALL ResetInvulnerability(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetFreeRepairs(tPowerup* pPowerup, tCar_spec* pCar);
 
@@ -172,31 +204,31 @@ extern int C2_HOOK_FASTCALL FreezeTimer(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL UnfreezeTimer(tPowerup* pPowerup, tCar_spec* pCar);
 
-// DoInstantRepair
+extern int C2_HOOK_FASTCALL DoInstantRepair(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetPedSpeed(tPowerup* powerup, tCar_spec* car);
 
-// ResetPedSize
+extern void C2_HOOK_FASTCALL ResetPedSize(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetPedHeadSize
+extern void C2_HOOK_FASTCALL ResetPedHeadSize(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetPedExplode(tPowerup* powerup, tCar_spec* car);
 
 extern void C2_HOOK_FASTCALL ResetPedBrittle(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetEngineFactor
+extern int C2_HOOK_FASTCALL SetEngineFactor(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetUnderwater(tPowerup* pPowerup, tCar_spec* pCar);
 
-// TrashBodywork
+extern int C2_HOOK_FASTCALL TrashBodywork(tPowerup* pPowerup, tCar_spec* pCar);
 
-// TakeDrugs
+extern int C2_HOOK_FASTCALL TakeDrugs(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PaletteFuckedUpByDrugs
+extern void C2_HOOK_FASTCALL PaletteFuckedUpByDrugs(br_pixelmap* pPalette, int pOffset);
 
-// TheEffectsOfDrugs
+extern void C2_HOOK_FASTCALL TheEffectsOfDrugs(tPowerup* pPowerup, tU32 pPeriod);
 
-// SetOpponentsSpeed
+extern int C2_HOOK_FASTCALL SetOpponentsSpeed(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetCopsSpeed(tPowerup* pPowerup, tCar_spec* pCar);
 
@@ -206,75 +238,75 @@ extern int C2_HOOK_FASTCALL SetPinball(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetWallclimb(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetBouncey
+extern int C2_HOOK_FASTCALL SetBouncey(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetSuspension
+extern int C2_HOOK_FASTCALL SetSuspension(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetTyreGrip(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetImmortalPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetImmortalPeds
+extern void C2_HOOK_FASTCALL ResetImmortalPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetSuicidalPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetSuicidalPeds
+extern void C2_HOOK_FASTCALL ResetSuicidalPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL SetDamageMultiplier(tPowerup* pPowerup, tCar_spec* pCar);
 
-// FillInMine
+extern void C2_HOOK_FASTCALL FillInMine(tNet_message_chunk* pChunk, tShit_mine* pMine, int pArg3);
 
-// SendMines
+extern void C2_HOOK_FASTCALL SendMines(tU32 pNext_frame_time);
 
-// MinePreCollisionStuff
+extern void C2_HOOK_FASTCALL MinePreCollisionStuff(void);
 
-// ActivateMine
+extern void C2_HOOK_FASTCALL ActivateMine(tShit_mine* pMine, tPowerup* pPowerup, tCar_spec* pCar);
 
-// PositionMine
+extern void C2_HOOK_FASTCALL PositionMine(tShit_mine* pMine, tCar_spec* pCar);
 
-// MineSound
+extern void C2_HOOK_FASTCALL MineSound(tShit_mine* pMine);
 
 // ReceivedMine
 
-// ShitMine
+extern int C2_HOOK_FASTCALL ShitMine(tPowerup* pPowerup, tCar_spec* pCar);
 
-// MineExplode
+extern int C2_HOOK_FASTCALL MineExplode(tShit_mine* pMine);
 
-// TiggerMineToExplode
+extern void C2_HOOK_FASTCALL TiggerMineToExplode(tCar_spec* pCar);
 
-// HitAShatOutMine
+extern void C2_HOOK_FASTCALL HitAShatOutMine(tPhysics_object* pObject1, tPhysics_object* pObject2, br_scalar pImpulse);
 
-// ClearMineReferencesToCar
+extern void C2_HOOK_FASTCALL ClearMineReferencesToCar(tCar_spec* pCar);
 
-// MungeShatMines
+extern void C2_HOOK_FASTCALL MungeShatMines(tU32 pTime);
 
-// ARDoShitMine
+extern void C2_HOOK_FASTCALL ARDoShitMine(br_actor* pActor, br_matrix34* pMatrix);
 
-// ARUndoShitMine
+extern void C2_HOOK_FASTCALL ARUndoShitMine(br_actor* pActor, br_matrix34* pMatrix);
 
-// PissOutOil
+extern int C2_HOOK_FASTCALL PissOutOil(tPowerup* pPowerup, tCar_spec* pCar);
 
-// KangerooJump
+extern int C2_HOOK_FASTCALL KangerooJump(tPowerup* pPowerup, tCar_spec* pCar);
 
-// AnnihilatePeds
+extern int C2_HOOK_FASTCALL AnnihilatePeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// NapalmPeds
+extern int C2_HOOK_FASTCALL NapalmPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// RepulseOpponents2
+extern int C2_HOOK_FASTCALL RepulseOpponents2(tPowerup* pPowerup, tCar_spec* pCar, int pSend_message);
 
-// RepulseOpponents
+extern int C2_HOOK_FASTCALL RepulseOpponents(tPowerup* pPowerup, tCar_spec* pCar);
 
-// RepulsePedestrians
+extern int C2_HOOK_FASTCALL RepulsePedestrians(tPowerup* pPowerup, tCar_spec* pCar);
 
 // ReceivedRepulse
 
-// ResetEngineFactor
+extern void C2_HOOK_FASTCALL ResetEngineFactor(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetUnderwater(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PukeDrugsBackUp
+extern void C2_HOOK_FASTCALL PukeDrugsBackUp(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetOpponentsSpeed
+extern void C2_HOOK_FASTCALL ResetOpponentsSpeed(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetCopsSpeed(tPowerup* powerup, tCar_spec* car);
 
@@ -286,31 +318,31 @@ extern void C2_HOOK_FASTCALL ResetWallclimb(tPowerup* pPowerup, tCar_spec* pCar)
 
 extern void C2_HOOK_FASTCALL ResetBouncey(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetSuspension
+extern void C2_HOOK_FASTCALL ResetSuspension(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetDamageMultiplier(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetTyreGrip(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PickAtRandom
+extern int C2_HOOK_FASTCALL PickAtRandom(tPowerup* pPowerup, tCar_spec* pCar);
 
-// GotVouchers
+extern int C2_HOOK_FASTCALL GotVouchers(tPowerup* pPowerup, tCar_spec* pCar);
 
-// MungeVouchers
+extern void C2_HOOK_FASTCALL MungeVouchers(tPowerup* pPowerup, tU32 pPeriod);
 
 extern int C2_HOOK_FASTCALL SetInstantHandbrake(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetInstantHandbrake(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetDancingPeds
+extern int C2_HOOK_FASTCALL SetDancingPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetPanickingPeds
+extern int C2_HOOK_FASTCALL SetPanickingPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetLowGravityPeds
+extern int C2_HOOK_FASTCALL SetLowGravityPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetPissedPeds
+extern int C2_HOOK_FASTCALL SetPissedPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetGhostPeds
+extern int C2_HOOK_FASTCALL SetGhostPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL ResetDancingPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
@@ -318,17 +350,17 @@ extern void C2_HOOK_FASTCALL ResetPanickingPeds(tPowerup* pPowerup, tCar_spec* p
 
 extern void C2_HOOK_FASTCALL ResetLowGravityPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetPissedPeds
+extern void C2_HOOK_FASTCALL ResetPissedPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetGhostPeds
+extern void C2_HOOK_FASTCALL ResetGhostPeds(tPowerup* pPowerup, tCar_spec* pCar);
 
-// DoBouncey
+extern void C2_HOOK_FASTCALL DoBouncey(tPowerup* pPowerup, tU32 pPeriod);
 
-// HitMine
+extern int C2_HOOK_FASTCALL HitMine(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetMassMultiplier
+extern int C2_HOOK_FASTCALL SetMassMultiplier(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetMassMultiplier
+extern void C2_HOOK_FASTCALL ResetMassMultiplier(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL ShowPedestrians(tPowerup* pPowerup, tCar_spec* pCar);
 
@@ -338,61 +370,61 @@ extern int C2_HOOK_FASTCALL SetElectroBastard(tPowerup* pPowerup, tCar_spec* pCa
 
 extern void C2_HOOK_FASTCALL ResetElectroBastard(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetMutantCorpses
+extern int C2_HOOK_FASTCALL SetMutantCorpses(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetMutantCorpses
+extern void C2_HOOK_FASTCALL ResetMutantCorpses(tPowerup* pPowerup, tCar_spec* pCar);
 
 // ReceivedPowerup
 
-// SendCurrentPowerups
+extern void C2_HOOK_FASTCALL SendCurrentPowerups(void);
 
-// LoseAllLocalPowerups
+extern void C2_HOOK_FASTCALL LoseAllLocalPowerups(tCar_spec* pCar);
 
-// LoseDodgyPowerups
+extern void C2_HOOK_FASTCALL LoseDodgyPowerups(tCar_spec* pCar);
 
 extern int C2_HOOK_FASTCALL GetPowerupCount(void);
 
 extern void C2_HOOK_FASTCALL GetPowerupPosition(int pIndex, br_vector3* pPosition);
 
-// ARPowerupGot
+extern void C2_HOOK_FASTCALL ARPowerupGot(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ARPowerupLose
+extern void C2_HOOK_FASTCALL ARPowerupLose(tPowerup* pPowerup, tCar_spec* pCar);
 
-// SetPissed
+extern int C2_HOOK_FASTCALL SetPissed(tPowerup* pPowerup, tCar_spec* pCar);
 
-// ResetPissed
+extern void C2_HOOK_FASTCALL ResetPissed(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PissedEffect
+extern void C2_HOOK_FASTCALL PissedEffect(tPowerup* pPowerup, tU32 pPeriod);
 
-// RenderSpinningPowerup
+extern void C2_HOOK_CDECL RenderSpinningPowerup(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pOrder_table, br_uint_8 pStyle, int pOn_screen);
 
-// RenderChangingPowerup
+extern void C2_HOOK_CDECL RenderChangingPowerup(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pOrder_table, br_uint_8 pStyle, int pOn_screen);
 
-// SetSpinningPowerup
+extern void C2_HOOK_FASTCALL SetSpinningPowerup(br_actor* pActor, int pOpacity);
 
-// DuplicateModel
+extern br_model* C2_HOOK_FASTCALL DuplicateModel(br_model* pModel, const char* pName);
 
-// SetChangingPowerup
+extern void C2_HOOK_FASTCALL SetChangingPowerup(br_actor* pActor);
 
-// PedValium
+extern int C2_HOOK_FASTCALL PedValium(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PowerupCancel
+extern int C2_HOOK_FASTCALL PowerupCancel(tPowerup* pPowerup, tCar_spec* pCar);
 
-// GrowATail
+extern int C2_HOOK_FASTCALL GrowATail(tPowerup* pPowerup, tCar_spec* pCar);
 
-// CutOffTail
+extern int C2_HOOK_FASTCALL CutOffTail(tPowerup* pPowerup, tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL RemoveTail(void);
 
-// DoInitialTail
+extern void C2_HOOK_FASTCALL DoInitialTail(void);
 
-// UndoInitialTail
+extern void C2_HOOK_FASTCALL UndoInitialTail(void);
 
-// MayQueuePowerupRespawn
+extern void C2_HOOK_FASTCALL MayQueuePowerupRespawn(int pPowerup_index, br_actor* pActor);
 
-// ARDoPowerupRespawn
+extern void C2_HOOK_FASTCALL ARDoPowerupRespawn(br_actor* pActor, int pPowerup_id);
 
-// ARUndoPowerupRespawn
+extern void C2_HOOK_FASTCALL ARUndoPowerupRespawn(br_actor* pActor, int pPowerup_id);
 
 extern void C2_HOOK_FASTCALL PrintPowerupIconIn3D(int pX, int pY, tHeadup_icon* pIcon, tPowerup* pPowerup, int pScale, tU32 pTime);
 
@@ -414,6 +446,8 @@ extern int C2_HOOK_FASTCALL IsCarCloaked(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL TurnOffCloaking(tPowerup* pPowerup, tCar_spec* pCar);
 
-// PeriodicCloaking
+extern void C2_HOOK_FASTCALL PeriodicCloaking(void);
+
+extern void C2_HOOK_FASTCALL FUN_004e0e20(void);
 
 #endif // GUARD_27_POWERUP_H

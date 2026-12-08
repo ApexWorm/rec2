@@ -1,21 +1,78 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "59-camera.h"
 
+#include "00-car.h"
+#include "01-network.h"
+#include "10-loading2.h"
+#include "15-displays.h"
+#include "21-mainloop.h"
+#include "22-replay.h"
+#include "23-piping.h"
+#include "34-finteray.h"
 #include "37-brucetrk.h"
+#include "41-utility.h"
+#include "42-input.h"
+#include "57-drone.h"
 #include "globvars.h"
 #include "globvrkm.h"
+#include "globvrme.h"
 #include "globvrpb.h"
+#include "rec2_macros.h"
+
+// GLOBAL: CARMA2_HW 0x0058f5e8
+// GLOBAL: CARMA2_SW 0x0058a5e8
+// GLOBAL: CARMA2_CHEAT 0x00594678
+int gInside_camera_zone = 1;
+
+// GLOBAL: CARMA2_HW 0x0058f5fc
+// GLOBAL: CARMA2_SW 0x0058a5fc
+// GLOBAL: CARMA2_CHEAT 0x0059468c
+int gNet_player_to_view_index = -1;
+
+// GLOBAL: CARMA2_HW 0x00679278
+// GLOBAL: CARMA2_SW 0x006739e8
+// GLOBAL: CARMA2_CHEAT 0x00680b28
+int gAction_replay_manual_camera_target_type;
 
 // GLOBAL: CARMA2_HW 0x006792b4
 // GLOBAL: CARMA2_SW 0x00673a24
+// GLOBAL: CARMA2_CHEAT 0x00680b64
 br_actor* gPed_actor;
 
 // GLOBAL: CARMA2_HW 0x006792b8
+// GLOBAL: CARMA2_SW 0x00673a28
+// GLOBAL: CARMA2_CHEAT 0x00680b68
 int gCamera_frozen;
 
+// GLOBAL: CARMA2_HW 0x006792bc
+// GLOBAL: CARMA2_SW 0x00673a2c
+// GLOBAL: CARMA2_CHEAT 0x00680b6c
+int gOpponent_viewing_mode;
+
+// GLOBAL: CARMA2_HW 0x006792c0
+// GLOBAL: CARMA2_SW 0x00673a30
+// GLOBAL: CARMA2_CHEAT 0x00680b70
+tU32 gSwitch_time;
+
+// GLOBAL: CARMA2_HW 0x006792c8
+// GLOBAL: CARMA2_SW 0x00673a38
+// GLOBAL: CARMA2_CHEAT 0x00680b78
+tSave_camera gSave_camera[2];
+
 // GLOBAL: CARMA2_HW 0x007634ac
+// GLOBAL: CARMA2_SW 0x00759a0c
 float gCamera_cockpit_hither;
 
 // GLOBAL: CARMA2_HW 0x0079efa8
+// GLOBAL: CARMA2_SW 0x00795548
+// GLOBAL: CARMA2_CHEAT 0x007a6648
 tActionReplayCameraMode gAction_replay_camera_mode;
 
 // DoCameraControls
@@ -24,13 +81,104 @@ tActionReplayCameraMode gAction_replay_camera_mode;
 
 // CheckCameraHither
 
-// GetRaceLeader
+// FUNCTION: CARMA2_HW 0x0040f4a0
+// FUNCTION: CARMA2_SW 0x0040f480
+tCar_spec* C2_HOOK_FASTCALL GetRaceLeader(void) {
+    int i;
+    int score;
+    tCar_spec* car;
+
+    score = gNet_players[0].last_score_index;
+    car = gNet_players[0].car;
+    if (gCurrent_net_game->type == eNet_game_type_foxy && gIt_or_fox >= 0 && gIt_or_fox < gNumber_of_net_players) {
+        return gNet_players[gIt_or_fox].car;
+    } else {
+        for (i = 1; i < gNumber_of_net_players; i++) {
+            if (gNet_players[i].last_score_index < score) {
+                score = gNet_players[i].last_score_index;
+                car = gNet_players[i].car;
+            }
+        }
+        return car;
+    }
+}
 
 // AmIGettingBoredWatchingCameraSpin
 
-// ViewNetPlayer
+// FUNCTION: CARMA2_HW 0x0040e430
+// FUNCTION: CARMA2_SW 0x0040e410
+// FUNCTION: CARMA2_CHEAT 0x0040e4f0
+void C2_HOOK_FASTCALL ViewNetPlayer(void) {
+    tCar_spec* car;
+    tNet_game_player_info* net_player;
+    tNet_message* message;
 
-// ViewOpponent
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_game_player_info, last_score_index, 0x94);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_view_car, player, 0x4);
+
+    if (!gOpponent_viewing_mode) {
+        return;
+    }
+    gNet_player_to_view_index++;
+    if (gNet_player_to_view_index >= gNumber_of_net_players) {
+        gNet_player_to_view_index = -1;
+    }
+    if (gNet_player_to_view_index >= 0) {
+        car = gNet_players[gNet_player_to_view_index].car;
+    } else {
+        car = GetRaceLeader();
+    }
+    net_player = NetPlayerFromCar(car);
+    if (gNet_mode == eNet_mode_host) {
+        gCar_to_view = car;
+        gCamera_yaw = 0;
+        InitialiseExternalCamera();
+        PositionExternalCamera(gCar_to_view, 200);
+    } else if (gNet_mode == eNet_mode_client && gCar_to_view_id != net_player->ID) {
+        gCar_to_view_id = net_player->ID;
+        message = NetBuildGuaranteedMessage(eNet_message_chunk_type_view_car, 0);
+        message->contents.view_car.player = gCar_to_view_id;
+        NetGuaranteedSendMessageToHost(gCurrent_net_game, message, NULL);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0040e590
+// FUNCTION: CARMA2_SW 0x0040e570
+void C2_HOOK_FASTCALL ViewOpponent(void) {
+    tNet_message* message;
+
+    // GLOBAL: CARMA2_HW 0x0058f628
+    // GLOBAL: CARMA2_SW 0x0058a628
+    static int n = -1;
+
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tNet_message_chunk_view_car, player, 0x4);
+
+    n++;
+    if (gNet_mode != eNet_mode_none) {
+        if (n >= gNumber_of_net_players) {
+            n = 0;
+        }
+        if (gNet_mode == eNet_mode_host) {
+            gCar_to_view = gNet_players[n].car;
+        } else if (gCar_to_view_id == 0) {
+            gCar_to_view_id = gNet_players[n].ID;
+            message = NetBuildGuaranteedMessage(eNet_message_chunk_type_view_car, 0);
+            message->contents.view_car.player = gCar_to_view_id;
+            NetGuaranteedSendMessageToHost(gCurrent_net_game, message, NULL);
+            return;
+        }
+        NewTextHeadupSlot(4, 0, 2000, -3, gNet_players[n].player_name);
+    } else {
+        if (n >= gNum_viewable_cars) {
+            n = 0;
+        }
+        gCar_to_view = gViewable_car_list[n];
+        NewTextHeadupSlot(4, 0, 2000, -3, gViewable_car_list[n]->driver_name);
+    }
+    gCamera_yaw = 0;
+    InitialiseExternalCamera();
+    PositionExternalCamera(gCar_to_view, 200);
+}
 
 // FUNCTION: CARMA2_HW 0x0040e680
 // FUNCTION: CARMA2_SW 0x0040e660
@@ -51,19 +199,166 @@ void C2_HOOK_FASTCALL ReallyViewOpponent(void) {
     }
 }
 
-// CheckDisablePlingMaterials
+// FUNCTION: CARMA2_HW 0x0040f510
+// FUNCTION: CARMA2_SW 0x0040f4f0
+void C2_HOOK_FASTCALL CheckDisablePlingMaterials(tCar_spec* pCar) {
+    br_matrix34* mat;
+    br_scalar height;
+    int i;
+
+    height = 0.f;
+    if (pCar->collision_info->water_d != 10000.f) {
+        mat = &pCar->car_master_actor->t.t.mat;
+        for (i = 0; i < 3; i++) {
+            if (mat->m[i][1] > 0.f) {
+                height += pCar->collision_info->bb2.max.v[i] * mat->m[i][1];
+            } else {
+                height += pCar->collision_info->bb2.min.v[i] * mat->m[i][1];
+            }
+        }
+        if ((mat->m[3][1] / WORLD_SCALE) + height < pCar->collision_info->water_d) {
+            DisablePlingMaterials();
+        }
+    } else {
+        DisablePlingMaterials();
+    }
+}
 
 // SetPanningFieldOfView
 
-// IsCameraTypeAllowed
+int C2_HOOK_FASTCALL IsCameraTypeAllowed(int pCamera_mode) {
+    if (gAction_replay_mode && !gCamera_type_allowed_replay[pCamera_mode]) {
+        return 0;
+    }
+    if (!gAction_replay_mode && !gCamera_type_allowed_gameplay[pCamera_mode]) {
+        return 0;
+    }
+    if (pCamera_mode >= 9) {
+        return 0;
+    }
+    if (pCamera_mode == 6 && !OKToViewDrones()) {
+        return 0;
+    }
+    if (pCamera_mode == 5 && gPed_count == 0) {
+        return 0;
+    }
+    return 1;
+}
 
-// MungeCarMaterials
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// SetCameraType
+// FUNCTION: CARMA2_HW 0x0040e700
+// FUNCTION: CARMA2_SW 0x0040e6e0
+// FUNCTION: CARMA2_CHEAT 0x0040e7c0
+void C2_HOOK_FASTCALL MungeCarMaterials(tCar_spec* pCar, int pInternal_cam) {
+    int i;
 
-// ChangeCameraType
+    for (i = 0; i < pCar->count_window_materials; i++) {
+        int internal_map_missing = pInternal_cam;
 
-// ToggleCockpit
+        if (pInternal_cam) {
+            int j;
+
+            for (j = 0; j < pCar->window_materials[i].count_maps; j++) {
+                if (pCar->window_materials[i].material->colour_map == pCar->window_materials[i].maps[j]) {
+                    internal_map_missing = 0;
+                }
+            }
+            if (internal_map_missing) {
+                pCar->window_materials[i].material->flags &= ~BR_MATF_TWO_SIDED;
+            }
+        }
+        if (!internal_map_missing) {
+            pCar->window_materials[i].material->flags |= BR_MATF_TWO_SIDED;
+        }
+        BrMaterialUpdate(pCar->window_materials[i].material, BR_MATU_RENDERING);
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x0040e790
+// FUNCTION: CARMA2_SW 0x0040e770
+// FUNCTION: CARMA2_CHEAT 0x0040e850
+void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
+
+    gAction_replay_camera_mode = pCamPos;
+    switch (pCamPos) {
+    case kActionReplayCameraMode_Standard:
+    case kActionReplayCameraMode_Rigid:
+    case kActionReplayCameraMode_Reversing:
+        InitialiseExternalCamera();
+        break;
+    case kActionReplayCameraMode_Manual:
+        gAction_replay_manual_camera_target_type = 0;
+        break;
+    default:
+        break;
+    }
+    MungeCarMaterials(&gProgram_state.current_car, gAction_replay_camera_mode == kActionReplayCameraMode_Internal);
+}
+
+// FUNCTION: CARMA2_HW 0x0040e7f0
+// FUNCTION: CARMA2_SW 0x0040e7d0
+// FUNCTION: CARMA2_CHEAT 0x0040e8b0
+void C2_HOOK_FASTCALL ChangeCameraType(void) {
+    tActionReplayCameraMode mode;
+
+    if (KeyIsDown(8)) {
+        mode = gAction_replay_camera_mode;
+        gAction_replay_camera_mode = mode - 1;
+        if (gAction_replay_camera_mode >= 9 || gAction_replay_camera_mode < 0) {
+            gAction_replay_camera_mode = 8;
+        }
+    } else {
+        mode = gAction_replay_camera_mode;
+        gAction_replay_camera_mode = mode + 1;
+        if (gAction_replay_camera_mode >= 9) {
+            gAction_replay_camera_mode = 0;
+        }
+    }
+    if (!IsCameraTypeAllowed(gAction_replay_camera_mode)) {
+        ChangeCameraType();
+    }
+    if (gAction_replay_mode) {
+        gAR_camera_type = gAction_replay_camera_mode;
+    } else {
+        gCamera_type = gAction_replay_camera_mode;
+    }
+    SetCameraType(gAction_replay_camera_mode);
+}
+
+// FUNCTION: CARMA2_HW 0x0040e900
+// FUNCTION: CARMA2_SW 0x0040e8e0
+// FUNCTION: CARMA2_CHEAT 0x0040e9c0
+void C2_HOOK_FASTCALL ToggleCockpit(void) {
+    C2_HOOK_BUG_ON(REC2_ASIZE(gCamera_type_allowed_replay) != 9);
+    C2_HOOK_BUG_ON(REC2_ASIZE(gCamera_type_allowed_gameplay) != 9);
+
+    if ((gCar_to_view != &gProgram_state.current_car && !gProgram_state.cockpit_on) || gMap_view == 2) {
+        return;
+    }
+    if (gAction_replay_camera_mode == kActionReplayCameraMode_Internal) {
+        tActionReplayCameraMode old_camera_mode = gAction_replay_camera_mode_00679324;
+
+        if ((gAction_replay_mode && !gCamera_type_allowed_replay[gAction_replay_camera_mode_00679324])
+                || (!gAction_replay_mode && !gCamera_type_allowed_gameplay[gAction_replay_camera_mode_00679324])
+                || gAction_replay_camera_mode_00679324 >= (int)REC2_ASIZE(gCamera_type_allowed_replay)
+                || (gAction_replay_camera_mode_00679324 == kActionReplayCameraMode_Drone && !OKToViewDrones())
+                || (old_camera_mode == kActionReplayCameraMode_Peds && !gPed_count)) {
+            SetCameraType(kActionReplayCameraMode_Standard);
+        } else {
+            SetCameraType(gAction_replay_camera_mode_00679324);
+        }
+    } else {
+        gAction_replay_camera_mode_00679324 = gAction_replay_camera_mode;
+        SetCameraType(kActionReplayCameraMode_Internal);
+    }
+}
 
 // PositionCarMountedCamera
 
@@ -73,6 +368,7 @@ void C2_HOOK_FASTCALL ReallyViewOpponent(void) {
 
 // STUB: CARMA2_HW 0x0040ea30
 // STUB: CARMA2_SW 0x0040ea10
+// STUB: CARMA2_CHEAT 0x0040eaf0
 void C2_HOOK_FASTCALL PositionExternalCamera(tCar_spec* pCar_spec, tU32 pTime) {
     NOT_IMPLEMENTED();
 }
@@ -83,6 +379,7 @@ void C2_HOOK_FASTCALL PositionExternalCamera(tCar_spec* pCar_spec, tU32 pTime) {
 
 // FUNCTION: CARMA2_HW 0x0040f760
 // FUNCTION: CARMA2_SW 0x0040f740
+// FUNCTION: CARMA2_CHEAT 0x0040f9b0
 void C2_HOOK_FASTCALL CameraBugFix(tCar_spec* pCar, tU32 pTime) {
 
     if (gAction_replay_mode
@@ -103,6 +400,7 @@ void C2_HOOK_FASTCALL CameraBugFix(tCar_spec* pCar, tU32 pTime) {
 
 // STUB: CARMA2_HW 0x0040f790
 // STUB: CARMA2_SW 0x0040f770
+// STUB: CARMA2_CHEAT 0x0040f9e0
 int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
 
     NOT_IMPLEMENTED();
@@ -114,15 +412,83 @@ int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
 
 // MoveCamToIncident
 
-// PanningExternalCamera
+// FUNCTION: CARMA2_HW 0x004104b0
+// FUNCTION: CARMA2_SW 0x00410490
+// FUNCTION: CARMA2_CHEAT 0x00410700
+void C2_HOOK_FASTCALL PanningExternalCamera(tCar_spec* pCar, tU32 pTime) {
+    br_matrix34* m2;
+    br_vector3 tv;
+    br_scalar ts;
 
-// CheckForWall
+    /*
+     * 102.91955471539592: REC2_SQR(70.0 / WORLD_SCALE_D)
+     * 205.8391094307918: 9800.0 / REC2_SQR(WORLD_SCALE_D))
+     */
 
-// SetUpPanningCamera
+    m2 = &gCamera->t.t.mat;
+    BrVector3Sub(&tv, (br_vector3*)m2->m[3], &pCar->pos);
+    ts = BrVector3LengthSquared(&tv);
+    if (ts > 102.91955471539592 || (gSwitch_time != 0 && (ARPipeSearchForwards() ? (gSwitch_time <= GetTotalTime()) : (gSwitch_time >= GetTotalTime())))) {
+        if ((gInside_camera_zone || ts > 205.83910943079184) && (ts > 25.0f || CheckForWall(&pCar->pos, &gCamera->t.t.translate.t))) {
+            SetUpPanningCamera(pCar);
+        }
+    } else {
+        gInside_camera_zone = 1;
+    }
+    PointCameraAtCar(&pCar->pos, &gCamera->t.t.mat, 1.0f);
+}
 
-// SaveCameraPosition
+inline int C2_HOOK_FASTCALL CheckForWall(br_vector3* pStart, br_vector3* pEnd) {
+    br_vector3 dir;
+    br_material* material;
+    br_vector3 normal;
+    br_scalar d;
 
-// RestoreCameraPosition
+    BrVector3Sub(&dir, pEnd, pStart);
+    FindFace(pStart, &dir, &normal, &d, &material);
+    return d <= 1.f;
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x004105f0
+// STUB: CARMA2_SW 0x004105d0
+// STUB: CARMA2_CHEAT 0x00410840
+void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00410be0
+// FUNCTION: CARMA2_SW 0x00410bc0
+// FUNCTION: CARMA2_CHEAT 0x00410e30
+void C2_HOOK_FASTCALL SaveCameraPosition(int pIndex) {
+
+    if (gSave_camera[pIndex].saved == 1) {
+        return;
+    }
+    gSave_camera[pIndex].zoom = gCamera_zoom;
+    gSave_camera[pIndex].yaw = gCamera_yaw;
+    gSave_camera[pIndex].saved = 1;
+}
+
+// FUNCTION: CARMA2_HW 0x00410c20
+// FUNCTION: CARMA2_SW 0x00410c00
+// FUNCTION: CARMA2_CHEAT 0x00410e70
+void C2_HOOK_FASTCALL RestoreCameraPosition(int pIndex) {
+
+    if (gSave_camera[pIndex].saved == 0) {
+        return;
+    }
+    gCamera_zoom = gSave_camera[pIndex].zoom;
+    gCamera_yaw = gSave_camera[pIndex].yaw;
+    gSave_camera[pIndex].saved = 0;
+}
 
 // DrVector3RotateY
 
@@ -138,13 +504,94 @@ int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
 
 // SwingCamera
 
-// PointCameraAtCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// PointCamera
+// FUNCTION: CARMA2_HW 0x00411fc0
+// FUNCTION: CARMA2_SW 0x00411fa0
+// FUNCTION: CARMA2_CHEAT 0x00412210
+void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, float pFov_factor) {
+    br_vector3 vn;
+    br_vector3 tv;
+    br_vector3 tv2;
+    br_scalar dist;
+    br_scalar frac;
+    br_angle off_centre_angle;
+    br_vector3* pos;
+    br_camera* camera_ptr;
+    int swoop;
+
+    camera_ptr = gCamera->type_data;
+    off_centre_angle = (br_angle)((pFov_factor * 0.2f) * camera_ptr->field_of_view);
+    swoop = gCountdown && gCamera_height > pPos->v[1] + 0.01f;
+    if (swoop) {
+        frac = (gCamera_height - pPos->v[1]) / 10.0f;
+        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
+        BrVector3Scale(&tv, &tv, frac);
+        BrVector3Accumulate(&tv, pPos);
+        pos = &tv;
+        off_centre_angle = (br_angle)((1.0f - frac) * off_centre_angle);
+    } else {
+        pos = pPos;
+    }
+    BrVector3Sub(&vn, pPos, (br_vector3*)pMat->m[3]);
+    vn.v[1] = 0.0f;
+    BrVector3Normalise(&vn, &vn);
+    pMat->m[0][0] = -vn.v[2];
+    pMat->m[0][1] = 0.0f;
+    pMat->m[0][2] = vn.v[0];
+    pMat->m[1][0] = 0.0f;
+    pMat->m[1][1] = 1.0f;
+    pMat->m[1][2] = 0.0f;
+    pMat->m[2][0] = -vn.v[0];
+    pMat->m[2][1] = 0.0f;
+    pMat->m[2][2] = -vn.v[2];
+    BrVector3Sub(&tv2, pos, (br_vector3*)pMat->m[3]);
+    dist = BrVector3Dot(&tv2, &vn);
+    BrMatrix34PreRotateX(pMat, (br_angle)(off_centre_angle - BrRadianToAngle(atan2(pMat->m[3][1] - pos->v[1], dist))));
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004121b0
+// FUNCTION: CARMA2_SW 0x00412190
+void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
+    br_vector3 vn;
+    br_scalar dist;
+    br_angle theta;
+    br_camera* camera_ptr;
+
+    camera_ptr = gCamera->type_data;
+    BrVector3Sub(&vn, pPos, (br_vector3*)pMat->m[3]);
+    vn.v[1] = 0.0f;
+    BrVector3Normalise(&vn, &vn);
+    pMat->m[0][0] = -vn.v[2];
+    pMat->m[0][1] = 0.0f;
+    pMat->m[0][2] = vn.v[0];
+    pMat->m[1][0] = 0.0f;
+    pMat->m[1][1] = 1.0f;
+    pMat->m[1][2] = 0.0f;
+    pMat->m[2][0] = -vn.v[0];
+    pMat->m[2][1] = 0.0f;
+    pMat->m[2][2] = -vn.v[2];
+    dist = BR_LENGTH2(pMat->m[3][0] - pPos->v[0], pMat->m[3][2] - pPos->v[2]);
+    theta = BR_ATAN2(pMat->m[3][1] - pPos->v[1], dist);
+    BrMatrix34PreRotateX(pMat, camera_ptr->field_of_view / 5 - theta);
+}
 
 // CollideCamera2
 
-// CollideCameraWithOtherCars
+// FUNCTION: CARMA2_HW 0x00413570
+// FUNCTION: CARMA2_SW 0x004135a0
+// FUNCTION: CARMA2_CHEAT 0x004137d0
+int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
+    (void)pPos;
+    (void)pCamera_pos;
+    return 0;
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -152,6 +599,7 @@ int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
 
 // STUB: CARMA2_HW 0x00413580
 // STUB: CARMA2_SW 0x004135b0
+// STUB: CARMA2_CHEAT 0x004137e0
 void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
     NOT_IMPLEMENTED();
 }
@@ -161,6 +609,8 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
 #endif
 
 // FUNCTION: CARMA2_HW 0x00413770
+// FUNCTION: CARMA2_SW 0x004137a0
+// FUNCTION: CARMA2_CHEAT 0x004139d0
 void C2_HOOK_FASTCALL FreezeCamera(void) {
 
     gCamera_frozen = 1;
@@ -168,6 +618,7 @@ void C2_HOOK_FASTCALL FreezeCamera(void) {
 
 // FUNCTION: CARMA2_HW 0x00413780
 // FUNCTION: CARMA2_SW 0x004137b0
+// FUNCTION: CARMA2_CHEAT 0x004139e0
 void C2_HOOK_FASTCALL GetAverageGridPosition(tRace_info* pThe_race) {
     int i;
     br_scalar total_cars;

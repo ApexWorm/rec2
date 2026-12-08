@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "light24.h"
 
 #include "lightmac.h"
@@ -12,14 +20,16 @@ void C2_HOOK_CDECL SurfaceColourZero(br_soft_renderer* self, br_vector3* p, br_v
 }
 
 // FUNCTION: CARMA2_HW 0x00548c40
+// FUNCTION: CARMA2_SW 0x005442e0
 void C2_HOOK_CDECL SurfaceColourUnlit(br_soft_renderer* self, br_vector3* p, br_vector2* map, br_vector3* n, br_colour colour, br_scalar* comp) {
 
-    comp[C_R] = self->state.cache.comp_scales[C_R] * (float)BR_RED(colour) / 256.f + self->state.cache.comp_offsets[C_R];
-    comp[C_G] = self->state.cache.comp_scales[C_G] * (float)BR_GRN(colour) / 256.f + self->state.cache.comp_offsets[C_G];
-    comp[C_B] = self->state.cache.comp_scales[C_B] * (float)BR_BLU(colour) / 256.f + self->state.cache.comp_offsets[C_B];
+    comp[C_R] = self->state.cache.comp_scales[C_R] * (BR_RED(colour) / 256.f) + self->state.cache.comp_offsets[C_R];
+    comp[C_G] = self->state.cache.comp_scales[C_G] * (BR_GRN(colour) / 256.f) + self->state.cache.comp_offsets[C_G];
+    comp[C_B] = self->state.cache.comp_scales[C_B] * (BR_BLU(colour) / 256.f) + self->state.cache.comp_offsets[C_B];
 }
 
 // FUNCTION: CARMA2_HW 0x00548cf0
+// FUNCTION: CARMA2_SW 0x00544390
 void C2_HOOK_CDECL SurfaceColourLit(br_soft_renderer* self, br_vector3* p, br_vector2* map, br_vector3* n, br_colour colour, br_scalar* comp) {
     int i;
     active_light* alp;
@@ -317,6 +327,8 @@ void C2_HOOK_STDCALL lightingColourSpotAttnSpecular(br_soft_renderer* self, br_v
 }
 
 // FUNCTION: CARMA2_HW 0x00548fe0
+// FUNCTION: CARMA2_SW 0x00544680
+// FUNCTION: CARMA2_CHEAT 0x0054ebd0
 void C2_HOOK_STDCALL ActiveLightAccumulateColourSet(active_light* alp) {
 
     switch (alp->type) {

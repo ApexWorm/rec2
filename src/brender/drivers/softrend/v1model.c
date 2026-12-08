@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "v1model.h"
 
 #include "convert.h"
@@ -12,6 +20,8 @@
 #include "c2_string.h"
 
 // FUNCTION: CARMA2_HW 0x00542f90
+// FUNCTION: CARMA2_SW 0x0053e630
+// FUNCTION: CARMA2_CHEAT 0x00548b80
 void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* renderer) {
     char *sp;
     br_size_t scratch_size;
@@ -76,6 +86,8 @@ void C2_HOOK_CDECL V1Faces_ScratchAllocate(br_geometry* self, br_soft_renderer* 
 }
 
 // FUNCTION: CARMA2_HW 0x00543110
+// FUNCTION: CARMA2_SW 0x0053e7b0
+// FUNCTION: CARMA2_CHEAT 0x00548d00
 void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -86,10 +98,9 @@ void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer
     C2_HOOK_BUG_ON(TFF_VISIBLE != 0x4);
     C2_HOOK_BUG_ON(sizeof(v11face) != 0x1c);
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
 
         rend.vertex_counts[fp->vertices[0]] += 1;
@@ -100,13 +111,14 @@ void C2_HOOK_CDECL V1Face_CullNone(br_geometry* self, br_soft_renderer* renderer
 }
 
 // FUNCTION: CARMA2_HW 0x00543190
+// FUNCTION: CARMA2_SW 0x0053e830
+// FUNCTION: CARMA2_CHEAT 0x00548d80
 void C2_HOOK_CDECL V1Face_OS_CullNone(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-
-        tfp = &rend.temp_faces[f];
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, tfp++) {
         tfp->flag = TFF_VISIBLE;
     }
 
@@ -116,6 +128,8 @@ void C2_HOOK_CDECL V1Face_OS_CullNone(br_geometry* self, br_soft_renderer* rende
 }
 
 // FUNCTION: CARMA2_HW 0x005431f0
+// FUNCTION: CARMA2_SW 0x0053e890
+// FUNCTION: CARMA2_CHEAT 0x00548de0
 void C2_HOOK_CDECL V1Face_CullOneSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -132,6 +146,8 @@ void C2_HOOK_CDECL V1Face_CullOneSided(br_geometry* self, br_soft_renderer* rend
 }
 
 // FUNCTION: CARMA2_HW 0x005432b0
+// FUNCTION: CARMA2_SW 0x0053e950
+// FUNCTION: CARMA2_CHEAT 0x00548ea0
 void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -139,10 +155,9 @@ void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_ren
 
     rend.nvisible_faces = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (BrVector3Dot(&fp->eqn, &scache.eye_m) < fp->eqn.v[3]) {
             tfp->flag = 0;
             continue;
@@ -159,6 +174,8 @@ void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_ren
 }
 
 // FUNCTION: CARMA2_HW 0x00543380
+// FUNCTION: CARMA2_SW 0x0053ea20
+// FUNCTION: CARMA2_CHEAT 0x00548f70
 void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -166,10 +183,9 @@ void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_render
 
     rend.nvisible_faces = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (BrVector3Dot(&fp->eqn, &scache.eye_m) < 0.f) {
             tfp->flag = 0;
             continue;
@@ -186,6 +202,8 @@ void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_render
 }
 
 // FUNCTION: CARMA2_HW 0x00543450
+// FUNCTION: CARMA2_SW 0x0053eaf0
+// FUNCTION: CARMA2_CHEAT 0x00549040
 void C2_HOOK_CDECL V1Face_OS_CullOneSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -202,6 +220,8 @@ void C2_HOOK_CDECL V1Face_OS_CullOneSided(br_geometry* self, br_soft_renderer* r
 }
 
 // FUNCTION: CARMA2_HW 0x005434e0
+// FUNCTION: CARMA2_SW 0x0053eb80
+// FUNCTION: CARMA2_CHEAT 0x005490d0
 void C2_HOOK_CDECL V1Face_CullTwoSided(br_geometry* self, br_soft_renderer* renderer) {
 
 #ifndef REC2_MATCHING
@@ -223,16 +243,17 @@ void C2_HOOK_CDECL V1Face_CullTwoSided(br_geometry* self, br_soft_renderer* rend
 }
 
 // FUNCTION: CARMA2_HW 0x005435a0
+// FUNCTION: CARMA2_SW 0x0053ec40
+// FUNCTION: CARMA2_CHEAT 0x00549190
 void C2_HOOK_CDECL V1Face_CullTwoSidedPerspective(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     int df;
     temp_face_soft* tfp;
     v11face* fp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
         df = TVDIR_FRONT;
 
@@ -253,16 +274,17 @@ void C2_HOOK_CDECL V1Face_CullTwoSidedPerspective(br_geometry* self, br_soft_ren
 }
 
 // FUNCTION: CARMA2_HW 0x005436b0
+// FUNCTION: CARMA2_SW 0x0053ed50
+// FUNCTION: CARMA2_CHEAT 0x005492a0
 void C2_HOOK_CDECL V1Face_CullTwoSidedParallel(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     int df;
     temp_face_soft* tfp;
     v11face* fp;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         tfp->flag = TFF_VISIBLE;
         df = TVDIR_FRONT;
 
@@ -283,6 +305,8 @@ void C2_HOOK_CDECL V1Face_CullTwoSidedParallel(br_geometry* self, br_soft_render
 }
 
 // FUNCTION: CARMA2_HW 0x005437c0
+// FUNCTION: CARMA2_SW 0x0053ee60
+// FUNCTION: CARMA2_CHEAT 0x005493b0
 void C2_HOOK_CDECL V1Face_OS_CullTwoSided(br_geometry* self, br_soft_renderer* renderer) {
 
     switch (renderer->state.matrix.view_to_screen_hint) {
@@ -299,6 +323,8 @@ void C2_HOOK_CDECL V1Face_OS_CullTwoSided(br_geometry* self, br_soft_renderer* r
 }
 
 // FUNCTION: CARMA2_HW 0x00543850
+// FUNCTION: CARMA2_SW 0x0053eef0
+// FUNCTION: CARMA2_CHEAT 0x00549440
 void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -310,17 +336,16 @@ void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer)
 
     rend.faces_clipped = 0;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (!tfp->flag) {
             continue;
         }
 
-        combined_codes = rend.temp_vertices[fp->vertices[0]].flags |
-            rend.temp_vertices[fp->vertices[1]].flags |
-            rend.temp_vertices[fp->vertices[2]].flags;
+        combined_codes = rend.temp_vertices[fp->vertices[2]].flags;
+        combined_codes |= rend.temp_vertices[fp->vertices[1]].flags;
+        combined_codes |= rend.temp_vertices[fp->vertices[0]].flags;
 
         if ((combined_codes & OUTCODES_NOT) != OUTCODES_NOT) {
             rend.nvisible_faces -= 1;
@@ -337,6 +362,8 @@ void C2_HOOK_CDECL V1Face_Outcode(br_geometry* self, br_soft_renderer* renderer)
 }
 
 // FUNCTION: CARMA2_HW 0x00543940
+// FUNCTION: CARMA2_SW 0x0053efe0
+// FUNCTION: CARMA2_CHEAT 0x00549530
 void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
@@ -344,10 +371,9 @@ void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) 
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
     brp_block* clipped = renderer->state.cache.face_blocks[renderer->state.cache.nface_blocks].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
-
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (!(tfp->flag & TFF_VISIBLE)) {
             continue;
         }
@@ -371,15 +397,17 @@ void C2_HOOK_CDECL V1Face_Render(br_geometry* self, br_soft_renderer* renderer) 
 }
 
 // FUNCTION: CARMA2_HW 0x00542830
+// FUNCTION: CARMA2_SW 0x0053ded0
+// FUNCTION: CARMA2_CHEAT 0x00548420
 void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
     v11face* fp;
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         if (tfp->flag & TFF_VISIBLE) {
             unclipped->render(unclipped,
                 &rend.temp_vertices[fp->vertices[0]],
@@ -392,15 +420,17 @@ void C2_HOOK_CDECL V1Face_OS_Render(br_geometry* self, br_soft_renderer* rendere
 }
 
 // FUNCTION: CARMA2_HW 0x005428b0
+// FUNCTION: CARMA2_SW 0x0053df50
+// FUNCTION: CARMA2_CHEAT 0x005484a0
 void C2_HOOK_CDECL V1Face_OSV_Render(br_geometry* self, br_soft_renderer* renderer) {
     int f;
     temp_face_soft* tfp;
     v11face* fp;
     brp_block* unclipped = renderer->state.cache.face_blocks_onscreen[renderer->state.cache.nface_blocks_onscreen].chain;
 
-    for (f = 0; f < rend.nfaces; f++) {
-        tfp = &rend.temp_faces[f];
-        fp = &rend.faces[f];
+    fp = rend.faces;
+    tfp = rend.temp_faces;
+    for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
         unclipped->render(unclipped,
             &rend.temp_vertices[fp->vertices[0]],
             &rend.temp_vertices[fp->vertices[1]],
@@ -414,11 +444,17 @@ static void C2_HOOK_STDCALL AddReplicateConstant(br_geometry_v1_model_soft* self
 
     if (rend.block->constant_mask == (1 << C_I)) {
         PrimBlockAddBoth(renderer, (brp_render_fn*)OpTriangleReplicateConstantI);
-#if 1
-    /* VERIFYME: this is different from Carmageddon II and BRender sources */
+#ifdef BRENDER_FIX_BUGS
     } else if (rend.block->constant_mask == ((1 << C_R) | (1 << C_G) | (1 << C_B))) {
 #else
+#ifdef __GNUC__
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wparentheses"
+#endif
     } else if (rend.block->constant_mask == (1 << C_R) | (1 << C_G) | (1 << C_B)) {
+#ifdef __GNUC__
+#pragma GCC diagnostic pop
+#endif
 #endif
         PrimBlockAddBoth(renderer, (brp_render_fn*)OpTriangleReplicateConstantRGB);
     } else {
@@ -438,15 +474,19 @@ static void C2_HOOK_STDCALL V1Faces_GeometryFnsUpdate(br_geometry_v1_model_soft*
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)Vertex_ClearFlags);
     }
 
-    if (renderer->state.cull.type == BRT_ONE_SIDED) {
+    switch (renderer->state.cull.type) {
+    case BRT_ONE_SIDED:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullOneSided);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullOneSided);
-    } else if (renderer->state.cull.type == BRT_TWO_SIDED) {
+        break;
+    case BRT_TWO_SIDED:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullTwoSided);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullTwoSided);
-    } else {
+        break;
+    default:
         GeometryFunctionAdd(renderer, (geometry_fn*)V1Face_CullNone);
         GeometryFunctionOnScreenAdd(renderer, (geometry_fn*)V1Face_OS_CullNone);
+        break;
     }
 
     VertexGeometryFns(renderer, (geometry_fn*)V1Face_Outcode);
@@ -582,11 +622,13 @@ static void C2_HOOK_STDCALL V1Faces_GeometryFnsUpdate(br_geometry_v1_model_soft*
 }
 
 // FUNCTION: CARMA2_HW 0x00542960
+// FUNCTION: CARMA2_SW 0x0053e000
+// FUNCTION: CARMA2_CHEAT 0x00548550
 br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft_renderer* renderer, v11model* model, br_renderer_state_stored* default_state, br_token type, br_boolean on_screen) {
     int i, g;
     br_renderer_state_stored_soft* state;
     br_error r;
-    br_boolean z_sort, z_sort_blended, divert;
+    br_boolean z_sort, z_sort_blended;
 
     CheckPrimitiveState(renderer);
 
@@ -638,7 +680,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
             renderer->state.hidden.order_table != NULL &&
             renderer->state.hidden.heap != NULL;
 
-        divert = z_sort || z_sort_blended;
+        z_sort |= z_sort_blended;
 
         scache.colour = renderer->state.surface.colour & 0xffffff;
         scache.colour |= ((int)(renderer->state.surface.opacity * 256.f)) << 24;
@@ -649,7 +691,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
         if (rend.block_changed || rend.range_changed || !renderer->state.cache.valid) {
             CacheUpdate(renderer);
 
-            V1Faces_GeometryFnsUpdate(self, renderer, divert);
+            V1Faces_GeometryFnsUpdate(self, renderer, z_sort);
 
             renderer->state.cache.valid = 1;
         }
@@ -679,6 +721,8 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
 }
 
 // FUNCTION: CARMA2_HW 0x00542930
+// FUNCTION: CARMA2_SW 0x0053dfd0
+// FUNCTION: CARMA2_CHEAT 0x00548520
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_render(br_geometry_v1_model_soft* self, br_renderer* renderer, v11model* model, br_renderer_state_stored* default_state, br_token type) {
     br_error r;
 
@@ -688,6 +732,8 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_render(br_geometry_v1_model_
 }
 
 // FUNCTION: CARMA2_HW 0x00543a10
+// FUNCTION: CARMA2_SW 0x0053f0b0
+// FUNCTION: CARMA2_CHEAT 0x00549600
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_renderOnScreen(br_geometry_v1_model_soft* self, br_renderer* renderer, v11model* model, br_renderer_state_stored* default_state, br_token type) {
     br_error r;
 

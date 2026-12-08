@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_66_TINTEDPOLY_H
 #define GUARD_66_TINTEDPOLY_H
 
@@ -17,9 +25,11 @@ extern br_model* C2_HOOK_FASTCALL BuildTintedPolyModel(int x0, int y0, int width
 
 extern int C2_HOOK_FASTCALL CreateTintedPoly(int x0, int y0, int width, int height, int class, int arg1, int arg2, int arg3);
 
-// static void C2_HOOK_FASTCALL FreeTintedPolyActor(int pTintedIndex);
+extern void C2_HOOK_FASTCALL FreeTintedPolyActor(int pTintedIndex);
 
 extern void C2_HOOK_FASTCALL FreeAllTintedPolyActor(void);
+
+extern void C2_HOOK_FASTCALL UpdateTintedPalette(int pIndex);
 
 extern void C2_HOOK_FASTCALL UpdateTintedPolyByMaterial(int pIndex);
 
@@ -33,7 +43,7 @@ extern void C2_HOOK_FASTCALL RenderTintedPolys(void);
 
 extern void C2_HOOK_FASTCALL SetTintedPolyColour(int pTintedIndex, int pRed, int pGreen, int pBlue);
 
-// SetTintedPolyRefMaterial
+extern void C2_HOOK_FASTCALL SetTintedPolyRefMaterial(int pTintedIndex, br_vector3* pPosition);
 
 extern br_material* C2_HOOK_FASTCALL InWater(int pTintedIndex);
 

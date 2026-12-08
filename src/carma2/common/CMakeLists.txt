@@ -1,7 +1,8 @@
-add_library(rec2_headers INTERFACE)
-target_include_directories(rec2_headers INTERFACE
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../include>"
-)
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+#
+# Copyright 2022-2026 rec2 developers
 
 add_library(c2_common STATIC EXCLUDE_FROM_ALL
     ../include/rec2_macros.h
@@ -182,11 +183,11 @@ target_include_directories(c2_common
 )
 target_link_libraries(c2_common
     PUBLIC
-        rec2_headers
+        rec2::headers
         BRender::Headers
         c2_hooks
         c2_platform
-        S3::S3
+        S3::S3${edition}
         TIFF::TIFF
         ZLIB::ZLIB
         QuickTime::Dummy

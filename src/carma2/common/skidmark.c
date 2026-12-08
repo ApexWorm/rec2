@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "skidmark.h"
 
 #include "52-errors.h"
@@ -15,13 +23,13 @@
 
 
 // GLOBAL: CARMA2_HW 0x0065fe08
-char* gBoring_material_names[2] = {
+const char* gBoring_material_names[2] = {
     "OILSMEAR.MAT",
     "ROBSMEAR.MAT",
 };
 
 // GLOBAL: CARMA2_HW 0x0065fe10
-char* gMaterial_names[2] = {
+const char* gMaterial_names[2] = {
     "OILSMEAR.MAT",
     "GIBSMEAR.MAT",
 };

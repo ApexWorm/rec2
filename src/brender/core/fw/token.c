@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "token.h"
 
 #include "fwsetup.h"
@@ -8,6 +16,7 @@
 #include "core/std/brstdlib.h"
 
 // GLOBAL: CARMA2_HW 0x00667f48
+// GLOBAL: CARMA2_SW 0x006626d8
 br_token_entry predefinedTokens[461] = {
     { { NULL, NULL }, "ABGR_1_5_5_5",                BRT_NONE,              BRT_ABGR_1_5_5_5,               12  },
     { { NULL, NULL }, "ABGR_4_4_4_4",                BRT_NONE,              BRT_ABGR_4_4_4_4,               12  },
@@ -473,6 +482,8 @@ br_token_entry predefinedTokens[461] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066aa80
+// GLOBAL: CARMA2_SW 0x00665210
+// GLOBAL: CARMA2_CHEAT 0x00672330
 token_type tokenTypes[37] = {
     { "_M34_X", BRT_MATRIX34_FIXED,   6, },
     { "_M23_F", BRT_MATRIX23_FLOAT,   6, },
@@ -514,6 +525,8 @@ token_type tokenTypes[37] = {
 };
 
 // FUNCTION: CARMA2_HW 0x0052f030
+// FUNCTION: CARMA2_SW 0x0052a6d0
+// FUNCTION: CARMA2_CHEAT 0x00534c20
 void C2_HOOK_CDECL BrTokenBegin(void) {
     int i;
 
@@ -525,6 +538,8 @@ void C2_HOOK_CDECL BrTokenBegin(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0052f070
+// FUNCTION: CARMA2_SW 0x0052a710
+// FUNCTION: CARMA2_CHEAT 0x00534c60
 br_token C2_HOOK_CDECL BrTokenCreate(const char* identifier, br_token type) {
     br_token_entry* te;
     int i;
@@ -565,8 +580,8 @@ br_token C2_HOOK_CDECL BrTokenCreate(const char* identifier, br_token type) {
     }
     te = BrResAllocate(fw.res, sizeof(br_token_entry), BR_MEMORY_TOKEN);
     te->identifier = BrResStrDup(te, identifier);
-    te->type = type;
     te->base_length = l - tokenTypes[i].length;
+    te->type = type;
     te->token = fw.next_free_token;
     fw.next_free_token += 1;
     BrAddHead(&fw.tokens, &te->node);
@@ -574,6 +589,8 @@ br_token C2_HOOK_CDECL BrTokenCreate(const char* identifier, br_token type) {
 }
 
 // FUNCTION: CARMA2_HW 0x0052f1c0
+// FUNCTION: CARMA2_SW 0x0052a860
+// FUNCTION: CARMA2_CHEAT 0x00534db0
 char* C2_HOOK_CDECL BrTokenIdentifier(br_token t) {
     br_token_entry* te;
 
@@ -588,6 +605,8 @@ char* C2_HOOK_CDECL BrTokenIdentifier(br_token t) {
 }
 
 // FUNCTION: CARMA2_HW 0x0052f1f0
+// FUNCTION: CARMA2_SW 0x0052a890
+// FUNCTION: CARMA2_CHEAT 0x00534de0
 br_token C2_HOOK_CDECL BrTokenType(br_token t) {
     br_token_entry* te;
 
@@ -602,18 +621,14 @@ br_token C2_HOOK_CDECL BrTokenType(br_token t) {
 }
 
 // FUNCTION: CARMA2_HW 0x0052f220
+// FUNCTION: CARMA2_SW 0x0052a8c0
+// FUNCTION: CARMA2_CHEAT 0x00534e10
 br_int_32 C2_HOOK_CDECL BrTokenCount(const char* pattern) {
     br_token_entry* te;
     int n;
 
     n = 0;
-    if (pattern == NULL) {
-        te = (br_token_entry*)fw.tokens.head;
-        while (te->node.next != NULL) {
-            n++;
-            te = (br_token_entry*)te->node.next;
-        }
-    } else {
+    if (pattern != NULL) {
         te = (br_token_entry*)fw.tokens.head;
         while (te->node.next != NULL) {
             if (BrNamePatternMatch(pattern, te->identifier) != 0) {
@@ -621,11 +636,19 @@ br_int_32 C2_HOOK_CDECL BrTokenCount(const char* pattern) {
             }
             te = (br_token_entry*)te->node.next;
         }
+    } else {
+        te = (br_token_entry*)fw.tokens.head;
+        while (te->node.next != NULL) {
+            n++;
+            te = (br_token_entry*)te->node.next;
+        }
     }
     return n;
 }
 
 // FUNCTION: CARMA2_HW 0x0052f270
+// FUNCTION: CARMA2_SW 0x0052a910
+// FUNCTION: CARMA2_CHEAT 0x00534e60
 br_token C2_HOOK_CDECL BrTokenFind(const char* pattern) {
     br_token_entry* te;
 
@@ -640,13 +663,15 @@ br_token C2_HOOK_CDECL BrTokenFind(const char* pattern) {
 }
 
 // FUNCTION: CARMA2_HW 0x0052f2b0
+// FUNCTION: CARMA2_SW 0x0052a950
+// FUNCTION: CARMA2_CHEAT 0x00534ea0
 br_int_32 C2_HOOK_CDECL BrTokenFindMany(const char* pattern, br_token* tokens, br_int_32 max_tokens) {
     br_token_entry* te;
     int n;
 
     n = 0;
     te = (br_token_entry*)fw.tokens.head;
-    while (te->node.next != NULL) {
+    while (te->node.next != NULL && n < max_tokens) {
         if (BrNamePatternMatch(pattern, te->identifier) != 0) {
             *tokens = te->token;
             tokens++;
@@ -658,7 +683,9 @@ br_int_32 C2_HOOK_CDECL BrTokenFindMany(const char* pattern, br_token* tokens, b
 }
 
 // FUNCTION: CARMA2_HW 0x0052f300
-br_token C2_HOOK_CDECL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes) {
+// FUNCTION: CARMA2_SW 0x0052a9a0
+// FUNCTION: CARMA2_CHEAT 0x00534ef0
+br_token C2_HOOK_STDCALL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes) {
     br_token_entry* te;
     int l;
     int t;

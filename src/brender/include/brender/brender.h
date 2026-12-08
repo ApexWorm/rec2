@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef BRENDER_H
 #define BRENDER_H
 
@@ -125,6 +133,7 @@ extern void C2_HOOK_CDECL BrMatrix34PreRotateY(br_matrix34* mat, br_angle ry);
 extern void C2_HOOK_CDECL BrMatrix34PreRotateZ(br_matrix34* mat, br_angle rz);
 extern void C2_HOOK_CDECL BrMatrix34RollingBall(br_matrix34 *mat, int dx,int dy, int radius);
 extern br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* mat);
+extern void C2_HOOK_CDECL BrMatrix34ToTransform(br_transform* xform, const br_matrix34* mat);
 
 // BrMatrix4
 extern void C2_HOOK_CDECL BrMatrix4Copy(br_matrix4* A, const br_matrix4* B);
@@ -137,9 +146,11 @@ extern void C2_HOOK_CDECL BrMatrix4Mul(br_matrix4* A, const br_matrix4* B, const
 extern void C2_HOOK_CDECL BrMatrix4Mul34(br_matrix4* A, const br_matrix34* B, const br_matrix4* C);
 
 // BrQuaternion
+extern br_matrix34* C2_HOOK_CDECL BrQuatToMatrix34(br_matrix34* mat, const br_quat* q);
 extern br_quat* C2_HOOK_CDECL BrMatrix34ToQuat(br_quat* q, const br_matrix34* mat);
 extern br_quat* C2_HOOK_CDECL BrQuatInvert(br_quat* q, const br_quat* qq);
 extern br_quat* C2_HOOK_CDECL BrQuatMul(br_quat* q, const br_quat* l, const br_quat* r);
+extern br_quat* C2_HOOK_CDECL BrQuatNormalise(br_quat* q, const br_quat* qq);
 
 // BrMem
 extern void C2_HOOK_CDECL BrMemFree(void* block);
@@ -230,7 +241,7 @@ extern C2_NORETURN void C2_HOOK_CDECL BrFailure(const char* s, ...);
 extern void C2_HOOK_CDECL BrFatal(const char* name, int line, const char* s, ...);
 
 // Z-buffer with primitive (or so I think)
-extern void C2_HOOK_CDECL BrZbsBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size);
+extern void C2_HOOK_CDECL BrZsbBegin(br_uint_8 colour_type, br_uint_8 depth_type, void* primitive, br_uint_32 size);
 
 // Z-buffer
 extern void C2_HOOK_CDECL BrZbBegin(br_uint_8 colour_type, br_uint_8 depth_type);
@@ -240,14 +251,14 @@ extern void C2_HOOK_CDECL BrZbSceneRenderBegin(br_actor* world, br_actor* camera
 extern void C2_HOOK_CDECL BrZbSceneRenderAdd(br_actor* tree);
 extern void C2_HOOK_CDECL BrZbSceneRenderEnd(void);
 
-extern void C2_HOOK_CDECL BrZbsSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
+extern void C2_HOOK_CDECL BrZsbSceneRender(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
 
 extern void C2_HOOK_CDECL BrZbModelRender(br_actor* actor, br_model* model, br_material* material, br_uint_8 style, int on_screen, int use_custom);
 extern void C2_HOOK_CDECL BrZsModelRender(br_actor* actor, br_model* model, br_material* material, br_order_table* order_table, br_uint_8 style, int on_screen, int use_custom);
 
-extern void C2_HOOK_CDECL BrZbsSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
-extern void C2_HOOK_CDECL BrZbsSceneRenderAdd(br_actor* tree);
-extern void C2_HOOK_CDECL BrZbsSceneRenderEnd(void);
+extern void C2_HOOK_CDECL BrZsbSceneRenderBegin(br_actor* world, br_actor* camera, br_pixelmap* colour_buffer, br_pixelmap* depth_buffer);
+extern void C2_HOOK_CDECL BrZsbSceneRenderAdd(br_actor* tree);
+extern void C2_HOOK_CDECL BrZsbSceneRenderEnd(void);
 
 extern br_pixelmap* C2_HOOK_CDECL DOSGfxBegin(const char* setup_string);
 
@@ -261,6 +272,11 @@ extern br_diaghandler* C2_HOOK_CDECL BrDiagHandlerSet(br_diaghandler* newdh);
 extern void C2_HOOK_CDECL _BrEndHook(void);
 extern br_error C2_HOOK_CDECL BrDevFind(br_device** pdev, const char* pattern);
 extern br_error C2_HOOK_CDECL BrDevRemove(br_device* dev);
+
+// memops
+extern void C2_HOOK_CDECL BrBlockFill(void* pDestination, int pValue, int pCount_dwords);
+extern void C2_HOOK_CDECL BrBlockCopy(void* pDestination, const void* pSource, int pCount_dwords);
+extern void C2_HOOK_CDECL BrFarBlockCopy(void *pDestination, const void *pSource, int pCount_dwords);
 
 // Carmageddon 2 adaptation
 extern void C2_HOOK_CDECL BrSetScreenZOffset(br_uint_32 pOffset);

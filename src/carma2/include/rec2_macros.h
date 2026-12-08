@@ -1,9 +1,15 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_REC2_MACROS_H
 #define REC2_REC2_MACROS_H
 
 #define REC2_UNREACHABLE()  abort()
-#define REC2_THISCALL_UNUSED(VAR) do { (void)VAR; } while (0)
-#define REC2_THISCALL_EDX , 0
 
 #define REC2_BUG_ON(condition) ((void)sizeof(char[1 - 2*!!(condition)]))
 
@@ -24,16 +30,20 @@
 #define V11MODEL(model) (((v11model*)model->prepared))
 
 #define WORLD_SCALE 6.9f
+#define WORLD_SCALE_D 6.9
 
 #define GROOVE_FUNK_MAX_PER_CAR 36
 #define REC2_PI 3.141592653589793
 #define REC2_PI_F 3.141592653589793f
 #define REC2_TAU (2 * REC2_PI)
+#define REC2_TAU_F (2 * REC2_PI_F)
 #define REC2_PI_OVER_2   1.57079632679489661923
 #define REC2_3PI_OVER_2  4.71238898038468985769
 
 #define Vector2Equals(V1, V2) \
-    ((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1])
+((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1])
+#define Vector2DistanceSquared(V1, V2) \
+    ((((V1)->v[0] - (V2)->v[0])) * (((V1)->v[0] - (V2)->v[0])) + (((V1)->v[1] - (V2)->v[1])) * (((V1)->v[1] - (V2)->v[1])))
 #define Vector3Equals(V1, V2) \
     ((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1] && (V1)->v[2] == (V2)->v[2])
 #define Vector3EqualElements(V, A, B, C) \
@@ -43,6 +53,11 @@
         (V)->v[0] = 0.5f * ((V1)->v[0] + (V2)->v[0]); \
         (V)->v[1] = 0.5f * ((V1)->v[1] + (V2)->v[1]); \
         (V)->v[2] = 0.5f * ((V1)->v[2] + (V2)->v[2]); \
+    } while (0)
+#define Vector3Div(V, V1, V2) do {             \
+        (V)->v[0] = (V1)->v[0] / (V2)->v[0];   \
+        (V)->v[1] = (V1)->v[1] / (V2)->v[1];   \
+        (V)->v[2] = (V1)->v[2] / (V2)->v[2];   \
     } while (0)
 #define Vector3DistanceSquared(V1, V2) \
     ((((V1)->v[0] - (V2)->v[0])) * (((V1)->v[0] - (V2)->v[0])) + (((V1)->v[1] - (V2)->v[1])) * (((V1)->v[1] - (V2)->v[1])) + (((V1)->v[2] - (V2)->v[2])) * (((V1)->v[2] - (V2)->v[2])))

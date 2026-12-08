@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "pedestrn.h"
 
 #include "animation.h"
@@ -89,7 +97,7 @@ int gPed_dismember_spurting_member_count;
 tSmashable_initial_position_spec gPed_spurt_initial_position;
 
 // GLOBAL: CARMA2_HW 0x006944a0
-tSmashable_initial_speed_spec gPed_spurt_initial_speed;
+tMovement_spec gPed_spurt_initial_speed;
 
 // GLOBAL: CARMA2_HW 0x006942f8
 int gPed_spurt_min_max_time[2];
@@ -104,7 +112,7 @@ int gGiblet_scrape_start;
 tSmashable_initial_position_spec gGiblet_initial_position;
 
 // GLOBAL: CARMA2_HW 0x0069bc38
-tSmashable_initial_speed_spec gGiblet_initial_speed;
+tMovement_spec gGiblet_initial_speed;
 
 // GLOBAL: CARMA2_HW 0x006a0408
 int gGiblet_min_max_time[2];
@@ -247,16 +255,16 @@ tExplosion_animation gNapalmed_ped_animation;
 
 
 // GLOBAL: CARMA2_HW 0x0069fd88
-br_material* gBurning_ped_materials[7];
+br_material* gNapalm_bolt_materials[7];
 
 // GLOBAL: CARMA2_HW 0x00694308
-br_model* gBurning_ped_models[7];
+br_model* gNapalm_bolt_models[7];
 
 // GLOBAL: CARMA2_HW 0x0069b9f0
 tNapalm_bolt gNapalm_bolts[5];
 
 // GLOBAL: CARMA2_HW 0x0065e598
-const char* gBurning_ped_map_names[7] = {
+const char* gNapalm_bolt_texture_names[7] = {
     "Ex00006",
     "Ex00006",
     "Ex00006",
@@ -685,10 +693,8 @@ void C2_HOOK_FASTCALL DRVector3SafeCross(br_vector3* pDest, const br_vector3* pA
 }
 
 // FUNCTION: CARMA2_HW 0x00404290
-void C2_HOOK_FAKE_THISCALL ScaleModelXYZ(br_model* pModel, int pArg2, float pX, float pY, float pZ) {
+void C2_HOOK_FASTCALL ScaleModelXYZ(br_model* pModel, float pX, float pY, float pZ) {
     int i;
-
-    REC2_THISCALL_UNUSED(pArg2);
 
     for (i = 0; i < pModel->nvertices; i++) {
         pModel->vertices[i].p.v[0] *= pX;
@@ -699,10 +705,8 @@ void C2_HOOK_FAKE_THISCALL ScaleModelXYZ(br_model* pModel, int pArg2, float pX, 
 }
 
 // FUNCTION: CARMA2_HW 0x004042f0
-void C2_HOOK_FAKE_THISCALL ScaleModel(br_model* pModel, int pArg2, float pScale) {
+void C2_HOOK_FASTCALL ScaleModel(br_model* pModel, float pScale) {
     int i;
-
-    REC2_THISCALL_UNUSED(pArg2);
 
     for (i = 0; i < pModel->nvertices; i++) {
         pModel->vertices[i].p.v[0] *= pScale;
@@ -732,7 +736,7 @@ br_model* ReadSmashableInitialModel(FILE* pFile, br_scalar pScale_factor) {
     if (model == NULL) {
         FatalError(kFatalError_CannotFindGibletModel_S, s);
     }
-    ScaleModel(model REC2_THISCALL_EDX, scale * pScale_factor);
+    ScaleModel(model, scale * pScale_factor);
     model->faces[0].material->index_base = index;
     model->faces[0].material->index_range = 1;
     model->faces[0].material->colour = BR_COLOUR_RGB(r, g, b);
@@ -1004,9 +1008,9 @@ void C2_HOOK_FASTCALL InitNapalmNolts(void) {
     int j;
     br_model* model;
 
-    for (i = 0; i < REC2_ASIZE(gBurning_ped_materials); i++) {
+    for (i = 0; i < REC2_ASIZE(gNapalm_bolt_materials); i++) {
         model = BrModelAllocate(NULL, 4, 2);
-        gBurning_ped_models[i] = model;
+        gNapalm_bolt_models[i] = model;
         model->faces[0].vertices[0] = 0;
         model->faces[0].vertices[1] = 2;
         model->faces[0].vertices[2] = 1;
@@ -1029,27 +1033,27 @@ void C2_HOOK_FASTCALL InitNapalmNolts(void) {
 
         BrModelAdd(model);
 
-        gBurning_ped_materials[i] = BrMaterialAllocate("BURN!");
-        gBurning_ped_materials[i]->flags &= ~BR_MATF_LIGHT;
-        gBurning_ped_materials[i]->flags |= BR_MATF_ALWAYS_VISIBLE;
-        gBurning_ped_materials[i]->colour_map = BrMapFind(gBurning_ped_map_names[i]);
-        if (gBurning_ped_materials[i]->colour_map == NULL) {
-            FatalError(kFatalError_CantFindPedTexture_S, gBurning_ped_map_names[i]);
+        gNapalm_bolt_materials[i] = BrMaterialAllocate("BURN!");
+        gNapalm_bolt_materials[i]->flags &= ~BR_MATF_LIGHT;
+        gNapalm_bolt_materials[i]->flags |= BR_MATF_ALWAYS_VISIBLE;
+        gNapalm_bolt_materials[i]->colour_map = BrMapFind(gNapalm_bolt_texture_names[i]);
+        if (gNapalm_bolt_materials[i]->colour_map == NULL) {
+            FatalError(kFatalError_CantFindPedTexture_S, gNapalm_bolt_texture_names[i]);
         }
-        GlorifyMaterial(&gBurning_ped_materials[i], 1, kRendererShadingType_Diffuse2);
-        BrMaterialAdd(gBurning_ped_materials[i]);
+        GlorifyMaterial(&gNapalm_bolt_materials[i], 1, kRendererShadingType_Diffuse2);
+        BrMaterialAdd(gNapalm_bolt_materials[i]);
     }
 
     C2_HOOK_BUG_ON(sizeof(tNapalm_bolt) != 0x6c);
     for (i = 0; i < REC2_ASIZE(gNapalm_bolts); i++) {
         gNapalm_bolts[i].ped = NULL;
-        for (j = 0; j < REC2_ASIZE(gBurning_ped_materials); j++) {
+        for (j = 0; j < REC2_ASIZE(gNapalm_bolt_materials); j++) {
             br_actor* actor;
 
             actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
             gNapalm_bolts[i].actors[j] = actor;
-            actor->material = gBurning_ped_materials[j];
-            actor->model = gBurning_ped_models[j];
+            actor->material = gNapalm_bolt_materials[j];
+            actor->model = gNapalm_bolt_models[j];
             actor->render_style = BR_RSTYLE_NONE;
             BrActorAdd(gNon_track_actor, actor);
         }
@@ -2324,7 +2328,7 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
                 actor->render_style = BR_RSTYLE_FACES;
                 BrVector3Copy(&flame_positions[j], &actor->t.t.translate.t);
             }
-            AddBurningPedToSession(i, bolt->ped, flame_positions);
+            AddNapalmBoltToPipingSession(i, bolt->ped, flame_positions);
         }
     }
     AREndPipingSession();
@@ -2355,7 +2359,7 @@ void C2_HOOK_FASTCALL OneLessPed(tPedestrian* pPed) {
 }
 
 // FUNCTION: CARMA2_HW 0x004cd260
-void C2_HOOK_FAKE_THISCALL ScoreForKilledPedestrian(tPedestrian* pPed, undefined4 pArg2, float pHeight) {
+void C2_HOOK_FASTCALL ScoreForKilledPedestrian(tPedestrian* pPed, float pHeight) {
 
     NOT_IMPLEMENTED();
 }
@@ -2384,7 +2388,7 @@ int C2_HOOK_FASTCALL PedFallingForever(tPedestrian* pPed) {
     }
     MakePedVanish(pPed);
     if (pPed->hit_points > 0) {
-        ScoreForKilledPedestrian(pPed REC2_THISCALL_EDX, pPed->pos.v[1] - FindYVerticallyBelow(&pPed->pos));
+        ScoreForKilledPedestrian(pPed, pPed->pos.v[1] - FindYVerticallyBelow(&pPed->pos));
     }
     return 1;
 }
@@ -2911,7 +2915,7 @@ void C2_HOOK_FASTCALL MungePedestrians(void) {
                 if (ped->field_0x0c != NULL && ped->field_0x0c->field_0x98 != 0) {
                     if (ped->field_0x0c->field_0x98 >= 0) {
                         if (ped->hit_points > 0) {
-                            ScoreForKilledPedestrian(ped REC2_THISCALL_EDX, 0.f);
+                            ScoreForKilledPedestrian(ped, 0.f);
                         }
                         StopObjectSmokingInstantly(ped->character->personality->form->simple_physicing[ped->character->field_0x5].collision_info);
                         ped->field_0x0c->field_0x98 = 0;

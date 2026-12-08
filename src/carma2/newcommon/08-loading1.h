@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_08_LOADING1_H
 #define GUARD_08_LOADING1_H
 
@@ -9,14 +17,21 @@
 extern int gDecode_thing;
 extern tU32 gTime_stamp_for_this_munging;
 extern int gFunk_groove_flags[30];
+extern br_pixelmap* gCursors[8];
 
 extern tU32 C2_HOOK_FASTCALL ReadU32(FILE* pF);
 
 extern tU16 C2_HOOK_FASTCALL ReadU16(FILE* pF);
 
+extern tU8 C2_HOOK_FASTCALL ReadU8(FILE* pF);
+
 extern float C2_HOOK_FASTCALL ReadF32(FILE* pF);
 
 extern tS32 C2_HOOK_FASTCALL ReadS32(FILE* pF);
+
+extern tS16 C2_HOOK_FASTCALL ReadS16(FILE* pF);
+
+extern tS8 C2_HOOK_FASTCALL ReadS8(FILE* pF);
 
 extern void C2_HOOK_FASTCALL WriteU32L(FILE* pF, tU32 pNumber);
 
@@ -24,11 +39,21 @@ extern void C2_HOOK_FASTCALL WriteU16L(FILE* pF, tU16 pNumber);
 
 extern void C2_HOOK_FASTCALL WriteU8L(FILE* pF, tU8 pNumber);
 
+extern void C2_HOOK_FASTCALL WriteS32L(FILE* pF, tS32 pNumber);
+
+extern void C2_HOOK_FASTCALL WriteS16L(FILE* pF, tS16 pNumber);
+
+extern void C2_HOOK_FASTCALL WriteS8L(FILE* pF, tS8 pNumber);
+
+extern void C2_HOOK_FASTCALL SkipBytes(FILE* pF, int pBytes_to_skip);
+
 extern tU32 C2_HOOK_FASTCALL MemReadU32(char** pPtr);
 
 extern tU16 C2_HOOK_FASTCALL MemReadU16(char** pPtr);
 
 extern tU8 C2_HOOK_FASTCALL MemReadU8(char** pPtr);
+
+extern tS32 C2_HOOK_FASTCALL MemReadS32(char** pPtr);
 
 extern tS16 C2_HOOK_FASTCALL MemReadS16(char** pPtr);
 
@@ -39,6 +64,8 @@ extern void C2_HOOK_FASTCALL MemSkipBytes(char** pPtr, int pBytes_to_skip);
 extern int C2_HOOK_FASTCALL GetALineAndInterpretCommand(FILE* pF, const char** pString_list, int pCount);
 
 extern int C2_HOOK_FASTCALL GetAnInt(FILE* pF);
+
+extern unsigned int C2_HOOK_FASTCALL BinIntegerToInteger(unsigned int pValue);
 
 extern float C2_HOOK_FASTCALL GetAFloat(FILE* pF);
 
@@ -52,6 +79,10 @@ extern void C2_HOOK_FASTCALL GetPairOfInts(FILE* pF, int* pF1, int* pF2);
 
 extern void C2_HOOK_FASTCALL GetThreeInts(FILE* pF, int* pF1, int* pF2, int* pF3);
 
+extern void C2_HOOK_FASTCALL GetThreeIntsAndAString(FILE* pF, int* pF1, int* pF2, int* pF3, char* pS);
+
+extern void C2_HOOK_FASTCALL GetIntAndAString(FILE* pF, int* pF1, char* pS);
+
 extern void C2_HOOK_FASTCALL GetFourInts(FILE* pF, int* pF1, int* pF2, int* pF3, int* pF4);
 
 extern br_scalar C2_HOOK_FASTCALL GetAScalar(FILE* pF);
@@ -61,6 +92,8 @@ extern void GetPairOfScalars(FILE* pF, br_scalar* pS1, br_scalar* pS2);
 extern void C2_HOOK_FASTCALL GetThreeScalars(FILE* pF, br_scalar* pS1, br_scalar* pS2, br_scalar* pS3);
 
 extern void C2_HOOK_FASTCALL GetFourScalars(FILE* pF, br_scalar* pS1, br_scalar* pS2, br_scalar* pS3, br_scalar* pS4);
+
+extern void C2_HOOK_FASTCALL GetFiveScalars(FILE* pF, br_scalar* pS1, br_scalar* pS2, br_scalar* pS3, br_scalar* pS4, br_scalar* pS5);
 
 extern void C2_HOOK_FASTCALL GetNScalars(FILE* pF, int n, br_scalar* pS);
 
@@ -74,7 +107,13 @@ extern void C2_HOOK_FASTCALL StripCRNL(char* line);
 
 extern void C2_HOOK_CDECL SubsStringJob(char *pFormat, ...);
 
+extern void C2_HOOK_FASTCALL EncodeLine_DEMO(char* pS);
+
 extern void C2_HOOK_FASTCALL EncodeFile(char* pThe_path);
+
+extern void C2_HOOK_FASTCALL SkipNLines(FILE* pF);
+
+extern void C2_HOOK_FASTCALL EncodeFileWrapper(char* pThe_path);
 
 extern char* C2_HOOK_FASTCALL GetALineWithNoPossibleService(FILE* pF, char* pS);
 
@@ -104,9 +143,9 @@ extern void C2_HOOK_FASTCALL DisposeOpponentsCars(tRace_info* pRace_info);
 
 extern void C2_HOOK_FASTCALL DisposeRace(void);
 
-// DisposeGameIfNecessary
+extern void C2_HOOK_FASTCALL DisposeGameIfNecessary(void);
 
-// DisposeTrack
+extern void C2_HOOK_FASTCALL DisposeTrack(void);
 
 extern int GetRegisterSourceLocation(char* pSource_location);
 

@@ -1,58 +1,141 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "21-mainloop.h"
 
+#include "16-graphics1.h"
 #include "41-utility.h"
+#include "42-input.h"
 #include "69-sound.h"
 #include "globvars.h"
 #include "globvrpb.h"
 #include "platform.h"
+#include "rec2_macros.h"
 #include <stdlib.h>
 
 // GLOBAL: CARMA2_HW 0x0068c814
 // GLOBAL: CARMA2_SW 0x00686868
+// GLOBAL: CARMA2_CHEAT 0x006940b4
 tU32 gOld_camera_time;
+
+// GLOBAL: CARMA2_CHEAT 0x006940bc
+int gInfo_mode;
 
 // GLOBAL: CARMA2_HW 0x0068c820
 // GLOBAL: CARMA2_SW 0x00686874
+// GLOBAL: CARMA2_CHEAT 0x006940c0
 tU32 gActual_last_tick_count;
 
 // GLOBAL: CARMA2_HW 0x0068c824
 // GLOBAL: CARMA2_SW 0x00686878
+// GLOBAL: CARMA2_CHEAT 0x006940c4
 tU32 gAverage_frame_period;
 
 // GLOBAL: CARMA2_HW 0x00761ef0
+// GLOBAL: CARMA2_SW 0x00758450
+// GLOBAL: CARMA2_CHEAT 0x00769590
 int gCredits_per_second_time_bonus[3];  /* FIXME: rename to gPoints_per_second */
 
 // GLOBAL: CARMA2_HW 0x0074b740
+// GLOBAL: CARMA2_SW 0x00741e00
+// GLOBAL: CARMA2_CHEAT 0x00752de0
 int gAuto_increase_credits_dt[3];
 
 // GLOBAL: CARMA2_HW 0x0074b720
+// GLOBAL: CARMA2_SW 0x00741de0
+// GLOBAL: CARMA2_CHEAT 0x00752dc0
 tU32 gNet_auto_increase_credits_dt[8];
+
+// GLOBAL: CARMA2_HW 0x007447d4
+// GLOBAL: CARMA2_SW 0x0073b294
+// GLOBAL: CARMA2_CHEAT 0x0074be74
+int gPed_count;
+
+// GLOBAL: CARMA2_HW 0x0068c748
+// GLOBAL: CARMA2_SW 0x00686798
+// GLOBAL: CARMA2_CHEAT 0x00693fe8
+int gQueued_wasted_messages[5] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x0068c75c
+// GLOBAL: CARMA2_SW 0x006867ac
+int gCompletion_bonus_post_race = 0;
+
+// GLOBAL: CARMA2_HW 0x0068c760
+// GLOBAL: CARMA2_SW 0x006867b0
+// GLOBAL: CARMA2_CHEAT 0x00694000
+int gQueued_wasted_messages_count;
+
+// GLOBAL: CARMA2_HW 0x0068c77c
+// GLOBAL: CARMA2_SW 0x006867d0
+// GLOBAL: CARMA2_CHEAT 0x0069401c
+tU32 gLast_wasted_message_start;
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00492560
+void C2_HOOK_FASTCALL ToggleInfo(void) {
+
+    if (KeyIsDown(7)) {
+        gAR_fudge_headups = !gAR_fudge_headups;
+    } else {
+        gInfo_on = !gInfo_on;
+        if (gInfo_on) {
+            gInfo_mode = PDKeyDown(0);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004925b0
+void C2_HOOK_FASTCALL FUN_004925b0(void) {
+
+}
+#endif
 
 // CalculateFrameRate
 
-// LoseOldestWastedMassage
+void C2_HOOK_FASTCALL LoseOldestWastedMassage(void) {
+    int i;
 
-// STUB: CARMA2_HW 0x00492620
-// STUB: CARMA2_SW 0x0048f840
+    for (i = 1; i < gQueued_wasted_messages_count; i++) {
+        gQueued_wasted_messages[i - 1] = gQueued_wasted_messages[i];
+    }
+    gQueued_wasted_messages_count--;
+    gLast_wasted_message_start = GetTotalTime();
+}
+
+// FUNCTION: CARMA2_HW 0x00492620
+// FUNCTION: CARMA2_SW 0x0048f840
+// FUNCTION: CARMA2_CHEAT 0x004925c0
 void C2_HOOK_FASTCALL QueueWastedMassage(int pIndex) {
-    NOT_IMPLEMENTED();
+
+    if (gQueued_wasted_messages_count == (int)REC2_ASIZE(gQueued_wasted_messages)) {
+        LoseOldestWastedMassage();
+    }
+    if (gQueued_wasted_messages_count == 0) {
+        gLast_wasted_message_start = GetTotalTime();
+    }
+    gQueued_wasted_messages[gQueued_wasted_messages_count] = pIndex;
+    gQueued_wasted_messages_count++;
 }
 
 // MungeHeadups
 
 // FUNCTION: CARMA2_HW 0x00492680
 // FUNCTION: CARMA2_SW 0x0048f8a0
+// FUNCTION: CARMA2_CHEAT 0x00492620
 void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     tU32 new_tick_count;
     tU32 new_camera_tick_count;
     int error;
 
     if (gAction_replay_mode) {
-        tU32 last_tick_count;
         tU32 camera_period;
 
-        last_tick_count = gLast_tick_count;
-        gFrame_period = abs((int)(gLast_replay_frame_time - last_tick_count));
+        gFrame_period = abs((int)(gLast_replay_frame_time - gLast_tick_count));
         gLast_tick_count = gLast_replay_frame_time;
         new_camera_tick_count = PDGetTotalTime();
         new_tick_count = GetTotalTime();
@@ -115,6 +198,15 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     }
 }
 
+#ifdef REC2_MATCHING
+// FUNCTION: CARMA2_HW 0x00492830
+// FUNCTION: CARMA2_SW 0x0048fa50
+tU32 C2_HOOK_FASTCALL GetLastTickCount(void) {
+
+    return gLast_tick_count;
+}
+#endif
+
 // CheckTimer
 
 // MungeRaceFinished
@@ -129,6 +221,7 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
 
 // STUB: CARMA2_HW 0x00492980
 // STUB: CARMA2_SW 0x0048fbf0
+// STUB: CARMA2_CHEAT 0x00492920
 tRace_result C2_HOOK_FASTCALL MainGameLoop(void) {
 
     NOT_IMPLEMENTED();
@@ -140,6 +233,7 @@ tRace_result C2_HOOK_FASTCALL MainGameLoop(void) {
 
 // FUNCTION: CARMA2_HW 0x00492950
 // FUNCTION: CARMA2_SW 0x0048fbc0
+// FUNCTION: CARMA2_CHEAT 0x004928f0
 tRace_result C2_HOOK_FASTCALL DoRace(void) {
     tRace_result result;
 
@@ -152,4 +246,3 @@ tRace_result C2_HOOK_FASTCALL DoRace(void) {
     result = MainGameLoop();
     return result;
 }
-

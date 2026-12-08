@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "loader.h"
 
 #include "core/fw/diag.h"
@@ -23,6 +31,8 @@
 #define IMAGE_REL_BASED_HIGH                  1
 #define IMAGE_REL_BASED_LOW                   2
 #define IMAGE_REL_BASED_HIGHLOW               3
+#define IMAGE_REL_BASED_HIGHADJ               4
+#define IMAGE_REL_BASED_MIPS_JMPADDR          5
 
 #define IMAGE_SECTION_FLAG_MEM_EXECUTE      0x20000000  /* Section is executable. */
 #define IMAGE_SECTION_FLAG_MEM_READ         0x40000000  /* Section is readable. */
@@ -38,6 +48,8 @@
 #define ENTRY_OFFSET(e) ((e) & 0xfff)
 
 // FUNCTION: CARMA2_HW 0x00530e70
+// FUNCTION: CARMA2_SW 0x0052c510
+// FUNCTION: CARMA2_CHEAT 0x00536a60
 br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
     void* fh;
 	int mode = BR_FS_MODE_BINARY;
@@ -119,9 +131,9 @@ br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
 		img->sections[i].mem_size	 = section_header.virtual_size;
 		img->sections[i].data_size 	 = section_header.data_size;
 		img->sections[i].data_offset = section_header.data_offset;
-#ifdef REC2_FIX_BUGS
+#ifdef BRENDER_FIX_BUGS
 		img->sections[i].flags       = section_header.flags;  /* Added by rec2 */
-#endif /* REC2_FIX_BUGS */
+#endif /* BRENDER_FIX_BUGS */
 	}
 
 	arena_size = nt_header.image_size;
@@ -163,7 +175,11 @@ br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
 
 		ed = (export_directory*)(arena_base + nt_header.directories[DIRECTORY_EXPORT].rva);
 
+#ifdef BRENDER_FIX_BUGS
 		img->identifier = BrResStrDup(img, (char*)(arena_base + ed->name));  /* BrResStrDup added by rec2 */
+#else
+		img->identifier = (char*)(arena_base + ed->name);
+#endif
 		img->ordinal_base = ed->ordinal_base;
 		img->n_functions = ed->n_entries;
 		img->functions = (void**)(arena_base + ed->export_table);
@@ -204,9 +220,7 @@ br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
 
 			img->imports[n] = import_img;
 
-			at = (void**)(arena_base + id->address_table);
-
-			for (lt = (br_uint_32*)(arena_base + id->lookup_table); *lt != 0; lt++, at++) {
+			for (lt = (br_uint_32*)(arena_base + id->lookup_table), at = (void**)(arena_base + id->address_table); *lt != 0; lt++, at++) {
 				if (*lt & 0x80000000) {
                     *at = BrImageLookupOrdinal(import_img, *lt & 0x7fffffff);
                 }
@@ -269,6 +283,8 @@ br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
 					*(br_int_32*)fixup += delta;
 					break;
 
+				case IMAGE_REL_BASED_HIGHADJ:
+				case IMAGE_REL_BASED_MIPS_JMPADDR:
 				default:
 					return NULL;
 				}

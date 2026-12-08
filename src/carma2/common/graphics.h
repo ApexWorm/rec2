@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_GRAPHICS_H
 #define REC2_GRAPHICS_H
 
@@ -20,11 +28,10 @@ extern br_pixelmap* gOrig_render_palette;
 extern br_pixelmap* gFlic_palette;
 extern br_colour* gScratch_pixels;
 extern br_pixelmap* gScratch_palette;
-extern br_pixelmap* gPalette_0074a604;
-extern br_pixelmap* gPalette_0074a600;
-extern br_pixelmap* gMini_map_glowing_line_palettes[3];
-extern br_pixelmap* gPalette_0074a66c;
-extern br_pixelmap* gPalette_0074a5fc;
+extern br_pixelmap* gBlend25_table;
+extern br_pixelmap* gBlend50_table;
+extern br_pixelmap* gBlend_palettes[3];
+extern br_pixelmap* gBlend75_table;
 extern br_pixelmap* gPalette_0074a670;
 
 extern int gGraf_data_index;
@@ -77,7 +84,7 @@ extern int gCursor_tinted_right;
 extern int gCursor_tinted_cent;
 extern int gCursor_line_width;
 
-extern int gTransient_bitmap_index;
+extern int gCursor_transient_index;
 extern tMouse_coord gMouse_last_pos;
 extern int gMouse_in_use;
 extern int gCurrent_cursor_index;

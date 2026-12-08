@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_28_WORLD3_H
 #define GUARD_28_WORLD3_H
 
@@ -9,6 +17,10 @@ extern br_actor* gAdditional_actors;
 extern tBrender_storage* gStorage_for_callbacks;
 
 extern tRendererShadingType gMaterial_shading_for_callback;
+
+extern tU8* gTrack_flic_buffer;
+
+extern tFlic_descriptor gTrack_flic_descriptor;
 
 extern void C2_HOOK_FASTCALL InitTreeSurgery(void);
 
@@ -32,13 +44,13 @@ extern void C2_HOOK_FASTCALL InitTreeSurgery(void);
 
 // LoadTrack
 
-// RemoveBounds
+extern intptr_t C2_HOOK_CDECL RemoveBounds(br_actor* pActor, void* pArg);
 
-// RemoveBoundsStructures
+extern void C2_HOOK_FASTCALL RemoveBoundsStructures(br_actor* pActor);
 
-// FreeTrack
+extern void C2_HOOK_FASTCALL FreeTrack(tTrack_spec* pTrack_spec);
 
-// ProcessTrack
+extern void C2_HOOK_FASTCALL ProcessTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
 // AnimateSky
 
@@ -64,6 +76,8 @@ extern tAdd_to_storage_result C2_HOOK_FASTCALL AddModelToStorage(tBrender_storag
 
 extern tAdd_to_storage_result C2_HOOK_FASTCALL AddSoundToStorage(tBrender_storage* pStorage_space, int pSound_id);
 
+extern int C2_HOOK_FASTCALL LoadNPixelmaps(tBrender_storage* pStorage_space, FILE* pF, int pCount);
+
 extern int C2_HOOK_FASTCALL AddPixelmaps(tBrender_storage* pStorage_space, const char* path);
 
 extern br_pixelmap* C2_HOOK_FASTCALL LoadSinglePixelmap(tBrender_storage* pStorage, const char* pName);
@@ -76,19 +90,29 @@ extern tAdd_to_storage_result C2_HOOK_FASTCALL LoadSingleSound(tBrender_storage*
 
 extern int C2_HOOK_FASTCALL AddShadeTables(tBrender_storage* pStorage_space, const char* pPath);
 
+extern int C2_HOOK_FASTCALL LoadNShadeTables(tBrender_storage* pStorage_space, FILE* pF, int pCount);
+
+extern int C2_HOOK_FASTCALL LoadNMaterials(tBrender_storage* pStorage_space, FILE* pF, int pCount, tRendererShadingType pShading);
+
+extern void C2_HOOK_FASTCALL LoadModelsFromLineInto(tBrender_storage* pStorage_space, FILE* pF);
+
 extern int C2_HOOK_FASTCALL AddModels(tBrender_storage* pStorage_space, const char* pPath);
+
+extern void C2_HOOK_FASTCALL LoadSomeMaterials(tBrender_storage* pStorage, FILE* pFile, tRendererShadingType pShading);
 
 extern int C2_HOOK_FASTCALL AddMaterials(tBrender_storage* pStorage_space, const char* pPath, tRendererShadingType pShading);
 
 extern void C2_HOOK_FASTCALL DodgyModelUpdate(br_model* pM);
 
+extern int C2_HOOK_FASTCALL LoadNTrackModels(tBrender_storage* pStorage_space, FILE* pF, int pCount);
+
 extern void C2_HOOK_FASTCALL LoadIfItsAPixelmap(const char* pPath);
 
 extern void C2_HOOK_FASTCALL LoadAllPixelmapsInDirectory(tBrender_storage* pStorage, const char* pPath);
 
-extern int C2_HOOK_FASTCALL GetFileName(const char *path, tName_list *pList);
+extern int C2_HOOK_FASTCALL GetFileName(const char *pPath, void *pContext);
 
-extern int C2_HOOK_FASTCALL GetAdditionalFileName(const char* path, tName_list* pList);
+extern int C2_HOOK_FASTCALL GetAdditionalFileName(const char* pPath, void* pContext);
 
 extern void C2_HOOK_FASTCALL LoadAllImagesInDirectory(tBrender_storage* pStorage_space, const char* path);
 

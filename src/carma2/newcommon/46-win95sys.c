@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "46-win95sys.h"
 
 #include "08-loading1.h"
@@ -146,6 +154,8 @@ void C2_HOOK_FASTCALL DoRunLengthX(tFlic_descriptor* pFlic_info, tU32 pChunk_len
 // PDEnterDebugger
 
 // FUNCTION: CARMA2_HW 0x0051b9a0
+// FUNCTION: CARMA2_SW 0x00515770
+// FUNCTION: CARMA2_CHEAT 0x00521250
 void C2_HOOK_FASTCALL PDAllocateActionReplayBuffer(tU8** pBuffer, tU32* pSize) {
 
     PDReallyAllocateActionReplayBuffer();
@@ -157,7 +167,12 @@ void C2_HOOK_FASTCALL PDAllocateActionReplayBuffer(tU8** pBuffer, tU32* pSize) {
     }
 }
 
-// PDDisposeActionReplayBuffer
+// FUNCTION: CARMA2_HW 0x0051b9d0
+// FUNCTION: CARMA2_SW 0x005157a0
+// FUNCTION: CARMA2_CHEAT 0x00521280
+void C2_HOOK_FASTCALL PDDisposeActionReplayBuffer(void* pBuffer) {
+    (void)pBuffer;
+}
 
 // PDInitJoysticks
 

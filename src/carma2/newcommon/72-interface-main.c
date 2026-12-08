@@ -1,17 +1,29 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "72-interface-main.h"
 
 #include "72-interface.h"
+#include "72-interface-network.h"
+#include "72-interface-newgame.h"
+#include "72-interface-options.h"
 
 
 // GLOBAL: CARMA2_HW 0x005a80f0
+// GLOBAL: CARMA2_SW 0x005a3020
+// GLOBAL: CARMA2_CHEAT 0x005ae970
 tFrontend_spec gFrontend_MAIN = {
-#if 0 // FIXME: enable this
     "Main",
     0,
     26,
     MainMenuInfunc,
     MainMenuOutfunc,
-    FRONTEND_MainMenuHandler,
+    NULL /* FIXME: FRONTEND_MainMenuHandler */,
     &gFrontend_OPTIONS,
     0,
     0,
@@ -49,10 +61,7 @@ tFrontend_spec gFrontend_MAIN = {
     },
     1,
     {
-        { 1, 8, 6, 12, 12, 12, 19 },
+        { 1, 8, 6, 12, 12, 19 },
     }
-#else
-    0
-#endif
 };
 

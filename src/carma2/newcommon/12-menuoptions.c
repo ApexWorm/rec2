@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "12-menuoptions.h"
 
 #include "10-loading2.h"
@@ -8,18 +16,19 @@
 #include "35-intrface.h"
 #include "37-brucetrk.h"
 #include "57-drone.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "69-sound.h"
 #include "globvars.h"
 
 // SaveOrigKeyMapping
 
-// SaveKeyMapping
+// SaveKeyMapping (see 72-interface)
 
 // ChangeKeyMapIndex
 
 // FUNCTION: CARMA2_HW 0x004b4090
 // FUNCTION: CARMA2_SW 0x004b0200
+// FUNCTION: CARMA2_CHEAT 0x004b9960
 void C2_HOOK_FASTCALL GetGraphicsSettingsData(tFrontend_spec* pFrontend) {
     float yon_factor;
     float yon;
@@ -152,6 +161,7 @@ void C2_HOOK_FASTCALL GetGraphicsSettingsData(tFrontend_spec* pFrontend) {
 
 // FUNCTION: CARMA2_HW 0x004b42c0
 // FUNCTION: CARMA2_SW 0x004b0430
+// FUNCTION: CARMA2_CHEAT 0x004b9b90
 void C2_HOOK_FASTCALL SetGraphicsSettingsData(tFrontend_spec* pFrontend) {
 
     switch (WhichItemIsSelectedIn(pFrontend, 1)) {

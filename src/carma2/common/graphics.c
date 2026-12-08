@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "graphics.h"
 
 #include "car.h"
@@ -91,19 +99,16 @@ br_colour* gScratch_pixels;
 br_pixelmap* gScratch_palette;
 
 // GLOBAL: CARMA2_HW 0x0074a604
-br_pixelmap* gPalette_0074a604;
+br_pixelmap* gBlend25_table;
 
 // GLOBAL: CARMA2_HW 0x0074a600
-br_pixelmap* gPalette_0074a600;
+br_pixelmap* gBlend50_table;
 
 // GLOBAL: CARMA2_HW 0x0074a660
-br_pixelmap* gMini_map_glowing_line_palettes[3];
-
-// GLOBAL: CARMA2_HW 0x0074a66c
-br_pixelmap* gPalette_0074a66c;
+br_pixelmap* gBlend_palettes[4];
 
 // GLOBAL: CARMA2_HW 0x0074a5fc
-br_pixelmap* gPalette_0074a5fc;
+br_pixelmap* gBlend75_table;
 
 // GLOBAL: CARMA2_HW 0x0074a670
 br_pixelmap* gPalette_0074a670;
@@ -309,7 +314,7 @@ int gCursor_line_width = 5;
 
 
 // GLOBAL: CARMA2_HW 0x0067be94
-int gTransient_bitmap_index;
+int gCursor_transient_index;
 
 // GLOBAL: CARMA2_HW 0x0079ecb0
 tMouse_coord gMouse_last_pos;
@@ -734,8 +739,8 @@ void C2_HOOK_FASTCALL StartMouseCursor(void) {
         AllocateCursorActors();
     }
     gNext_transient = 0;
-    gTransient_bitmap_index = 0;
-    GetMousePosition(&gMouse_last_pos.x, &gMouse_last_pos.y);
+    gCursor_transient_index = 0;
+    GetMousePosition(&gMouse_last_x_coord, &gMouse_last_y_coord);
     gMouse_in_use = 0;
     gCurrent_cursor_index = 2;
     gMouse_started = 1;
@@ -827,16 +832,16 @@ void C2_HOOK_FASTCALL ToggleShadow(void) {
     }
     switch (gShadow_level) {
     case eShadow_none:
-        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(kMiscString_ShadowNone));
+        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_ShadowNone));
         break;
     case eShadow_us_only:
-        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(kMiscString_ShadowUsOnly));
+        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_ShadowUsOnly));
         break;
     case eShadow_us_and_opponents:
-        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(kMiscString_ShadowUsAndOpponents));
+        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_ShadowUsAndOpponents));
         break;
     case eShadow_everyone:
-        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(kMiscString_ShadowEveryone));
+        NewTextHeadupSlot(4, 0, 2000, -4, GetMiscString(eMiscString_ShadowEveryone));
         break;
     default:
         return;
@@ -938,18 +943,18 @@ int C2_HOOK_FASTCALL DoMouseCursor(void) {
         }
     } while (delta_time <= 20);
     GetMousePosition(&pos_x, &pos_y);
-    mouse_moved = pos_x != gMouse_last_pos.x || pos_y != gMouse_last_pos.y;
+    mouse_moved = pos_x != gMouse_last_x_coord || pos_y != gMouse_last_y_coord;
     button_down = EitherMouseButtonDown();
     if (gMouse_in_use || mouse_moved) {
         gMouse_in_use = 1;
-        if (pos_x == gMouse_last_pos.x) {
+        if (pos_x == gMouse_last_x_coord) {
             if (zero_count > 4) {
                 delta_x = 0;
             }
             zero_count += 1;
         } else {
             zero_count = 0;
-            delta_x = 1000 * (pos_x - gMouse_last_pos.x) / delta_time;
+            delta_x = 1000 * (pos_x - gMouse_last_x_coord) / delta_time;
         }
         if (delta_x < -10) {
             new_required = 0;
@@ -965,7 +970,7 @@ int C2_HOOK_FASTCALL DoMouseCursor(void) {
         gCurrent_cursor_index = 2;
         if (!gNoTransients) {
             br_pixelmap *map;
-            int idx = gTransient_bitmap_index;
+            int idx = gCursor_transient_index;
 
             gTransient_bitmaps[idx].x_coord = (pos_x - 7) & ~3;
             gTransient_bitmaps[idx].y_coord = pos_y - 7;
@@ -1017,8 +1022,8 @@ int C2_HOOK_FASTCALL DoMouseCursor(void) {
         }
     }
     last_call_time = time_now;
-    gMouse_last_pos.y = pos_y;
-    gMouse_last_pos.x = pos_x;
+    gMouse_last_y_coord = pos_y;
+    gMouse_last_x_coord = pos_x;
     button_was_down = button_down;
     return mouse_moved;
 }
@@ -2838,13 +2843,13 @@ void C2_HOOK_FASTCALL DR8BitFancyDrawLine(br_pixelmap* pMap, int pX1, int pY1, i
     int anim_index;
 
     anim_index = (PDGetTotalTime() / pTime_period) % BR_ASIZE(gMini_map_glowing_line_animation_indices);
-    DRPixelmapBlendedLine(pMap, pX1, pY1, pX2, pY2, pColour, gMini_map_glowing_line_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
+    DRPixelmapBlendedLine(pMap, pX1, pY1, pX2, pY2, pColour, gBlend_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
     if (fabsf((float)(pY2 - pY1)) < fabsf((float)(pX2 - pX1))) {
-        DRPixelmapBlendedLine(pMap, pX1, pY1 - 1, pX2, pY2 - 1, pColour, gMini_map_glowing_line_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
-        DRPixelmapBlendedLine(pMap, pX1, pY1 + 1, pX2, pY2 + 1, pColour, gMini_map_glowing_line_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
+        DRPixelmapBlendedLine(pMap, pX1, pY1 - 1, pX2, pY2 - 1, pColour, gBlend_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
+        DRPixelmapBlendedLine(pMap, pX1, pY1 + 1, pX2, pY2 + 1, pColour, gBlend_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
     } else {
-        DRPixelmapBlendedLine(pMap, pX1 - 1, pY1, pX2 - 1, pY2, pColour, gMini_map_glowing_line_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
-        DRPixelmapBlendedLine(pMap, pX1 + 1, pY1, pX2 + 1, pY2, pColour, gMini_map_glowing_line_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
+        DRPixelmapBlendedLine(pMap, pX1 - 1, pY1, pX2 - 1, pY2, pColour, gBlend_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
+        DRPixelmapBlendedLine(pMap, pX1 + 1, pY1, pX2 + 1, pY2, pColour, gBlend_palettes[gMini_map_glowing_line_animation_indices[anim_index]]);
     }
 }
 
@@ -2923,7 +2928,7 @@ void C2_HOOK_FASTCALL DR8BitPixelmapRotatedAndFeatheredCopy(br_matrix23* pMat, b
             src_f_x += pMat->m[0][0];
             src_f_y -= pMat->m[1][0];
             if (pTrans) {
-                *ptr_write = ((tU8*)gPalette_0074a600->pixels)[*ptr_write + ((tU8*)pSrc->pixels)[src_y * pSrc->row_bytes + width_div_2 + src_x] * 256];
+                *ptr_write = ((tU8*)gBlend50_table->pixels)[*ptr_write + ((tU8*)pSrc->pixels)[src_y * pSrc->row_bytes + width_div_2 + src_x] * 256];
             } else {
                 src_pix = ((tU8*)pSrc->pixels)[src_y * pSrc->row_bytes + width_div_2 + src_x];
                 dx_bit0 = ((src_pix >> 0) & 0x1) - ((*ptr_write >> 0) & 0x1) + dx;
@@ -2933,13 +2938,13 @@ void C2_HOOK_FASTCALL DR8BitPixelmapRotatedAndFeatheredCopy(br_matrix23* pMat, b
                         && -height_div_2 <= dy_bit1 && dy_bit1 <= height_div_2) {
                     if (!(-width_near1 <= dx_bit0 && dx_bit0 <= width_near1
                             && -height_near1 <= dy_bit1 && dy_bit1 <= height_near1)) {
-                        *ptr_write = ((tU8*)gPalette_0074a604->pixels)[*ptr_write + 256 * src_pix];
+                        *ptr_write = ((tU8*)gBlend25_table->pixels)[*ptr_write + 256 * src_pix];
                     } else if (!(-width_near2 <= dx_bit0 && dx_bit0 <= width_near2
                             && -height_near2 <= dy_bit1 && dy_bit1 <= height_near2)) {
-                        *ptr_write = ((tU8*)gPalette_0074a600->pixels)[*ptr_write + 256 * src_pix];
+                        *ptr_write = ((tU8*)gBlend50_table->pixels)[*ptr_write + 256 * src_pix];
                     } else if (!(-width_near3 <= dx_bit0 && dx_bit0 <= width_near3
                             && -height_near3 <= dy_bit1 && dy_bit1 <= height_near3)) {
-                        *ptr_write = ((tU8*)gPalette_0074a5fc->pixels)[*ptr_write + 256 * src_pix];
+                        *ptr_write = ((tU8*)gBlend75_table->pixels)[*ptr_write + 256 * src_pix];
                     } else {
                         *ptr_write = src_pix;
                     }

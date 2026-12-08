@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_SDL3_H
 #define REC2_SDL3_H
 
@@ -18,7 +26,7 @@ typedef struct {
 extern Uint64 g_PerformanceFrequency;
 extern SDL_Window *g_SDL_Window;
 extern char gPathNetworkIni[256];
-extern int gScaleMouse;
+extern int gScale_mouse;
 extern tJoystick_info g_Joystick_infos[16];
 extern int g_Count_Joystick_infos;
 
@@ -34,7 +42,7 @@ extern void PDNonFatalError(const char* pThe_str);
 
 extern int PDIsWindowInactive(void);
 
-extern int PDConvertToASCIILessThan128(char pChar);
+extern char PDConvertToASCIILessThan128(char pChar);
 
 extern int PDGetKeyboardCharacter(void);
 
@@ -74,7 +82,7 @@ extern void PDEnterDebugger(const char *pStr);
 
 extern int PDFileUnlock(const char *pThe_path);
 
-extern void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
+extern int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
 
 extern int PDmkdir(const char *path);
 
@@ -116,7 +124,7 @@ extern void PDExtractDirectory(char *pDest, const char *pPath);
 
 extern void PDPageInProcessMemory(void);
 
-extern void PDDisposeActionReplayBuffer(void);
+extern void PDCloseReplayFile(void);
 
 extern void SDL3ServiceMessages(void);
 extern void C2_HOOK_FASTCALL SDL3AddGamepad(SDL_JoystickID which);

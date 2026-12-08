@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_SDL3_NET_H
 #define REC2_SDL3_NET_H
 
@@ -11,9 +19,9 @@ extern int PDNetShutdown(void);
 
 extern int PDNetJoinGame(tNet_game_details* pGame_details, const char *pName);
 
-extern void PDNetHostFinishGame(void);
+extern void PDNetHostFinishGame(tNet_game_details* pDetails);
 
-extern void PDNetLeaveGame(void);
+extern void PDNetLeaveGame(tNet_game_details* pDetails);
 
 extern void MakeMessageToSend(int pMessage_type);
 

@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef SOFTREND_REND_H
 #define SOFTREND_REND_H
 
@@ -64,14 +72,13 @@
         }                                                                                                                                                                                                               \
     } while (0)
 
-#define PROJECT_VERTEX(tvp, sx, sy, sz, sw) do {                                       \
-        br_scalar q = 1.f / (sw);                                                      \
-        (tvp)->comp[C_SX] = renderer->state.cache.comp_offsets[C_SX] +                 \
-            renderer->state.cache.comp_scales[C_SX] * (sx) * q;                        \
-        (tvp)->comp[C_SY] = renderer->state.cache.comp_offsets[C_SY] +                 \
-            renderer->state.cache.comp_scales[C_SY] * (sy) * q;                        \
-        (tvp)->comp[C_SZ] = renderer->state.cache.comp_offsets[C_SZ] +                 \
-            renderer->state.cache.comp_scales[C_SZ] * (sz) * q + gScreenZOffset;  \
+#define PROJECT_VERTEX(tvp, sx, sy, sz, sw) do {                                     \
+        (tvp)->comp[C_SX] = renderer->state.cache.comp_offsets[C_SX] +               \
+            renderer->state.cache.comp_scales[C_SX] * sx / (sw);                     \
+        (tvp)->comp[C_SY] = renderer->state.cache.comp_offsets[C_SY] +               \
+            renderer->state.cache.comp_scales[C_SY] * sy / (sw);                     \
+        (tvp)->comp[C_SZ] = renderer->state.cache.comp_offsets[C_SZ] +               \
+            renderer->state.cache.comp_scales[C_SZ] * sz / (sw) + gScreenZOffset;    \
     } while (0)
 
 #define UPDATE_BOUNDS(tv) do {                                                                      \

@@ -1,19 +1,40 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "65-hull.h"
 
 // GLOBAL: CARMA2_HW 0x0067942c
+// GLOBAL: CARMA2_SW 0x00673b9c
+// GLOBAL: CARMA2_CHEAT 0x00680cdc
 tCollision_shape_polyhedron_data* gPolyhedron_to_sort;
 
 // GLOBAL: CARMA2_HW 0x00679420
+// GLOBAL: CARMA2_SW 0x00673b90
+// GLOBAL: CARMA2_CHEAT 0x00680cd0
 br_vector3 gPhysics_reference_normal_comparison;
 
+// STUB: CARMA2_HW 0x00420910
+// STUB: CARMA2_SW 0x00420990
+// STUB: CARMA2_CHEAT 0x00420b70
+tPhysicsError C2_HOOK_FASTCALL ConvexHull2D(tCollision_shape_polyhedron_data* pPolyhedron) {
+    NOT_IMPLEMENTED();
+}
+
 // FUNCTION: CARMA2_HW 0x00420d60
+// FUNCTION: CARMA2_SW 0x00420de0
+// FUNCTION: CARMA2_CHEAT 0x00420fc0
 br_scalar C2_HOOK_FASTCALL SignedTwiceAreaOf3DTriangle(const br_vector3* pV1, const br_vector3* pV2) {
     br_scalar x;
     br_scalar y;
     br_scalar z;
 
-    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     x = pV1->v[1] * pV2->v[2] - pV1->v[2] * pV2->v[1];
+    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     z = pV1->v[0] * pV2->v[1] - pV1->v[1] * pV2->v[0];
     return x * gPhysics_reference_normal_comparison.v[0] + y * gPhysics_reference_normal_comparison.v[1] + z * gPhysics_reference_normal_comparison.v[2];
 }
@@ -23,6 +44,8 @@ br_scalar C2_HOOK_FASTCALL SignedTwiceAreaOf3DTriangle(const br_vector3* pV1, co
 #endif
 
 // FUNCTION: CARMA2_HW 0x00420dc0
+// FUNCTION: CARMA2_SW 0x00420e40
+// FUNCTION: CARMA2_CHEAT 0x00421010
 int C2_HOOK_CDECL CompareAngle(const void *pLhs, const void *pRhs) {
     tCollision_shape_polyhedron_data* polyhedron;
     br_scalar s1, s2;
@@ -56,6 +79,8 @@ int C2_HOOK_CDECL CompareAngle(const void *pLhs, const void *pRhs) {
 #endif
 
 // FUNCTION: CARMA2_HW 0x00420ef0
+// FUNCTION: CARMA2_SW 0x00420f70
+// FUNCTION: CARMA2_CHEAT 0x00421140
 int C2_HOOK_FASTCALL Collinear(const br_vector3* pV1, const br_vector3* pV2, const br_vector3* pV3) {
 
     return (float)fabs((pV3->v[2] - pV1->v[2]) * (pV2->v[1] - pV1->v[1]) - (pV3->v[1] - pV1->v[1]) * (pV2->v[2] - pV1->v[2])) < 1e-6f
@@ -64,8 +89,6 @@ int C2_HOOK_FASTCALL Collinear(const br_vector3* pV1, const br_vector3* pV2, con
 }
 
 // Left
-
-// ConvexHull2D
 
 // DRVector4Negate
 
@@ -81,11 +104,45 @@ int C2_HOOK_FASTCALL Collinear(const br_vector3* pV1, const br_vector3* pV2, con
 
 // AddPointToPolyhedron
 
+#ifdef REC2_MATCHING
+
+// FUNCTION: CARMA2_HW 0x00421fd0
+// FUNCTION: CARMA2_SW 0x00422050
+// FUNCTION: CARMA2_CHEAT 0x00422220
+tFUN_00421fd0* C2_HOOK_FASTCALL FUN_00421fd0(int pCount_points) {
+    /* Unused function */
+    tFUN_00421fd0* result;
+    int count_faces;
+    int count_indices;
+
+    count_faces = pCount_points - 2;
+    count_indices = count_faces * 3;
+
+    /* FIXME: replace "32" with sizeof(some_struct) */
+    result = BrMemAllocate(sizeof(tU16) * count_indices + 32 * count_faces + sizeof(br_vector3) * pCount_points + sizeof(tFUN_00421fd0), BR_MEMORY_APPLICATION);
+    if (result == NULL) {
+        return NULL;
+    }
+    result->field_0x0c = (br_vector3*)(result + 1);
+    result->field_0x10 = (tU16*)(result->field_0x0c + pCount_points);
+    result->field_0x14 = (undefined*)(result->field_0x10 + count_indices);
+    result->field_0x00 = 0;
+    result->field_0x04 = 0;
+    result->field_0x08 = 0;
+    return result;
+}
+#endif
+
 // AdjustEdges
 
 // PointOnShape
 
-// ConvexHull3D
+// STUB: CARMA2_HW 0x00420fb0
+// STUB: CARMA2_SW 0x00421030
+// STUB: CARMA2_CHEAT 0x00421200
+tPhysicsError C2_HOOK_FASTCALL ConvexHull3D(tCollision_shape_polyhedron_data* pPolyhedron) {
+    NOT_IMPLEMENTED();
+}
 
 // GetPointSample
 

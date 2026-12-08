@@ -1,7 +1,17 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "font3x5f.h"
 
 
 // GLOBAL: CARMA2_HW 0x0066f830
+// GLOBAL: CARMA2_SW 0x00669fc0
+// GLOBAL: CARMA2_CHEAT 0x006770e0
 br_uint_16 br_font3x5f_glyph_offsets[256] = {
     0,      0,      0,      0,      0,      0,      0,      725,
     0,      0,      0,      0,      0,      0,      0,      0,
@@ -38,6 +48,8 @@ br_uint_16 br_font3x5f_glyph_offsets[256] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066fa30
+// GLOBAL: CARMA2_SW 0x0066a1c0
+// GLOBAL: CARMA2_CHEAT 0x006772e0
 br_uint_8 br_font3x5f_glyphs[728] = {
     0x00,   0x00,   0x00,   0x00,   0x00,   0x40,   0x40,   0x40,
     0x00,   0x40,   0xa0,   0xa0,   0x00,   0x00,   0x00,   0x60,
@@ -133,6 +145,8 @@ br_uint_8 br_font3x5f_glyphs[728] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0066f818
+// GLOBAL: CARMA2_SW 0x00669fa8
+// GLOBAL: CARMA2_CHEAT 0x006770c8
 br_font br_font3x5f = {
     0,
     3,

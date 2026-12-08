@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "devsetup.h"
 
 #include "devlist.h"
@@ -15,21 +23,29 @@
 
 
 // GLOBAL: CARMA2_HW 0x006ad9ac
+// GLOBAL: CARMA2_SW 0x006aa13c
+// GLOBAL: CARMA2_CHEAT 0x006b503c
 br_pixelmap* last_begin_screen;
 
 // FUNCTION: CARMA2_HW 0x00528d50
+// FUNCTION: CARMA2_SW 0x00527ab0
+// FUNCTION: CARMA2_CHEAT 0x0052e940
 br_pixelmap* C2_HOOK_CDECL BrDevLastBeginQuery(void) {
 
     return last_begin_screen;
 }
 
 // FUNCTION: CARMA2_HW 0x00528d60
+// FUNCTION: CARMA2_SW 0x00527ac0
+// FUNCTION: CARMA2_CHEAT 0x0052e950
 void C2_HOOK_STDCALL BrDevLastBeginSet(br_pixelmap* pm) {
 
     last_begin_screen = pm;
 }
 
 // FUNCTION: CARMA2_HW 0x00528d70
+// FUNCTION: CARMA2_SW 0x00527ad0
+// FUNCTION: CARMA2_CHEAT 0x0052e960
 br_error C2_HOOK_CDECL BrDevBeginVar(br_pixelmap** ppm, const char* setup_string, ...) {
     va_list vl;
     br_uint_32 i;
@@ -53,12 +69,16 @@ br_error C2_HOOK_CDECL BrDevBeginVar(br_pixelmap** ppm, const char* setup_string
 }
 
 // FUNCTION: CARMA2_HW 0x00528df0
+// FUNCTION: CARMA2_SW 0x00527b50
+// FUNCTION: CARMA2_CHEAT 0x0052e9e0
 br_error C2_HOOK_CDECL BrDevBegin(br_pixelmap** ppm, const char* setup_string) {
 
     return BrDevBeginTV(ppm, setup_string, NULL);
 }
 
 // FUNCTION: CARMA2_HW 0x00528e10
+// FUNCTION: CARMA2_SW 0x00527b70
+// FUNCTION: CARMA2_CHEAT 0x0052ea00
 br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string, br_token_value* setup_tv) {
     char str[512];
     char* args;
@@ -206,6 +226,8 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
 }
 
 // FUNCTION: CARMA2_HW 0x00529270
+// FUNCTION: CARMA2_SW 0x00527fd0
+// FUNCTION: CARMA2_CHEAT 0x0052ee60
 br_pixelmap* C2_HOOK_CDECL BrDevBeginOld(const char* setup_string) {
     br_pixelmap* s;
 
@@ -219,6 +241,8 @@ br_pixelmap* C2_HOOK_CDECL BrDevBeginOld(const char* setup_string) {
 }
 
 // FUNCTION: CARMA2_HW 0x005292c0
+// FUNCTION: CARMA2_SW 0x00528020
+// FUNCTION: CARMA2_CHEAT 0x0052eeb0
 void C2_HOOK_CDECL BrDevEndOld(void) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -228,6 +252,8 @@ void C2_HOOK_CDECL BrDevEndOld(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x005292e0
+// FUNCTION: CARMA2_SW 0x00528040
+// FUNCTION: CARMA2_CHEAT 0x0052eed0
 void C2_HOOK_CDECL BrDevPaletteSetOld(br_pixelmap* pm) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -236,6 +262,8 @@ void C2_HOOK_CDECL BrDevPaletteSetOld(br_pixelmap* pm) {
 }
 
 // FUNCTION: CARMA2_HW 0x00529300
+// FUNCTION: CARMA2_SW 0x00528060
+// FUNCTION: CARMA2_CHEAT 0x0052eef0
 void C2_HOOK_CDECL BrDevPaletteSetEntryOld(int i, br_colour colour) {
 
     if (BrDevLastBeginQuery() != NULL) {
@@ -244,15 +272,16 @@ void C2_HOOK_CDECL BrDevPaletteSetEntryOld(int i, br_colour colour) {
 }
 
 // FUNCTION: CARMA2_HW 0x00529320
+// FUNCTION: CARMA2_SW 0x00528080
+// FUNCTION: CARMA2_CHEAT 0x0052ef10
 br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_device_pixelmap* destination, br_token scalar_type) {
-    br_renderer_facility* renderer_facility;
+    br_renderer_facility* renderer_facility = NULL;
     br_error r;
     br_output_facility* ot;
     char object_name[23] = "Default-Renderer-00000";
     char image_name[9] = "softrnd0";
     br_boolean scalar_is_valid;
 
-    renderer_facility = NULL;
     scalar_is_valid = 0;
     switch (scalar_type) {
     case BRT_FIXED:
@@ -266,7 +295,7 @@ br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_dev
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
     if (renderer_facility == NULL && destination != NULL) {
         destination->dispatch->_query((br_object*)destination, &renderer_facility, BRT_RENDERER_FACILITY_O);
@@ -300,15 +329,16 @@ br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_dev
 }
 
 // FUNCTION: CARMA2_HW 0x005294d0
+// FUNCTION: CARMA2_SW 0x00528230
+// FUNCTION: CARMA2_CHEAT 0x0052f0c0
 br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_device_pixelmap* destination, br_token scalar_type) {
-    br_primitive_library* primitive_library;
+    br_primitive_library* primitive_library = NULL;
     br_error r;
     br_output_facility* ot;
     char object_name[25] = "Default-Primitives-00000";
     char image_name[9] = "softprm0";
     br_boolean scalar_is_valid;
 
-    primitive_library = NULL;
     scalar_is_valid = 0;
     switch (scalar_type) {
     case BRT_FIXED:
@@ -322,7 +352,7 @@ br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_dev
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
     if (primitive_library == NULL && destination != NULL) {
         destination->dispatch->_query((br_object*)destination, &primitive_library, BRT_PRIMITIVE_LIBRARY_O);
@@ -356,6 +386,8 @@ br_error C2_HOOK_CDECL BrPrimitiveLibraryFind(br_primitive_library** ppl, br_dev
 }
 
 // FUNCTION: CARMA2_HW 0x00529680
+// FUNCTION: CARMA2_SW 0x005283e0
+// FUNCTION: CARMA2_CHEAT 0x0052f270
 br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* renderer, br_renderer_facility* renderer_facility, br_token scalar_type, br_token format_type) {
     br_error r;
     br_geometry* gf;
@@ -376,7 +408,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
         scalar_is_valid = 1;
         break;
     default:
-        abort();
+        break;
     }
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(br_renderer_dispatch, _query, 0x2c);
@@ -404,7 +436,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
             return 0;
         }
     }
-    r = BrDevContainedFind((br_object**)&gf, format_type, object_name, NULL);
+    r = BrDevContainedFind((br_object**)&gf, format_type, "Default-Format", NULL);
     if (r == 0) {
         *pgf = gf;
         return 0;
@@ -418,7 +450,7 @@ br_error C2_HOOK_CDECL BrGeometryFormatFind(br_geometry** pgf, br_renderer* rend
         }
     }
     BrDevCheckAdd(0, "softform", 0);
-    r = BrDevContainedFind((br_object**)&gf, format_type, object_name, NULL);
+    r = BrDevContainedFind((br_object**)&gf, format_type, "Default-Format", NULL);
     if (r == 0) {
         *pgf = gf;
         return 0;

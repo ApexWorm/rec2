@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "52-errors.h"
 
 #include "08-loading1.h"
@@ -12,6 +20,8 @@
 FILE* gDiagnostic_file;
 
 // GLOBAL: CARMA2_HW 0x00591708
+// GLOBAL: CARMA2_SW 0x0058c668
+// GLOBAL: CARMA2_CHEAT 0x00598060
 const char* gError_messages[184] = {
     "Unable to support this screen depth setting",
     "Couldn't allocate off-screen buffer",
@@ -199,7 +209,9 @@ const char* gError_messages[184] = {
     "Could not create textures pages \"%\".",
 };
 
-// STUB: CARMA2_HW 0x0044c230
+// FUNCTION: CARMA2_HW 0x0044c230
+// FUNCTION: CARMA2_SW 0x0044bfe0
+// FUNCTION: CARMA2_CHEAT 0x0044c780
 void C2_NORETURN C2_HOOK_CDECL FatalError(int pStr_index, ...) {
     char the_str[1024];
     char* sub_str;
@@ -245,6 +257,7 @@ void C2_NORETURN C2_HOOK_CDECL FatalError(int pStr_index, ...) {
 
 // FUNCTION: CARMA2_HW 0x0044c460
 // FUNCTION: CARMA2_SW 0x0044c210
+// FUNCTION: CARMA2_CHEAT 0x0044c9b0
 void C2_HOOK_CDECL NonFatalError(int pStr_index, ...) {
     char the_str[256];
     char* sub_str;
@@ -266,11 +279,15 @@ void C2_HOOK_CDECL NonFatalError(int pStr_index, ...) {
 }
 
 // FUNCTION: CARMA2_HW 0x0044c570
+// FUNCTION: CARMA2_SW 0x0044c320
+// FUNCTION: CARMA2_CHEAT 0x0044cac0
 void C2_HOOK_FASTCALL CloseDiagnostics(void) {
 
 }
 
 // FUNCTION: CARMA2_HW 0x0044c580
+// FUNCTION: CARMA2_SW 0x0044c330
+// FUNCTION: CARMA2_CHEAT 0x0044cad0
 void C2_HOOK_FASTCALL OpenDiagnostics(void) {
 #ifndef REC2_MATCHING
     // FIXME: use c2_stdio functions
@@ -288,6 +305,8 @@ void C2_HOOK_FASTCALL OpenDiagnostics(void) {
 // Renamed from dprintf to avoid collisions to stdio
 // This function is stripped from the retail binary, we've guessed at the implementation
 // FUNCTION: CARMA2_HW 0x0044c590
+// FUNCTION: CARMA2_SW 0x0044c340
+// FUNCTION: CARMA2_CHEAT 0x0044cae0
 void C2_HOOK_CDECL dr_dprintf(const char* fmt_string, ...) {
     va_list args;
     tU32 the_time;
@@ -309,4 +328,21 @@ void C2_HOOK_CDECL dr_dprintf(const char* fmt_string, ...) {
 #endif
 }
 
+// FUNCTION: CARMA2_HW 0x0044c5a0
+// FUNCTION: CARMA2_SW 0x0044c350
+void C2_HOOK_FASTCALL TraceVector3(const char* pName, const br_vector3* pVec) {
 
+    dr_dprintf(pName);
+    dr_dprintf("(%8.3f, %8.3f, %8.3f)", pVec->v[0], pVec->v[1], pVec->v[2]);
+}
+
+// FUNCTION: CARMA2_HW 0x0044c5e0
+// FUNCTION: CARMA2_SW 0x0044c390
+void C2_HOOK_FASTCALL TraceMatrix34(const char* pName, const br_matrix34* pMat) {
+
+    dr_dprintf(pName);
+    dr_dprintf("[%8.3f, %8.3f, %8.3f]", pMat->m[0][0], pMat->m[0][1], pMat->m[0][2]);
+    dr_dprintf("[%8.3f, %8.3f, %8.3f]", pMat->m[1][0], pMat->m[1][1], pMat->m[1][2]);
+    dr_dprintf("[%8.3f, %8.3f, %8.3f]", pMat->m[2][0], pMat->m[2][1], pMat->m[2][2]);
+    dr_dprintf("[%8.3f, %8.3f, %8.3f]", pMat->m[3][0], pMat->m[3][1], pMat->m[3][2]);
+}

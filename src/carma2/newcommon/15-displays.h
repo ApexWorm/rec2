@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_15_DISPLAYS_H
 #define GUARD_15_DISPLAYS_H
 
@@ -14,6 +22,7 @@ extern br_pixelmap* gPowerbar;
 extern br_pixelmap* gPower_colour_map;
 extern br_pixelmap* gOffensive_colour_map;
 extern br_pixelmap* gIcon_test;
+extern int do_headup_material;
 extern br_pixelmap* gCurrent_rev;
 extern br_pixelmap* gHud_curve1;
 extern br_pixelmap* gHud_curve2;
@@ -37,23 +46,28 @@ extern int gLast_credit_headup__displays;
 extern tU32 gLast_earn_time;
 extern int gLast_time_credit_headup;
 extern tU32 gLast_time_earn_time;
+extern tU32 gLast_time_credit_amount;
 extern int gOld_times[10];
+extern char gHeadup_oppo_ped_text[64];
 extern int gQueued_headup_count;
+extern tQueued_headup gQueued_headups[4];
 
 
 // static void C2_HOOK_FASTCALL LoadHeadupMessageFile(void);
+
+extern void C2_HOOK_FASTCALL GetTimerString(char* pStr, undefined4 pArg3);
 
 extern void C2_HOOK_FASTCALL InitHeadups(void);
 
 extern void C2_HOOK_FASTCALL ClearHeadup(int pIndex);
 
-// ClearHeadupSlot
+extern void C2_HOOK_FASTCALL ClearHeadupSlot(int pSlot_index);
 
 extern void C2_HOOK_FASTCALL ClearHeadups(void);
 
 extern void C2_HOOK_FASTCALL DimAFewBits(void);
 
-// KillOldestQueuedHeadup
+extern void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void);
 
 extern void C2_HOOK_FASTCALL DoTestPowerHeadup(int pLevel, const char* pAPO_str);
 
@@ -63,7 +77,7 @@ extern void C2_HOOK_FASTCALL DoPSPowerupHeadups(void);
 
 extern int C2_HOOK_FASTCALL FindAHeadupHoleWoofBarkSoundsABitRude(int pSlot_index);
 
-// IsHeadupTextClever
+extern int C2_HOOK_FASTCALL IsHeadupTextClever(char* pText);
 
 extern int C2_HOOK_FASTCALL MungeHeadupWidth(tHeadup* pHeadup);
 
@@ -81,25 +95,37 @@ extern void C2_HOOK_FASTCALL ChangeHeadupText(int pHeadup_index, char* pNew_text
 
 extern void C2_HOOK_FASTCALL ChangeHeadupFont(int pHeadup_index, int pFont);
 
+extern void C2_HOOK_FASTCALL ChangeHeadupImage(int pHeadup_index, int pImage_index);
+
+extern void C2_HOOK_FASTCALL ChangeHeadupColour(int pHeadup_index, int pNew_colour);
+
 extern void C2_HOOK_FASTCALL DoDamageScreen(tU32 pThe_time);
 
 // DoInstruments
 
-// ChangingView
+extern void C2_HOOK_FASTCALL DoSteeringWheel(tU32 pThe_time);
+
+extern void C2_HOOK_FASTCALL ChangingView(void);
 
 extern void C2_HOOK_FASTCALL EarnCredits2(int pAmount, const char* pPrefix_text);
 
 extern void C2_HOOK_FASTCALL EarnCredits(int pAmount);
 
-// EarnCredits100
+extern void C2_HOOK_FASTCALL EarnCredits100(int pAmount);
 
 extern int C2_HOOK_FASTCALL SpendCredits(int pAmount);
 
-// AwardTime
+extern void C2_HOOK_FASTCALL AwardTime(tU32 pTime);
 
 // AwardTime5
 
-// DoTestHeadup
+extern void C2_HOOK_FASTCALL AwardTime5(tU32 pTime);
+
+extern void C2_HOOK_FASTCALL FullScreenTimedMessage(const char* pText);
+
+#ifdef REC2_HW
+extern void C2_HOOK_FASTCALL DoTestHeadup(void);
+#endif
 
 extern int C2_HOOK_FASTCALL HighResHeadupWidth(int pWidth);
 

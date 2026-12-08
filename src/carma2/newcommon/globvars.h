@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef REC2_GLOBVARS_H
 #define REC2_GLOBVARS_H
 
@@ -12,6 +20,8 @@ extern tExplosion_animation gExplosion_pix_animation_groups;
 extern tPath_name gApplication_path;
 extern char gRace_path[256];
 extern const char* gDir_separator;
+
+extern char gCurrent_load_name[256];
 
 //extern br_font* gBig_font;
 extern int gAusterity_mode;
@@ -48,6 +58,8 @@ extern int gAuto_load;
 extern int gRussels_fannies;
 
 extern char gQuick_time_quality[32];
+extern int gAPO_pre_race[3];
+extern int gMoney_pre_race;
 extern char gQuick_time_compressor[32];
 extern int gQuick_time_banner_number;
 
@@ -71,7 +83,13 @@ extern int gDevious_2d;
 extern int gNumber_of_actors;
 extern br_actor* gActor_array[100];
 extern int gNumber_of_lights;
+#ifdef REC2_HW
 extern tLighting_data gLighting_data;
+#endif
+#ifdef REC2_SW
+extern tLighting_data_ambient gLighting_data_ambient;
+extern tLighting_data_diffuse gLighting_data_diffuse;
+#endif
 extern br_actor* gLight_array[50];
 
 extern br_actor* gHUD_root;
@@ -118,7 +136,7 @@ extern int gArrow_mode;
 
 extern int gRace_head_ups[22];
 
-//extern int gInfo_on;
+extern int gInfo_on;
 extern int gHost_abandon_game;
 extern int gRecover_car;
 extern int gDisallow_abandon_race;
@@ -126,7 +144,9 @@ extern int gDisallow_abandon_race;
 //extern int gPipe_reg_snap_before_our_car;
 //extern int gPipe_reg_snap_after_our_car;
 extern int gAction_replay_mode;
-//extern int gDefault_engine_noise_index;
+extern tPed_form* gPed_forms[20];
+extern int gPed_overall_movement_disabled;
+extern int gDefault_engine_noise_index;
 //extern int gSausage_override;
 //extern int gAustere_override;
 extern int gSound_override;
@@ -147,17 +167,20 @@ extern br_scalar gYon_multiplier;
 //extern VFILE* gDiagnostic_file;
 //extern br_vector3 gDisabled_vector;
 extern tU32 gI_am_cheating;
+extern int gINT_0068b8e4;
 //extern char gNet_player_name[32];
 //extern br_matrix34 gRearview_camera_to_world;
 //extern tSpecial_volume gDefault_default_water_spec_vol;
 //extern br_matrix34 gCamera_to_world;
 //extern tRace_list_spec gRace_list[100];
 extern float gPinball_factor;
+extern int gCredit_multiplier;
 extern float gOpponent_speed_factor;
 //extern float gCar_crush_min_fold;
 //extern float gNet_recovery_cost[7];
 //extern float gCar_crush_softness;
 extern br_vector3* gOur_pos;
+extern int gTrack_version;
 //extern float gCar_crush_max_fold;
 extern tBrender_storage gNet_cars_storage_space;
 //extern float gNet_softness[7];
@@ -198,6 +221,7 @@ extern br_actor* gSelf;
 extern br_pixelmap* gScreen;
 //extern br_pixelmap* gScreen;
 extern br_pixelmap* gRender_screen;
+extern int gInitial_powerup_slots[3];
 extern br_actor* gRearview_camera;
 extern br_scalar gCamera_hither;
 extern br_pixelmap* gBack_screen;
@@ -209,10 +233,15 @@ extern int gHas_double_back_screen;
 extern br_pixelmap* gRearview_depth_buffer;
 //extern br_pixelmap* gWhole_screen;
 extern br_pixelmap* gIcons_pix;
+#ifdef REC2_SW
+extern br_pixelmap* gIcons_low_pix;
+#endif
 extern br_scalar gCamera_yon;
 extern br_actor* gCamera;
 extern br_actor* gOther_selfs[4];
-//extern br_actor* gArrow_actor;
+#ifdef REC2_CHEAT
+extern br_actor* gArrow_actor;
+#endif
 //extern br_pixelmap* gIcons_pix_low_res;
 extern br_pixelmap* gDepth_buffer;
 //extern int gInitial_net_credits[5];
@@ -223,6 +252,7 @@ extern int gJump_start_fine[3];
 //extern float gCar_time_value[3];
 //extern int gTyping_slot;
 //extern int gCunning_stunt_bonus[3];
+extern int gCountRaceGroups;
 extern tU32 gKnobbled_frame_period;
 //extern int gWait_for_it;
 //extern int gCheck_point_cash[3];

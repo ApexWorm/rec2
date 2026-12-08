@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "displays.h"
 
 #include "controls.h"
@@ -866,7 +874,7 @@ void C2_HOOK_FASTCALL DRPixelmapCleverText(br_pixelmap* pPixelmap, int pX, int p
 }
 
 // FUNCTION: CARMA2_HW 0x0045aa60
-void C2_HOOK_STDCALL CreateAccentPolyActor(float pX, float pY, float pWidth, float pHeight) {
+void C2_HOOK_FASTCALL CreateAccentPolyActor(float pX, float pY, float pWidth, float pHeight) {
 
     if (gAcc_poly_material == NULL) {
         gAcc_poly_material = BrMaterialAllocate("Acc Poly Mat");
@@ -1280,6 +1288,11 @@ void C2_HOOK_FASTCALL DoDamageScreen(tU32 pThe_time) {
     if (&gProgram_state.current_car != gCar_to_view) {
         return;
     }
+#ifdef REC2_SW
+    if (gHeadup_detail_level == 1 || gHeadup_detail_level == 3) {
+        return;
+    }
+#endif
     if (gProgram_state.cockpit_on && gProgram_state.cockpit_image_index >= 0) {
         if (gProgram_state.which_view != eView_forward) {
             return;
@@ -1290,8 +1303,9 @@ void C2_HOOK_FASTCALL DoDamageScreen(tU32 pThe_time) {
         the_wobble_x = gProgram_state.current_car.damage_x_offset;
         the_wobble_y = gProgram_state.current_car.damage_y_offset;
     }
-
+#ifdef REC2_HW
     DRPixelmapCopy(gDamage_hud, gGrey_top5);
+#endif
 
     for (i = 0; i < REC2_ASIZE(gProgram_state.current_car.damage_units); i++) {
         the_damage = &gProgram_state.current_car.damage_units[i];

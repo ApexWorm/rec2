@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "piping.h"
 
 #include "compress.h"
@@ -107,6 +115,7 @@ int C2_HOOK_FASTCALL ARToggleReplay(tTurn_on_AR_callback* pTurn_on_AR_cb, tTurn_
 }
 
 // FUNCTION: CARMA2_HW 0x004023e0
+// FUNCTION: CARMA2_SW 0x004023e0
 void C2_HOOK_FASTCALL ARResetPiping(void) {
 
     gPipe_record_ptr = gPipe_buffer_start;
@@ -116,6 +125,7 @@ void C2_HOOK_FASTCALL ARResetPiping(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051b9a0
+// FUNCTION: CARMA2_SW 0x00515770
 void C2_HOOK_FASTCALL PDAllocateActionReplayBuffer(tU8** buffer, tU32* size) {
 
     PDReallyAllocateActionReplayBuffer();
@@ -128,6 +138,7 @@ void C2_HOOK_FASTCALL PDAllocateActionReplayBuffer(tU8** buffer, tU32* size) {
 }
 
 // FUNCTION: CARMA2_HW 0x00402410
+// FUNCTION: CARMA2_SW 0x00402410
 void C2_HOOK_FASTCALL ARInitialise(int pEnable, int pCount_callbacks, const tReplay_callback* pCallbacks) {
 
     if (pEnable) {
@@ -426,17 +437,17 @@ int C2_HOOK_FASTCALL PipeObjectPosition(tPhysics_object* pObject, void* pContext
 }
 
 void C2_HOOK_FASTCALL AddCarToPipingSession(int pCar_id, br_matrix34* pMatrix, br_vector3* pV, float pSpeedo_speed, float pRevs, int pGear, int pFrame_collision_flag, undefined4 pArg7) {
-    tPipe_car_chunk chunk;
+    tPipe_chunk_car chunk;
     chunk.revs = (int)pRevs / 10;
     chunk.frame_collision_flag = pFrame_collision_flag;
     chunk.gear = pGear + 1;
 
     ARAddVariedDataToSession(ePipe_chunk_car, (uintptr_t)pCar_id, 5,
-        SIZE_OFFSET_PIPING(tPipe_car_chunk, mat), pMatrix,
-        SIZE_OFFSET_PIPING(tPipe_car_chunk, v), pV,
-        SIZE_OFFSET_PIPING(tPipe_car_chunk, speedo_speed), (int)(pSpeedo_speed * 468100.f),
-        SIZE_OFFSET_PIPING(tPipe_car_chunk, flags), chunk.flags,
-        SIZE_OFFSET_PIPING(tPipe_car_chunk, field_0x40), chunk.flags);
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, mat), pMatrix,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, v), pV,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, speedo_speed), (int)(pSpeedo_speed * 468100.f),
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, flags), chunk.flags,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, field_0x40), chunk.flags);
 }
 
 void C2_HOOK_FASTCALL AddDamageToPipingSession(int pCar_id, tU8 *pDamage_deltas) {
@@ -675,7 +686,7 @@ void C2_HOOK_FASTCALL PipeSingleSound(tS3_outlet* pOutlet, int pSound, tS3_volum
         if (pPosition == NULL) {
             pPosition = &gZero_vector__smash;
         }
-        ARDoSingleVariedSession(ePipe_chunk_single_sound, pSound, 4,
+        ARDoSingleVariedSession(ePipe_chunk_sound, pSound, 4,
             SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, pitch),           pPitch,
             SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, position),        pPosition,
             SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, outlet),          (tS16)GetIndexFromOutlet(pOutlet),
@@ -802,21 +813,21 @@ void C2_HOOK_FASTCALL PipeSingleDSModel(tU16 pArg1, void* pThing) {
      *         0 | tCar_spec*
      *         1 | br_model*
      */
-    ARDoSingleVariedSession(ePipe_single_ds_model, (uintptr_t)pThing, 1,
+    ARDoSingleVariedSession(ePipe_chunk_ds_model, (uintptr_t)pThing, 1,
         SIZE_OFFSET_PIPING(tPipe_single_ds_model, field_0x0), pArg1);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8e80
 void C2_HOOK_FASTCALL PipeSingleVector3(br_vector3* pDest, br_vector3* pValue) {
 
-    ARDoSingleVariedSession(ePipe_single_vector3, (uintptr_t)pDest, 1,
+    ARDoSingleVariedSession(ePipe_chunk_vector3, (uintptr_t)pDest, 1,
         SIZE_OFFSET_PIPING(tPipe_single_vector, vector), pValue);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8d80
 void C2_HOOK_FASTCALL PipeSingleGrooveOnOff(int pOn, br_actor *pActor, int pBlock_flags) {
 
-    ARDoSingleVariedSession(ePipe_single_groove_on_off, (uintptr_t)pActor, 2,
+    ARDoSingleVariedSession(ePipe_chunk_groove_on_off, (uintptr_t)pActor, 2,
         SIZE_OFFSET_PIPING(tPipe_single_groove_on_of, enable), pOn,
         SIZE_OFFSET_PIPING(tPipe_single_groove_on_of, block_flags), pBlock_flags);
 }
@@ -824,7 +835,7 @@ void C2_HOOK_FASTCALL PipeSingleGrooveOnOff(int pOn, br_actor *pActor, int pBloc
 // FUNCTION: CARMA2_HW 0x004c8ff0
 void C2_HOOK_FASTCALL PipeSingleTransformType(br_actor* pActor, tS16 pTransform_type) {
 
-    ARDoSingleVariedSession(ePipe_single_transform_type, (uintptr_t)pActor, 2,
+    ARDoSingleVariedSession(ePipe_chunk_transform_type, (uintptr_t)pActor, 2,
         SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_from), pActor->t.type,
         SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_to), pTransform_type);
 }
@@ -853,7 +864,7 @@ void C2_HOOK_FASTCALL AddModelMashToPipingSession(br_model* pModel, br_vector3* 
     }
     pipe_model_mash->model = pModel;
     ARCompressModelMash(pipe_model_mash->vectors, pModel, pMash);
-    ARAddDataToSession(ePipe_model_mash, -1, pipe_model_mash, size);
+    ARAddDataToSession(ePipe_chunk_model_mash, -1, pipe_model_mash, size);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8a10
@@ -868,7 +879,7 @@ void C2_HOOK_FASTCALL PipeSingleSmashTextureChange(tCar_spec* pCar_spec, br_mate
 // FUNCTION: CARMA2_HW 0x004c8de0
 void C2_HOOK_FASTCALL PipeSingleFunkEnable(int pIndex, int pFlags) {
 
-    ARDoSingleVariedSession(ePipe_funk_enable, (uintptr_t)pIndex, 1,
+    ARDoSingleVariedSession(ePipe_chunk_funk_enable, (uintptr_t)pIndex, 1,
         SIZE_OFFSET_PIPING(tPipe_funk_enable, flags), pFlags);
 }
 
@@ -882,7 +893,7 @@ void C2_HOOK_FASTCALL PipeSingleSpecial(tSpecial_type pType) {
 void C2_HOOK_FASTCALL PipeSingleDroneStraightPos(tDrone_spec* pDrone, undefined4 pParam1, tU16 pParam2, tU16 pParam3) {
 
     // FIXME: is this a bug, or is pParam2 intentionally ignored?
-    ARDoSingleVariedSession(ePipe_chunk_single_drone_straight_pos, pDrone->id, 3,
+    ARDoSingleVariedSession(ePipe_chunk_drone_straight_pos, pDrone->id, 3,
         SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, field_0x0), pParam1,
         SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, field_0x4), pParam3,
         SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, field_0x6), pParam3);
@@ -891,14 +902,14 @@ void C2_HOOK_FASTCALL PipeSingleDroneStraightPos(tDrone_spec* pDrone, undefined4
 // FUNCTION: CARMA2_HW 0x004c9020
 void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec *pOpponent_spec, int pEnable) {
 
-    ARDoSingleVariedSession(ePipe_chunk_single_oppo_renderage, (uintptr_t)pOpponent_spec, 1,
+    ARDoSingleVariedSession(ePipe_chunk_oppo_renderage, (uintptr_t)pOpponent_spec, 1,
         SIZE_OFFSET_PIPING(tPipe_single_oppo_renderage, enable), pEnable);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8a90
 void C2_HOOK_FASTCALL PipeSinglePedStatus(const tPedestrian* pPed, undefined pArg2, undefined pArg3, undefined pArg4, undefined pArg5, tS8 pArg6, tU8 pArg7, undefined pArg8, tU8 pArg9, const br_vector3* pArg10, const br_vector3* pArg11, const br_matrix34* pArg12) {
 
-    ARDoSingleVariedSession(ePipe_chunk_single_ped_status, (uintptr_t)pPed, 11,
+    ARDoSingleVariedSession(ePipe_chunk_ped_status, (uintptr_t)pPed, 11,
         SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x00), pArg2,
         SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x01), pArg3,
         SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x02), pArg4,
@@ -923,7 +934,7 @@ void C2_HOOK_FASTCALL PipeSinglePedPos(const tPedestrian* pPed, const br_vector3
 // FUNCTION: CARMA2_HW 0x004c8e10
 void C2_HOOK_FASTCALL PipeSingleVanishedDismembered(const tPedestrian* pPed, undefined4 pArg2, undefined4 pArg3) {
 
-    ARDoSingleVariedSession(ePipe_chunk_single_vanished_dismembered, (uintptr_t)pPed, 2,
+    ARDoSingleVariedSession(ePipe_chunk_vanished_dismembered, (uintptr_t)pPed, 2,
         SIZE_OFFSET_PIPING(tPipe_single_vanished_dismembered, field_0x0), pArg2,
         SIZE_OFFSET_PIPING(tPipe_single_vanished_dismembered, field_0x4), pArg2);
 }
@@ -942,7 +953,7 @@ void C2_HOOK_FASTCALL PipeSinglePedModelChange(tPedestrian* pPed, undefined4 pAr
 // FUNCTION: CARMA2_HW 0x004c83f0
 void C2_HOOK_FASTCALL PipeSingleGraphicalWheelStuff(tCar_spec* pCar) {
 
-    ARDoSingleVariedSession(ePipe_chunk_single_graphpical_wheel_stuff, (uintptr_t)pCar, 5,
+    ARDoSingleVariedSession(ePipe_chunk_graphical_wheel_stuff, (uintptr_t)pCar, 5,
         SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, steering_angle), (tU16)(pCar->steering_angle * (32767.f / 60.f)),
         SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, lf_sus_position), pCar->lf_sus_position * 127.f * (20.f / 3.f),
         SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, rf_sus_position), pCar->rf_sus_position * 127.f * (20.f / 3.f),
@@ -962,11 +973,11 @@ void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor)
 }
 
 // FUNCTION: CARMA2_HW 0x004c7e70
-void C2_HOOK_FASTCALL AddBurningPedToSession(int pIndex, tPedestrian* pPed, br_vector3* pPositions) {
+void C2_HOOK_FASTCALL AddNapalmBoltToPipingSession(int pIndex, tPedestrian* pPed, br_vector3* pPositions) {
 
     ARDoSingleVariedSession(ePipe_chunk_burning_ped, pIndex, 2,
-        SIZE_OFFSET_PIPING(tPipe_burning_ped, ped), pPed,
-        SIZE_OFFSET_PIPING(tPipe_burning_ped, positions), pPositions);
+        SIZE_OFFSET_PIPING(tPipe_chunk_napalm_bolt, ped), pPed,
+        SIZE_OFFSET_PIPING(tPipe_chunk_napalm_bolt, positions), pPositions);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8cc0
@@ -1049,11 +1060,11 @@ void C2_HOOK_FASTCALL PipeSingleScreenWobble(int pWobble_x, int pWobble_y) {
 // FUNCTION: CARMA2_HW 0x004c8340
 void C2_HOOK_FASTCALL PipeSingleFrameFinish(void) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_frame_finish, time, 0x0);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_frame_finish, time, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_frame_boundary, time, 0x0);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_frame_boundary, time, 0x4);
 
     ARDoSingleVariedSession(ePipe_chunk_frame_finish, 0, 1,
-        SIZE_OFFSET_PIPING(tPipe_chunk_frame_finish, time), GetTotalTime());
+        SIZE_OFFSET_PIPING(tPipe_chunk_frame_boundary, time), GetTotalTime());
 }
 
 // FUNCTION: CARMA2_HW 0x004c6f20

@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_33_DEPTH_H
 #define GUARD_33_DEPTH_H
 
@@ -7,8 +15,15 @@
 
 extern int gHas_sky_texture;
 extern br_pixelmap* gDepth_shade_table;
+extern int gDepth_shade_table_power;
+extern int gFog_shade_table_power;
+extern int gAcid_shade_table_power;
+extern br_pixelmap* gWater_shade_table;
+extern int gWater_shade_table_power;
+extern br_actor* gForward_sky_actor;
+extern tSpecial_volume* gLast_camera_special_volume;
 
-// Log2
+extern int C2_HOOK_CDECL Log2(int pNumber);
 
 // CalculateWrappingMultiplier
 
@@ -30,9 +45,9 @@ extern void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pix
 
 extern void C2_HOOK_FASTCALL MungeSkyModel(br_actor* pCamera, br_model* pModel);
 
-// CreateHorizonModel
+extern br_model* C2_HOOK_FASTCALL CreateHorizonModel(br_actor* pCamera);
 
-// LoadDepthTable
+extern void C2_HOOK_FASTCALL LoadDepthTable(char* pName, br_pixelmap** pTable, int* pPower);
 
 extern void C2_HOOK_FASTCALL InitDepthEffects(void);
 
@@ -48,21 +63,27 @@ extern void C2_HOOK_FASTCALL RenderLollipops(br_pixelmap* pRender_buffer, br_pix
 
 // DepthEffectSky
 
-// DoWobbleCamera
+extern void C2_HOOK_FASTCALL DoWobbleCamera(br_actor* pCamera);
 
-// DoDrugWobbleCamera
+extern void C2_HOOK_FASTCALL DoDrugWobbleCamera(br_actor* pCamera);
 
-// DoSubaquaCam
+extern int C2_HOOK_FASTCALL DoSubaquaCam(void);
 
-// DoSpecialCameraEffect
+extern void C2_HOOK_FASTCALL DoSpecialCameraEffect(br_actor* pCamera, br_matrix34* pCamera_to_world);
 
 extern void C2_HOOK_FASTCALL ReduceDepthStart(void);
+
+extern void C2_HOOK_FASTCALL IncreaseDepthStart(void);
+
+extern void C2_HOOK_FASTCALL ReduceDepthEnd(void);
+
+extern void C2_HOOK_FASTCALL IncreaseDepthEnd(void);
 
 extern void C2_HOOK_FASTCALL AssertYons(void);
 
 extern void C2_HOOK_FASTCALL IncreaseYon(void);
 
-// DecreaseYon
+extern void C2_HOOK_FASTCALL DecreaseYon(void);
 
 extern void C2_HOOK_STDCALL SetYon(br_scalar pYon);
 
@@ -70,13 +91,15 @@ extern br_scalar C2_HOOK_STDCALL GetYon(void);
 
 extern void C2_HOOK_STDCALL IncreaseAngle(void);
 
+extern void C2_HOOK_STDCALL DecreaseAngle(void);
+
 extern int C2_HOOK_FASTCALL GetSkyTextureOn(void);
 
 extern void C2_HOOK_FASTCALL SetSkyTextureOn(int skyTextureOn);
 
 extern void C2_HOOK_FASTCALL ToggleSkyQuietly(void);
 
-// ToggleSky
+extern void C2_HOOK_FASTCALL ToggleSky(void);
 
 extern int C2_HOOK_FASTCALL GetDepthCueingOn(void);
 
@@ -84,7 +107,7 @@ extern void C2_HOOK_FASTCALL SetDepthCueingOn(int pOn);
 
 extern void C2_HOOK_FASTCALL ToggleDepthCueingQuietly(void);
 
-// ToggleDepthCueing
+extern void C2_HOOK_FASTCALL ToggleDepthCueing(void);
 
 extern void C2_HOOK_FASTCALL ChangeDepthEffect(void);
 

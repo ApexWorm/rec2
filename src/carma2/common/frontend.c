@@ -1,3 +1,11 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #include "frontend.h"
 
 #include "drmem.h"
@@ -994,6 +1002,8 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontendType) {
 }
 
 // FUNCTION: CARMA2_HW 0x004708a0
+// FUNCTION: CARMA2_SW 0x0046ff50
+// FUNCTION: CARMA2_CHEAT 0x00470c30
 void C2_HOOK_FASTCALL PrintAPO(int pX, int pY, int pIndex, int pTex_index) {
     br_model *model;
 

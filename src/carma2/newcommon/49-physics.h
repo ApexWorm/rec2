@@ -1,17 +1,44 @@
+/*
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Copyright 2022-2026 rec2 developers
+ */
+
 #ifndef GUARD_49_PHYSICS_H
 #define GUARD_49_PHYSICS_H
 
 #include "c2_hooks.h"
 #include "rec2_types.h"
 
+extern int gINT_00692dc8;
+
 extern tPhysicsError_cbfn* gPhysics_error_cb;
 extern void* gPhysics_buffer1_ptr;
 extern void* gPhysics_buffer2_ptr;
 extern int gImmortal_peds;
+extern int gTotal_count_smash_peds;
+extern int gBOOL_00744804;
+extern float gPed_head_scale;
+extern tPedestrian* gPedestrian_array;
 extern void* gPhysics_buffer3_ptr;
+extern int gPHIL_mechanics_time_sync;
+extern int gPHIL_munging_objects;
 extern int gPhysics_other_buffer_capacity;
+extern tProximity_ray gProximity_rays[20];
+extern tPed_giblet_size_spec* gGiblet_sizes;
+extern br_model* gPed_spurt_model;
+extern int gPed_spurty_lumps_count;
+extern int gPed_times[3];
+extern br_actor* gPed_limbed_actors[30];
+extern tShrapnel_time_info gPed_spurt_min_max_time;
 extern void* gPhysics_other_buffer;
 extern void* gPhysics_scratch_ptr;
+extern int gFace_count;
+extern int gTesting_sensible_place;
+extern tPhysics_object* gObject_blocking_sensible_place;
+extern tWorld_callbacks gWorld_callbacks;
 
 // count
 
@@ -19,11 +46,11 @@ void C2_HOOK_FASTCALL DrMatrix34ApplyLPInverse(br_vector3* dest, const br_vector
 
 // AddObjectWallForce
 
-// AddObjectObjectForce
+extern int C2_HOOK_FASTCALL AddObjectObjectForce(tPhysics_joint_force* pForces, const br_vector3* pPoint_a, br_scalar pT, const br_vector3* pPoint_b, const br_vector3* pNormal, int pCount, tPhysics_object* pObject_a, tPhysics_object* pObject_b, int pType, void* pUnused, br_scalar pValue);
 
-// RayCastThruFaceList
+extern tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pT, br_vector3* pCollision_position, tFace_ref* pFaces, int pCount);
 
-// RayCastThruFaceList2
+extern tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList2(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pT, br_vector3* pCollision_position, tFace_ref* pFaces, int pCount);
 
 // RayCastInBox
 
@@ -61,11 +88,11 @@ void C2_HOOK_FASTCALL DrMatrix34ApplyLPInverse(br_vector3* dest, const br_vector
 
 // SetUpWorkspace
 
-// GetObjectWallForceInfo
+extern int C2_HOOK_FASTCALL GetObjectWallForceInfo(tPhysics_object* pObject, tPhysics_joint_force* pForces, int pCount);
 
 // GetObjectCornerToObjectFacePoints
 
-// BoundsOverlapTest
+extern int C2_HOOK_FASTCALL BoundsOverlapTest(const br_bounds3* pBounds_1, const br_bounds3* pBounds_2);
 
 // GetObjectObjectEdgePoints
 
@@ -81,17 +108,19 @@ void C2_HOOK_FASTCALL DrMatrix34ApplyLPInverse(br_vector3* dest, const br_vector
 
 // GetObjectObjectForceInfo
 
-// AddOldForces
+extern void C2_HOOK_FASTCALL GetShapePoint(br_vector3* pPoint, tPhysics_shape* pShape, tU32 pIndex);
 
-// TestShapeEdgeIntersection
+extern int C2_HOOK_FASTCALL AddOldForces(tPhysics_joint_force* pForces, int pCount, const tPhysics_joint_force* pOld_forces, int pOld_count);
 
-// TestObjectOverlap
+extern int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
 
-// TestObjectOverlapIgnoreCloseRelatives
+extern int C2_HOOK_FASTCALL TestShapeEdgeIntersection(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, tPhysics_shape* pCollision_shape_1, tPhysics_shape* pCollision_shape_2);
 
-// TestObjectOverlapRecurse
+extern int C2_HOOK_FASTCALL TestObjectOverlapIgnoreCloseRelatives(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
 
-// TestForObjectInSensiblePlace
+extern int C2_HOOK_FASTCALL TestObjectOverlapRecurse(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
+
+extern int C2_HOOK_FASTCALL TestForObjectInSensiblePlace(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, br_vector3* pVec3, tWorld_callbacks* pCar_callbacks);
 
 // HierarchyCalcEnergy
 
@@ -131,13 +160,13 @@ extern void C2_HOOK_FASTCALL CreateJointTorque(tPhysics_object* pObject, tPhysic
 
 // LimitOmega
 
-// CapOmega
+extern void C2_HOOK_FASTCALL CapOmega(tPhysics_object* pObject);
 
 // ListLimitOmega
 
 // GroupLimitOmega
 
-// PositionWorldJointedObject
+extern void C2_HOOK_FASTCALL PositionWorldJointedObject(tPhysics_object* pObject, br_scalar pDelta_time);
 
 // TranslateAndRotatePartialObject
 
@@ -145,9 +174,9 @@ extern void C2_HOOK_FASTCALL CreateJointTorque(tPhysics_object* pObject, tPhysic
 
 // CountJointForces
 
-// MoveJointedObject
+extern void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float pDelta_time);
 
-// TellPhysicsJointsHaveChanged
+extern void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info);
 
 // CombineBounds
 
@@ -167,15 +196,15 @@ extern void C2_HOOK_FASTCALL CreateJointTorque(tPhysics_object* pObject, tPhysic
 
 extern void C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject);
 
-// SetListDoingNothingFlag
+extern void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
 // SetGroupDoingNothingFlag
 
-// SetHierarchyDoingNothingFlag
+extern void C2_HOOK_FASTCALL SetHierarchyDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
 // CheckDoingNothingFlag
 
-// SetGroup
+extern void C2_HOOK_FASTCALL SetGroup(tPhysics_object* pObject, int pGroup);
 
 // GroupTogether
 
@@ -197,11 +226,11 @@ extern void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject)
 
 // ReduceReducedList
 
-// SetObjectTrialPositionType
+extern void C2_HOOK_FASTCALL SetObjectTrialPositionType(tPhysics_object* pObject, int pType);
 
 // FillInTrialWorkspace
 
-// FlagsAreGo
+extern int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
 
 // CollideObjectWithReducedObjectList
 
@@ -215,7 +244,7 @@ extern void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject)
 
 // DoInterGroupCollisions
 
-// ReduceEffectOfForces
+extern int C2_HOOK_FASTCALL ReduceEffectOfForces(tPhysics_joint_force* pForces, br_scalar* pImpulses, int pCount, const int* pIndices, int pIndex_count, br_scalar pThreshold);
 
 // DoCollisions
 
@@ -229,7 +258,7 @@ extern void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject)
 
 // CalcQuickHingeData
 
-// SetUpForce
+extern void C2_HOOK_FASTCALL SetUpForce(br_vector3* pAngular, br_vector3* pLinear, const br_vector3* pPoint, const br_vector3* pDirection, tPhysics_object* pObject);
 
 // SetUpTorqueHingePartners
 
@@ -259,17 +288,17 @@ extern void C2_HOOK_FASTCALL RestoreListOmega(tPhysics_object* pObject);
 
 // RotateObjectSecondOrder
 
-extern void C2_HOOK_FAKE_THISCALL RotateObjectFirstOrder(tPhysics_object* pObject, undefined4 pUnused, br_scalar pTime);
+extern void C2_HOOK_FASTCALL RotateObjectFirstOrder(tPhysics_object* pObject, br_scalar pTime);
 
 // RotateObject
 
-// TranslateObject
+extern void C2_HOOK_FASTCALL TranslateObject(tPhysics_object* pObject, br_scalar pDelta_time);
 
-// GetFacesNearObject
+extern void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callbacks *pCallbacks);
 
-// ResetObjectAndChildren
+extern void C2_HOOK_FASTCALL ResetObjectAndChildren(tPhysics_object* pObject);
 
-// ResetObjectList
+extern void C2_HOOK_FASTCALL ResetObjectList(tPhysics_object* pObjects);
 
 // RepositionObjectGroup
 
@@ -279,11 +308,11 @@ extern void C2_HOOK_FAKE_THISCALL RotateObjectFirstOrder(tPhysics_object* pObjec
 
 // InterpolateObjects
 
-// ApplyGravitySingleObject
+extern void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject);
 
-// ApplyGravity
+extern void C2_HOOK_FASTCALL ApplyGravity(tPhysics_object* pObject);
 
-// SetGravityDeltaV
+extern void C2_HOOK_FASTCALL SetGravityDeltaV(tPhysics_object* pObject, br_vector3* pImpulse);
 
 // TrialPositionChildren
 
@@ -291,9 +320,9 @@ extern void C2_HOOK_FASTCALL InternalPositionChildren(tPhysics_object* pParent, 
 
 extern void C2_HOOK_FASTCALL PositionChildren(tPhysics_object* pCollision_info);
 
-// ApplyTorque
+extern void C2_HOOK_FASTCALL ApplyTorque(tPhysics_object* pObject, const br_vector3* pTorque);
 
-// ApplyDiminishingTorque
+extern void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, const br_vector3 *pTorque);
 
 // OrderObjectListOnX
 
@@ -309,7 +338,7 @@ extern void C2_HOOK_FASTCALL PositionChildren(tPhysics_object* pCollision_info);
 
 // RQSingleExpand
 
-extern int C2_HOOK_FASTCALL RQDcmpV(br_scalar* matrix, int size, br_scalar* orthogonal);
+extern int C2_HOOK_FASTCALL RQDcmpV(br_scalar* pMatrix, int pDim, br_scalar* pQ);
 
 // MakeIdentity
 
@@ -335,7 +364,7 @@ extern int C2_HOOK_FASTCALL MatrixProcess(br_scalar* pR, br_scalar* pQ, int pDim
 
 extern void C2_HOOK_FASTCALL RqBackSub(const br_scalar* pR, const br_scalar* pQ, const br_scalar* pRhs, br_scalar* pX, int pDim);
 
-// GetPhysicsScratchPointer
+extern void* C2_HOOK_FASTCALL GetPhysicsScratchPointer(int pSize);
 
 extern void C2_HOOK_FASTCALL IncreasePhysicsScratchPointer(int pSize);
 
@@ -363,23 +392,23 @@ extern void C2_HOOK_FASTCALL FreePhysicsJoint(tPhysics_joint* pJoint);
 
 extern void C2_HOOK_FASTCALL GetBoundsFromPointList(const br_vector3* pVertices, int pCount_vertices, br_bounds3* pBounds);
 
-// FillInShape
+extern void C2_HOOK_FASTCALL FillInShape(tPhysics_shape* pShape);
 
-// UpdateCollisionObject
+extern void C2_HOOK_FASTCALL UpdateCollisionObject(tPhysics_object* pCollision_info);
 
 extern void C2_NORETURN C2_HOOK_FASTCALL PhysicsError(tPhysicsError pError, const char* pMessage);
 
-// PhysicsWarning
+extern void C2_HOOK_FASTCALL PhysicsWarning(const char* pMessage);
 
 extern void C2_HOOK_FASTCALL PhysicsSetErrorHandler(tPhysicsError_cbfn* pError_cbfn);
 
-// RepositionAndOrientateChildren
+extern void C2_HOOK_FASTCALL RepositionAndOrientateChildren(tPhysics_object* pObject, br_matrix34* pParent_matrix);
 
 extern void C2_HOOK_FASTCALL PhysicsAddObject(tPhysics_object* pParent, tPhysics_object* pChild);
 
-// PhysicsAddObjectList
+extern void C2_HOOK_FASTCALL PhysicsAddObjectList(tPhysics_object* pParent, tPhysics_object* pChild);
 
-// PhysicsRemoveObject
+extern void C2_HOOK_FASTCALL PhysicsRemoveObject(tPhysics_object* pObject);
 
 extern int C2_HOOK_FASTCALL PhysicsObjectRecurse(tPhysics_object* pObject, tEnumCollision_cbfn* pCallback, void* pContext);
 
@@ -403,7 +432,7 @@ extern void C2_HOOK_FASTCALL SetUpTestObjects(void);
 
 extern void C2_HOOK_FASTCALL InitPhysics(void);
 
-// PointOutOfSightNotAR
+// PointOutOfSightNotAR (moved to 51-smash for inlining purposes)
 
 // CalcCollObjIDFromCarSpec
 
