@@ -1031,8 +1031,8 @@ void C2_HOOK_FASTCALL GenerateContinuousSmoke(tCar_spec* pCar, int pWheel, tU32 
     if (decay_factor > 1.0f) {
         decay_factor = 1.0f;
     }
-    BrVector3InvScale(&tv, &pCar->wpos[pWheel], WORLD_SCALE);
-    tv.v[1] -= (br_scalar)(pCar->oldd[pWheel] / WORLD_SCALE_D);
+    BrVector3Scale(&tv, &pCar->wpos[pWheel], 1.0f / WORLD_SCALE);
+    tv.v[1] -= pCar->oldd[pWheel] / WORLD_SCALE_D;
     alpha = -1000.0f;
     if (vcs.v[2] < 0.0f) {
         alpha = (pCar->collision_info->bb2.max.v[2] - tv.v[2]) / vcs.v[2];
