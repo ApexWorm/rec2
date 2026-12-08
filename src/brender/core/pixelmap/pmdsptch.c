@@ -245,6 +245,7 @@ br_pixelmap* C2_HOOK_CDECL BrPixelmapMatchTyped(br_pixelmap* src, br_uint_8 matc
 
 // FUNCTION: CARMA2_HW 0x00538160
 // FUNCTION: CARMA2_SW 0x00533800
+// FUNCTION: CARMA2_CHEAT 0x0053dd50
 br_pixelmap* C2_HOOK_CDECL BrPixelmapMatchTypedSized(br_pixelmap* src, br_uint_8 match_type, br_uint_8 pixelmap_type, br_int_32 width, br_int_32 height) {
     br_pixelmap *new;
 
