@@ -163,15 +163,14 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleMaskedCopy(br_pixelmap* pDest, br_int_1
     }
     for (y_count = 0; y_count < pHeight; y_count++) {
         for (x_count = 0; x_count < pWidth; x_count++) {
-            the_byte = *source_ptr;
+            the_byte = *source_ptr++;
             if (the_byte != 0) {
                 *dest_ptr = the_byte;
             }
-            source_ptr++;
             dest_ptr++;
         }
-        source_ptr += source_row_wrap;
         dest_ptr += dest_row_wrap;
+        source_ptr += source_row_wrap;
     }
 #else
     int y_count;
@@ -225,15 +224,15 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleMaskedCopy(br_pixelmap* pDest, br_int_1
     }
     for (y_count = 0; y_count < pHeight; y_count++) {
         for (x_count = 0; x_count < pWidth; x_count++) {
-            the_byte = *source_ptr;
+            the_byte = *source_ptr++;
             if (the_byte != 0) {
-                *dest_ptr = the_byte;
+                *dest_ptr++ = the_byte;
+            } else {
+                dest_ptr++;
             }
-            source_ptr++;
-            dest_ptr++;
         }
-        source_ptr += source_row_wrap;
         dest_ptr += dest_row_wrap;
+        source_ptr += source_row_wrap;
     }
 #endif
 }
