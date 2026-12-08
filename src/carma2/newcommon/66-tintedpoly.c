@@ -28,6 +28,7 @@ tTintedPoly gTintedPolys[10] = {0};
 
 // GLOBAL: CARMA2_HW 0x006a0430
 // GLOBAL: CARMA2_SW 0x0069a488
+// GLOBAL: CARMA2_CHEAT 0x006a7fa8
 br_actor* gTintedPolyCamera;
 
 #ifdef REC2_FIX_BUGS
@@ -62,14 +63,17 @@ br_token_value gTinted_poly_custom_opacity_tokens[TINTED_COUNT_TOKENS] = {
 
 // GLOBAL: CARMA2_HW 0x0065e870
 // GLOBAL: CARMA2_SW 0x006591c0
+// GLOBAL: CARMA2_CHEAT 0x00665fd8
 br_uint_32 gTintedColourMap_red = 0x80;
 
 // GLOBAL: CARMA2_HW 0x006a0438
 // GLOBAL: CARMA2_SW 0x0069a490
+// GLOBAL: CARMA2_CHEAT 0x006a7fb0
 br_uint_32 gTintedColourMap_grn;
 
 // GLOBAL: CARMA2_HW 0x006a043c
 // GLOBAL: CARMA2_SW 0x0069a494
+// GLOBAL: CARMA2_CHEAT 0x006a7fb4
 br_uint_32 gTintedColourMap_blu;
 
 // GLOBAL: CARMA2_HW 0x006a0440
@@ -435,47 +439,58 @@ void C2_HOOK_FASTCALL FreeAllTintedPolyActor(void) {
 // FUNCTION: CARMA2_SW 0x004d4290
 // FUNCTION: CARMA2_CHEAT 0x004dd940
 void C2_HOOK_FASTCALL UpdateTintedPolyByMaterial(int pIndex) {
-    br_uint_32 new_grn, new_blu, new_red;
+    int new_red, new_grn, new_blu;
     tU32 time;
     int material_changed;
-    tU32 time_since_last_update_s;
+    int time_since_last_update_s;
 
     if (gTintedPolys[pIndex].visible && gTintedPolys[pIndex].material2 != NULL) {
 
-        if (gTintedPolys[pIndex].material->colour_map == NULL || gTintedPolys[pIndex].material->colour_map->pixels == NULL) {
+        if (gTintedPolys[pIndex].material2->colour_map == NULL || gTintedPolys[pIndex].material2->colour_map->pixels == NULL) {
             new_red = gTintedColourMap_red;
             new_grn = gTintedColourMap_grn;
             new_blu = gTintedColourMap_blu;
         } else {
-            br_uint_32 v_tl, v_tr, v_bl, v_br;
-            br_uint_32 w = gTintedPolys[pIndex].material->colour_map->width;
-            br_uint_32 h = gTintedPolys[pIndex].material->colour_map->height;
-            br_uint_32 quarter_width = w / 4;
-            br_uint_32 quarter_height = h / 4;
+            br_uint_32 v;
+            br_uint_32 w = gTintedPolys[pIndex].material2->colour_map->width;
+            br_uint_32 h = gTintedPolys[pIndex].material2->colour_map->height;
+            br_uint_32 quarter_width = w >> 2;
+            br_uint_32 quarter_height = h >> 2;
 
-            v_tl = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, quarter_width, quarter_height);
+            v = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, quarter_width, quarter_height);
 #ifdef REC2_SW
-            v_tl = gTinted_original_palette_colours[v_tl];
+            v = gTinted_original_palette_colours[v];
 #endif
-            v_tr = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, w - quarter_width, quarter_height);
-#ifdef REC2_SW
-            v_tr = gTinted_original_palette_colours[v_tr];
-#endif
-            v_bl = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, quarter_width, quarter_height);
-#ifdef REC2_SW
-            v_bl = gTinted_original_palette_colours[v_bl];
-#endif
-            v_br = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, w - quarter_width, h - quarter_height);
-#ifdef REC2_SW
-            v_br = gTinted_original_palette_colours[v_br];
-#endif
+            new_red = REC2_RGB888_R(v);
+            new_grn = REC2_RGB888_G(v);
+            new_blu = REC2_RGB888_B(v);
 
-            new_grn = (REC2_RGB888_G(v_tl) + REC2_RGB888_G(v_tr) + REC2_RGB888_G(v_bl) + REC2_RGB888_G(v_br)) / 4;
-            new_blu = (REC2_RGB888_B(v_tl) + REC2_RGB888_B(v_tr) + REC2_RGB888_B(v_bl) + REC2_RGB888_B(v_br)) / 4;
-            new_red = (REC2_RGB888_R(v_tl) + REC2_RGB888_R(v_tr) + REC2_RGB888_R(v_bl) + REC2_RGB888_R(v_br)) / 4;
+            v = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, w - quarter_width, quarter_height);
+#ifdef REC2_SW
+            v = gTinted_original_palette_colours[v];
+#endif
+            new_red += REC2_RGB888_R(v);
+            new_grn += REC2_RGB888_G(v);
+            new_blu += REC2_RGB888_B(v);
+
+            v = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, quarter_width, h - quarter_height);
+#ifdef REC2_SW
+            v = gTinted_original_palette_colours[v];
+#endif
+            new_red += REC2_RGB888_R(v);
+            new_grn += REC2_RGB888_G(v);
+            new_blu += REC2_RGB888_B(v);
+
+            v = BrPixelmapPixelGet(gTintedPolys[pIndex].material2->colour_map, w - quarter_width, h - quarter_height);
+#ifdef REC2_SW
+            v = gTinted_original_palette_colours[v];
+#endif
+            new_red = (new_red + (int)REC2_RGB888_R(v)) >> 2;
+            new_grn = (new_grn + (int)REC2_RGB888_G(v)) >> 2;
+            new_blu = (new_blu + (int)REC2_RGB888_B(v)) >> 2;
         }
         time = GetTotalTime();
-        if (gTintedPolys[pIndex].color_red + gTintedPolys[pIndex].color_grn + gTintedPolys[pIndex].color_blu == 0) {
+        if (gTintedPolys[pIndex].color_grn + gTintedPolys[pIndex].color_blu + gTintedPolys[pIndex].color_red == 0) {
             gTintedPolys[pIndex].color_red = new_red;
             gTintedPolys[pIndex].color_grn = new_grn;
             gTintedPolys[pIndex].color_blu = new_blu;
@@ -487,37 +502,40 @@ void C2_HOOK_FASTCALL UpdateTintedPolyByMaterial(int pIndex) {
 #endif
         } else {
             material_changed = 0;
-            time_since_last_update_s = (time - gTintedPolys[pIndex].lastTime) / 4096;
+            time_since_last_update_s = (time - gTintedPolys[pIndex].lastTime) >> 12;
+            if (time_since_last_update_s < 0) {
+                time_since_last_update_s = 0;
+            }
             if (time_since_last_update_s != 0) {
-                if (gTintedPolys[pIndex].color_red != new_red) {
-                    if (gTintedPolys[pIndex].color_red < new_red) {
+                if ((int)gTintedPolys[pIndex].color_red != new_red) {
+                    if ((int)gTintedPolys[pIndex].color_red < new_red) {
                         gTintedPolys[pIndex].color_red += time_since_last_update_s;
                     } else {
                         gTintedPolys[pIndex].color_red -= time_since_last_update_s;
                     }
-                    if (new_red - time_since_last_update_s < gTintedPolys[pIndex].color_red && gTintedPolys[pIndex].color_red < time_since_last_update_s + new_red) {
+                    if ((int)gTintedPolys[pIndex].color_red > new_red - time_since_last_update_s && (int)gTintedPolys[pIndex].color_red < new_red + time_since_last_update_s) {
                         gTintedPolys[pIndex].color_red = new_red;
                     }
                     material_changed = 1;
                 }
-                if (gTintedPolys[pIndex].color_grn != new_grn) {
-                    if (gTintedPolys[pIndex].color_grn < new_grn) {
+                if ((int)gTintedPolys[pIndex].color_grn != new_grn) {
+                    if ((int)gTintedPolys[pIndex].color_grn < new_grn) {
                         gTintedPolys[pIndex].color_grn += time_since_last_update_s;
                     } else {
                         gTintedPolys[pIndex].color_grn -= time_since_last_update_s;
                     }
-                    if (new_grn - time_since_last_update_s < gTintedPolys[pIndex].color_grn && gTintedPolys[pIndex].color_grn < time_since_last_update_s + new_grn) {
+                    if ((int)gTintedPolys[pIndex].color_grn > new_grn - time_since_last_update_s && (int)gTintedPolys[pIndex].color_grn < new_grn + time_since_last_update_s) {
                         gTintedPolys[pIndex].color_grn = new_grn;
                     }
                     material_changed = 1;
                 }
-                if (gTintedPolys[pIndex].color_blu != new_blu) {
-                    if (gTintedPolys[pIndex].color_blu < new_blu) {
+                if ((int)gTintedPolys[pIndex].color_blu != new_blu) {
+                    if ((int)gTintedPolys[pIndex].color_blu < new_blu) {
                         gTintedPolys[pIndex].color_blu += time_since_last_update_s;
                     } else {
                         gTintedPolys[pIndex].color_blu -= time_since_last_update_s;
                     }
-                    if (new_blu - time_since_last_update_s < gTintedPolys[pIndex].color_blu && gTintedPolys[pIndex].color_blu < time_since_last_update_s + new_blu) {
+                    if ((int)gTintedPolys[pIndex].color_blu > new_blu - time_since_last_update_s && (int)gTintedPolys[pIndex].color_blu < new_blu + time_since_last_update_s) {
                         gTintedPolys[pIndex].color_blu = new_blu;
                     }
                     material_changed = 1;
@@ -528,12 +546,12 @@ void C2_HOOK_FASTCALL UpdateTintedPolyByMaterial(int pIndex) {
                     BrMaterialUpdate(gTintedPolys[pIndex].material, BR_MATU_LIGHTING);
                 }
 #endif
-#ifdef REC2_SW
-                if (!material_changed) {
-                    return;
-                }
-#endif
             }
+#ifdef REC2_SW
+            if (!material_changed) {
+                return;
+            }
+#endif
         }
 #ifdef REC2_SW
         UpdateTintedPalette(pIndex);
@@ -585,6 +603,13 @@ void C2_HOOK_FASTCALL TurnTintedPolyOn(int pTintedIndex) {
 // FUNCTION: CARMA2_SW 0x004d4770
 // FUNCTION: CARMA2_CHEAT 0x004dde10
 void C2_HOOK_FASTCALL TurnTintedPolyOff(int pTintedIndex) {
+#ifdef REC2_FIX_BUGS
+    /* FRONTEND_Main turns off gHud_tinted3, which nothing ever creates, so this was called with -1
+     * and read gTintedPolys[-1]; the original's data layout happened to make that harmless */
+    if (pTintedIndex < 0) {
+        return;
+    }
+#endif
 #ifdef REC2_HW
     if (gTintedPolys[pTintedIndex].used) {
 #elif defined(REC2_SW)
@@ -887,7 +912,7 @@ void C2_HOOK_FASTCALL UpdateFirePoly(int pIndex) {
 void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
     int i;
 
-    for (i = 0; i < REC2_ASIZE(gTintedPolys); i++) {
+    for (i = 0; i < (int)REC2_ASIZE(gTintedPolys); i++) {
         ProcessTintedPoly(i);
     }
 }
@@ -896,7 +921,7 @@ void C2_HOOK_FASTCALL UpdateTintedPolys(void) {
 // FUNCTION: CARMA2_SW 0x004d50e0
 // FUNCTION: CARMA2_CHEAT 0x004de770
 void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int width, int height) {
-    tTintedPoly* tinted;
+    br_model* model;
     int nb_x;
     int nb_y;
     int step_x;
@@ -908,31 +933,36 @@ void C2_HOOK_FASTCALL SetTintedPolySize(int pTintedIndex, int x0, int y0, int wi
     if (pTintedIndex == -1) {
         return;
     }
-    tinted = &gTintedPolys[pTintedIndex];
-    if (tinted->class == 3) {
+    if (gTintedPolys[pTintedIndex].class == 3) {
         nb_x = 4;
         nb_y = 4;
     } else {
         nb_x = 1;
         nb_y = 1;
     }
-    if (tinted->model == NULL) {
+    model = gTintedPolys[pTintedIndex].model;
+    if (model == NULL) {
         return;
     }
     step_x = width / nb_x;
     step_y = height / nb_y;
-    vertex = tinted->model->vertices;
-    for (i = 0; i <= nb_y; i++) {
+    vertex = model->vertices;
+    for (i = 0; i < nb_y + 1; i++) {
         int dy = i * step_y;
-        for (j = 0; j <= nb_x; j++) {
+        for (j = 0; j < nb_x + 1; j++) {
             int dx = j * step_x;
+            br_scalar u = (br_scalar)dx / (br_scalar)width;
+            br_scalar v = (br_scalar)dy / (br_scalar)height;
 
-            BrVector3Set(&vertex->p, (br_scalar)(x0 + dx), (br_scalar)(-(y0 + dy)), -1.02f);
-            BrVector2Set(&vertex->map, (br_scalar)dx / (br_scalar)width, (br_scalar)dy / (br_scalar)height);
+            vertex->p.v[0] = (br_scalar)(x0 + dx);
+            vertex->p.v[1] = (br_scalar)(-(y0 + dy));
+            vertex->p.v[2] = -1.02f;
+            vertex->map.v[0] = u;
+            vertex->map.v[1] = v;
             vertex++;
         }
     }
-    BrModelUpdate(tinted->model, BR_MODU_VERTICES);
+    BrModelUpdate(model, BR_MODU_VERTICES);
 }
 
 // FUNCTION: CARMA2_HW 0x004d8cf0
