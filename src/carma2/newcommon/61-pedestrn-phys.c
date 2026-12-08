@@ -61,6 +61,13 @@ int gExplosives_on = 1;
 // GLOBAL: CARMA2_CHEAT 0x00664e8c
 int gGoreLevel = 2;
 
+// GLOBAL: CARMA2_HW 0x0065e4e0
+// GLOBAL: CARMA2_SW 0x00658e18
+// GLOBAL: CARMA2_CHEAT 0x00665b98
+const tPed_anim_seq gKnocked_over_ped_anim_sequence = {
+    3, { 1, 2, 1 },
+};
+
 // GLOBAL: CARMA2_HW 0x0065e4e4
 // GLOBAL: CARMA2_SW 0x00658e1c
 // GLOBAL: CARMA2_CHEAT 0x00665b9c
@@ -904,9 +911,49 @@ inline void C2_HOOK_FASTCALL SetPedHeadAnim(tPedestrian* pPed, const tPed_anim_s
 
 // StopSmoothTurning
 
-// SetKnockedOverMove
+inline void C2_HOOK_FASTCALL SetKnockedOverMove(tPedestrian* pPed, tU32 pTime) {
 
-// DoPostElectricution
+    if (pPed->hit_points > 0) {
+        SetPedMove(pPed, 93, -1, 0, 0, pTime, ePed_action_impacting);
+        SetPedHeadAnim(pPed, &gKnocked_over_ped_anim_sequence, pTime);
+    } else {
+        SetPedMove(pPed, 94, -1, 0, 0, pTime, ePed_action_impacting);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004cc6e0
+// FUNCTION: CARMA2_SW 0x004c8de0
+// FUNCTION: CARMA2_CHEAT 0x004d2250
+void C2_HOOK_FASTCALL DoPostElectricution(tPedestrian* pPed, tU32 pTime, float pSpeed, float pSpin) {
+    tPhysics_object* object;
+    float spin;
+
+    SetKnockedOverMove(pPed, pTime);
+    if (!(pPed->character->field_0x14 & 0x4)) {
+        SetCharacterPhysicsLevelAR(pPed->character, 5);
+    }
+    object = pPed->character->personality->form->simple_physicing[(tS8)pPed->character->field_0x5].collision_info;
+    if (object != NULL) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#pragma warning(disable : 4305) // '*=' : truncation from 'double' to 'float'
+#endif
+        pSpeed *= 0.7;
+        object->v.v[0] = SRandomPosNeg(pSpeed);
+        object->v.v[1] = SRandomBetween(0.0f, pSpeed);
+        object->v.v[2] = SRandomPosNeg(pSpeed);
+        spin = pSpin * 4.0;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        object->omega.v[0] = SRandomPosNeg(spin);
+        object->omega.v[1] = SRandomPosNeg(spin);
+        object->omega.v[2] = SRandomPosNeg(spin);
+        object->disable_move_rotate = 0;
+        object->field_0x49c = gPHIL_last_physics_tick + 40;
+    }
+}
 
 // CBMoveCompleted
 
