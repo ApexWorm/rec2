@@ -158,7 +158,7 @@ void C2_HOOK_CDECL V1Face_CullOneSidedPerspective(br_geometry* self, br_soft_ren
     fp = rend.faces;
     tfp = rend.temp_faces;
     for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
-        if (BrVector3Dot(&fp->eqn, &scache.eye_m) < fp->eqn.v[3]) {
+        if (BR_ADD(BR_MAC2(fp->eqn.v[0], scache.eye_m.v[0], fp->eqn.v[1], scache.eye_m.v[1]), BR_MUL(fp->eqn.v[2], scache.eye_m.v[2])) < fp->eqn.v[3]) {
             tfp->flag = 0;
             continue;
         }
@@ -186,7 +186,7 @@ void C2_HOOK_CDECL V1Face_CullOneSidedParallel(br_geometry* self, br_soft_render
     fp = rend.faces;
     tfp = rend.temp_faces;
     for (f = 0; f < rend.nfaces; f++, fp++, tfp++) {
-        if (BrVector3Dot(&fp->eqn, &scache.eye_m) < 0.f) {
+        if (BR_ADD(BR_MUL(fp->eqn.v[0], scache.eye_m.v[0]), BR_MAC2(fp->eqn.v[1], scache.eye_m.v[1], fp->eqn.v[2], scache.eye_m.v[2])) < 0.0f) {
             tfp->flag = 0;
             continue;
         }
@@ -257,7 +257,7 @@ void C2_HOOK_CDECL V1Face_CullTwoSidedPerspective(br_geometry* self, br_soft_ren
         tfp->flag = TFF_VISIBLE;
         df = TVDIR_FRONT;
 
-        if (BrVector3Dot(&fp->eqn, &scache.eye_m) < fp->eqn.v[3]) {
+        if (BR_ADD(BR_MUL(fp->eqn.v[1], scache.eye_m.v[1]), BR_MAC2(fp->eqn.v[0], scache.eye_m.v[0], fp->eqn.v[2], scache.eye_m.v[2])) < fp->eqn.v[3]) {
             tfp->flag |= TFF_REVERSED;
             df = TVDIR_BACK;
         }
