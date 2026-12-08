@@ -76,6 +76,8 @@ static void eyeInModel(br_soft_renderer* self) {
 }
 
 // FUNCTION: CARMA2_HW 0x00543ec0
+// FUNCTION: CARMA2_SW 0x0053f560
+// FUNCTION: CARMA2_CHEAT 0x00549ab0
 void C2_HOOK_STDCALL ViewToModelUpdate(br_soft_renderer* self) {
 
     BrMatrix34Inverse(&scache.view_to_model, &self->state.matrix.model_to_view);
