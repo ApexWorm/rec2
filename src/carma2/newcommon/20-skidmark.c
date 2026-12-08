@@ -58,6 +58,11 @@ const char* gExplosion_rotate_names[2] = {
     "randomrotate",
 };
 
+// GLOBAL: CARMA2_HW 0x0065fef0
+// GLOBAL: CARMA2_SW 0x0065a830
+// GLOBAL: CARMA2_CHEAT 0x00667738
+const char* gSmash_side_effect_direction_names[3] = { "parallel", "toward", "away" };
+
 // GLOBAL: CARMA2_HW 0x0065ff00
 // GLOBAL: CARMA2_SW 0x0065a840
 // GLOBAL: CARMA2_CHEAT 0x00667748
