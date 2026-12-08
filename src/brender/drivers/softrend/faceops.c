@@ -137,7 +137,7 @@ void C2_HOOK_CDECL OpTriangleMappingWrapFix(brp_block* block, brp_vertex* v0, br
     brp_vertex fixed[3];
 
     scale = (br_scalar)fabs(rend.renderer->state.cache.comp_scales[C_U]);
-    half = scale / 2.f;
+    half = BR_CONST_DIV(scale, 2);
     d0 = v1->comp[C_U] - v0->comp[C_U];
     d1 = v2->comp[C_U] - v1->comp[C_U];
     d2 = v0->comp[C_U] - v2->comp[C_U];
