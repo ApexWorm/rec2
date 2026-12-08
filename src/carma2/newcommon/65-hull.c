@@ -31,8 +31,8 @@ br_scalar C2_HOOK_FASTCALL SignedTwiceAreaOf3DTriangle(const br_vector3* pV1, co
     br_scalar y;
     br_scalar z;
 
-    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     x = pV1->v[1] * pV2->v[2] - pV1->v[2] * pV2->v[1];
+    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     z = pV1->v[0] * pV2->v[1] - pV1->v[1] * pV2->v[0];
     return x * gPhysics_reference_normal_comparison.v[0] + y * gPhysics_reference_normal_comparison.v[1] + z * gPhysics_reference_normal_comparison.v[2];
 }
