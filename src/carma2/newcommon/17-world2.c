@@ -671,7 +671,7 @@ void C2_HOOK_FASTCALL ReallySetWallTexturingLevel(tWall_texturing_level pLevel) 
         { WallPerspToUntex, WallPerspToLinear, NULL },
     };
 
-    if (pLevel != gWall_texturing_level) {
+    if (gWall_texturing_level != pLevel) {
         ProcessFaceMaterials(gProgram_state.track_spec.the_actor, tweaker[gWall_texturing_level][pLevel]);
     }
 }
