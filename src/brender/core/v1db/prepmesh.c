@@ -354,7 +354,7 @@ void C2_HOOK_STDCALL SmoothingCreased(br_model* model, br_scalar crease_limit, p
         o_n.v[1] = model->faces[(*outer)->f].n.v[1];
         o_n.v[2] = model->faces[(*outer)->f].n.v[2];
         for (inner = start; inner < end; inner++) {
-            if ((inner == outer) || ((model->faces[(*outer)->f].smoothing & model->faces[(*inner)->f].smoothing) && (BrVector3Dot((br_vector3*)&model->faces[(*inner)->f].n, &o_n) > crease_limit))) {
+            if ((inner == outer) || ((model->faces[(*inner)->f].smoothing & model->faces[(*outer)->f].smoothing) && (BR_ADD(BR_MAC2(model->faces[(*inner)->f].n.v[1], o_n.v[1], model->faces[(*inner)->f].n.v[2], o_n.v[2]), BR_MUL(model->faces[(*inner)->f].n.v[0], o_n.v[0])) > crease_limit))) {
                 BrVector3Accumulate(&(*outer)->n, (br_vector3*)&model->faces[(*inner)->f].n);
             }
         }
