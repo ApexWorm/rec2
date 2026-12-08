@@ -535,14 +535,14 @@ br_material* C2_HOOK_FASTCALL WallUntexToLinear(br_model* pModel, tU16 pFace) {
 // FUNCTION: CARMA2_SW 0x004485f0
 // FUNCTION: CARMA2_CHEAT 0x004486e0
 br_material* C2_HOOK_FASTCALL WallUntexToPersp(br_model* pModel, tU16 pFace) {
-    br_material* old_mat;
 
-    old_mat = pModel->faces[pFace].material;
-    return HasThisSuffix(old_mat->identifier, ".lwall")
-        ? UnsuffixedMaterial(old_mat->identifier, ".lwall")
-        : (HasThisSuffix(old_mat->identifier, ".pwall")
-            ? UnsuffixedMaterial(old_mat->identifier, ".pwall")
-            : NULL);
+    if (HasThisSuffix(pModel->faces[pFace].material->identifier, ".lwall")) {
+        return UnsuffixedMaterial(pModel->faces[pFace].material->identifier, ".lwall");
+    } else if (HasThisSuffix(pModel->faces[pFace].material->identifier, ".pwall")) {
+        return UnsuffixedMaterial(pModel->faces[pFace].material->identifier, ".pwall");
+    } else {
+        return NULL;
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x00448390
