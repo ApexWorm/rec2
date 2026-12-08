@@ -1091,14 +1091,16 @@ void C2_HOOK_FASTCALL ControlCar4(tCar_spec* pCar, br_scalar pDt) {
     }
     if (!pCar->keys.left && !pCar->keys.right) {
         pCar->turn_speed = 0.0f;
-    } else if (fabs(pCar->turn_speed) < fabs(2.0f * pDt * pCar->curvature) && pCar->curvature * pCar->turn_speed < 0.0f) {
+    } else if ((float)fabs(pCar->turn_speed) < (float)fabs(2.0f * pDt * pCar->curvature) && pCar->curvature * pCar->turn_speed < 0.0f) {
         pCar->turn_speed = -(2.0f * pDt * pCar->curvature);
     }
     pCar->curvature += pCar->turn_speed;
     if (pCar->joystick.left > 0) {
-        pCar->curvature = (float)pCar->joystick.left * (float)pCar->joystick.left / (float)UINT_MAX * pCar->maxcurve;
+        float c = (float)pCar->joystick.left * (float)pCar->joystick.left / (float)UINT_MAX;
+        pCar->curvature = c * pCar->maxcurve;
     } else if (pCar->joystick.right >= 0) {
-        pCar->curvature = -((float)pCar->joystick.right * (float)pCar->joystick.right / (float)UINT_MAX) * pCar->maxcurve;
+        float c = -((float)pCar->joystick.right * (float)pCar->joystick.right / (float)UINT_MAX);
+        pCar->curvature = c * pCar->maxcurve;
     }
     if (pCar->curvature > pCar->maxcurve) {
         pCar->curvature = pCar->maxcurve;
