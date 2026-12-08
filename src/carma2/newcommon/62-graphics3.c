@@ -859,14 +859,16 @@ void C2_HOOK_FASTCALL InitMap(void) {
     gINT_0074abec = gHeadup_map_h + 2 * gINT_0074ab88;
     gHeadup_map_half_width = gHeadup_map_w / 2;
     gHeadup_map_half_height = gHeadup_map_h / 2;
-#ifdef REC2_SW
-    if (gMap_overlay != NULL) {
-        BrPixelmapFree(gMap_overlay);
-    }
-#endif
+#ifdef REC2_HW
     if (gMap_overlay == NULL) {
         gMap_overlay = DRPixelmapAllocate(gBack_screen->type, MAX(gINT_0074ab94, gINT_0074abec), MAX(gINT_0074ab94, gINT_0074abec), NULL, 0);
     }
+#else
+    if (gMap_overlay != NULL) {
+        BrPixelmapFree(gMap_overlay);
+    }
+    gMap_overlay = DRPixelmapAllocate(gBack_screen->type, MAX(gINT_0074ab94, gINT_0074abec), MAX(gINT_0074ab94, gINT_0074abec), NULL, 0);
+#endif
     gMini_map_x = gHeadup_map_x + gHeadup_map_w / 16;
     gMini_map_y = gHeadup_map_y + gHeadup_map_h / 16;
     if (gMini_map_x % 2 != 0) {

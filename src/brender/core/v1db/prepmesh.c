@@ -314,8 +314,7 @@ inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
     br_face* fp;
     int f;
 
-    for (f = 0; f < model->nfaces; f++) {
-        fp = &model->faces[f];
+    for (f = 0, fp = model->faces; f < model->nfaces; f++, fp++) {
         BrPlaneEquation(&v4, &model->vertices[fp->vertices[0]].p, &model->vertices[fp->vertices[1]].p, &model->vertices[fp->vertices[2]].p);
         fp->n.v[0] = BrScalarToFractionClamp(v4.v[0]);
         fp->n.v[1] = BrScalarToFractionClamp(v4.v[1]);
@@ -536,30 +535,30 @@ inline void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
 
     model->flags &= ~BR_MODF_USED_PREPARED_USER;
 
-    for (f = 0, g = 0; f < model->nfaces; g++) {
-        v11group* gp = &v11g[g];
-
-        gp->faces = &v11f[f];
-        gp->face_colours.colours = &v11fcolours[f];
-        gp->face_user = &v11fuser[f];
-        if (sorted_faces[f]->material == NULL) {
-            gp->stored = NULL;
-        } else {
-            gp->stored = sorted_faces[f]->material->stored;
-            if (IsMaterialTransparent(sorted_faces[f]->material)) {
-                model->flags |= BR_MODF_USED_PREPARED_USER;
+    {
+        v11group* gp = v11g;
+        for (f = 0; f < model->nfaces; gp++) {
+            gp->faces = &v11f[f];
+            gp->face_colours.colours = &v11fcolours[f];
+            gp->face_user = &v11fuser[f];
+            if (sorted_faces[f]->material != NULL) {
+                gp->stored = sorted_faces[f]->material->stored;
+                if (IsMaterialTransparent(sorted_faces[f]->material)) {
+                    model->flags |= BR_MODF_USED_PREPARED_USER;
+                }
+            } else {
+                gp->stored = NULL;
             }
-        }
-        gp->nfaces = 0;
-        for (i = f; i < model->nfaces; i++) {
-
-            if (sorted_faces[i]->material != sorted_faces[f]->material) {
-                break;
+            gp->nfaces = 0;
+            for (i = f; i < model->nfaces; i++) {
+                if (sorted_faces[i]->material != sorted_faces[f]->material) {
+                    break;
+                }
+                CopyFace(gp, gp->nfaces, sorted_faces[i], model);
+                gp->nfaces++;
             }
-            CopyFace(gp, gp->nfaces, sorted_faces[i], model);
-            gp->nfaces++;
+            f = i;
         }
-        f = i;
     }
 
     v11g[0].vertices = v11v;
@@ -612,8 +611,7 @@ inline void C2_HOOK_STDCALL PrepareBoundingRadius(br_model* model) {
     int v;
     br_vertex* vp;
 
-    for (v = 0; v < model->nvertices; v++) {
-        vp = &model->vertices[v];
+    for (v = 0, vp = model->vertices; v < model->nvertices; v++, vp++) {
         d = BrVector3Dot(&vp->p, &vp->p);
 
         if (d > max) {
@@ -634,8 +632,7 @@ inline void C2_HOOK_STDCALL PrepareBoundingBox(br_model* model) {
         model->bounds.min.v[axis] = model->bounds.max.v[axis] = model->vertices[0].p.v[axis];
     }
 
-    for (v = 1; v < model->nvertices; v++) {
-        vp = &model->vertices[v];
+    for (v = 1, vp = model->vertices + 1; v < model->nvertices; v++, vp++) {
 
         for (axis = 0; axis < 3; axis++) {
 
@@ -831,11 +828,10 @@ void C2_HOOK_CDECL BrModelUpdate(br_model* model, br_uint_16 flags) {
         }
 
         if (flags & BR_MODU_VERTEX_POSITIONS) {
-            if (model->flags & BR_MODF_CUSTOM_NORMALS) {
-                RegenerateFaceNormals(v11m);
-            } else {
+            if (!(model->flags & BR_MODF_CUSTOM_NORMALS)) {
                 RegenerateVertexNormals(v11m);
             }
+            RegenerateFaceNormals(v11m);
         }
     } else {
 
@@ -846,8 +842,7 @@ void C2_HOOK_CDECL BrModelUpdate(br_model* model, br_uint_16 flags) {
         PrepareFaceNormals(model);
         model->flags &= ~_BR_MODF_RESERVED;
 
-        for (f = 0; f < model->nfaces; f++) {
-            fp = &model->faces[f];
+        for (f = 0, fp = model->faces; f < model->nfaces; f++, fp++) {
 
             if (fp->material == NULL) {
                 model->flags |= _BR_MODF_RESERVED;
