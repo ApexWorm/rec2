@@ -50,10 +50,12 @@
 int gAnimalsOn = 1;
 
 // GLOBAL: CARMA2_HW 0x0065d7cc
+// GLOBAL: CARMA2_SW 0x00658104
 // GLOBAL: CARMA2_CHEAT 0x00664e84
 int gFlameThrowerOn = 1;
 
 // GLOBAL: CARMA2_HW 0x0065d7d0
+// GLOBAL: CARMA2_SW 0x00658108
 // GLOBAL: CARMA2_CHEAT 0x00664e88
 int gExplosives_on = 1;
 
@@ -1075,10 +1077,10 @@ inline void C2_HOOK_FASTCALL ScarePedestrian(tPedestrian* pPed, tU32 pTime, int 
 inline void C2_HOOK_FASTCALL SetKnockedOverMove(tPedestrian* pPed, tU32 pTime) {
 
     if (pPed->hit_points > 0) {
-        SetPedMove(pPed, 0x5d, -1, 0, 0, pTime, ePed_action_impacting);
+        SetPedMove(pPed, 93, -1, 0, 0, pTime, ePed_action_impacting);
         SetPedHeadAnim(pPed, &gKnocked_over_ped_anim_sequence, pTime);
     } else {
-        SetPedMove(pPed, 0x5e, -1, 0, 0, pTime, ePed_action_impacting);
+        SetPedMove(pPed, 94, -1, 0, 0, pTime, ePed_action_impacting);
     }
 }
 
@@ -1100,7 +1102,7 @@ void C2_HOOK_FASTCALL DoPostElectricution(tPedestrian* pPed, tU32 pTime, float p
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
 #pragma warning(disable : 4305) // '*=' : truncation from 'double' to 'float'
 #endif
-        pSpeed *= .7;
+        pSpeed *= 0.7;
         object->v.v[0] = SRandomPosNeg(pSpeed);
         object->v.v[1] = SRandomBetween(0.0f, pSpeed);
         object->v.v[2] = SRandomPosNeg(pSpeed);
@@ -1151,6 +1153,18 @@ int C2_HOOK_FASTCALL CBMoveCompleted(tPed_character_instance* pCharacter) {
     case 13:
         StartPedRunning(ped, time, 1);
         break;
+    case 90:
+    case 91:
+    case 92:
+        SetPedMove(ped, 97, -1, 0, 1, time, ePed_action_impacting);
+        break;
+    case 96:
+    case 97:
+        SetKnockedOverMove(ped, time);
+        break;
+    case 113:
+        DoPostElectricution(ped, time, 1.0f, 1.0f);
+        break;
     case 80:
     case 81:
     case 82:
@@ -1161,20 +1175,8 @@ int C2_HOOK_FASTCALL CBMoveCompleted(tPed_character_instance* pCharacter) {
             ped->action = ePed_action_walking;
             ScarePedestrian(ped, time, 0, 0);
         } else {
-            SetPedMove(ped, 0x1e, -1, 0, 0, time, ePed_action_walking);
+            SetPedMove(ped, 30, -1, 0, 0, time, ePed_action_walking);
         }
-        break;
-    case 90:
-    case 91:
-    case 92:
-        SetPedMove(ped, 0x61, -1, 0, 1, time, ePed_action_impacting);
-        break;
-    case 96:
-    case 97:
-        SetKnockedOverMove(ped, time);
-        break;
-    case 113:
-        DoPostElectricution(ped, time, 1.0f, 1.0f);
         break;
     }
     if (ped->field_0x0c != NULL && ped->field_0x0c->field_0xb0 != NULL) {
