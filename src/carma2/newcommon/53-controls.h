@@ -36,10 +36,12 @@ extern int gCancel_recover;
 extern tRace_over_reason gRace_over_reason;
 extern tU32 gPalette_fade_time;
 extern tEdit_func* gEdit_funcs[eEdit_mode_count][18][8];
+extern tToggle_element gToggle_array[];
+extern const char* gEdit_mode_names[12];
 
 extern void C2_HOOK_FASTCALL CompleteRace(void);
 
-extern void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend);
+extern void C2_HOOK_FASTCALL AbortRace(void);
 
 extern void C2_HOOK_FASTCALL F4Key(void);
 
@@ -119,9 +121,11 @@ extern void C2_HOOK_FASTCALL TDamageRRBrake(void);
 
 extern void C2_HOOK_FASTCALL TDamageRRWheel(void);
 
+extern void C2_HOOK_FASTCALL FUN_004420d0(void);
+
 extern void C2_HOOK_FASTCALL ToggleMiniMap(void);
 
-// CheckToggles
+extern void C2_HOOK_FASTCALL CheckToggles(int pRacing);
 
 extern int C2_HOOK_FASTCALL CarWorldOffFallenCheckThingy(tCar_spec* pCar, int pCheck_around);
 
@@ -149,7 +153,7 @@ extern void C2_HOOK_FASTCALL SetRecovery(void);
 
 extern int C2_HOOK_FASTCALL TradeInAPO(int pCost);
 
-// CheckOtherRacingKeys
+extern void C2_HOOK_FASTCALL CheckOtherRacingKeys(void);
 
 extern int C2_HOOK_FASTCALL CheckRecoverCost(void);
 
@@ -187,11 +191,13 @@ extern void C2_HOOK_FASTCALL EarnDosh(void);
 
 extern void C2_HOOK_FASTCALL LoseDosh(void);
 
-extern void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg);
+extern void C2_HOOK_FASTCALL ToggleHeadupMap(void);
 
 extern void C2_HOOK_FASTCALL HackyMapFixForMac3dfx(void);
 
 extern void C2_HOOK_FASTCALL ToggleMap(void);
+
+extern void C2_HOOK_FASTCALL ToggleArrow(void);
 
 extern int C2_HOOK_FASTCALL GetRecoverVoucherCount(void);
 
@@ -218,6 +224,36 @@ extern void C2_HOOK_FASTCALL DisplayUserMessage(void);
 extern void C2_HOOK_FASTCALL InitAbuseomatic(void);
 
 extern void C2_HOOK_FASTCALL DisposeAbuseomatic(void);
+
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL CheatGotPowerup39(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup35(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup20(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup45(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent0(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent1(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent2(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent3(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent4(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent5(void);
+
+extern intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL FlapEverything(void);
+
+extern intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL DetachEverything(void);
+#endif
 
 extern void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void);
 

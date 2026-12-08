@@ -39,7 +39,7 @@
 
 // GLOBAL: CARMA2_HW 0x0075b8f8
 // GLOBAL: CARMA2_SW 0x00751e58
-// GLOBAL: CARMA2_cHEAT 0x00762f98
+// GLOBAL: CARMA2_CHEAT 0x00762f98
 br_pixelmap* gDigits_pix;
 
 // GLOBAL: CARMA2_HW 0x0068d920
@@ -67,7 +67,7 @@ int gGame_scores[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20 };
 
 // GLOBAL: CARMA2_HW 0x0068d92c
 // GLOBAL: CARMA2_SW 0x00687984
-// GLOBAL: CARMA2_cHEAT 0x006951cc
+// GLOBAL: CARMA2_CHEAT 0x006951cc
 tU32 gTime_for_punishment;
 
 // SendShapeNumbers

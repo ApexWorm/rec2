@@ -33,13 +33,13 @@ int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY
 }
 
 void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend) {
-    const tRace_list_spec* race_list_item;
     int i;
+    int index;
 
-    race_list_item = &gRace_list[pFrontend->scrollers[1].indexTopItem - pFrontend->scrollers[1].indexFirstScrollableItem];
-    for (i = pFrontend->scrollers[1].indexFirstScrollableItem; i <= pFrontend->scrollers[1].indexLastScrollableItem; race_list_item++, i++) {
+    index = pFrontend->scrollers[1].indexTopItem - pFrontend->scrollers[1].indexFirstScrollableItem;
+    for (i = pFrontend->scrollers[1].indexFirstScrollableItem; i <= pFrontend->scrollers[1].indexLastScrollableItem; i++) {
 
-        strcpy(pFrontend->items[i].text, race_list_item->name);
+        strcpy(pFrontend->items[i].text, gRace_list[index++].name);
     }
     FuckWithWidths(pFrontend);
     MungeButtonModels(pFrontend, 0);
