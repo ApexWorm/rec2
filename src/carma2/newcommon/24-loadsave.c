@@ -42,9 +42,9 @@ tSave_game* gSaved_games;
 // GLOBAL: CARMA2_CHEAT 0x00693fc8
 int gCount_saved_games;
 
-void C2_HOOK_FASTCALL Encryptificate(tSave_game* pSave_games, int pCount) {
+inline void C2_HOOK_FASTCALL Encryptificate(tSave_game* pSave_games, int pCount) {
 
-    SplungeSomeData(pSave_games, pCount * sizeof(*pSave_games));
+    SplungeSomeData(pSave_games, sizeof(*pSave_games) * pCount);
 }
 
 // FUNCTION: CARMA2_HW 0x004919a0
@@ -128,7 +128,12 @@ int C2_HOOK_FASTCALL StartSavedGamesList(void) {
         gCount_saved_games = size / sizeof(tSave_game);
         gSaved_games = BrMemAllocate(size, kMem_misc);
         PFfread(gSaved_games, 1, size, f);
+#ifdef REC2_MATCHING
+        // FIXME: this hould use Encryptificate unconditionally
         SplungeSomeData(gSaved_games, gCount_saved_games * sizeof(tSave_game));
+#else
+        Encryptificate(gSaved_games, gCount_saved_games);
+#endif
         PFfclose(f);
         return gCount_saved_games;
     } else {
