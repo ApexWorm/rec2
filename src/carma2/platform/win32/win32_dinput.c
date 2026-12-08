@@ -316,11 +316,61 @@ tDirectInputJoystickInfo* C2_HOOK_FASTCALL JoystickDInputGetInfo(int pJoystickIn
     return info;
 }
 
+static inline int C2_HOOK_FASTCALL SetDInputJoystickCoopLevel(IDirectInputDevice2A* pDevice, DWORD pFlags) {
+    if (pDevice != NULL) {
+        if (IDirectInputDevice2_SetCooperativeLevel(pDevice, gHWnd, pFlags) == DI_OK) {
+            return 1;
+        }
+    }
+    dr_dprintf("Could not set dinput coop level\n");
+    return 0;
+}
+
+static inline void C2_HOOK_FASTCALL SetDInputAxisRange(IDirectInputDeviceA* pDevice, LONG pMin, LONG pMax) {
+    DIPROPRANGE range;
+
+    range.diph.dwSize = sizeof(range);
+    range.diph.dwHeaderSize = sizeof(range.diph);
+    range.diph.dwHow = DIPH_BYOFFSET;
+    range.lMin = pMin;
+    range.lMax = pMax;
+    range.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_RANGE, &range.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+        return;
+    }
+    range.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_RANGE, &range.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+    }
+}
+
+static inline void C2_HOOK_FASTCALL SetDInputAxisDeadzone(IDirectInputDeviceA* pDevice, DWORD pDeadzone) {
+    DIPROPDWORD dead_zone;
+
+    dead_zone.diph.dwSize = sizeof(dead_zone);
+    dead_zone.diph.dwHeaderSize = sizeof(dead_zone.diph);
+    dead_zone.diph.dwHow = DIPH_BYOFFSET;
+    dead_zone.dwData = pDeadzone;
+    dead_zone.diph.dwObj = offsetof(tJoystickInputState, xaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_DEADZONE, &dead_zone.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+        return;
+    }
+    dead_zone.diph.dwObj = offsetof(tJoystickInputState, yaxis);
+    if (IDirectInputDevice_SetProperty(pDevice, DIPROP_DEADZONE, &dead_zone.diph) != DI_OK) {
+        dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
+        IDirectInputDevice_Release(pDevice);
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x00459c70
 // FUNCTION: CARMA2_SW 0x00459a00
 // FUNCTION: CARMA2_CHEAT 0x0045a0f0
 BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, void *pContext) {
-    HRESULT hResult;
     IDirectInputDeviceA* device;
     IDirectInputA* pDirectInput = pContext;
 
@@ -360,51 +410,11 @@ BOOL CALLBACK Win32DInputJoystickEnum(const DIDEVICEINSTANCEA* pDeviceInstance, 
         IDirectInputDevice_Release(device);
         return DIENUM_CONTINUE;
     }
-    hResult = DIERR_GENERIC;
-    if (gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices] != NULL) {
-        hResult = IDirectInputDevice2_SetCooperativeLevel(gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices], gHWnd, DISCL_BACKGROUND | DISCL_EXCLUSIVE);
-    }
-    if (hResult != DI_OK) {
-        dr_dprintf("Could not set dinput coop level\n");
+    if (!SetDInputJoystickCoopLevel(gDirectInputJoystickDevices[gCountEnumeratedJoystickDinputDevices], DISCL_BACKGROUND | DISCL_EXCLUSIVE)) {
         return DIENUM_STOP;
     }
-    {
-        DIPROPRANGE range;
-
-        range.diph.dwSize = sizeof(range);
-        range.diph.dwHeaderSize = sizeof(range.diph);
-        range.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-        range.diph.dwHow = DIPH_BYOFFSET;
-        range.lMin = 0;
-        range.lMax = 0xffff;
-        hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
-        if (hResult == DI_OK) {
-            range.diph.dwObj = offsetof(tJoystickInputState, yaxis);
-            hResult = IDirectInputDevice_SetProperty(device, DIPROP_RANGE, &range.diph);
-        }
-        if (hResult != DI_OK) {
-            dr_dprintf("IDirectInputDevice::SetProperty(DIPH_RANGE)  FAILED\n");
-            IDirectInputDevice_Release(device);
-        }
-    }
-    {
-        DIPROPDWORD dead_zone;
-
-        dead_zone.diph.dwSize = sizeof(dead_zone);
-        dead_zone.diph.dwHeaderSize = sizeof(dead_zone.diph);
-        dead_zone.diph.dwObj = offsetof(tJoystickInputState, xaxis);
-        dead_zone.diph.dwHow = DIPH_BYOFFSET;
-        dead_zone.dwData = 1000;
-        hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
-        if (hResult == DI_OK) {
-            dead_zone.diph.dwObj = offsetof(tJoystickInputState, yaxis);
-            hResult = IDirectInputDevice_SetProperty(device, DIPROP_DEADZONE, &dead_zone.diph);
-        }
-        if (hResult != DI_OK) {
-            dr_dprintf("IDirectInputDevice:: SetProperty(DIPH_DEADZONE) FAILED\n");
-            IDirectInputDevice_Release(device);
-        }
-    }
+    SetDInputAxisRange(device, 0, 0xffff);
+    SetDInputAxisDeadzone(device, 1000);
     IDirectInputDevice_Release(device);
     gCountEnumeratedJoystickDinputDevices++;
     return DIENUM_CONTINUE;
