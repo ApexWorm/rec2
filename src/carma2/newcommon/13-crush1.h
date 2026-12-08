@@ -317,13 +317,13 @@ extern intptr_t C2_HOOK_CDECL MakeCarModelsMaterialsSingleSided(br_actor* pActor
 
 // IsOnNonCarHalf
 
-// SplitCar
+extern void C2_HOOK_FASTCALL SplitCar(tCar_spec* pCar, const tSplit_info* pSplit_info, int pArg3);
 
 // QuantizePlane
 
 // WithinBounds
 
-// SplitCheck
+extern int C2_HOOK_FASTCALL SplitCheck(tCar_spec* pCar, int pArg2, const br_vector3* pPlane, float pArg4, tSplit_info* pSplit_info);
 
 // FindForceEdge
 
@@ -383,7 +383,7 @@ extern void C2_HOOK_CDECL JitModelUpdate(br_actor* pActor, br_model* pModel, br_
 
 extern void C2_HOOK_FASTCALL SetModelForUpdate(br_model* pModel);
 
-// RandomlyXZSplitCar
+extern void C2_HOOK_FASTCALL RandomlyXZSplitCar(tCar_spec* pCar);
 
 // RandomlyBendCar
 
@@ -391,9 +391,9 @@ extern void C2_HOOK_FASTCALL TotallySpamTheCar(tCar_spec* pCar, br_scalar pDamag
 
 extern intptr_t C2_HOOK_FASTCALL DRActorEnumRecurseUltraPlus(br_actor* pActor, br_actor_enum_cbfn* pCallback, void* pArg);
 
-// FireOffBitsCB
+extern intptr_t C2_HOOK_CDECL FireOffBitsCB(br_actor* pActor, void* pContext);
 
-// FireSomeBitsOffCar
+extern void C2_HOOK_FASTCALL FireSomeBitsOffCar(tCar_spec* pCar);
 
 // DoSpams
 

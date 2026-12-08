@@ -131,6 +131,11 @@ tCrush_list_item gCrush_lists[8];
 // GLOBAL: CARMA2_CHEAT 0x00680f6c
 int gCount_queued_drone_crushes;
 
+// GLOBAL: CARMA2_HW 0x0067baa0
+// GLOBAL: CARMA2_SW 0x00676210
+// GLOBAL: CARMA2_CHEAT 0x00683350
+int gFire_off_crush_ids[10];
+
 // GLOBAL: CARMA2_HW 0x0067bad0
 // GLOBAL: CARMA2_SW 0x00676240
 // GLOBAL: CARMA2_CHEAT 0x00683380
@@ -1007,11 +1012,32 @@ float C2_HOOK_FASTCALL PointEdgeDistSq(const br_vector3* pP, const br_vector3* p
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0042c0e0
-// STUB: CARMA2_SW 0x0042c170
-// STUB: CARMA2_CHEAT 0x0042c280
+// FUNCTION: CARMA2_HW 0x0042c0e0
+// FUNCTION: CARMA2_SW 0x0042c170
+// FUNCTION: CARMA2_CHEAT 0x0042c280
 void C2_HOOK_FASTCALL SetFlapCheckVertices(tCar_crush_flap_data* pFlap_data, const br_model* pModel, tModel_detail_vertex_data* pVertex_data) {
-    NOT_IMPLEMENTED();
+    br_vector3 hinge_normal;
+    float dist;
+    tU16 i;
+    br_vector3 hinge01;
+    float d;
+    float side;
+    br_vector3 hinge02;
+
+    BrVector3Sub(&hinge01, &pModel->vertices[pFlap_data->hinge1].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Sub(&hinge02, &pModel->vertices[pFlap_data->hinge2].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Cross(&hinge_normal, &hinge01, &hinge02);
+    BrVector3Normalise(&hinge_normal, &hinge_normal);
+    d = BrVector3Dot(&hinge_normal, &pModel->vertices[pFlap_data->hinge0].p);
+    for (i = 0; i < pModel->nvertices; i++) {
+        dist = PointEdgeDistSq(&pModel->vertices[i].p, &pModel->vertices[pFlap_data->hinge0].p, &pModel->vertices[pFlap_data->hinge1].p);
+        side = BrVector3Dot(&hinge_normal, &pModel->vertices[i].p) - d;
+        if (dist > REC2_SQR((1.0f / WORLD_SCALE) * 0.1f) /*0.0002100399f*/ /*REC2_SQR(1 / (10.0f * WORLD_SCALE))*/ && side > -0.0014492754f /*-1 / (100.0f * WORLD_SCALE)*/) {
+            pVertex_data[i].flags |= 0x2;
+        } else {
+            pVertex_data[i].flags &= ~0x2;
+        }
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -1164,8 +1190,8 @@ float C2_HOOK_FASTCALL PointTriangleDistSq(const br_vector3* pP, const br_vector
     BrVector3Normalise(&normal, &normal);
     BrVector3Sub(&offset, pP, pA);
     distance = BrVector3Dot(&offset, &normal);
-    BrVector3Scale(&projected, &normal, distance);
-    BrVector3Sub(&projected, pP, &projected);
+    BrVector3Scale(&normal, &normal, distance);
+    BrVector3Sub(&projected, pP, &normal);
     if (OutsideEdgeLine(&projected, pA, &ab, pC)) {
         return PointEdgeDistSq(pP, pA, pB);
     }
@@ -1182,45 +1208,43 @@ float C2_HOOK_FASTCALL PointTriangleDistSq(const br_vector3* pP, const br_vector
 // FUNCTION: CARMA2_SW 0x0042ce70
 // FUNCTION: CARMA2_CHEAT 0x0042cfa0
 float C2_HOOK_FASTCALL PointRectDistSq(const br_vector3* pP, const br_vector3* pA, const br_vector3* pB, const br_vector3* pC) {
-    const br_vector3* origin;
     br_vector3 u;
     br_vector3 v;
     br_vector3 offset;
-    br_vector3 closest;
     float u_scale;
     float v_scale;
 
-    origin = pA;
     BrVector3Sub(&u, pC, pA);
     BrVector3Sub(&v, pB, pA);
-    if (fabs(BrVector3Dot(&u, &v)) > 0.001f) {
-        origin = pB;
-        BrVector3Sub(&u, pC, pB);
-        BrVector3Sub(&v, pA, pB);
-        if (fabs(BrVector3Dot(&u, &v)) > 0.001f) {
-            origin = pC;
-            BrVector3Sub(&u, pB, pC);
-            BrVector3Sub(&v, pA, pC);
+    if ((float)fabs(BrVector3Dot(&u, &v)) > 0.001f) {
+        BrVector3Sub(&u, pA, pC);
+        BrVector3Sub(&v, pB, pC);
+        if ((float)fabs(BrVector3Dot(&u, &v)) > 0.001f) {
+            BrVector3Sub(&u, pA, pB);
+            BrVector3Sub(&v, pC, pB);
+            pA = pB;
+        } else {
+            pA = pC;
         }
     }
-    BrVector3Sub(&offset, pP, origin);
-    v_scale = BrVector3Dot(&offset, &v) / BrVector3LengthSquared(&v);
+    BrVector3Sub(&offset, pP, pA);
     u_scale = BrVector3Dot(&offset, &u) / BrVector3LengthSquared(&u);
-    if (!(v_scale >= 0.0f)) {
-        v_scale = 0.0f;
-    } else if (v_scale > 1.0f) {
-        v_scale = 1.0f;
-    }
-    if (!(u_scale >= 0.0f)) {
+    v_scale = BrVector3Dot(&offset, &v) / BrVector3LengthSquared(&v);
+    if (u_scale < 0.0f) {
         u_scale = 0.0f;
     } else if (u_scale > 1.0f) {
         u_scale = 1.0f;
     }
-    closest.v[0] = u_scale * u.v[0] + v_scale * v.v[0] + origin->v[0];
-    closest.v[1] = u_scale * u.v[1] + v_scale * v.v[1] + origin->v[1];
-    closest.v[2] = u_scale * u.v[2] + v_scale * v.v[2] + origin->v[2];
-    BrVector3Sub(&offset, &closest, pP);
-    return BrVector3LengthSquared(&offset);
+    if (v_scale < 0.0f) {
+        v_scale = 0.0f;
+    } else if (v_scale > 1.0f) {
+        v_scale = 1.0f;
+    }
+    BrVector3Scale(&u, &u, u_scale);
+    BrVector3Scale(&v, &v, v_scale);
+    BrVector3Accumulate(&u, &v);
+    BrVector3Accumulate(&u, pA);
+    return BR_SQR3(u.v[0] - pP->v[0], u.v[1] - pP->v[1], u.v[2] - pP->v[2]);
 }
 
 // PointSimplexDistSq
@@ -1760,22 +1784,29 @@ void C2_HOOK_FASTCALL SendAllSemiDetachedBits(tNet_game_player_info* pPlayer) {
 }
 
 void C2_HOOK_FASTCALL AddNonCar(tNon_car_spec* pNon_car, const tDriver* pDriver) {
+#ifdef REC2_CHEAT
+    tDriver driver;
+#endif
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gActive_non_car_list) != 99);
     // FIXME: pDriver should be passed by argument, not pointer
 
-    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
 #ifdef REC2_CHEAT
+    driver = *pDriver;
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
         PDEnterDebugger("gActive_non_car_list full up");
     }
-    {
+    pNon_car->driver = driver;
+    gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
+    PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
 #else
+    if (gNum_active_non_cars == REC2_ASIZE(gActive_non_car_list)) {
     } else {
-#endif
         pNon_car->driver = *pDriver;
         gActive_non_car_list[gNum_active_non_cars++] = pNon_car;
         PHILAddActiveObjectImmediately(pNon_car->collision_info, NULL, NULL, NULL);
     }
+#endif
 }
 
 #ifdef REC2_MATCHING
@@ -2307,13 +2338,39 @@ intptr_t C2_HOOK_CDECL MakeCarModelsMaterialsSingleSided(br_actor* pActor, void*
 
 // IsOnNonCarHalf
 
-// SplitCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x0042e2e0
+// STUB: CARMA2_SW 0x0042e350
+// STUB: CARMA2_CHEAT 0x0042e480
+void C2_HOOK_FASTCALL SplitCar(tCar_spec* pCar, const tSplit_info* pSplit_info, int pArg3) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // QuantizePlane
 
 // WithinBounds
 
-// SplitCheck
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x004307e0
+// STUB: CARMA2_SW 0x00430810
+// STUB: CARMA2_CHEAT 0x004309b0
+int C2_HOOK_FASTCALL SplitCheck(tCar_spec* pCar, int pArg2, const br_vector3* pPlane, float pArg4, tSplit_info* pSplit_info) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FindForceEdge
 
@@ -2382,7 +2439,7 @@ inline int C2_HOOK_FASTCALL MoveCarToSensiblePlace(tCar_spec* pCar) {
     br_scalar step;
     int i;
 
-    step = 0.007246377f;
+    step = 0.007246377f; /* FIXME: 1.0f / (20.0f * WORLD_SCALE) */
     BrVector3Set(&last_direction, 0.0f, 0.0f, 0.0f);
     BrVector3Copy(&original_pos, (br_vector3*)pCar->collision_info->transform_matrix.m[3]);
     for (i = 0; i < 10; i++) {
@@ -2393,7 +2450,7 @@ inline int C2_HOOK_FASTCALL MoveCarToSensiblePlace(tCar_spec* pCar) {
             step *= 2.0f;
         } else {
             BrVector3Copy(&last_direction, &direction);
-            step = 0.007246377f;
+            step = 0.007246377f; /* FIXME: 1.0f / (20.0f * WORLD_SCALE) */
         }
         BrVector3Scale(&direction, &direction, step);
         BrVector3Accumulate((br_vector3*)pCar->collision_info->transform_matrix.m[3], &direction);
@@ -2507,7 +2564,8 @@ int C2_HOOK_FASTCALL SwapShapesIfPossible(tCar_spec* pCar_spec) {
 // FUNCTION: CARMA2_SW 0x00434f90
 // FUNCTION: CARMA2_CHEAT 0x00435150
 void C2_HOOK_FASTCALL BendPoint(br_vector3* pPoint, const tBend_point_context* pContext) {
-    br_vector3 tv;
+    br_vector3 v1;
+    br_vector3 v2;
     br_scalar x;
     br_scalar y;
     br_scalar z;
@@ -2520,27 +2578,28 @@ void C2_HOOK_FASTCALL BendPoint(br_vector3* pPoint, const tBend_point_context* p
     flag = pContext->field_0x34->field_0x74;
     z = pPoint->v[2] - pContext->field_0x34->field_0x20;
     if ((flag && z <= 0.0f) || (!flag && z >= 0.0f)) {
+        br_vector3 tv;
         BrMatrix34ApplyP(&tv, pPoint, &pContext->field_0x4);
         BrVector3Copy(pPoint, &tv);
         return;
     }
-    BrVector3Sub(&tv, pPoint, &pContext->field_0x34->field_0x24);
-    if ((flag && tv.v[2] <= 0.0f) || (!flag && tv.v[2] >= 0.0f)) {
+    BrVector3Sub(&v1, pPoint, &pContext->field_0x34->field_0x24);
+    if ((flag && v1.v[2] <= 0.0f) || (!flag && v1.v[2] >= 0.0f)) {
         sx = pContext->field_0x34->field_0x30.v[0];
         sy = pContext->field_0x34->field_0x30.v[1];
         sz = pContext->field_0x34->field_0x30.v[2];
-        x = tv.v[0] / sx;
-        y = tv.v[1] / sy;
-        z = tv.v[2] / sz;
-        xy = y * x;
-        tv.v[0] = pContext->field_0x34->field_0x44.v[0] * xy + pContext->field_0x34->field_0x50.v[0] * x + pContext->field_0x34->field_0x5c.v[0] * y;
-        tv.v[1] = pContext->field_0x34->field_0x44.v[1] * xy + pContext->field_0x34->field_0x50.v[1] * x + pContext->field_0x34->field_0x5c.v[1] * y;
-        tv.v[2] = pContext->field_0x34->field_0x44.v[2] * xy + pContext->field_0x34->field_0x50.v[2] * x + pContext->field_0x34->field_0x5c.v[2] * y;
-        BrVector3Accumulate(&tv, &pContext->field_0x34->field_0x68);
-        tv.v[0] = z * tv.v[0];
-        tv.v[1] = z * tv.v[1];
-        tv.v[2] = z * tv.v[2];
-        BrVector3Accumulate(pPoint, &tv);
+        x = v1.v[0] / sx;
+        y = v1.v[1] / sy;
+        z = v1.v[2] / sz;
+        xy = x * y;
+        BrVector3Scale(&v1, &pContext->field_0x34->field_0x44, xy);
+        BrVector3Scale(&v2, &pContext->field_0x34->field_0x50, x);
+        BrVector3Accumulate(&v1, &v2);
+        BrVector3Scale(&v2, &pContext->field_0x34->field_0x5c, y);
+        BrVector3Accumulate(&v1, &v2);
+        BrVector3Accumulate(&v1, &pContext->field_0x34->field_0x68);
+        BrVector3Scale(&v1, &v1, z);
+        BrVector3Accumulate(pPoint, &v1);
     }
 }
 
@@ -3008,7 +3067,24 @@ void C2_HOOK_FASTCALL SetModelForUpdate(br_model* pModel) {
     }
 }
 
-// RandomlyXZSplitCar
+// FUNCTION: CARMA2_HW 0x00435d40
+// FUNCTION: CARMA2_SW 0x00435d70
+// FUNCTION: CARMA2_CHEAT 0x00435f30
+void C2_HOOK_FASTCALL RandomlyXZSplitCar(tCar_spec* pCar) {
+    br_bounds3* bounds;
+    float angle;
+    br_vector3 plane;
+    tSplit_info split_info;
+
+    bounds = &pCar->collision_info->bb1;
+    angle = FRandomBetween(0.0f, REC2_TAU_F);
+    plane.v[0] = (float)sin(angle);
+    plane.v[1] = (float)cos(angle);
+    plane.v[2] = plane.v[0] * ((bounds->min.v[0] + bounds->max.v[0]) * 0.5f) + plane.v[1] * ((bounds->min.v[2] + bounds->max.v[2]) * 0.5f);
+    if (SplitCheck(pCar, 0, &plane, 0.0f, &split_info)) {
+        SplitCar(pCar, &split_info, 0);
+    }
+}
 
 // RandomlyBendCar
 
@@ -3038,9 +3114,61 @@ intptr_t C2_HOOK_FASTCALL DRActorEnumRecurseUltraPlus(br_actor* pActor, br_actor
     return pCallback(actor, pArg);
 }
 
-// FireOffBitsCB
+// FUNCTION: CARMA2_HW 0x00435e10
+// FUNCTION: CARMA2_SW 0x00435e40
+// FUNCTION: CARMA2_CHEAT 0x00436000
+inline intptr_t C2_HOOK_CDECL FireOffBitsCB(br_actor* pActor, void* pContext) {
+    tCar_spec* car;
+    tUser_crush_data* user_crush;
+    tPhysics_object* object;
+    br_vector3 car_pos;
+    br_vector3 dir;
+    br_vector3 tv;
+    int found;
+    int i;
+    int id;
 
-// FireSomeBitsOffCar
+    car = pContext;
+    user_crush = pActor->user;
+    if (user_crush == NULL || user_crush->crush_data == NULL || user_crush->crush_data->detach_data == NULL) {
+        return 0;
+    }
+    id = user_crush->crush_data->id;
+    found = 0;
+    for (i = 0; i < (int)REC2_ASIZE(gFire_off_crush_ids); i++) {
+        if (gFire_off_crush_ids[i] == id) {
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        return 0;
+    }
+    object = DetachBit(car, pActor, NULL);
+    if (object == NULL) {
+        return 0;
+    }
+    BrMatrix34ApplyP(&car_pos, &car->collision_info->cmpos, &car->collision_info->actor->t.t.mat);
+    BrMatrix34ApplyP(&dir, &object->cmpos, &object->actor->t.t.mat);
+    BrVector3Sub(&tv, &dir, &car_pos);
+    BrVector3Normalise(&tv, &tv);
+    BrVector3Scale(&tv, &tv, 8.0f / WORLD_SCALE);
+    BrVector3Accumulate(&object->v, &tv);
+    BrVector3Accumulate(&object->v, &car->collision_info->v);
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00435fa0
+// FUNCTION: CARMA2_SW 0x00435fd0
+// FUNCTION: CARMA2_CHEAT 0x00436190
+void C2_HOOK_FASTCALL FireSomeBitsOffCar(tCar_spec* pCar) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gFire_off_crush_ids); i++) {
+        gFire_off_crush_ids[i] = IRandomBetween(1, pCar->car_crush_spec->nb_entries);
+    }
+    DRActorEnumRecurseUltraPlus(pCar->car_model_actor, FireOffBitsCB, pCar);
+}
 
 // DoSpams
 
@@ -3835,39 +3963,34 @@ void C2_HOOK_FASTCALL DoQueuedNetDetaching(void) {
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_detach_list; i++) {
-        if (gNet_crush_detach_list[i].time > gPHIL_last_physics_tick) {
+        if (gNet_crush_detach_list[i].time <= gPHIL_last_physics_tick) {
+            DetachBit(gNet_crush_detach_list[i].car, gNet_crush_detach_list[i].actor, &gNet_crush_detach_list[i].bounds);
+        } else {
             if (new_count != i) {
                 gNet_crush_detach_list[new_count] = gNet_crush_detach_list[i];
             }
             new_count++;
-        } else {
-            DetachBit(gNet_crush_detach_list[i].car, gNet_crush_detach_list[i].actor, &gNet_crush_detach_list[i].bounds);
         }
     }
     gCount_net_crush_detach_list = new_count;
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_full_detach_bit_list; i++) {
-        if (gNet_crush_full_detach_bit_list[i].time > gPHIL_last_physics_tick) {
+        if (gNet_crush_full_detach_bit_list[i].time <= gPHIL_last_physics_tick) {
+            FullyDetachBit(gNet_crush_full_detach_bit_list[i].car, gNet_crush_full_detach_bit_list[i].object);
+            MungeDetachLists(gNet_crush_full_detach_bit_list[i].car->car_crush_spec);
+        } else {
             if (new_count != i) {
                 gNet_crush_full_detach_bit_list[new_count] = gNet_crush_full_detach_bit_list[i];
             }
             new_count++;
-        } else {
-            FullyDetachBit(gNet_crush_full_detach_bit_list[i].car, gNet_crush_full_detach_bit_list[i].object);
-            MungeDetachLists(gNet_crush_full_detach_bit_list[i].car->car_crush_spec);
         }
     }
     gCount_net_crush_full_detach_bit_list = new_count;
 
     new_count = 0;
     for (i = 0; i < gCount_net_crush_reattach_bit_list; i++) {
-        if (gNet_crush_reattach_bit_list[i].time > gPHIL_last_physics_tick) {
-            if (new_count != i) {
-                gNet_crush_reattach_bit_list[new_count] = gNet_crush_reattach_bit_list[i];
-            }
-            new_count++;
-        } else {
+        if (gNet_crush_reattach_bit_list[i].time <= gPHIL_last_physics_tick) {
             car = gNet_crush_reattach_bit_list[i].car;
             actor = gNet_crush_reattach_bit_list[i].actor;
             found = 0;
@@ -3899,6 +4022,11 @@ void C2_HOOK_FASTCALL DoQueuedNetDetaching(void) {
                     }
                 }
             }
+        } else {
+            if (new_count != i) {
+                gNet_crush_reattach_bit_list[new_count] = gNet_crush_reattach_bit_list[i];
+            }
+            new_count++;
         }
     }
     gCount_net_crush_reattach_bit_list = new_count;
