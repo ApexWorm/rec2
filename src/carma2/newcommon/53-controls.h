@@ -225,6 +225,36 @@ extern void C2_HOOK_FASTCALL InitAbuseomatic(void);
 
 extern void C2_HOOK_FASTCALL DisposeAbuseomatic(void);
 
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL CheatGotPowerup39(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup35(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup20(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup45(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent0(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent1(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent2(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent3(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent4(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent5(void);
+
+extern intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL FlapEverything(void);
+
+extern intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL DetachEverything(void);
+#endif
+
 extern void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void);
 
 // SteelBollock
