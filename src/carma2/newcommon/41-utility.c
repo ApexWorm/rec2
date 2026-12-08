@@ -676,6 +676,11 @@ inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
+#ifdef REC2_V101A
+        if (gBack_screen->pixels == NULL) {
+            PDFatalError("gBack_screen lock failed");
+        }
+#endif
     }
 
     bit_map_size = gBack_screen->width * gBack_screen->height * 3;
@@ -742,7 +747,7 @@ inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
             }
 #endif
         }
-        pixel_ptr = (tU16*)((tU8*)pixel_ptr - 2 * gBack_screen->width - gBack_screen->row_bytes);
+        pixel_ptr = (tU16*)((tU8*)pixel_ptr - (gBack_screen->row_bytes + 2 * gBack_screen->width));
     }
     WriteU16L(pF, 0);
 
