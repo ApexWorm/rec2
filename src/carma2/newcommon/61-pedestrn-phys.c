@@ -98,11 +98,11 @@ const char* gForm_non_humanoid_names[1] = {
 const float gFlamed_ped_flame_scales[7] = {
     0.275f,
     0.225f,
-    0.2f,
+    0.200f,
     0.175f,
-    0.15f,
+    0.150f,
     0.075f,
-    0.05f,
+    0.050f,
 };
 
 // GLOBAL: CARMA2_HW 0x006a0414
@@ -608,32 +608,68 @@ inline void C2_HOOK_FASTCALL ReadSettingsFile(void) {
     if (file == NULL) {
         FatalError(kFatalError_CannotOpenPedFile_S, "SETTINGS.TXT");
     }
+    /* ***************************
+     *        GENERAL STUFF
+     * ***************************
+     */
+
+    /* Max distance from camera that peds are processed within */
     gPed_process_distance = GetAScalar(file);
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(push)
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
 #endif
     gPed_process_distance_inner = gPed_process_distance * 0.6;
+    /* Min distance from camera that peds can suddenly pop up at */
     gPed_popup_distance = GetAScalar(file);
     gPed_popup_distance_inner = gPed_popup_distance * 0.6;
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
+
+    /* Maximum slope that peds will walk on (in degreesm) */
     gPed_cos_max_slope = BR_COS(BR_ANGLE_DEG(GetAScalar(file)));
+
+    /* Nearest distance to obstacles that ped should ideally reach */
     v = GetAScalar(file);
     gPed_reach_squared = v * v;
+
+    /* Distance from which turning to avoid obstacles is a possibility */
     v = GetAScalar(file);
     gPed_min_dist_avoid_collisions_squared = v * v;
+
+    /* Buoyancy factor */
     gPed_buoyancy_factor = GetAScalar(file);
+
+    /* Points score per ped (each level) */
     GetThreeInts(file, &gPed_points[0], &gPed_points[1], &gPed_points[2]);
+
+    /* Time score per ped (each level) */
     GetThreeInts(file, &gPed_times[0], &gPed_times[1], &gPed_times[2]);
+
+    /* HP damage required per severing */
     gPed_severing_damage = GetAnInt(file);
+
+    /* % chance of severing occurring */
     gPed_severing_chance = GetAnInt(file);
+
+    /* Maximum survivable initial impact force */
     gPed_max_survivable_impact = GetAScalar(file);
+
+    /* HP Damage per unit force */
     gPed_damage_per_force = GetAScalar(file);
     ReadInGiblets(file);
+
+    /* NAPALMED PED SPEC */
     ReadExplosion(file, &gNapalmed_ped_animation);
 
+    /*
+     * ***************************
+     *       MOVEMENT STUFF
+     * ***************************
+     */
+
+    /* Number of movements */
     gPed_movements_count = GetAnInt(file);
     gPed_movements = BrMemAllocate(gPed_movements_count * sizeof(tPed_movement_spec), kMem_misc_poly_ped);
     for (i = 0; i < gPed_movements_count; i++) {
@@ -641,26 +677,49 @@ inline void C2_HOOK_FASTCALL ReadSettingsFile(void) {
 #pragma warning(push)
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
 #endif
+        /* Min time between random turns */
         gPed_movements[i].min_time_between = GetAScalar(file) * 1000.0f;
+        /* Max time between random turns */
         gPed_movements[i].max_time_between = GetAScalar(file) * 1000.0f;
+        /* Max angle of random turn */
         gPed_movements[i].max_random_angle = BR_ANGLE_DEG(GetAScalar(file));
+        /* Min walk speed multiplier */
         gPed_movements[i].min_walk_speed_factor = 1000.0 / (GetAScalar(file) * 30.0);
+        /* Max walk speed multiplier */
         gPed_movements[i].max_walk_speed_factor = 1000.0 / (GetAScalar(file) * 30.0);
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
     }
 
+    /*
+     * ***************************
+     *       PED GROUPS
+     * ***************************
+     */
+
+    /* Number of groups
+     * (Remember that it starts at 0, so this no. is one more than last group no.)
+     */
     gPed_groups_count = GetAnInt(file);
     gPed_groups = BrMemAllocate(gPed_groups_count * sizeof(tPed_group_spec), kMem_misc_poly_ped);
     for (i = 0; i < gPed_groups_count; i++) {
+        /* Number of peds types in this group */
         gPed_groups[i].count = GetAnInt(file);
         gPed_groups[i].members = BrMemAllocate(gPed_groups[i].count * sizeof(tPed_group_member_spec), kMem_misc_poly_ped);
         for (j = 0; j < gPed_groups[i].count; j++) {
+            /* Name of ped */
             GetAString(file, gPed_groups[i].members[j].name);
         }
     }
 
+    /*
+     * ***************************
+     *       GORE LEVEL
+     * ***************************
+     */
+
+    /* Number of peds to be considered "animals" */
     gPed_animal_count = GetAnInt(file);
     for (i = 0; i < gPed_animal_count; i++) {
         GetAString(file, gPed_animal_names[i]);
@@ -1850,9 +1909,9 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
                 actor->material->colour_map->height * gFlamed_ped_flame_scales[j] / 128.0f,
                 1.0f);
             BrMatrix34PreRotateZ(&actor->t.t.mat,
-                (br_angle)(*(tU32*)&bolt->actors[j]->t.t.translate.t.v[2]
-                    ^ *(tU32*)&bolt->actors[j]->t.t.translate.t.v[1]
-                    ^ *(tU32*)&bolt->actors[j]->t.t.translate.t.v[0]));
+                (*(br_angle*)&bolt->actors[j]->t.t.translate.t.v[2]
+                    ^ *(br_angle*)&bolt->actors[j]->t.t.translate.t.v[1]
+                    ^ *(br_angle*)&bolt->actors[j]->t.t.translate.t.v[0]));
             actor->render_style = BR_RSTYLE_FACES;
             BrVector3Copy(&positions[j], &actor->t.t.translate.t);
         }
