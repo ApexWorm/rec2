@@ -995,6 +995,7 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         if (g_source_exists == 1) {
             char general_file[256];
             char paths_file[256];
+            FILE* paths_fp;
 
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
@@ -1006,19 +1007,19 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists = 0;
                 return NULL;
             }
-            fp = PFfopen(paths_file, "rt");
-            if (fp == NULL) {
+            paths_fp = PFfopen(paths_file, "rt");
+            if (paths_fp == NULL) {
                 g_source_exists = 0;
                 return NULL;
             }
             source_check[0] = '\0';
             PossibleService();
-            GetALineWithNoPossibleService(fp, source_check);
+            GetALineWithNoPossibleService(paths_fp, source_check);
             if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
                 strcat(source_check, gDir_separator);
             }
             strcat(source_check, general_file);
-            PFfclose(fp);
+            PFfclose(paths_fp);
             if (!PDCheckDriveExists(source_check)) {
                 PDFatalError("Carmageddon CD not in drive.");
                 if (gCD_fully_installed) {
