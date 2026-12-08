@@ -264,14 +264,22 @@ void C2_HOOK_FASTCALL Timers_Draw(br_pixelmap* pScreen) {
             gTimers_draw_y + longest_duration_timer * gTimers_draw_y_stride - 2,
             (int)(gTimers[longest_duration_timer].total_duration * draw_factor + 5.0f),
             6,
+#ifdef REC2_HW
             RGB565_TO_BACKSCREEN_COLOUR(0x1f, 0x3e, 0x1f));
+#else
+            0xff);
+#endif
     }
     BrPixelmapLine(pScreen,
         (int)(gTimers_draw_x + (draw_factor * 10000.0)),
         gTimers_draw_y - 1,
         (int)(gTimers_draw_x + (draw_factor * 10000.0)),
         gTimers_draw_y + (REC2_ASIZE(gTimers) - 1) * gTimers_draw_y_stride + 3,
+#ifdef REC2_HW
         RGB565_TO_BACKSCREEN_COLOUR(0x1f, 0x00, 0x00));
+#else
+        0x04);
+#endif
     sprintf(tolerance_str, "8.38ms, tollerance = %i", gTimers_tolerance);
     DRPixelmapText(pScreen,
         (int)(((double)gTimers_draw_x + (draw_factor * 10000.0)) - 13.0),
