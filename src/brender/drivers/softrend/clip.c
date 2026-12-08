@@ -24,18 +24,16 @@ inline int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br
 
     up = vp + num_in - 1;
 
-    tu = -BR_MAC4(
-        plane->v[0], up->comp[C_X],
-        plane->v[1], up->comp[C_Y],
-        plane->v[2], up->comp[C_Z],
-        plane->v[3], up->comp[C_W]);
+    tu = -(BR_MUL(up->comp[C_X], plane->v[0])
+        + (BR_MAC2(up->comp[C_Y], plane->v[1], up->comp[C_Z], plane->v[2])
+        + BR_MUL(up->comp[C_W], plane->v[3])));
 
     for ( ; num_in-- ; up = vp, tu = tv, vp++) {
         tv = -BR_MAC4(
-            plane->v[0], vp->comp[C_X],
-            plane->v[1], vp->comp[C_Y],
-            plane->v[2], vp->comp[C_Z],
-            plane->v[3], vp->comp[C_W]);
+            vp->comp[C_X], plane->v[0],
+            vp->comp[C_Y], plane->v[1],
+            vp->comp[C_Z], plane->v[2],
+            vp->comp[C_W], plane->v[3]);
         if (tv <= 0.f) {
             if (tu <= 0.f) {
                 *wp++ = *vp;
