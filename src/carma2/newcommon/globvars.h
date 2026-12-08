@@ -136,7 +136,7 @@ extern int gArrow_mode;
 
 extern int gRace_head_ups[22];
 
-//extern int gInfo_on;
+extern int gInfo_on;
 extern int gHost_abandon_game;
 extern int gRecover_car;
 extern int gDisallow_abandon_race;
