@@ -1742,7 +1742,7 @@ void C2_HOOK_FASTCALL DRPixelmapCopy(br_pixelmap* dst, br_pixelmap* src) {
 }
 
 #ifdef REC2_HW
-static tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList) {
+inline tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList) {
 
     for (; pList != NULL; pList = pList->next) {
         if (DRStricmp(pIdentifier, pList->texture_name) == 0) {
