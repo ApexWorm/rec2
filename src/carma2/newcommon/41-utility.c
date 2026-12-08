@@ -1065,7 +1065,7 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleFill(br_pixelmap* dst, br_int_16 x, br_
 // FUNCTION: CARMA2_CHEAT 0x0051b0f0
 int C2_HOOK_FASTCALL NormalSideOfPlane(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD) {
 
-    return (BrVector3Dot(pNormal, pPoint) - pD) * BrVector3Dot(pNormal, pNormal) >= 0.0f;
+    return DistanceFromFaceND(pPoint, pNormal, pD) * BrVector3LengthSquared(pNormal) >= 0.0f;
 }
 
 // FUNCTION: CARMA2_HW 0x00515780
