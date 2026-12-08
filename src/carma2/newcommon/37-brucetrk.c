@@ -251,6 +251,7 @@ intptr_t C2_HOOK_CDECL FindNonCarsCB(br_actor* pActor, void* pData) {
             pActor->t.t.translate.t.v[0] += 2000.0f;
         }
         if (n0 > 1.001 || n1 > 1.001 || n2 > 1.001) {
+            dr_dprintf("non car was scaled up %s", pActor->identifier);
             n0 = (br_scalar)sqrt(n0);
             n1 = (br_scalar)sqrt(n1);
             n2 = (br_scalar)sqrt(n2);
@@ -260,7 +261,6 @@ intptr_t C2_HOOK_CDECL FindNonCarsCB(br_actor* pActor, void* pData) {
             BrVector3Scale((br_vector3*)pActor->t.t.mat.m[0], (br_vector3*)pActor->t.t.mat.m[0], n0);
             BrVector3Scale((br_vector3*)pActor->t.t.mat.m[1], (br_vector3*)pActor->t.t.mat.m[1], n1);
             BrVector3Scale((br_vector3*)pActor->t.t.mat.m[2], (br_vector3*)pActor->t.t.mat.m[2], n2);
-            dr_dprintf("non car was scaled up %s", pActor->identifier);
         }
         pTrack_spec->non_car_list[id] = pActor;
         pActor->type_data = NULL;
