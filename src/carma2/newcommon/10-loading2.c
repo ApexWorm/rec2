@@ -369,23 +369,22 @@ void C2_HOOK_FASTCALL LoadBunchOFloatParameters(tFloat_bunch_info *pBunch) {
 void C2_HOOK_FASTCALL GetHithers(void) {
     char s[256];
     int position;
-    float camera_hither;
-    float cockpit_hither;
+    float hither;
     char whitespace[] = "\t ,";
 
     /* Hithers, general then cockpit mode */
     GetALineAndDontArgue(gTempFile, s);
     position = strspn(s, whitespace);
-    if (sscanf(&s[position], "%f%n", &camera_hither, &position) == 0) {
+    if (sscanf(&s[position], "%f%n", &hither, &position) == 0) {
         FatalError(kFatalError_Mysterious_SS, s, "GENERAL.TXT");
     }
-    gCamera_hither = camera_hither;
+    gCamera_hither = hither;
     position += strspn(&s[position], whitespace);
-    if (sscanf(&s[position], "%f", &cockpit_hither) == 0) {
-        cockpit_hither = gCamera_hither;
+    if (sscanf(&s[position], "%f", &hither) == 0) {
+        hither = gCamera_hither;
     }
     gCamera_hither *= 2;
-    gCamera_cockpit_hither = 2 * cockpit_hither;
+    gCamera_cockpit_hither = 2 * hither;
 }
 
 // FUNCTION: CARMA2_HW 0x00486ef0
@@ -630,16 +629,15 @@ void C2_HOOK_FASTCALL LoadGeneralParameters(void) {
      * First line is for single-player games, second is for each type of
      * network game. Zero means don't tick up.
      */
-    time = 1000 * GetAnInt(gTempFile);
+    time = GetAnInt(gTempFile);
     for (i = 0; i < (int)REC2_ASIZE(gAuto_increase_credits_dt); i++) {
-        gAuto_increase_credits_dt[i] = (int)((float)time / (0.02f * (float)gRecovery_cost.initial[i]));
+        gAuto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial[i]));
     }
     GetALineAndDontArgue(gTempFile, s);
     str = strtok(s, "\t ,/");
     for (i = 0; i < (int)REC2_ASIZE(gNet_score_targets); i++) {
-        int t;
-        sscanf(str, "%d", &t);
-        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * t) / (.02f * (float)gRecovery_cost.initial_network[i]));
+        sscanf(str, "%d", &time);
+        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial_network[i]));
         str = strtok(NULL, "\t ,/");
     }
 
