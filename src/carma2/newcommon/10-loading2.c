@@ -864,22 +864,19 @@ inline void C2_HOOK_FASTCALL OldReadNonCarMechanicsData(FILE* pF, tNon_car_spec*
     br_scalar x;
     br_scalar y;
     br_scalar z;
-    br_scalar free_mass;
-    br_scalar attached_mass;
-    br_scalar len;
-    br_scalar wid;
-    br_scalar het;
+    br_scalar ax;
+    br_scalar ay;
+    br_scalar az;
     br_scalar snap_angle;
     br_scalar ts;
-    br_vector3 attached_cmpos;
+    br_scalar min_torque_squared;
     br_bounds3 bounds;
     char s[256];
 
     pNon_car_spec->index = pIndex;
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&pNon_car_spec->collision_info->cmpos, x, y, z);
-    GetThreeFloats(pF, &x, &y, &z);
-    BrVector3Set(&attached_cmpos, x, y, z);
+    GetThreeFloats(pF, &ax, &ay, &az);
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&bounds.min, x, y, z);
     GetThreeFloats(pF, &x, &y, &z);
@@ -890,30 +887,33 @@ inline void C2_HOOK_FASTCALL OldReadNonCarMechanicsData(FILE* pF, tNon_car_spec*
         FatalError(kFatalError_TooManyExtraPointsForCarIndex_S, s);
     }
     for (i = 0; i < extra_point_num; i++) {
-        GetThreeFloats(pF, &x, &y, &z);
+        br_scalar ex;
+        br_scalar ey;
+        br_scalar ez;
+        GetThreeFloats(pF, &ex, &ey, &ez);
     }
-    GetPairOfFloats(pF, &free_mass, &attached_mass);
-    pNon_car_spec->free_mass = free_mass;
-    pNon_car_spec->attached_mass = attached_mass;
-    GetThreeFloats(pF, &len, &wid, &het);
+    GetPairOfFloats(pF, &x, &y);
+    pNon_car_spec->free_mass = x;
+    pNon_car_spec->attached_mass = y;
+    GetThreeFloats(pF, &x, &y, &z);
     snap_angle = GetAScalar(pF);
     pNon_car_spec->snap_off_cosine = (br_scalar)cos(BrAngleToRadian(BrDegreeToAngle(snap_angle)));
     pNon_car_spec->break_off_radians_squared = (br_scalar)REC2_SQR(snap_angle * (3.14 / 180.0));
     ts = GetAScalar(pF);
-    pNon_car_spec->min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
-    BrVector3Set(&pNon_car_spec->I_over_M,
-        (het * het + wid * wid) / 12.0f,
-        (het * het + len * len) / 12.0f,
-        (wid * wid + len * len) / 12.0f);
+    min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
+    pNon_car_spec->min_torque_squared = min_torque_squared;
+    pNon_car_spec->I_over_M.v[2] = (y * y + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[1] = (z * z + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[0] = (z * z + y * y) / 12.0f;
     pNon_car_spec->collision_info->shape = BrMemAllocate(sizeof(tCollision_shape_polyhedron), kMem_collision_shape);
     pNon_car_spec->collision_info->shape->common.bb = bounds;
     if (snap_angle != 0.0f) {
         pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
         pNon_car_spec->collision_info->physics_joint2->type = eJoint_ball_n_socket;
-        BrVector3Copy(&pNon_car_spec->collision_info->physics_joint2->field_0x08, &attached_cmpos);
+        BrVector3Set(&pNon_car_spec->collision_info->physics_joint2->field_0x08, ax, ay, az);
         pNon_car_spec->collision_info->physics_joint2->count_limits = 1;
         pNon_car_spec->collision_info->physics_joint2->limits[0].type = eJoint_limit_10;
-        pNon_car_spec->collision_info->physics_joint2->limits[0].value = pNon_car_spec->min_torque_squared;
+        pNon_car_spec->collision_info->physics_joint2->limits[0].value = min_torque_squared;
     }
     UpdateCollisionObject(pNon_car_spec->collision_info);
     pNon_car_spec->collision_info->actor = pNon_car_spec->car_master_actor;
@@ -937,21 +937,15 @@ inline void C2_HOOK_FASTCALL GetPerpendicular(br_vector3* pPerpendicular, const 
 // FUNCTION: CARMA2_CHEAT 0x004882a0
 void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_spec) {
     int index_version;
-    int count_limits;
     br_scalar x;
     br_scalar y;
     br_scalar z;
-    br_scalar free_mass;
-    br_scalar attached_mass;
-    br_scalar len;
-    br_scalar wid;
-    br_scalar het;
+    br_scalar ax;
+    br_scalar ay;
+    br_scalar az;
     br_scalar snap_angle;
     br_scalar ts;
-    br_scalar friction;
-    br_scalar limit;
-    br_vector3 attached_cmpos;
-    br_vector3 pos;
+    br_scalar min_torque_squared;
     br_vector3 dir;
     char s[256];
 
@@ -964,29 +958,28 @@ void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_
     pNon_car_spec->index = (int)GetAScalar(pF);
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&pNon_car_spec->collision_info->cmpos, x, y, z);
-    GetThreeFloats(pF, &x, &y, &z);
-    BrVector3Set(&attached_cmpos, x, y, z);
+    GetThreeFloats(pF, &ax, &ay, &az);
     ReadMechanicsShapes(&pNon_car_spec->collision_info->shape, pF);
-    GetPairOfFloats(pF, &free_mass, &attached_mass);
-    pNon_car_spec->free_mass = free_mass;
-    pNon_car_spec->attached_mass = attached_mass;
-    GetThreeFloats(pF, &len, &wid, &het);
+    GetPairOfFloats(pF, &x, &y);
+    pNon_car_spec->free_mass = x;
+    pNon_car_spec->attached_mass = y;
+    GetThreeFloats(pF, &x, &y, &z);
     snap_angle = GetAScalar(pF);
     pNon_car_spec->snap_off_cosine = (br_scalar)cos(BrAngleToRadian(BrDegreeToAngle(snap_angle)));
     pNon_car_spec->break_off_radians_squared = (br_scalar)REC2_SQR(snap_angle * (3.14 / 180.0));
     ts = GetAScalar(pF);
-    pNon_car_spec->min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
-    BrVector3Set(&pNon_car_spec->I_over_M,
-        (het * het + wid * wid) / 12.0f,
-        (het * het + len * len) / 12.0f,
-        (wid * wid + len * len) / 12.0f);
+    min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
+    pNon_car_spec->min_torque_squared = min_torque_squared;
+    pNon_car_spec->I_over_M.v[2] = (y * y + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[1] = (z * z + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[0] = (z * z + y * y) / 12.0f;
     if (snap_angle != 0.0f) {
         pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
         pNon_car_spec->collision_info->physics_joint2->type = eJoint_ball_n_socket;
-        BrVector3Copy(&pNon_car_spec->collision_info->physics_joint2->field_0x08, &attached_cmpos);
+        BrVector3Set(&pNon_car_spec->collision_info->physics_joint2->field_0x08, ax, ay, az);
         pNon_car_spec->collision_info->physics_joint2->count_limits = 1;
         pNon_car_spec->collision_info->physics_joint2->limits[0].type = eJoint_limit_10;
-        pNon_car_spec->collision_info->physics_joint2->limits[0].value = pNon_car_spec->min_torque_squared;
+        pNon_car_spec->collision_info->physics_joint2->limits[0].value = min_torque_squared;
     }
     UpdateCollisionObject(pNon_car_spec->collision_info);
     pNon_car_spec->collision_info->actor = pNon_car_spec->car_master_actor;
@@ -1007,32 +1000,36 @@ void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_
             pNon_car_spec->tumble_factor = GetAScalar(pF);
             pNon_car_spec->tumble_threshold = GetAScalar(pF) / WORLD_SCALE;
         } else if (DRStricmp(s, "WORLD_BALL_JOINT") == 0) {
+            br_scalar jx;
+            br_scalar jy;
+            br_scalar jz;
+            br_scalar friction;
+            int count_limits;
+            GetThreeFloats(pF, &jx, &jy, &jz);
+            friction = GetAScalar(pF);
+            count_limits = GetAnInt(pF);
+            pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
+            pNon_car_spec->field_0xf0->friction = friction;
+            BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, jx, jy, jz);
+            pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
+        } else if (DRStricmp(s, "WORLD_HINGE_JOINT") == 0) {
+            br_scalar friction;
+            int count_limits;
             GetThreeFloats(pF, &x, &y, &z);
+            GetThreeFloats(pF, &dir.v[0], &dir.v[1], &dir.v[2]);
             friction = GetAScalar(pF);
             count_limits = GetAnInt(pF);
             pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
             pNon_car_spec->field_0xf0->friction = friction;
             BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, x, y, z);
             pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
-        } else if (DRStricmp(s, "WORLD_HINGE_JOINT") == 0) {
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&pos, x, y, z);
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&dir, x, y, z);
-            friction = GetAScalar(pF);
-            count_limits = GetAnInt(pF);
-            pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
-            pNon_car_spec->field_0xf0->friction = friction;
-            BrVector3Copy(&pNon_car_spec->field_0xf0->field_0x08, &pos);
-            pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
         } else if (DRStricmp(s, "WORLD_TRANSLATION_JOINT") == 0) {
+            br_scalar limit;
             GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&pos, x, y, z);
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&dir, x, y, z);
+            GetThreeFloats(pF, &dir.v[0], &dir.v[1], &dir.v[2]);
             limit = GetAScalar(pF);
             pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
-            BrVector3Copy(&pNon_car_spec->field_0xf0->field_0x08, &pos);
+            BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, x, y, z);
             BrVector3Copy(&pNon_car_spec->field_0xf0->hinge_axis, &dir);
             GetPerpendicular(&pNon_car_spec->field_0xf0->hinge_axis2, &dir);
             BrVector3Cross(&pNon_car_spec->field_0xf0->hinge_axis3, &dir, &pNon_car_spec->field_0xf0->hinge_axis2);
