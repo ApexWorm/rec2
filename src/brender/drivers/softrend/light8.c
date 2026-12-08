@@ -227,7 +227,9 @@ void C2_HOOK_STDCALL lightingIndexSpot(br_soft_renderer* self, br_vector3* p, br
 
     BrVector3Sub(&dirn, &alp->position, p);
     BrVector3Normalise(&dirn_norm, &dirn);
-    dot_spot = BrVector3Dot(&dirn_norm, &alp->direction);
+    dot_spot = BR_ADD(
+        BR_MAC2(dirn_norm.v[1], alp->direction.v[1], dirn_norm.v[2], alp->direction.v[2]),
+        BR_MUL(dirn_norm.v[0], alp->direction.v[0]));
     if (dot_spot < alp->s->spot_outer) {
         return;
     }
@@ -270,7 +272,9 @@ void C2_HOOK_STDCALL lightingIndexSpotAttn(br_soft_renderer* self, br_vector3* p
         s = BR_RCP(dist);
         BrVector3Scale(&dirn_norm, &dirn, s);
     }
-    dot_spot = BrVector3Dot(&dirn_norm, &alp->direction);
+    dot_spot = BR_ADD(
+        BR_MAC2(dirn_norm.v[1], alp->direction.v[1], dirn_norm.v[2], alp->direction.v[2]),
+        BR_MUL(dirn_norm.v[0], alp->direction.v[0]));
     if (dot_spot < alp->s->spot_outer) {
         return;
     }
@@ -281,9 +285,8 @@ void C2_HOOK_STDCALL lightingIndexSpotAttn(br_soft_renderer* self, br_vector3* p
     {
         br_scalar dist2 = dist >= 180.0f ? 32767.0f : dist * dist;
 
-        attn = BR_RCP(alp->s->attenuation_c
-            + BR_MUL(dist, alp->s->attenuation_l)
-            + BR_MUL(dist2, alp->s->attenuation_q));
+        attn = BR_MAC2(dist, alp->s->attenuation_l, dist2, alp->s->attenuation_q);
+        attn = BR_RCP(attn + alp->s->attenuation_c);
     }
     if (dot_spot < alp->s->spot_inner) {
         attn = BR_MULDIV(attn, alp->s->spot_outer - dot_spot, alp->s->spot_outer - alp->s->spot_inner);
