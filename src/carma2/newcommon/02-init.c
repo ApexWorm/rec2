@@ -395,12 +395,14 @@ void C2_HOOK_FASTCALL InitLineStuff(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047eab0
 void C2_HOOK_FASTCALL Init2DStuff(void) {
     // GLOBAL: CARMA2_HW 0x006569c8
+    // GLOBAL: CARMA2_CHEAT 0x0065d248
     static br_token_value fadealpha_opacity0x80[3] = {
         { BRT_BLEND_B , {1}},
         { BRT_OPACITY_X, {BR_FIXED_INT(0x80)} },
         { 0 },
     };
     // GLOBAL: CARMA2_HW 0x006569e0
+    // GLOBAL: CARMA2_CHEAT 0x0065d260
     static br_token_value fadealpha_opacity0x70[3] = {
         { BRT_BLEND_B , {1}},
         { BRT_OPACITY_X, {BR_FIXED_INT(0x70)} },
@@ -661,10 +663,10 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gHUDcurve_actor->model = gHUDcurve_model;
     gHUDcurve_actor->material = gHUDcurve_material;
     Prepare2DModelAndMaterial(gHUDcurve_model, gHUDcurve_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
-    BrVector2Set(&gPrat_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gPrat_model->vertices[1].map, 0.0f, 1.0f);
-    BrVector2Set(&gPrat_model->vertices[2].map, 1.0f, 1.0f);
-    BrVector2Set(&gPrat_model->vertices[3].map, 1.0f, 0.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[0].map, 0.0f, 0.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[1].map, 0.0f, 1.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[2].map, 1.0f, 1.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[3].map, 1.0f, 0.0f);
     BrModelAdd(gHUDcurve_model);
     BrMaterialAdd(gHUDcurve_material);
 
@@ -682,8 +684,13 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     BrVector3Set(&gStatbarHUD3_model->vertices[2].p, 200.0f, -100.0f, -2.0f);
     BrVector3Set(&gStatbarHUD3_model->vertices[3].p, 200.0f, -20.0f, -2.0f);
     gStatbarHUD3_material->colour = BR_COLOUR_RGB(0x04, 0x0e, 0x4a);
-    gStatbarHUD3_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+
+#ifdef REC2_V101A
+    gStatbarHUD3_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT | BR_MATF_MAP_INTERPOLATION;
+#endif
+#ifdef REC2_V102A
     gStatbarHUD3_material->extra_prim = fadealpha_opacity0x70;
+#endif
     gStatbarHUD3_model->flags |= BR_MODF_KEEP_ORIGINAL;
     u = (float)gStatbarHUD3_dim_w / (float)HighResHeadupWidth(gStatbarHUD3_dim_w);
     v = (float)gStatbarHUD3_dim_h / (float)HighResHeadupHeight(gStatbarHUD3_dim_h);
@@ -723,6 +730,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gTimerLeftHUD_actor->identifier = "gTimerLeftHUD_actor";
     gTimerLeftHUD_actor->model = gTimerLeftHUD_model;
     gTimerLeftHUD_actor->material = gTimerLeftHUD_material;
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
     Prepare2DModelAndMaterial(gTimerLeftHUD_model, gTimerLeftHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
     BrVector2Set(&gTimerLeftHUD_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gTimerLeftHUD_model->vertices[1].map, 0.0f, 1.0f);
@@ -734,6 +742,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gTimerRightHUD_actor->identifier = "gTimerRightHUD_actor";
     gTimerRightHUD_actor->model = gTimerRightHUD_model;
     gTimerRightHUD_actor->material = gTimerRightHUD_material;
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
     Prepare2DModelAndMaterial(gTimerRightHUD_model, gTimerRightHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
     u = (float)gTimerRightHUD_dim_w / (float)HighResHeadupWidth(gTimerRightHUD_dim_w);
     v = (float)gTimerRightHUD_dim_h / (float)HighResHeadupHeight(gTimerRightHUD_dim_h);
@@ -785,6 +794,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gArmour_actor->identifier = "gArmour_actor";
     gArmour_actor->model = gArmour_model;
     gArmour_actor->material = gArmour_material;
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
     Prepare2DModelAndMaterial(gArmour_model, gArmour_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
     BrVector2Set(&gArmour_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gArmour_model->vertices[1].map, 0.0f, 1.0f);
@@ -796,6 +806,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gPower_actor->identifier = "gPower_actor";
     gPower_actor->model = gPower_model;
     gPower_actor->material = gPower_material;
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
     Prepare2DModelAndMaterial(gPower_model, gPower_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51));
     BrVector2Set(&gPower_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gPower_model->vertices[1].map, 0.0f, 1.0f);
@@ -807,6 +818,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gOffense_actor->identifier = "gOffense_actor";
     gOffense_actor->model = gOffence_model;
     gOffense_actor->material = gOffence_material;
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
     Prepare2DModelAndMaterial(gOffence_model, gOffence_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51));
     BrVector2Set(&gOffence_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gOffence_model->vertices[1].map, 0.0f, 1.0f);
