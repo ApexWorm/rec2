@@ -259,14 +259,14 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
     int max_width;
 
     y = pTop;
+    text_x = 0;
     CheckAvailabilityOfThisFont(pFont);
 
-    in_start_put = 0;
-    text_x = 0;
     max_width = pRight - pLeft;
     in_pos = 0;
+    in_start_put = 0;
+    s[0] = '\0';
     s_len = 0;
-    s[s_len] = '\0';
 
     while (pText[in_pos] != '\0') {
         char chr;
