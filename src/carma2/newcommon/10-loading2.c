@@ -369,23 +369,22 @@ void C2_HOOK_FASTCALL LoadBunchOFloatParameters(tFloat_bunch_info *pBunch) {
 void C2_HOOK_FASTCALL GetHithers(void) {
     char s[256];
     int position;
-    float camera_hither;
-    float cockpit_hither;
+    float hither;
     char whitespace[] = "\t ,";
 
     /* Hithers, general then cockpit mode */
     GetALineAndDontArgue(gTempFile, s);
     position = strspn(s, whitespace);
-    if (sscanf(&s[position], "%f%n", &camera_hither, &position) == 0) {
+    if (sscanf(&s[position], "%f%n", &hither, &position) == 0) {
         FatalError(kFatalError_Mysterious_SS, s, "GENERAL.TXT");
     }
-    gCamera_hither = camera_hither;
+    gCamera_hither = hither;
     position += strspn(&s[position], whitespace);
-    if (sscanf(&s[position], "%f", &cockpit_hither) == 0) {
-        cockpit_hither = gCamera_hither;
+    if (sscanf(&s[position], "%f", &hither) == 0) {
+        hither = gCamera_hither;
     }
     gCamera_hither *= 2;
-    gCamera_cockpit_hither = 2 * cockpit_hither;
+    gCamera_cockpit_hither = 2 * hither;
 }
 
 // FUNCTION: CARMA2_HW 0x00486ef0
@@ -630,16 +629,15 @@ void C2_HOOK_FASTCALL LoadGeneralParameters(void) {
      * First line is for single-player games, second is for each type of
      * network game. Zero means don't tick up.
      */
-    time = 1000 * GetAnInt(gTempFile);
+    time = GetAnInt(gTempFile);
     for (i = 0; i < (int)REC2_ASIZE(gAuto_increase_credits_dt); i++) {
-        gAuto_increase_credits_dt[i] = (int)((float)time / (0.02f * (float)gRecovery_cost.initial[i]));
+        gAuto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial[i]));
     }
     GetALineAndDontArgue(gTempFile, s);
     str = strtok(s, "\t ,/");
     for (i = 0; i < (int)REC2_ASIZE(gNet_score_targets); i++) {
-        int t;
-        sscanf(str, "%d", &t);
-        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * t) / (.02f * (float)gRecovery_cost.initial_network[i]));
+        sscanf(str, "%d", &time);
+        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial_network[i]));
         str = strtok(NULL, "\t ,/");
     }
 
@@ -864,22 +862,19 @@ inline void C2_HOOK_FASTCALL OldReadNonCarMechanicsData(FILE* pF, tNon_car_spec*
     br_scalar x;
     br_scalar y;
     br_scalar z;
-    br_scalar free_mass;
-    br_scalar attached_mass;
-    br_scalar len;
-    br_scalar wid;
-    br_scalar het;
+    br_scalar ax;
+    br_scalar ay;
+    br_scalar az;
     br_scalar snap_angle;
     br_scalar ts;
-    br_vector3 attached_cmpos;
+    br_scalar min_torque_squared;
     br_bounds3 bounds;
     char s[256];
 
     pNon_car_spec->index = pIndex;
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&pNon_car_spec->collision_info->cmpos, x, y, z);
-    GetThreeFloats(pF, &x, &y, &z);
-    BrVector3Set(&attached_cmpos, x, y, z);
+    GetThreeFloats(pF, &ax, &ay, &az);
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&bounds.min, x, y, z);
     GetThreeFloats(pF, &x, &y, &z);
@@ -890,30 +885,33 @@ inline void C2_HOOK_FASTCALL OldReadNonCarMechanicsData(FILE* pF, tNon_car_spec*
         FatalError(kFatalError_TooManyExtraPointsForCarIndex_S, s);
     }
     for (i = 0; i < extra_point_num; i++) {
-        GetThreeFloats(pF, &x, &y, &z);
+        br_scalar ex;
+        br_scalar ey;
+        br_scalar ez;
+        GetThreeFloats(pF, &ex, &ey, &ez);
     }
-    GetPairOfFloats(pF, &free_mass, &attached_mass);
-    pNon_car_spec->free_mass = free_mass;
-    pNon_car_spec->attached_mass = attached_mass;
-    GetThreeFloats(pF, &len, &wid, &het);
+    GetPairOfFloats(pF, &x, &y);
+    pNon_car_spec->free_mass = x;
+    pNon_car_spec->attached_mass = y;
+    GetThreeFloats(pF, &x, &y, &z);
     snap_angle = GetAScalar(pF);
     pNon_car_spec->snap_off_cosine = (br_scalar)cos(BrAngleToRadian(BrDegreeToAngle(snap_angle)));
     pNon_car_spec->break_off_radians_squared = (br_scalar)REC2_SQR(snap_angle * (3.14 / 180.0));
     ts = GetAScalar(pF);
-    pNon_car_spec->min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
-    BrVector3Set(&pNon_car_spec->I_over_M,
-        (het * het + wid * wid) / 12.0f,
-        (het * het + len * len) / 12.0f,
-        (wid * wid + len * len) / 12.0f);
+    min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
+    pNon_car_spec->min_torque_squared = min_torque_squared;
+    pNon_car_spec->I_over_M.v[2] = (y * y + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[1] = (z * z + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[0] = (z * z + y * y) / 12.0f;
     pNon_car_spec->collision_info->shape = BrMemAllocate(sizeof(tCollision_shape_polyhedron), kMem_collision_shape);
     pNon_car_spec->collision_info->shape->common.bb = bounds;
     if (snap_angle != 0.0f) {
         pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
         pNon_car_spec->collision_info->physics_joint2->type = eJoint_ball_n_socket;
-        BrVector3Copy(&pNon_car_spec->collision_info->physics_joint2->field_0x08, &attached_cmpos);
+        BrVector3Set(&pNon_car_spec->collision_info->physics_joint2->field_0x08, ax, ay, az);
         pNon_car_spec->collision_info->physics_joint2->count_limits = 1;
         pNon_car_spec->collision_info->physics_joint2->limits[0].type = eJoint_limit_10;
-        pNon_car_spec->collision_info->physics_joint2->limits[0].value = pNon_car_spec->min_torque_squared;
+        pNon_car_spec->collision_info->physics_joint2->limits[0].value = min_torque_squared;
     }
     UpdateCollisionObject(pNon_car_spec->collision_info);
     pNon_car_spec->collision_info->actor = pNon_car_spec->car_master_actor;
@@ -937,21 +935,15 @@ inline void C2_HOOK_FASTCALL GetPerpendicular(br_vector3* pPerpendicular, const 
 // FUNCTION: CARMA2_CHEAT 0x004882a0
 void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_spec) {
     int index_version;
-    int count_limits;
     br_scalar x;
     br_scalar y;
     br_scalar z;
-    br_scalar free_mass;
-    br_scalar attached_mass;
-    br_scalar len;
-    br_scalar wid;
-    br_scalar het;
+    br_scalar ax;
+    br_scalar ay;
+    br_scalar az;
     br_scalar snap_angle;
     br_scalar ts;
-    br_scalar friction;
-    br_scalar limit;
-    br_vector3 attached_cmpos;
-    br_vector3 pos;
+    br_scalar min_torque_squared;
     br_vector3 dir;
     char s[256];
 
@@ -964,29 +956,28 @@ void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_
     pNon_car_spec->index = (int)GetAScalar(pF);
     GetThreeFloats(pF, &x, &y, &z);
     BrVector3Set(&pNon_car_spec->collision_info->cmpos, x, y, z);
-    GetThreeFloats(pF, &x, &y, &z);
-    BrVector3Set(&attached_cmpos, x, y, z);
+    GetThreeFloats(pF, &ax, &ay, &az);
     ReadMechanicsShapes(&pNon_car_spec->collision_info->shape, pF);
-    GetPairOfFloats(pF, &free_mass, &attached_mass);
-    pNon_car_spec->free_mass = free_mass;
-    pNon_car_spec->attached_mass = attached_mass;
-    GetThreeFloats(pF, &len, &wid, &het);
+    GetPairOfFloats(pF, &x, &y);
+    pNon_car_spec->free_mass = x;
+    pNon_car_spec->attached_mass = y;
+    GetThreeFloats(pF, &x, &y, &z);
     snap_angle = GetAScalar(pF);
     pNon_car_spec->snap_off_cosine = (br_scalar)cos(BrAngleToRadian(BrDegreeToAngle(snap_angle)));
     pNon_car_spec->break_off_radians_squared = (br_scalar)REC2_SQR(snap_angle * (3.14 / 180.0));
     ts = GetAScalar(pF);
-    pNon_car_spec->min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
-    BrVector3Set(&pNon_car_spec->I_over_M,
-        (het * het + wid * wid) / 12.0f,
-        (het * het + len * len) / 12.0f,
-        (wid * wid + len * len) / 12.0f);
+    min_torque_squared = REC2_SQR(ts / WORLD_SCALE);
+    pNon_car_spec->min_torque_squared = min_torque_squared;
+    pNon_car_spec->I_over_M.v[2] = (y * y + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[1] = (z * z + x * x) / 12.0f;
+    pNon_car_spec->I_over_M.v[0] = (z * z + y * y) / 12.0f;
     if (snap_angle != 0.0f) {
         pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
         pNon_car_spec->collision_info->physics_joint2->type = eJoint_ball_n_socket;
-        BrVector3Copy(&pNon_car_spec->collision_info->physics_joint2->field_0x08, &attached_cmpos);
+        BrVector3Set(&pNon_car_spec->collision_info->physics_joint2->field_0x08, ax, ay, az);
         pNon_car_spec->collision_info->physics_joint2->count_limits = 1;
         pNon_car_spec->collision_info->physics_joint2->limits[0].type = eJoint_limit_10;
-        pNon_car_spec->collision_info->physics_joint2->limits[0].value = pNon_car_spec->min_torque_squared;
+        pNon_car_spec->collision_info->physics_joint2->limits[0].value = min_torque_squared;
     }
     UpdateCollisionObject(pNon_car_spec->collision_info);
     pNon_car_spec->collision_info->actor = pNon_car_spec->car_master_actor;
@@ -1007,32 +998,36 @@ void C2_HOOK_FASTCALL ReadNonCarMechanicsData(FILE* pF, tNon_car_spec* pNon_car_
             pNon_car_spec->tumble_factor = GetAScalar(pF);
             pNon_car_spec->tumble_threshold = GetAScalar(pF) / WORLD_SCALE;
         } else if (DRStricmp(s, "WORLD_BALL_JOINT") == 0) {
+            br_scalar jx;
+            br_scalar jy;
+            br_scalar jz;
+            br_scalar friction;
+            int count_limits;
+            GetThreeFloats(pF, &jx, &jy, &jz);
+            friction = GetAScalar(pF);
+            count_limits = GetAnInt(pF);
+            pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
+            pNon_car_spec->field_0xf0->friction = friction;
+            BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, jx, jy, jz);
+            pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
+        } else if (DRStricmp(s, "WORLD_HINGE_JOINT") == 0) {
+            br_scalar friction;
+            int count_limits;
             GetThreeFloats(pF, &x, &y, &z);
+            GetThreeFloats(pF, &dir.v[0], &dir.v[1], &dir.v[2]);
             friction = GetAScalar(pF);
             count_limits = GetAnInt(pF);
             pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
             pNon_car_spec->field_0xf0->friction = friction;
             BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, x, y, z);
             pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
-        } else if (DRStricmp(s, "WORLD_HINGE_JOINT") == 0) {
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&pos, x, y, z);
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&dir, x, y, z);
-            friction = GetAScalar(pF);
-            count_limits = GetAnInt(pF);
-            pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(count_limits, kMem_physics_joint);
-            pNon_car_spec->field_0xf0->friction = friction;
-            BrVector3Copy(&pNon_car_spec->field_0xf0->field_0x08, &pos);
-            pNon_car_spec->field_0xf0->type = eJoint_ball_n_socket;
         } else if (DRStricmp(s, "WORLD_TRANSLATION_JOINT") == 0) {
+            br_scalar limit;
             GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&pos, x, y, z);
-            GetThreeFloats(pF, &x, &y, &z);
-            BrVector3Set(&dir, x, y, z);
+            GetThreeFloats(pF, &dir.v[0], &dir.v[1], &dir.v[2]);
             limit = GetAScalar(pF);
             pNon_car_spec->field_0xf0 = pNon_car_spec->collision_info->physics_joint2 = AllocatePhysicsJoint(1, kMem_physics_joint);
-            BrVector3Copy(&pNon_car_spec->field_0xf0->field_0x08, &pos);
+            BrVector3Set(&pNon_car_spec->field_0xf0->field_0x08, x, y, z);
             BrVector3Copy(&pNon_car_spec->field_0xf0->hinge_axis, &dir);
             GetPerpendicular(&pNon_car_spec->field_0xf0->hinge_axis2, &dir);
             BrVector3Cross(&pNon_car_spec->field_0xf0->hinge_axis3, &dir, &pNon_car_spec->field_0xf0->hinge_axis2);
@@ -1502,9 +1497,9 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
                 str = strtok(NULL, "\t ,/");
             }
             pRace_list[i].count_powerup_exclusions = j;
-            if (pRace_list[i].count_powerup_exclusions != 0) {
-                pRace_list[i].powerup_exclusions = BrMemAllocate(pRace_list[i].count_powerup_exclusions * sizeof(int), kMem_misc);
-                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, pRace_list[i].count_powerup_exclusions * sizeof(int));
+            if (j != 0) {
+                pRace_list[i].powerup_exclusions = BrMemAllocate(j * sizeof(int), kMem_misc);
+                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, j * sizeof(int));
             }
             /* Disable time awards */
             pRace_list[i].no_time_awards = GetAnInt(f);
@@ -1584,30 +1579,33 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
         BrMemFree(gRace_groups);
     }
     gRace_groups = BrMemAllocate((gCountRaceGroups == 0 ? 1 : gCountRaceGroups) * sizeof(tRace_group_spec), kMem_misc);
-    gRace_groups[0].count_races = 0;
-    gRace_groups[0].races = pRace_list;
-    current_group = &gRace_groups[0];
+    current_group = gRace_groups;
+    current_group->count_races = 0;
+    current_group->races = pRace_list;
     for (i = 0; i < *pCount; i++) {
         if (pRace_list[i].opponent_nastiness_level <= 0.0f) {
             pRace_list[i].opponent_nastiness_level = (br_scalar)((br_scalar)i / ((br_scalar)*pCount - 1.0)
                 * (opponent_nastiness_last_race - opponent_nastiness_first_race)
                 + opponent_nastiness_first_race);
         }
-        count_opponents = pRace_list[i].count_opponents;
-        if (count_opponents < 0) {
+        if (pRace_list[i].count_opponents < 0) {
             count_opponents = (int)((br_scalar)i / ((br_scalar)*pCount - 1.0)
                 * (opponent_count_last_race - opponent_count_first_race)
                 + opponent_count_first_race);
+        } else {
+            count_opponents = pRace_list[i].count_opponents;
         }
         pRace_list[i].count_opponents = 0;
-        if (pRace_list[i].count_explicit_opponents < count_opponents) {
+        if (count_opponents <= pRace_list[i].count_explicit_opponents) {
+            pRace_list[i].count_explicit_opponents = count_opponents;
+        } else {
             factor = (br_scalar)((br_scalar)i / ((br_scalar)*pCount - 1.0));
             softness = factor * (opponent_softness_last_race - opponent_softness_first_race) + opponent_softness_first_race;
-            hardness = factor * (opponent_hardness_last_race - opponent_hardness_first_race) + opponent_hardness_first_race - softness;
+            hardness = factor * (opponent_hardness_last_race - opponent_hardness_first_race) + opponent_hardness_first_race;
             for (j = pRace_list[i].count_explicit_opponents; j < count_opponents; j++) {
                 hardness_oppo = (int)((br_scalar)(j - pRace_list[i].count_explicit_opponents)
-                    / ((br_scalar)(count_opponents - pRace_list[i].count_explicit_opponents) - 1.0)
-                    * hardness
+                    / ((br_scalar)count_opponents - (br_scalar)pRace_list[i].count_explicit_opponents - 1.0)
+                    * (hardness - softness)
                     + softness);
                 if (hardness_oppo < 1) {
                     pRace_list[i].explicit_opponents[j] = -1;
@@ -1617,8 +1615,6 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
                     pRace_list[i].explicit_opponents[j] = -hardness_oppo;
                 }
             }
-        } else {
-            pRace_list[i].count_explicit_opponents = count_opponents;
         }
         pRace_list[i].count_explicit_opponents = count_opponents;
         pRace_list[i].group = current_group;

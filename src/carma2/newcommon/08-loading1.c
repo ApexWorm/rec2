@@ -59,6 +59,8 @@ tU32 gTime_stamp_for_this_munging;
 int gAllow_open_to_fail = 1;
 
 // GLOBAL: CARMA2_HW 0x00658614
+// GLOBAL: CARMA2_SW 0x00652ff4
+// GLOBAL: CARMA2_CHEAT 0x0065eea4
 int g_source_exists = 1;
 
 // GLOBAL: CARMA2_HW 0x006585f0
@@ -348,11 +350,11 @@ int C2_HOOK_FASTCALL GetAnInt(FILE* pF) {
 // FUNCTION: CARMA2_SW 0x0048cdc0
 // FUNCTION: CARMA2_CHEAT 0x0048fc00
 unsigned int C2_HOOK_FASTCALL BinIntegerToInteger(unsigned int pValue) {
-    unsigned int result;
+    int result;
 
     result = 0;
     for (; pValue != 0; pValue /= 10) {
-        result = (result << 1) | (pValue % 10);
+        result = (pValue % 10) | (result << 1);
     }
     return result;
 }
@@ -995,10 +997,12 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         if (g_source_exists == 1) {
             char general_file[256];
             char paths_file[256];
+            FILE* paths_fp;
 
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
             strcat(general_file, "GENERAL.TXT");
+            paths_file[0] = '\0';
             strcpy(paths_file, gApplication_path);
             strcat(paths_file, gDir_separator);
             strcat(paths_file, "PATHS.TXT");
@@ -1006,19 +1010,19 @@ inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists = 0;
                 return NULL;
             }
-            fp = PFfopen(paths_file, "rt");
-            if (fp == NULL) {
+            paths_fp = PFfopen(paths_file, "rt");
+            if (paths_fp == NULL) {
                 g_source_exists = 0;
                 return NULL;
             }
             source_check[0] = '\0';
             PossibleService();
-            GetALineWithNoPossibleService(fp, source_check);
+            GetALineWithNoPossibleService(paths_fp, source_check);
             if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
                 strcat(source_check, gDir_separator);
             }
             strcat(source_check, general_file);
-            PFfclose(fp);
+            PFfclose(paths_fp);
             if (!PDCheckDriveExists(source_check)) {
                 PDFatalError("Carmageddon CD not in drive.");
                 if (gCD_fully_installed) {

@@ -166,7 +166,7 @@ int C2_HOOK_CDECL Log2(int pNumber) {
 
 br_scalar C2_HOOK_FASTCALL DepthCueingShiftToDistance(int pDistance) {
 
-    return gCamera_yon * (br_scalar)pow(10.0, 0.1 * (double)pDistance);
+    return (br_scalar)(gCamera_yon * pow(10.0, 0.1 * (double)pDistance));
 }
 
 // FUNCTION: CARMA2_HW 0x004451a0
@@ -178,11 +178,11 @@ void C2_HOOK_FASTCALL FogAccordingToGPSCDE(br_material* pMaterial) {
     int green;
     int blue;
 
+    start = gProgram_state.current_depth_effect.start;
+    end = gProgram_state.current_depth_effect.end;
     red = gProgram_state.current_depth_effect.colour.red;
     green = gProgram_state.current_depth_effect.colour.green;
     blue = gProgram_state.current_depth_effect.colour.blue;
-    start = gProgram_state.current_depth_effect.start;
-    end = gProgram_state.current_depth_effect.end;
 
     switch (gProgram_state.current_depth_effect.type) {
     case eDepth_effect_none:
