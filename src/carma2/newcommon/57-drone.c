@@ -733,7 +733,7 @@ void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone) {
             } else {
                 f = 0.0f;
             }
-            if (position < .5) {
+            if (position < 0.5) {
                 angle = position;
             } else {
                 angle = 1.0f - position;
