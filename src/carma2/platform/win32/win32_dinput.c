@@ -61,6 +61,7 @@ int gJoystick_deadzone;
 
 // GLOBAL: CARMA2_HW 0x00686158
 // GLOBAL: CARMA2_SW 0x00680898
+// GLOBAL: CARMA2_CHEAT 0x0068da00
 IDirectInputA* gDirectInputJoystickHandle;
 
 // GLOBAL: CARMA2_HW 0x0079e060
@@ -85,6 +86,7 @@ IDirectInputEffect* gDirectInputEffects[MAX_COUNT_EFFECTS];
 
 // GLOBAL: CARMA2_HW 0x00686170
 // GLOBAL: CARMA2_SW 0x006808b0
+// GLOBAL: CARMA2_CHEAT 0x0068da18
 int gDirectInputJoystickEnumerated;
 
 // GLOBAL: CARMA2_HW 0x0079d9c0
@@ -249,6 +251,7 @@ static int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex) {
 
 // FUNCTION: CARMA2_HW 0x004589d0
 // FUNCTION: CARMA2_SW 0x00458760
+// FUNCTION: CARMA2_CHEAT 0x00458e50
 tDirectInputJoystickInfo* C2_HOOK_FASTCALL JoystickDInputGetInfo(int pJoystickIndex, tU32* pButtonMask, tU32* pAxisMask) {
     IDirectInputDevice2A* device;
     tDirectInputJoystickInfo* info;
@@ -899,31 +902,40 @@ int C2_HOOK_FASTCALL InitForceFeedback(void) {
         JoystickDInputBegin();
     }
 
-    if (ResetForceFeedback()) {
-        gForceFeedbackAvailable = 1;
+    if (gJoystickFFB != 0) {
+        for (i = 0; i < MAX_COUNT_JOYSTICKS; i++) {
+            IDirectInputDevice2A *device = gDirectInputJoystickDevices[i];
+            if (device != NULL && (gJoystickFFB & (1 << i))) {
+                IDirectInputDevice2_SendForceFeedbackCommand(device, DISFFC_RESET);
+                gForceFeedbackAvailable = 1;
+            }
+        }
     }
-    if (!gForceFeedbackAvailable) {
-        return 0;
-    }
-    PathCat(path, gApplication_path, "FFB.IFR");
-    gIfr_project = IFLoadProjectFile(path, gDirectInputJoystickDevices[gJoystick_index]);
-    if (gIfr_project == NULL) {
-        PDFatalError("Cant enable I-Force");
-    }
-    count_effects = ReadIforceEffectsNames(path, effect_names, REC2_ASIZE(effect_names));
-    for (i = 0; i < count_effects; i++) {
-        int count;
-        DIEFFECT di_effect;
-        IFR_Effect **effects;
+    if (gForceFeedbackAvailable) {
+        PathCat(path, gApplication_path, "FFB.IFR");
+        gIfr_project = IFLoadProjectFile(path, gDirectInputJoystickDevices[gJoystick_index]);
+        if (gIfr_project != NULL) {
+            count_effects = ReadIforceEffectsNames(path, effect_names, REC2_ASIZE(effect_names));
+            for (i = 0; i < count_effects; i++) {
+                int count;
+                IFR_Effect **effects;
+                IFR_Effect *effect;
+                char *name;
 
-        effects = IFCreateEffectStructs(gIfr_project, effect_names[i], &count);
-        di_effect = *effects[0]->di_effect;
-        IDirectInputDevice2_CreateEffect(gDirectInputJoystickDevices[gJoystick_index], &effects[0]->guid, &di_effect, &gDirectInputEffects[gCount_joystick_effects], NULL);
-        strcpy(gJoystick_effects[gCount_joystick_effects].name, effect_names[i]);
-        gCount_joystick_effects += 1;
-        UnloadDinputFFBEfectwithName(effect_names[i]);
+                effects = IFCreateEffectStructs(gIfr_project, effect_names[i], &count);
+                name = effect_names[i];
+                effect = effects[0];
+                gJoystick_effects[gCount_joystick_effects].di_effect = *effect->di_effect;
+                IDirectInputDevice2_CreateEffect(gDirectInputJoystickDevices[gJoystick_index], &effect->guid, &gJoystick_effects[gCount_joystick_effects].di_effect, &gDirectInputEffects[gCount_joystick_effects], NULL);
+                strcpy(gJoystick_effects[gCount_joystick_effects].name, name);
+                gCount_joystick_effects += 1;
+                UnloadDinputFFBEfectwithName(effect_names[i]);
+            }
+            IFReleaseProject(gIfr_project);
+        } else {
+            PDFatalError("Cant enable I-Force");
+        }
     }
-    IFReleaseProject(gIfr_project);
     return gForceFeedbackAvailable;
 }
 
