@@ -72,13 +72,17 @@ br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1
     br_vector3 tr;
     br_vector3 sc;
     int i;
-    static br_vector3 axis_vectors[6] = {
-        { {  1.f,  0.f,  0.f } },
-        { {  0.f,  1.f,  0.f } },
-        { {  0.f,  0.f,  1.f } },
-        { { -1.f,  0.f,  0.f } },
-        { {  0.f, -1.f,  0.f } },
-        { {  0.f,  0.f, -1.f } },
+
+    // GLOBAL: CARMA2_HW 0x00663348
+    // GLOBAL: CARMA2_SW 0x0065dae0
+    // GLOBAL: CARMA2_CHEAT 0x0066ac00
+    static const br_vector3 axis_vectors[6] = {
+        { {  1.0f,  0.0f,  0.0f } },
+        { {  0.0f,  1.0f,  0.0f } },
+        { {  0.0f,  0.0f,  1.0f } },
+        { { -1.0f,  0.0f,  0.0f } },
+        { {  0.0f, -1.0f,  0.0f } },
+        { {  0.0f,  0.0f, -1.0f } },
     };
 
     BrMatrix34Identity(transform);
