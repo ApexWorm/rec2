@@ -311,11 +311,13 @@ br_fraction C2_HOOK_STDCALL BrScalarToFractionClamp(br_scalar s) {
 
 inline void C2_HOOK_STDCALL PrepareFaceNormals(br_model* model) {
     br_vector4 v4;
+    br_vertex* vp;
     br_face* fp;
     int f;
 
+    vp = model->vertices;
     for (f = 0, fp = model->faces; f < model->nfaces; f++, fp++) {
-        BrPlaneEquation(&v4, &model->vertices[fp->vertices[0]].p, &model->vertices[fp->vertices[1]].p, &model->vertices[fp->vertices[2]].p);
+        BrPlaneEquation(&v4, &vp[fp->vertices[0]].p, &vp[fp->vertices[1]].p, &vp[fp->vertices[2]].p);
         fp->n.v[0] = BrScalarToFractionClamp(v4.v[0]);
         fp->n.v[1] = BrScalarToFractionClamp(v4.v[1]);
         fp->n.v[2] = BrScalarToFractionClamp(v4.v[2]);
@@ -496,15 +498,13 @@ inline void C2_HOOK_STDCALL PrepareGroups(br_model* model) {
 
     nf = model->nfaces;
 
-    block_size = 0
-        + PREP_ALIGN(sizeof(v11model))
-        + PREP_ALIGN(ng * sizeof(v11group))
-        + PREP_ALIGN(nf * sizeof(v11face))
-        + PREP_ALIGN(nv * sizeof(*v11g->vertices))
-        + PREP_ALIGN(nv * sizeof(br_colour))
-        + PREP_ALIGN(nf * sizeof(br_colour))
-        + nv * sizeof(br_int_16)
-        + nf * sizeof(br_int_16);
+    block_size = PREP_ALIGN(sizeof(v11model));
+    block_size += PREP_ALIGN(nv * sizeof(br_colour));
+    block_size += (nv + nf) * sizeof(br_uint_16);
+    block_size += PREP_ALIGN(nf * sizeof(v11face));
+    block_size += PREP_ALIGN(ng * sizeof(v11group));
+    block_size += PREP_ALIGN(nf * sizeof(br_colour));
+    block_size += PREP_ALIGN(nv * sizeof(*v11g->vertices));
 
     if (model->prepared != NULL && block_size > model->prepared->size) {
         BrResFree(model->prepared);
