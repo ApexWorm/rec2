@@ -342,13 +342,13 @@ void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText
     int max_width;
 
     in_start_put = 0;
-    text_x = 0;
     y = pTop;
     if (pText != NULL) {
         max_width = pRight - pLeft;
         str_i = 0;
         s_len = 0;
-        s[s_len] = '\0';
+        s[0] = '\0';
+        text_x = 0;
 
         while (pText[str_i] != '\0') {
             char chr;
