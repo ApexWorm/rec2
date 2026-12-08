@@ -729,6 +729,7 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_game_scores) != 0x94);
 
     switch (pType) {
     case 0x01:
@@ -783,8 +784,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x07:
         size = 0xf8;
         break;
-    case 0x1e:
-        size = 0x94;
+    case eNet_message_chunk_type_game_scores:
+        size = sizeof(tNet_message_chunk_game_scores);
         break;
     case eNet_message_chunk_type_player_scores:
         size = sizeof(tNet_message_chunk_scores);
