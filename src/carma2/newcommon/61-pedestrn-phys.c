@@ -914,10 +914,10 @@ inline void C2_HOOK_FASTCALL SetPedHeadAnim(tPedestrian* pPed, const tPed_anim_s
 inline void C2_HOOK_FASTCALL SetKnockedOverMove(tPedestrian* pPed, tU32 pTime) {
 
     if (pPed->hit_points > 0) {
-        SetPedMove(pPed, 0x5d, -1, 0, 0, pTime, ePed_action_impacting);
+        SetPedMove(pPed, 93, -1, 0, 0, pTime, ePed_action_impacting);
         SetPedHeadAnim(pPed, &gKnocked_over_ped_anim_sequence, pTime);
     } else {
-        SetPedMove(pPed, 0x5e, -1, 0, 0, pTime, ePed_action_impacting);
+        SetPedMove(pPed, 94, -1, 0, 0, pTime, ePed_action_impacting);
     }
 }
 
@@ -939,7 +939,7 @@ void C2_HOOK_FASTCALL DoPostElectricution(tPedestrian* pPed, tU32 pTime, float p
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
 #pragma warning(disable : 4305) // '*=' : truncation from 'double' to 'float'
 #endif
-        pSpeed *= .7;
+        pSpeed *= 0.7;
         object->v.v[0] = SRandomPosNeg(pSpeed);
         object->v.v[1] = SRandomBetween(0.0f, pSpeed);
         object->v.v[2] = SRandomPosNeg(pSpeed);
