@@ -628,7 +628,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
     int i, g;
     br_renderer_state_stored_soft* state;
     br_error r;
-    br_boolean z_sort, z_sort_blended, divert;
+    br_boolean z_sort, z_sort_blended;
 
     CheckPrimitiveState(renderer);
 
@@ -680,7 +680,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
             renderer->state.hidden.order_table != NULL &&
             renderer->state.hidden.heap != NULL;
 
-        divert = z_sort | z_sort_blended;
+        z_sort |= z_sort_blended;
 
         scache.colour = renderer->state.surface.colour & 0xffffff;
         scache.colour |= ((int)(renderer->state.surface.opacity * 256.f)) << 24;
@@ -691,7 +691,7 @@ br_error C2_HOOK_STDCALL V1Model_Render(br_geometry_v1_model_soft* self, br_soft
         if (rend.block_changed || rend.range_changed || !renderer->state.cache.valid) {
             CacheUpdate(renderer);
 
-            V1Faces_GeometryFnsUpdate(self, renderer, divert);
+            V1Faces_GeometryFnsUpdate(self, renderer, z_sort);
 
             renderer->state.cache.valid = 1;
         }
