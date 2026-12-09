@@ -857,6 +857,7 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_game_scores) != 0x94);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_status_report) != 0x4);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_player_list) != 0xe4);
     C2_HOOK_BUG_ON(REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) != 0xc);
 
     switch (pType) {
@@ -866,8 +867,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x02:
         size = 0xd8;
         break;
-    case 0x03:
-        size = 0xe4;
+    case eNet_message_chunk_player_list:
+        size = sizeof(tNet_message_chunk_player_list);
         break;
     case eNet_message_chunk_type_start_race:
         size = sizeof(tNet_message_chunk_start_race);
@@ -1336,7 +1337,7 @@ inline void C2_HOOK_FASTCALL SendOutPlayerList(void) {
 
     gCurrent_net_game->num_players = gNumber_of_net_players;
     for (i = 0; i < gNumber_of_net_players; i++) {
-        message = NetBuildGuaranteedMessage(3, 1);
+        message = NetBuildGuaranteedMessage(eNet_message_chunk_player_list, 1);
         message->contents.player_list.number_of_players = gNumber_of_net_players;
         message->contents.player_list.this_index = i;
         message->contents.player_list.batch_number = gPlayer_list_batch_number;
