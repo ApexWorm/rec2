@@ -49,7 +49,7 @@ tFrontend_spec gFrontend_NETWORK = {
         { 0x403,    NULL /* FIXME: NetRaceDn */,              NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0xe5,     temp,                   &gFrontend_NETWORK_OPTIONS,    0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x8,      NetCancel,              &gFrontend_MAIN,               0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x9a,     NULL /* FIXME: NetworkStartHost */,       NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
+        { 0x9a,     NetworkStartHost,       NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x97,     temp,                   NULL,                               0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0x403,    temp,                   NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x404,    NULL /* FIXME: NetJoinChooseThisGame */,  NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
@@ -61,7 +61,7 @@ tFrontend_spec gFrontend_NETWORK = {
         { 0x404,    NetGameToggleTyping,    NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x402,    temp,                   NULL,                               0, 17, 18, 0, 0, 0, 0, 0, 1, },
         { 0xf,      temp,                   &gFrontend_OPTIONS,            0, 17, 18, 0, 0, 0, 0, 1, 1, },
-        { 0x99,     NULL /* FIXME: NetworkStartJoin */,       NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
+        { 0x99,     NetworkStartJoin,       NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x404,    temp,                   NULL,                               0, 17, 18, 0, 0, 0, 0, 0, 1, },
     }
 };
