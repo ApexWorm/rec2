@@ -19,6 +19,7 @@ int gNet_grid_starts[10] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0059c828
+// GLOBAL: CARMA2_SW 0x00597758
 tFrontend_spec gFrontend_START_GAME = {
     "StartGame",
     0,

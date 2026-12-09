@@ -638,14 +638,17 @@ br_actor* gFrontend_actor;
 br_material* gFrontend_backdrop_materials[3];
 
 // GLOBAL: CARMA2_HW 0x00686f20
+// GLOBAL: CARMA2_SW 0x00681660
 // GLOBAL: CARMA2_CHEAT 0x0068e7c8
 br_token_value gFrontend_backdrop1_material_prims[3];
 
 // GLOBAL: CARMA2_HW 0x00686f38
+// GLOBAL: CARMA2_SW 0x00681678
 // GLOBAL: CARMA2_CHEAT 0x0068e7e0
 br_token_value gFrontend_backdrop2_material_prims[3];
 
 // GLOBAL: CARMA2_HW 0x00686f50
+// GLOBAL: CARMA2_SW 0x00681690
 // GLOBAL: CARMA2_CHEAT 0x0068e7f8
 br_token_value gFrontend_backdrop0_material_prims[3];
 
@@ -655,7 +658,7 @@ br_token_value gFrontend_backdrop0_material_prims[3];
 br_actor* gFrontend_camera;
 
 // GLOBAL: CARMA2_HW 0x00687030
-// GLOBAL: CARMA2_SW 0x006829ac
+// GLOBAL: CARMA2_SW 0x00681770
 // GLOBAL: CARMA2_CHEAT 0x0068e8d8
 br_actor* gFrontend_backdrop_actors[3];
 
@@ -692,18 +695,22 @@ tFrontend_model gFrontend_B_models[11];
 tFrontend_model gFrontend_C_models[6];
 
 // GLOBAL: CARMA2_HW 0x00688378
+// GLOBAL: CARMA2_SW 0x006828d8
 // GLOBAL: CARMA2_CHEAT 0x0068fc20
 br_model* gFrontend_A_model_from;
 
 // GLOBAL: CARMA2_HW 0x0068844c
+// GLOBAL: CARMA2_SW 0x006829ac
 // GLOBAL: CARMA2_CHEAT 0x0068fcf4
 br_model* gFrontend_A_model_to;
 
 // GLOBAL: CARMA2_HW 0x00688768
+// GLOBAL: CARMA2_SW 0x00682cc8
 // GLOBAL: CARMA2_CHEAT 0x00690010
 br_model* gFrontend_B_model_from;
 
 // GLOBAL: CARMA2_HW 0x006886e0
+// GLOBAL: CARMA2_SW 0x00682c40
 // GLOBAL: CARMA2_CHEAT 0x0068ff88
 br_model* gFrontend_B_model_to;
 
@@ -713,18 +720,22 @@ br_model* gFrontend_B_model_to;
 tStruct_00686508 gUNK_006886e8;
 
 // GLOBAL: CARMA2_HW 0x00686504
+// GLOBAL: CARMA2_SW 0x00680c44
 // GLOBAL: CARMA2_CHEAT 0x0068ddac
 br_model* gFrontend_C_model_from;
 
 // GLOBAL: CARMA2_HW 0x006864e0
+// GLOBAL: CARMA2_SW 0x00680c20
 // GLOBAL: CARMA2_CHEAT 0x0068dd88
 int gFrontend_backdrop0_opacity_mode;
 
 // GLOBAL: CARMA2_HW 0x006864dc
+// GLOBAL: CARMA2_SW 0x00680c1c
 // GLOBAL: CARMA2_CHEAT 0x0068dd84
 int gFrontend_backdrop1_opacity_mode;
 
 // GLOBAL: CARMA2_HW 0x006864d4
+// GLOBAL: CARMA2_SW 0x00680c14
 // GLOBAL: CARMA2_CHEAT 0x0068dd7c
 int gFrontend_backdrop2_opacity_mode;
 
@@ -3353,9 +3364,9 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
     SwitchToHiresMode();
     WaitForNoKeys();
     gFrontend_remove_current_backdrop = 0;
+#ifdef REC2_HW
     TurnTintedPolyOff(gHud_tinted1);
     TurnTintedPolyOff(gHud_tinted2);
-#ifdef REC2_HW
     TurnTintedPolyOff(gHud_tinted3);
 #endif
     FRONTEND_Setup(pFrontend_type);
