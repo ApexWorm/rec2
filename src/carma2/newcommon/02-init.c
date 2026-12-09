@@ -1249,6 +1249,7 @@ void C2_HOOK_FASTCALL InitRace(void) {
         }
     }
 #undef APO_LEVEL
+#ifdef REC2_HW
     InstantDepthChange(gProgram_state.default_depth_effect.type,
         gProgram_state.default_depth_effect.sky_texture,
         gProgram_state.default_depth_effect.start,
@@ -1265,6 +1266,7 @@ void C2_HOOK_FASTCALL InitRace(void) {
     if (!GetDepthCueingOn()) {
         ToggleDepthCueingQuietly();
     }
+#endif
     PrintMemoryDump(0, "AFTER LOADING IN AI STUFF");
     SaveShadeTables();
     gCountdown = 7;
