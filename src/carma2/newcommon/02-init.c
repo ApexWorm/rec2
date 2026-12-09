@@ -41,7 +41,7 @@
 #include "51-smash.h"
 #include "52-errors.h"
 #include "56-aiworld.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "62-graphics3.h"
 #include "63-loading3.h"
 #include "66-tintedpoly.h"
@@ -364,7 +364,7 @@ void C2_HOOK_FASTCALL InitLineStuff(void) {
     BrActorAdd(gDont_render_actor, gLine_actor);
 }
 
-#define Prepare2DModelAndMaterial(pModel, pMaterial, pConfigure_vertices, pColour, pPrims) \
+#define Prepare2DModelAndMaterial(pModel, pMaterial, pConfigure_vertices, pColour) \
     do { \
         if (pConfigure_vertices) { \
             (pModel)->faces[0].vertices[0] = 0; \
@@ -380,16 +380,13 @@ void C2_HOOK_FASTCALL InitLineStuff(void) {
         } \
         (pMaterial)->colour = pColour; \
         (pMaterial)->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT; \
-        if ((pPrims) != NULL) { \
-            (pMaterial)->extra_prim = pPrims; \
-        } \
         (pModel)->flags |= BR_MODF_KEEP_ORIGINAL; \
     } while (0)
 
 #define Prepare2DModelToDim(pModel, pX, pY, pW, pH) \
     do { \
         (pModel)->vertices[0].p.v[0] = (pModel)->vertices[1].p.v[0] = (float)(pX); \
-        (pModel)->vertices[0].p.v[1] = (pModel)->vertices[3].p.v[1] = (float)(-pY); \
+        (pModel)->vertices[0].p.v[1] = (pModel)->vertices[3].p.v[1] = -(float)(pY); \
         (pModel)->vertices[2].p.v[0] = (pModel)->vertices[3].p.v[0] = (pModel)->vertices[1].p.v[0] + (pW); \
         (pModel)->vertices[1].p.v[1] = (pModel)->vertices[2].p.v[1] = (pModel)->vertices[3].p.v[1] - (pH); \
     } while (0)
@@ -398,12 +395,14 @@ void C2_HOOK_FASTCALL InitLineStuff(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047eab0
 void C2_HOOK_FASTCALL Init2DStuff(void) {
     // GLOBAL: CARMA2_HW 0x006569c8
+    // GLOBAL: CARMA2_CHEAT 0x0065d248
     static br_token_value fadealpha_opacity0x80[3] = {
         { BRT_BLEND_B , {1}},
         { BRT_OPACITY_X, {BR_FIXED_INT(0x80)} },
         { 0 },
     };
     // GLOBAL: CARMA2_HW 0x006569e0
+    // GLOBAL: CARMA2_CHEAT 0x0065d260
     static br_token_value fadealpha_opacity0x70[3] = {
         { BRT_BLEND_B , {1}},
         { BRT_OPACITY_X, {BR_FIXED_INT(0x70)} },
@@ -411,7 +410,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     };
     tPath_name the_path;
     br_camera* camera_data;
-    float w, h, w_fixed, h_fixed;
+    float u, v;
 
     gHUD_root_actor = BrActorAllocate(BR_ACTOR_NONE, NULL);
     BrMatrix34Translate(&gHUD_root_actor->t.t.mat, 0.0f, 0.0f, 2.0f);
@@ -448,7 +447,7 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gHUDcurve_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
 
     gStatbarHUD3_model = BrModelAllocate("gStatbarHUD3_model", 4, 2);
-    gStatbarHUD3_material = BrMaterialAllocate("gStatbarHUD3");
+    gStatbarHUD3_material = BrMaterialAllocate("gStatbarHUD3_material");
     gStatbarHUD3_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
 
     gHUDsquare_model = BrModelAllocate("gHUDsquare_model", 4, 2);
@@ -560,14 +559,27 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gDim_actor->identifier = "gDim_actor";
     gDim_actor->model = gDim_model;
     gDim_actor->material = gDim_material;
-    Prepare2DModelAndMaterial(gDim_model, gDim_material, 1, BR_COLOUR_RGB(0, 0, 0), fadealpha_opacity0x80);
+    gDim_model->faces[0].vertices[0] = 0;
+    gDim_model->faces[0].vertices[1] = 1;
+    gDim_model->faces[0].vertices[2] = 2;
+    gDim_model->faces[1].vertices[0] = 2;
+    gDim_model->faces[1].vertices[1] = 3;
+    gDim_model->faces[1].vertices[2] = 0;
+    BrVector3Set(&gDim_model->vertices[0].p, 150.0f, -20.0f, -2.0f);
+    BrVector3Set(&gDim_model->vertices[1].p, 150.0f, -100.0f, -2.0f);
+    BrVector3Set(&gDim_model->vertices[2].p, 200.0f, -100.0f, -2.0f);
+    BrVector3Set(&gDim_model->vertices[3].p, 200.0f, -20.0f, -2.0f);
+    gDim_material->colour = BR_COLOUR_RGB(0, 0, 0);
+    gDim_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+    gDim_model->flags |= BR_MODF_KEEP_ORIGINAL;
+    gDim_material->extra_prim = fadealpha_opacity0x80;
     BrModelAdd(gDim_model);
     BrMaterialAdd(gDim_material);
 
     gPrat_actor->identifier ="gPrat_actor";
     gPrat_actor->model = gPrat_model;
     gPrat_actor->material = gPrat_material;
-    Prepare2DModelAndMaterial(gPrat_model, gPrat_material, 1, BR_COLOUR_RGB(0xff, 0xff, 0xff), NULL);
+    Prepare2DModelAndMaterial(gPrat_model, gPrat_material, 1, BR_COLOUR_RGB(0xff, 0xff, 0xff));
     BrVector2Set(&gPrat_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gPrat_model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&gPrat_model->vertices[2].map, 1.0f, 1.0f);
@@ -578,127 +590,148 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gHeadup_actor->identifier = "gHeadup_actor";
     gHeadup_actor->model = gHeadup_model;
     gHeadup_actor->material = gHeadup_material;
-    Prepare2DModelAndMaterial(gHeadup_model, gHeadup_material, 0, BR_COLOUR_RGB(0x04, 0x0e, 0x4a), fadealpha_opacity0x70);
-    w = (float)gHeadup_dim_w;
-    h = (float)gHeadup_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gHeadup_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gHeadup_dim_h);
+    gHeadup_material->colour = BR_COLOUR_RGB(0x04, 0x0e, 0x4a);
+    gHeadup_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+    gHeadup_material->extra_prim = fadealpha_opacity0x70;
+    gHeadup_model->flags |= BR_MODF_KEEP_ORIGINAL;
+    u = (float)gHeadup_dim_w / (float)HighResHeadupWidth(gHeadup_dim_w);
+    v = (float)gHeadup_dim_h / (float)HighResHeadupHeight(gHeadup_dim_h);
     BrVector2Set(&gHeadup_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gHeadup_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gHeadup_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gHeadup_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gHeadup_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gHeadup_model->vertices[2].map, u, v);
+    BrVector2Set(&gHeadup_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gHeadup_model);
     BrMaterialAdd(gHeadup_material);
     BrMatrix34Translate(&gHeadup_actor->t.t.mat,
             (float)(gHeadup_dim_x + 10 + gHeadup_dim_w),
             (float)(-gHeadup_dim_h / 2 - gHeadup_dim_y),
-            -2.f);
+            -2.0f);
 
     gHeadup2_actor->identifier = "gHeadup2_actor";
     gHeadup2_actor->model = gHeadup2_model;
     gHeadup2_actor->material = gHeadup2_material;
-    Prepare2DModelAndMaterial(gHeadup2_model, gHeadup2_material, 1, BR_COLOUR_RGB(0x04, 0x0e, 0x4a), fadealpha_opacity0x70);
-    w = (float)gHeadup2_dim_w;
-    h = (float)gHeadup2_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gHeadup2_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gHeadup2_dim_h);
+    gHeadup2_model->faces[0].vertices[0] = 0;
+    gHeadup2_model->faces[0].vertices[1] = 1;
+    gHeadup2_model->faces[0].vertices[2] = 2;
+    gHeadup2_model->faces[1].vertices[0] = 2;
+    gHeadup2_model->faces[1].vertices[1] = 3;
+    gHeadup2_model->faces[1].vertices[2] = 0;
+    BrVector3Set(&gHeadup2_model->vertices[0].p, 150.0f, -20.0f, -2.0f);
+    BrVector3Set(&gHeadup2_model->vertices[1].p, 150.0f, -100.0f, -2.0f);
+    BrVector3Set(&gHeadup2_model->vertices[2].p, 200.0f, -100.0f, -2.0f);
+    BrVector3Set(&gHeadup2_model->vertices[3].p, 200.0f, -20.0f, -2.0f);
+    gHeadup2_material->colour = BR_COLOUR_RGB(0x04, 0x0e, 0x4a);
+    gHeadup2_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+    gHeadup2_material->extra_prim = fadealpha_opacity0x70;
+    gHeadup2_model->flags |= BR_MODF_KEEP_ORIGINAL;
+    u = (float)gHeadup2_dim_w / (float)HighResHeadupWidth(gHeadup2_dim_w);
+    v = (float)gHeadup2_dim_h / (float)HighResHeadupHeight(gHeadup2_dim_h);
     BrVector2Set(&gHeadup2_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gHeadup2_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gHeadup2_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gHeadup2_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gHeadup2_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gHeadup2_model->vertices[2].map, u, v);
+    BrVector2Set(&gHeadup2_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gHeadup2_model);
     BrMaterialAdd(gHeadup2_material);
 
     gPowerupHUD_actor->identifier = "gPowerupHUD_actor";
     gPowerupHUD_actor->model = gPowerupHUD_model;
     gPowerupHUD_actor->material = gPowerupHUD_material;
-    Prepare2DModelAndMaterial(gPowerupHUD_model, gPowerupHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    w = (float)gPowerupHUD_dim_w;
-    h = (float)gPowerupHUD_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gPowerupHUD_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gPowerupHUD_dim_h);
+    Prepare2DModelAndMaterial(gPowerupHUD_model, gPowerupHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    u = (float)gPowerupHUD_dim_w / (float)HighResHeadupWidth(gPowerupHUD_dim_w);
+    v = (float)gPowerupHUD_dim_h / (float)HighResHeadupHeight(gPowerupHUD_dim_h);
     BrVector2Set(&gPowerupHUD_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gPowerupHUD_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gPowerupHUD_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gPowerupHUD_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gPowerupHUD_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gPowerupHUD_model->vertices[2].map, u, v);
+    BrVector2Set(&gPowerupHUD_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gPowerupHUD_model);
     BrMaterialAdd(gPowerupHUD_material);
 
     gStatbarHUD1_actor->identifier = "gStatbarHUD1_actor";
     gStatbarHUD1_actor->model = gStatbarHUD1_model;
     gStatbarHUD1_actor->material = gStatbarHUD1_material;
-    Prepare2DModelAndMaterial(gStatbarHUD1_model, gStatbarHUD1_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    w = (float)gStatbarHUD1_dim_w;
-    h = (float)gStatbarHUD1_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gStatbarHUD1_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gStatbarHUD1_dim_h);
+    Prepare2DModelAndMaterial(gStatbarHUD1_model, gStatbarHUD1_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    u = (float)gStatbarHUD1_dim_w / (float)HighResHeadupWidth(gStatbarHUD1_dim_w);
+    v = (float)gStatbarHUD1_dim_h / (float)HighResHeadupHeight(gStatbarHUD1_dim_h);
     BrVector2Set(&gStatbarHUD1_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gStatbarHUD1_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gStatbarHUD1_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gStatbarHUD1_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gStatbarHUD1_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gStatbarHUD1_model->vertices[2].map, u, v);
+    BrVector2Set(&gStatbarHUD1_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gStatbarHUD1_model);
     BrMaterialAdd(gStatbarHUD1_material);
 
     gHUDcurve_actor->identifier = "gHUDcurve_actor";
     gHUDcurve_actor->model = gHUDcurve_model;
     gHUDcurve_actor->material = gHUDcurve_material;
-    Prepare2DModelAndMaterial(gHUDcurve_model, gHUDcurve_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    BrVector2Set(&gPrat_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gPrat_model->vertices[1].map, 0.0f, 1.0f);
-    BrVector2Set(&gPrat_model->vertices[2].map, 1.0f, 1.0f);
-    BrVector2Set(&gPrat_model->vertices[3].map, 1.0f, 0.0f);
+    Prepare2DModelAndMaterial(gHUDcurve_model, gHUDcurve_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    BrVector2Set(&gHUDcurve_model->vertices[0].map, 0.0f, 0.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[1].map, 0.0f, 1.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[2].map, 1.0f, 1.0f);
+    BrVector2Set(&gHUDcurve_model->vertices[3].map, 1.0f, 0.0f);
     BrModelAdd(gHUDcurve_model);
     BrMaterialAdd(gHUDcurve_material);
 
     gStatbarHUD3_actor->identifier = "gStatbarHUD3_actor";
     gStatbarHUD3_actor->model = gStatbarHUD3_model;
     gStatbarHUD3_actor->material = gStatbarHUD3_material;
-    Prepare2DModelAndMaterial(gStatbarHUD3_model, gStatbarHUD3_material, 1, BR_COLOUR_RGB(0x04, 0x0e, 0x4a), fadealpha_opacity0x70);
-    w = (float)gStatbarHUD3_dim_w;
-    h = (float)gStatbarHUD3_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gStatbarHUD3_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gStatbarHUD3_dim_h);
+    gStatbarHUD3_model->faces[0].vertices[0] = 0;
+    gStatbarHUD3_model->faces[0].vertices[1] = 1;
+    gStatbarHUD3_model->faces[0].vertices[2] = 2;
+    gStatbarHUD3_model->faces[1].vertices[0] = 2;
+    gStatbarHUD3_model->faces[1].vertices[1] = 3;
+    gStatbarHUD3_model->faces[1].vertices[2] = 0;
+    BrVector3Set(&gStatbarHUD3_model->vertices[0].p, 150.0f, -20.0f, -2.0f);
+    BrVector3Set(&gStatbarHUD3_model->vertices[1].p, 150.0f, -100.0f, -2.0f);
+    BrVector3Set(&gStatbarHUD3_model->vertices[2].p, 200.0f, -100.0f, -2.0f);
+    BrVector3Set(&gStatbarHUD3_model->vertices[3].p, 200.0f, -20.0f, -2.0f);
+    gStatbarHUD3_material->colour = BR_COLOUR_RGB(0x04, 0x0e, 0x4a);
+
+#ifdef REC2_V101A
+    gStatbarHUD3_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT | BR_MATF_MAP_INTERPOLATION;
+#endif
+#ifdef REC2_V102A
+    gStatbarHUD3_material->extra_prim = fadealpha_opacity0x70;
+#endif
+    gStatbarHUD3_model->flags |= BR_MODF_KEEP_ORIGINAL;
+    u = (float)gStatbarHUD3_dim_w / (float)HighResHeadupWidth(gStatbarHUD3_dim_w);
+    v = (float)gStatbarHUD3_dim_h / (float)HighResHeadupHeight(gStatbarHUD3_dim_h);
     BrVector2Set(&gStatbarHUD3_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gStatbarHUD3_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gStatbarHUD3_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gStatbarHUD3_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gStatbarHUD3_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gStatbarHUD3_model->vertices[2].map, u, v);
+    BrVector2Set(&gStatbarHUD3_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gStatbarHUD3_model);
     BrMaterialAdd(gStatbarHUD3_material);
 
     gHUDsquare_actor->identifier = "gHUDsquare_actor";
     gHUDsquare_actor->model = gHUDsquare_model;
     gHUDsquare_actor->material = gHUDsquare_material;
-    Prepare2DModelAndMaterial(gHUDsquare_model, gHUDsquare_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    w = (float)gHUDsquare_dim_w;
-    h = (float)gHUDsquare_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gHUDsquare_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gHUDsquare_dim_h);
+    Prepare2DModelAndMaterial(gHUDsquare_model, gHUDsquare_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    u = (float)gHUDsquare_dim_w / (float)HighResHeadupWidth(gHUDsquare_dim_w);
+    v = (float)gHUDsquare_dim_h / (float)HighResHeadupHeight(gHUDsquare_dim_h);
     BrVector2Set(&gHUDsquare_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gHUDsquare_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gHUDsquare_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gHUDsquare_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gHUDsquare_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gHUDsquare_model->vertices[2].map, u, v);
+    BrVector2Set(&gHUDsquare_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gHUDsquare_model);
     BrMaterialAdd(gHUDsquare_material);
 
     gStatbarHUD5_actor->identifier = "gStatbarHUD5_actor";
     gStatbarHUD5_actor->model = gStatbarHUD5_model;
     gStatbarHUD5_actor->material = gStatbarHUD5_material;
-    Prepare2DModelAndMaterial(gStatbarHUD5_model, gStatbarHUD5_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    w = (float)gStatbarHUD5_dim_w;
-    h = (float)gStatbarHUD5_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gStatbarHUD5_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gStatbarHUD5_dim_h);
+    Prepare2DModelAndMaterial(gStatbarHUD5_model, gStatbarHUD5_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    u = (float)gStatbarHUD5_dim_w / (float)HighResHeadupWidth(gStatbarHUD5_dim_w);
+    v = (float)gStatbarHUD5_dim_h / (float)HighResHeadupHeight(gStatbarHUD5_dim_h);
     BrVector2Set(&gStatbarHUD5_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gStatbarHUD5_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gStatbarHUD5_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gStatbarHUD5_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gStatbarHUD5_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gStatbarHUD5_model->vertices[2].map, u, v);
+    BrVector2Set(&gStatbarHUD5_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gStatbarHUD5_model);
     BrMaterialAdd(gStatbarHUD5_material);
 
     gTimerLeftHUD_actor->identifier = "gTimerLeftHUD_actor";
     gTimerLeftHUD_actor->model = gTimerLeftHUD_model;
     gTimerLeftHUD_actor->material = gTimerLeftHUD_material;
-    Prepare2DModelAndMaterial(gTimerLeftHUD_model, gTimerLeftHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
+    Prepare2DModelAndMaterial(gTimerLeftHUD_model, gTimerLeftHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
     BrVector2Set(&gTimerLeftHUD_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gTimerLeftHUD_model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&gTimerLeftHUD_model->vertices[2].map, 1.0f, 1.0f);
@@ -709,43 +742,60 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gTimerRightHUD_actor->identifier = "gTimerRightHUD_actor";
     gTimerRightHUD_actor->model = gTimerRightHUD_model;
     gTimerRightHUD_actor->material = gTimerRightHUD_material;
-    Prepare2DModelAndMaterial(gTimerRightHUD_model, gTimerRightHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
-    w = (float)gTimerRightHUD_dim_w;
-    h = (float)gTimerRightHUD_dim_h;
-    w_fixed = (float)HighResHeadupWidth(gTimerRightHUD_dim_w);
-    h_fixed = (float)HighResHeadupHeight(gTimerRightHUD_dim_h);
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
+    Prepare2DModelAndMaterial(gTimerRightHUD_model, gTimerRightHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    u = (float)gTimerRightHUD_dim_w / (float)HighResHeadupWidth(gTimerRightHUD_dim_w);
+    v = (float)gTimerRightHUD_dim_h / (float)HighResHeadupHeight(gTimerRightHUD_dim_h);
     BrVector2Set(&gTimerRightHUD_model->vertices[0].map, 0.0f, 0.0f);
-    BrVector2Set(&gTimerRightHUD_model->vertices[1].map, 0.0f, h / h_fixed);
-    BrVector2Set(&gTimerRightHUD_model->vertices[2].map, w / w_fixed, h / h_fixed);
-    BrVector2Set(&gTimerRightHUD_model->vertices[3].map, w / w_fixed, 0.0f);
+    BrVector2Set(&gTimerRightHUD_model->vertices[1].map, 0.0f, v);
+    BrVector2Set(&gTimerRightHUD_model->vertices[2].map, u, v);
+    BrVector2Set(&gTimerRightHUD_model->vertices[3].map, u, 0.0f);
     BrModelAdd(gTimerRightHUD_model);
     BrMaterialAdd(gTimerRightHUD_material);
 
     gStatbarRightHUD_actor->identifier = "gStatbarRightHUD_actor";
     gStatbarRightHUD_actor->model = gStatbarRightHUD_model;
     gStatbarRightHUD_actor->material = gStatbarRightHUD_material;
-    Prepare2DModelAndMaterial(gStatbarRightHUD_model, gStatbarRightHUD_material, 1, BR_COLOUR_RGB(0x04, 0x0e, 0x4e), fadealpha_opacity0x70);
+    gStatbarRightHUD_model->faces[0].vertices[0] = 0;
+    gStatbarRightHUD_model->faces[0].vertices[1] = 1;
+    gStatbarRightHUD_model->faces[0].vertices[2] = 2;
+    gStatbarRightHUD_model->faces[1].vertices[0] = 2;
+    gStatbarRightHUD_model->faces[1].vertices[1] = 3;
+    gStatbarRightHUD_model->faces[1].vertices[2] = 0;
+    BrVector3Set(&gStatbarRightHUD_model->vertices[0].p, 150.0f, -20.0f, -2.0f);
+    BrVector3Set(&gStatbarRightHUD_model->vertices[1].p, 150.0f, -100.0f, -2.0f);
+    BrVector3Set(&gStatbarRightHUD_model->vertices[2].p, 200.0f, -100.0f, -2.0f);
+    BrVector3Set(&gStatbarRightHUD_model->vertices[3].p, 200.0f, -20.0f, -2.0f);
+    gStatbarRightHUD_material->colour = BR_COLOUR_RGB(0x04, 0x0e, 0x4a);
+    gStatbarRightHUD_material->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+    gStatbarRightHUD_material->extra_prim = fadealpha_opacity0x70;
+    gStatbarRightHUD_model->flags |= BR_MODF_KEEP_ORIGINAL;
     BrModelAdd(gStatbarRightHUD_model);
     BrMaterialAdd(gStatbarRightHUD_material);
 
     gMapHUD_actor->identifier = "gMapHUD_actor";
     gMapHUD_actor->model = gMapHUD_model;
     gMapHUD_actor->material = gMapHUD_material;
-    Prepare2DModelAndMaterial(gMapHUD_model, gMapHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
+    Prepare2DModelAndMaterial(gMapHUD_model, gMapHUD_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
+    BrVector2Set(&gMapHUD_model->vertices[0].map, 0.0f, 0.0f);
+    BrVector2Set(&gMapHUD_model->vertices[1].map, 0.0f, 1.0f);
+    BrVector2Set(&gMapHUD_model->vertices[2].map, 1.0f, 1.0f);
+    BrVector2Set(&gMapHUD_model->vertices[3].map, 1.0f, 0.0f);
     BrModelAdd(gMapHUD_model);
     BrMaterialAdd(gMapHUD_material);
 
     gTestFont_actor->identifier = "gTestFont_actor";
     gTestFont_actor->model = gTestFont_model;
     gTestFont_actor->material = gTestFont_material;
-    Prepare2DModelAndMaterial(gTestFont_model, gTestFont_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51), NULL);
+    Prepare2DModelAndMaterial(gTestFont_model, gTestFont_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51));
     BrModelAdd(gTestFont_model);
     BrMaterialAdd(gTestFont_material);
 
     gArmour_actor->identifier = "gArmour_actor";
     gArmour_actor->model = gArmour_model;
     gArmour_actor->material = gArmour_material;
-    Prepare2DModelAndMaterial(gArmour_model, gArmour_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96), NULL);
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
+    Prepare2DModelAndMaterial(gArmour_model, gArmour_material, 1, BR_COLOUR_RGB(0x96, 0x96, 0x96));
     BrVector2Set(&gArmour_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gArmour_model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&gArmour_model->vertices[2].map, 1.0f, 1.0f);
@@ -756,7 +806,8 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gPower_actor->identifier = "gPower_actor";
     gPower_actor->model = gPower_model;
     gPower_actor->material = gPower_material;
-    Prepare2DModelAndMaterial(gPower_model, gPower_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51), NULL);
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
+    Prepare2DModelAndMaterial(gPower_model, gPower_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51));
     BrVector2Set(&gPower_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gPower_model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&gPower_model->vertices[2].map, 1.0f, 1.0f);
@@ -767,7 +818,8 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
     gOffense_actor->identifier = "gOffense_actor";
     gOffense_actor->model = gOffence_model;
     gOffense_actor->material = gOffence_material;
-    Prepare2DModelAndMaterial(gOffence_model, gOffence_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51), NULL);
+    // FIXME: V101A has material->flags |= BR_MATF_MAP_INTERPOLATION (add pInterpolate option to macro?)
+    Prepare2DModelAndMaterial(gOffence_model, gOffence_material, 1, BR_COLOUR_RGB(0x22, 0x35, 0x51));
     BrVector2Set(&gOffence_model->vertices[0].map, 0.0f, 0.0f);
     BrVector2Set(&gOffence_model->vertices[1].map, 0.0f, 1.0f);
     BrVector2Set(&gOffence_model->vertices[2].map, 1.0f, 1.0f);
@@ -813,7 +865,25 @@ void C2_HOOK_FASTCALL Init2DStuff(void) {
 }
 #endif
 
-// CheckTimedDemo
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
+#pragma auto_inline(off)
+#endif
+// FUNCTION: CARMA2_HW 0x004815d0
+// FUNCTION: CARMA2_CHEAT 0x00481960
+void C2_HOOK_FASTCALL CheckTimedDemo(void) {
+    FILE* f;
+    tPath_name path;
+
+    PathCat(path, gApplication_path, "DEMO.TXT");
+    f = PFfopen(path, "rt");
+    gDemo = f != NULL;
+    if (gDemo) {
+        PFfclose(f);
+    }
+}
+#if defined(REC2_MATCHING) && !defined(REC2_SW)
+#pragma auto_inline(on)
+#endif
 
 #ifdef REC2_HW
 #define CONFIGURE_DEFAULT_TRACK_MATERIAL(MAT) \
@@ -1051,7 +1121,12 @@ void C2_HOOK_FASTCALL InitGame(int pStart_race) {
 
 // LoadInTrack
 
-// InitRace
+// STUB: CARMA2_HW 0x00481830
+// STUB: CARMA2_SW 0x0047e9b0
+// STUB: CARMA2_CHEAT 0x00481bc0
+void C2_HOOK_FASTCALL InitRace(void) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x00481e90
 // FUNCTION: CARMA2_SW 0x0047efd0

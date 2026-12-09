@@ -128,8 +128,7 @@ void C2_HOOK_STDCALL BrResInternalFree(resource_header* res, br_boolean callback
     }
 
     while (res->children.head != NULL) {
-        r = BrSimpleRemove(res->children.head);
-        BrResInternalFree((resource_header*)r, 1);
+        BrResInternalFree((resource_header*)BrSimpleRemove(res->children.head), 1);
     }
     if (res->node.prev != NULL) {
         BrSimpleRemove(&res->node);
@@ -312,10 +311,9 @@ void C2_HOOK_CDECL InternalResourceDump(resource_header* res, br_putline_cbfn* p
 // FUNCTION: CARMA2_SW 0x005232f0
 // FUNCTION: CARMA2_CHEAT 0x0052d840
 void C2_HOOK_CDECL BrResDump(void* vres, br_putline_cbfn* putline, void* arg) {
+#ifdef BRENDER_FIX_BUGS
     resource_header* res;
 
-    (void) res;
-#ifdef BR_FIX_BUGS
     res = UserToRes(vres);
     InternalResourceDump(res, putline, arg, 0);
 #endif
