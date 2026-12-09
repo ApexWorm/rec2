@@ -2267,7 +2267,7 @@ int C2_HOOK_FASTCALL FRONTEND_MainMenuHandler(tFrontend_spec* pFrontend) {
             }
             if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
                 result = pFrontend->items[gFrontend_selected_item_index].action(pFrontend);
-                if (mouse_button == 2 && gFrontend_selected_item_index > 3 && gFrontend_selected_item_index < 8) {
+                if (mouse_button == 2 && gFrontend_selected_item_index >= 4 && gFrontend_selected_item_index < 8) {
                     if (gProgram_state.field_0x2c != 0) {
                         return 1;
                     }
@@ -2303,12 +2303,14 @@ int C2_HOOK_FASTCALL FRONTEND_MainMenuHandler(tFrontend_spec* pFrontend) {
             }
 
             if (gCurrent_frontend_spec == &gFrontend_OPTIONS) {
-                if (!gProgram_state.racing) {
-                    if (gFrontend_OPTIONS.default_item < 3) {
+                if (gProgram_state.racing) {
+                    if (gNet_mode != eNet_mode_none && gCurrent_frontend_spec->default_item == 5) {
                         gFrontend_selected_item_index = 3;
                     }
-                } else if (gNet_mode != eNet_mode_none && gFrontend_OPTIONS.default_item == 5) {
-                    gFrontend_selected_item_index = 3;
+                } else {
+                    if (gCurrent_frontend_spec->default_item < 3) {
+                        gFrontend_selected_item_index = 3;
+                    }
                 }
             }
             for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
