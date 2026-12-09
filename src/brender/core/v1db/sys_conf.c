@@ -113,15 +113,9 @@ br_error C2_HOOK_STDCALL LoadRegistryConfig(char* Reg_Path, void* hKey) {
 // FUNCTION: CARMA2_CHEAT 0x00536580
 br_error C2_HOOK_STDCALL BrSetDefaultConfig(br_token t, char* Entry) {
     char Reg_Path[255];
-    int v0;
-    int v1;
-    int v2;
     br_value v;
 
-    v0 = 1;
-    v1 = 3;
-    v2 = 0;
-    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", v0, v1, v2);
+    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", 1, 3, 0);
     if (LoadRegistryEntry(Reg_Path, NULL, t, Entry)) {
         return 0;
     }
@@ -215,13 +209,11 @@ br_error C2_HOOK_CDECL BrSystemConfigQueryString(br_token t, char* string, int m
     if (r == 0) {
         if (v.cstr != NULL) {
             BrStrNCpy(string, v.cstr, max_size);
-            return 0;
         } else {
             string[0] = '\0';
-            return 0;
         }
     } else {
         string[0] = '\0';
-        return r;
     }
+    return r;
 }
