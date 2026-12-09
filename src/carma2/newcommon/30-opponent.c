@@ -31,10 +31,12 @@
 
 // GLOBAL: CARMA2_HW 0x0065a3bc
 // GLOBAL: CARMA2_SW 0x00654cd4
+// GLOBAL: CARMA2_CHEAT 0x00660d48
 const char* gCop_name = "Faceless Cop";
 
 // GLOBAL: CARMA2_HW 0x0065a3c0
 // GLOBAL: CARMA2_SW 0x00654cd8
+// GLOBAL: CARMA2_CHEAT 0x00660d4c
 const char* gDrone_name = "Innocent Civilian";
 
 // GLOBAL: CARMA2_HW 0x0065a3c4
@@ -69,14 +71,17 @@ int gNumber_of_cops_before_faffage;
 
 // GLOBAL: CARMA2_HW 0x00691758
 // GLOBAL: CARMA2_SW 0x0068b7b0
+// GLOBAL: CARMA2_CHEAT 0x00699108
 int gNum_of_opponents_completing_race;
 
 // GLOBAL: CARMA2_HW 0x00691740
 // GLOBAL: CARMA2_SW 0x0068b798
+// GLOBAL: CARMA2_CHEAT 0x006990ec
 int gNum_of_opponents_getting_near;
 
 // GLOBAL: CARMA2_HW 0x00691718
 // GLOBAL: CARMA2_SW 0x0068b770
+// GLOBAL: CARMA2_CHEAT 0x00698fc0
 int gNum_of_opponents_pursuing;
 
 // GLOBAL: CARMA2_HW 0x0069175c
@@ -266,11 +271,15 @@ inline void C2_HOOK_FASTCALL TurnOpponentPhysicsOff(tOpponent_spec* pOpponent_sp
     }
 }
 
-// STUB: CARMA2_HW 0x004a7a20
-// STUB: CARMA2_SW 0x004a3b90
-// STUB: CARMA2_CHEAT 0x004a8d30
+// FUNCTION: CARMA2_HW 0x004a7a20
+// FUNCTION: CARMA2_SW 0x004a3b90
+// FUNCTION: CARMA2_CHEAT 0x004a8d30
 void C2_HOOK_FASTCALL ApplyOppoRenderage2(tOpponent_spec* pOpponent_spec, int pRender) {
-    NOT_IMPLEMENTED();
+
+    if (gAction_replay_mode && ARGetReplayRate() < 0.0f) {
+        pRender = !pRender;
+    }
+    pOpponent_spec->car_spec->car_master_actor->render_style = pRender ? BR_RSTYLE_DEFAULT : BR_RSTYLE_NONE;
 }
 
 // FUNCTION: CARMA2_HW 0x004aad70
@@ -788,8 +797,8 @@ void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spec* pOpp
             section_no_index++;
             if (section_no_index >= pOpponent_spec->nnext_sections) {
                 ShiftOpponentsProjectedRoute(pOpponent_spec, section_no_index - 1);
-                TopUpRandomRoute(pOpponent_spec, -1);
                 section_no_index = 0;
+                TopUpRandomRoute(pOpponent_spec, -1);
             }
         }
     }
@@ -1400,6 +1409,7 @@ int C2_HOOK_FASTCALL GetOpponentsRealSection(tOpponent_spec* pOpponent_spec, int
 
 // FUNCTION: CARMA2_HW 0x004aea00
 // FUNCTION: CARMA2_SW 0x004aab70
+// FUNCTION: CARMA2_CHEAT 0x004aff10
 int C2_HOOK_FASTCALL GetOpponentsFirstSection(const tOpponent_spec* pOpponent_spec) {
     if (pOpponent_spec->current_objective == eOOT_pursue_and_twat) {
         if (pOpponent_spec->pursue_car_data.state == ePCS_following_trail) {

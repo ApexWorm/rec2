@@ -16,6 +16,7 @@
 
 extern int gBr_initialized;
 extern float gCamera_angle;
+extern int gDemo;
 extern int gInitial_rank;
 extern int gStarting_money[3];
 extern int gNet_starting_money[8];
