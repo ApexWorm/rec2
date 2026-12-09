@@ -2648,7 +2648,7 @@ inline int C2_HOOK_FASTCALL FRONTEND_Redraw(void) {
     if (!PDKeyDown(36))
 #endif
     {
-        BrZbsSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
         FRONTEND_DrawMenu(gCurrent_frontend_spec);
     }
     MaybeDoMouseCursor();
