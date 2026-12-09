@@ -884,8 +884,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
         break;
     case 0x00:
     case 0x06:
-    case 0x08:
-    case 0x09:
+    case eNet_message_chunk_type_leave:
+    case eNet_message_chunk_type_hosticide:
         size = 0x2;
         break;
     case eNet_message_chunk_type_netsynch:
