@@ -3093,8 +3093,8 @@ void C2_HOOK_FASTCALL FRONTEND_DrawMenu(tFrontend_spec* pFrontend) {
                         item->x, item->y, item->x + item->width, item->y + item->height, eJust_left, 1, gFrontend_throb_factor * 0.6);
                 }
             } else if (item->enabled < 0) {
-                if (item->map_index && brender_item->prims[1].v.x != 0x400000) {
-                    brender_item->prims[1].v.x = 0x400000;
+                if (item->map_index && brender_item->prims[1].v.x != BR_FIXED_INT(0x40)) {
+                    brender_item->prims[1].v.x = BR_FIXED_INT(0x40);
                     BrMaterialUpdate(brender_item->material, BR_MATU_EXTRA_PRIM);
                 }
                 if (text != NULL) {
@@ -3113,7 +3113,7 @@ void C2_HOOK_FASTCALL FRONTEND_DrawMenu(tFrontend_spec* pFrontend) {
                             item->x, item->y, item->x + item->width, item->y + item->height, eJust_left, 1);
                     }
                 }
-                brender_item->prims[1].v.x = 0x800000;
+                brender_item->prims[1].v.x = BR_FIXED_INT(0x80);
                 BrMaterialUpdate(brender_item->material, BR_MATU_EXTRA_PRIM);
             }
         } else {
@@ -3420,9 +3420,7 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
                 gCurrent_frontend_spec->unknownLastInt = FRONTEND_GenericMenuHandler(gCurrent_frontend_spec);
             }
         }
-        if (gFrontend_interpolate_steps_left != 0) {
-            gFrontend_interpolate_steps_left--;
-        } else {
+        if (gFrontend_interpolate_steps_left == 0) {
             if (gCurrent_frontend_spec == &gFrontend_WRECKS && gFrontend_wrecks_actor != NULL) {
                 back_screen_base_x = gBack_screen->base_x;
                 back_screen_base_y = gBack_screen->base_y;
@@ -3454,6 +3452,8 @@ int C2_HOOK_FASTCALL FRONTEND_Main(tFrontendMenuType pFrontend_type) {
             if (gCurrent_frontend_spec->unknownLastInt == 0) {
                 MaybeDoMouseCursor();
             }
+        } else {
+            gFrontend_interpolate_steps_left--;
         }
         PDScreenBufferSwap(0);
         if (gCurrent_frontend_spec->unknownLastInt == 1 && gCurrent_frontend_spec != &gFrontend_START_GAME) {
