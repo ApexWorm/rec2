@@ -16,6 +16,7 @@
 
 extern int gBr_initialized;
 extern float gCamera_angle;
+extern int gDemo;
 extern int gInitial_rank;
 extern int gStarting_money[3];
 extern int gNet_starting_money[8];
@@ -72,7 +73,7 @@ extern void C2_HOOK_FASTCALL InitGame(int pStart_race);
 
 // LoadInTrack
 
-// InitRace
+extern void C2_HOOK_FASTCALL InitRace(void);
 
 extern int C2_HOOK_FASTCALL GetScreenSize(void);
 
