@@ -72,13 +72,17 @@ br_matrix34* C2_HOOK_CDECL BrModelFitMap(br_model* model, int axis_0, int axis_1
     br_vector3 tr;
     br_vector3 sc;
     int i;
-    static br_vector3 axis_vectors[6] = {
-        { {  1.f,  0.f,  0.f } },
-        { {  0.f,  1.f,  0.f } },
-        { {  0.f,  0.f,  1.f } },
-        { { -1.f,  0.f,  0.f } },
-        { {  0.f, -1.f,  0.f } },
-        { {  0.f,  0.f, -1.f } },
+
+    // GLOBAL: CARMA2_HW 0x00663348
+    // GLOBAL: CARMA2_SW 0x0065dae0
+    // GLOBAL: CARMA2_CHEAT 0x0066ac00
+    static const br_vector3 axis_vectors[6] = {
+        { {  1.0f,  0.0f,  0.0f } },
+        { {  0.0f,  1.0f,  0.0f } },
+        { {  0.0f,  0.0f,  1.0f } },
+        { { -1.0f,  0.0f,  0.0f } },
+        { {  0.0f, -1.0f,  0.0f } },
+        { {  0.0f,  0.0f, -1.0f } },
     };
 
     BrMatrix34Identity(transform);
@@ -143,6 +147,7 @@ br_model* C2_HOOK_CDECL BrModelAllocate(const char* name, int nvertices, int nfa
 }
 
 // FUNCTION: CARMA2_HW 0x00521870
+// FUNCTION: CARMA2_SW 0x0051cf10
 // FUNCTION: CARMA2_CHEAT 0x00527460
 br_primitive_list* C2_HOOK_CDECL BrPrimitiveListAllocate(br_uint_32 prim_type, br_uint_16 num_prims) {
 
@@ -150,6 +155,7 @@ br_primitive_list* C2_HOOK_CDECL BrPrimitiveListAllocate(br_uint_32 prim_type, b
 }
 
 // FUNCTION: CARMA2_HW 0x00521880
+// FUNCTION: CARMA2_SW 0x0051cf20
 // FUNCTION: CARMA2_CHEAT 0x00527470
 br_uint_32 C2_HOOK_CDECL BrModelAddPrimitiveList(br_model* model, br_primitive_list* primitive_list) {
 

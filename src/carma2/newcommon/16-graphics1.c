@@ -84,6 +84,11 @@ float gPrevious_rear_yon = 0.0f;
 int gINT_006a2350[2] = { 0 };
 #endif
 
+// GLOBAL: CARMA2_HW 0x006a2358
+// GLOBAL: CARMA2_SW 0x0069c3b0
+// GLOBAL: CARMA2_CHEAT 0x006a9ed0
+int gAR_fudge_headups = 0;
+
 // GLOBAL: CARMA2_HW 0x00705080
 // GLOBAL: CARMA2_SW 0x006fbb40
 // GLOBAL: CARMA2_CHEAT 0x0070c720
