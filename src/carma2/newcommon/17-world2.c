@@ -105,6 +105,7 @@ void C2_HOOK_FASTCALL InitialiseExtraRenders(void) {
 
 // FUNCTION: CARMA2_HW 0x004e5cc0
 // FUNCTION: CARMA2_SW 0x004e1ce0
+// FUNCTION: CARMA2_CHEAT 0x004eb9d0
 void C2_HOOK_FASTCALL AddExtraRender(br_actor* pActor, br_material* pMaterial) {
 
     gExtra_renders[gCount_extra_renders].actor = pActor;
@@ -469,6 +470,31 @@ inline br_material* C2_HOOK_FASTCALL SuffixedMaterial(br_material* pOld, const c
     return new_mat;
 }
 
+// FUNCTION: CARMA2_HW 0x00447d50
+// FUNCTION: CARMA2_SW 0x00448170
+// FUNCTION: CARMA2_CHEAT 0x00448270
+br_material* C2_HOOK_FASTCALL WallLinearToUntex(br_model* pModel, tU16 pFace) {
+    br_material* old_mat;
+    br_material* new_mat;
+
+    old_mat = pModel->faces[pFace].material;
+    if (HasThisSuffix(old_mat->identifier, ".pwall")) {
+        if (old_mat->colour_map != NULL) {
+            old_mat->colour_map = NULL;
+            BrMaterialUpdate(old_mat, BR_MATU_ALL);
+        }
+        return old_mat;
+    } else if (!FaceIsRoad(pModel, pFace) && old_mat->identifier != NULL && old_mat->colour_map != NULL) {
+        new_mat = SuffixedMaterial(old_mat, ".lwall");
+        if (new_mat->colour_map != NULL) {
+            new_mat->colour_map = NULL;
+            BrMaterialUpdate(new_mat, BR_MATU_ALL);
+        }
+        return new_mat;
+    }
+    return NULL;
+}
+
 // FUNCTION: CARMA2_HW 0x00447ef0
 // FUNCTION: CARMA2_SW 0x00448310
 // FUNCTION: CARMA2_CHEAT 0x00448400
@@ -481,6 +507,28 @@ int C2_HOOK_FASTCALL FaceIsRoad(br_model* pModel, tU16 pFace) {
     BrVector3Sub(&v1, &pModel->vertices[pModel->faces[pFace].vertices[1]].p, &pModel->vertices[pModel->faces[pFace].vertices[2]].p);
     BrVector3Cross(&cross, &v0, &v1);
     return 0.7f * cross.v[1] > sqrt(cross.v[0] * cross.v[0] + cross.v[2] * cross.v[2]);
+}
+
+// FUNCTION: CARMA2_HW 0x00448000
+// FUNCTION: CARMA2_SW 0x00448420
+// FUNCTION: CARMA2_CHEAT 0x00448510
+br_material* C2_HOOK_FASTCALL WallUntexToLinear(br_model* pModel, tU16 pFace) {
+    br_material* old_mat;
+    br_material* new_mat;
+
+    old_mat = pModel->faces[pFace].material;
+    if (HasThisSuffix(old_mat->identifier, ".lwall")) {
+        new_mat = UnsuffixedMaterial(old_mat->identifier, ".lwall");
+    } else if (HasThisSuffix(old_mat->identifier, ".pwall")) {
+        new_mat = UnsuffixedMaterial(old_mat->identifier, ".pwall");
+        old_mat->colour_map = new_mat->colour_map;
+        old_mat->flags &= ~BR_MATF_PERSPECTIVE;
+        BrMaterialUpdate(old_mat, BR_MATU_ALL);
+        new_mat = NULL;
+    } else {
+        new_mat = NULL;
+    }
+    return new_mat;
 }
 
 // FUNCTION: CARMA2_HW 0x004481d0
@@ -610,6 +658,24 @@ void C2_HOOK_FASTCALL SetWallTexturingLevel(tWall_texturing_level pLevel) {
     gWall_texturing_level = pLevel;
 }
 
+// FUNCTION: CARMA2_HW 0x00448910
+// FUNCTION: CARMA2_SW 0x00448d30
+// FUNCTION: CARMA2_CHEAT 0x00448e20
+void C2_HOOK_FASTCALL ReallySetWallTexturingLevel(tWall_texturing_level pLevel) {
+    // GLOBAL: CARMA2_HW 0x00591378
+    // GLOBAL: CARMA2_SW 0x0058c358
+    // GLOBAL: CARMA2_CHEAT 0x00597cd0
+    static tPMFMCB* tweaker[3][3] = {
+        { NULL, WallUntexToLinear, WallUntexToPersp },
+        { WallLinearToUntex, NULL, WallLinearToPersp },
+        { WallPerspToUntex, WallPerspToLinear, NULL },
+    };
+
+    if (gWall_texturing_level != pLevel) {
+        ProcessFaceMaterials(gProgram_state.track_spec.the_actor, tweaker[gWall_texturing_level][pLevel]);
+    }
+}
+
 // FUNCTION: CARMA2_HW 0x00448dd0
 // FUNCTION: CARMA2_SW 0x004491f0
 // FUNCTION: CARMA2_CHEAT 0x004492e0
@@ -619,6 +685,7 @@ br_material* C2_HOOK_FASTCALL DisposeSuffixedMaterials(br_model* pModel, tU16 pF
     br_material* victim;
     // GLOBAL: CARMA2_HW 0x005913a0
     // GLOBAL: CARMA2_SW 0x0058c380
+    // GLOBAL: CARMA2_CHEAT 0x00597cf8
     static const char* suffixes[3] = {
         ".road",
         ".pwall",
@@ -788,11 +855,10 @@ void C2_HOOK_FASTCALL BuildColourTable(br_pixelmap* pPalette) {
         for (j = 0; j < 256; j++) {
             // FIXME: big endian incompatible
             sum = sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 2) - red));
-#ifdef REC2_HW
+#if defined(REC2_HW) && !defined(REC2_CHEAT)
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j) - blue));
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 1) - green));
-#endif
-#ifdef REC2_SW
+#else
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 1) - green));
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j) - blue));
 #endif
