@@ -51,6 +51,7 @@ br_int_32 C2_HOOK_CDECL BrSprintfN(char* buf, br_size_t buf_size, char* fmt, ...
 
 // FUNCTION: CARMA2_HW 0x0052d000
 // FUNCTION: CARMA2_SW 0x005286a0
+// FUNCTION: CARMA2_CHEAT 0x00532bf0
 int C2_HOOK_CDECL BrLogPrintf(char* fmt, ...) {
     int n;
     va_list args;
