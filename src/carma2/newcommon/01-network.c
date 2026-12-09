@@ -1532,7 +1532,7 @@ void C2_HOOK_FASTCALL ReceivedNewPlayerList(tNet_message_chunk* pContents, tNet_
         }
     }
     if (gThis_net_player_index < 0) {
-        FatalError(0x69);
+        FatalError(kFatalError_ReceivedNewPlayerListWithoutUs);
     }
     gNet_players[0].last_heard_from_him = PDGetTotalTime();
     gCurrent_race.number_of_racers = gNumber_of_net_players;
