@@ -133,7 +133,6 @@ float gForce_feedback_upper_limit = 2.7f;
 // GLOBAL: CARMA2_SW 0x00650d44
 float gForce_feedback_lower_limit = 1.5f;
 
-
 // FUNCTION: CARMA2_HW 0x0047d880
 // FUNCTION: CARMA2_SW 0x0047da40
 // FUNCTION: CARMA2_CHEAT 0x0047dc00
@@ -1226,6 +1225,10 @@ void C2_HOOK_FASTCALL InitRace(void) {
     PrintMemoryDump(0, "DIRECTLY AFTER LOADING IN TRACK");
     ResetCrushSystems();
     LoadAIWorldForRace(&gCurrent_race);
+#ifdef REC2_CHEAT
+    gProgram_state.frame_rate_headup = NewTextHeadupSlot(0, 0, 0, -1, "");
+    gProgram_state.field26_0x68 = NewTextHeadupSlot(15, 0, 0, -1, "");
+#endif
     for (i = 0; i < (int)REC2_ASIZE(gRace_head_ups); i++) {
         gRace_head_ups[i] = NewTextHeadupSlot(16 + i, 0, 0, -1, "");
     }
@@ -1279,7 +1282,11 @@ void C2_HOOK_FASTCALL InitRace(void) {
     }
     gCheckpoint = 1;
     gCheckpoint_count = gCurrent_race.check_point_count;
+#ifdef REC2_CHEAT
+    gFreeze_timer = 1;
+#else
     gFreeze_timer = 0;
+#endif
     gFree_repairs = 0;
     if (gNet_mode != eNet_mode_none) {
         gShow_opponents = gCurrent_net_game->options.show_players_on_map;
