@@ -483,6 +483,7 @@ br_token_entry predefinedTokens[461] = {
 
 // GLOBAL: CARMA2_HW 0x0066aa80
 // GLOBAL: CARMA2_SW 0x00665210
+// GLOBAL: CARMA2_CHEAT 0x00672330
 token_type tokenTypes[37] = {
     { "_M34_X", BRT_MATRIX34_FIXED,   6, },
     { "_M23_F", BRT_MATRIX23_FLOAT,   6, },
@@ -579,8 +580,8 @@ br_token C2_HOOK_CDECL BrTokenCreate(const char* identifier, br_token type) {
     }
     te = BrResAllocate(fw.res, sizeof(br_token_entry), BR_MEMORY_TOKEN);
     te->identifier = BrResStrDup(te, identifier);
-    te->type = type;
     te->base_length = l - tokenTypes[i].length;
+    te->type = type;
     te->token = fw.next_free_token;
     fw.next_free_token += 1;
     BrAddHead(&fw.tokens, &te->node);
@@ -670,7 +671,7 @@ br_int_32 C2_HOOK_CDECL BrTokenFindMany(const char* pattern, br_token* tokens, b
 
     n = 0;
     te = (br_token_entry*)fw.tokens.head;
-    while (te->node.next != NULL) {
+    while (te->node.next != NULL && n < max_tokens) {
         if (BrNamePatternMatch(pattern, te->identifier) != 0) {
             *tokens = te->token;
             tokens++;
@@ -683,7 +684,8 @@ br_int_32 C2_HOOK_CDECL BrTokenFindMany(const char* pattern, br_token* tokens, b
 
 // FUNCTION: CARMA2_HW 0x0052f300
 // FUNCTION: CARMA2_SW 0x0052a9a0
-br_token C2_HOOK_CDECL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes) {
+// FUNCTION: CARMA2_CHEAT 0x00534ef0
+br_token C2_HOOK_STDCALL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes) {
     br_token_entry* te;
     int l;
     int t;
