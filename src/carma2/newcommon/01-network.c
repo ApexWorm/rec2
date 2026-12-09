@@ -666,7 +666,7 @@ int C2_HOOK_FASTCALL NetSendMessageToPlayer(tNet_game_details* pDetails, tNet_me
 
 // FUNCTION: CARMA2_HW 0x0049f0d0
 // FUNCTION: CARMA2_CHEAT 0x0049f7d0
-int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_message* pMessage) {
+inline int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_message* pMessage) {
 
     if (gNet_mode != eNet_mode_none) {
         pMessage->header.field_0x8 = gLocal_net_ID;
@@ -1368,7 +1368,7 @@ void C2_HOOK_FASTCALL NetReceiveAndProcessMessages(void) {
 // FUNCTION: CARMA2_HW 0x004a4ac0
 // FUNCTION: CARMA2_SW 0x004a0c40
 // FUNCTION: CARMA2_CHEAT 0x004a5890
-void C2_HOOK_FASTCALL BroadcastStatus(void) {
+inline void C2_HOOK_FASTCALL BroadcastStatus(void) {
     tNet_message* message;
     int i;
 
