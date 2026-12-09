@@ -14,6 +14,7 @@
 
 extern int gNet_storage_space_initialized;
 extern int gOrig_key_map_index;
+extern int gFrontend_dragging_slider;
 extern int gBackup_key_mappings[4][77];
 extern int gOrig_joystick_index;
 extern float gOriginal_joystick_x;
@@ -52,6 +53,7 @@ extern tWreck_gallery_sell_info gWreck_gallery_sell_infos[32];
 
 extern tFrontend_brender_item gFrontend_brender_items[100];
 extern tFrontend_spec* gCurrent_frontend_spec;
+extern tFrontend_spec gFrontend_CONTROLS;
 extern int gFrontend_change_car_selected_car;
 extern int gFrontend_car_image_outdated;
 extern int gFrontend_opponent_profile_pic_needs_update;
@@ -67,6 +69,7 @@ extern int gINT_00688748;
 extern tJoinable_game gGames_to_join[6];
 extern int gLast_graph_sel;
 extern tSave_game gStashed_save_game;
+extern tRace_group_spec* gRace_groups;
 extern br_material* gFrontend_backdrop_materials[3];
 extern br_token_value gFrontend_backdrop1_material_prims[3];
 extern br_token_value gFrontend_backdrop2_material_prims[3];
@@ -128,7 +131,7 @@ extern void C2_HOOK_FASTCALL DefaultInfunc(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL GameMenuInfunc(tFrontend_spec* pFrontend);
 
-// FindNextActiveItem
+extern int C2_HOOK_FASTCALL FindNextActiveItem(tFrontend_spec* pFrontend, int pStart_index);
 
 extern int C2_HOOK_FASTCALL FindPrevActiveItem(tFrontend_spec* pFrontend, int pStart_index);
 
@@ -172,7 +175,7 @@ extern int C2_HOOK_FASTCALL NewGameInfunc(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL StartFudge(tFrontend_spec* pFrontend);
 
-// FRONTEND_NewGameMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_NewGameMenuHandler(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend);
 
@@ -232,7 +235,7 @@ extern int C2_HOOK_FASTCALL testUp(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL testDn(tFrontend_spec* pFrontend);
 
-// FRONTEND_MainMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_MainMenuHandler(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL UpdateCarInfo(tFrontend_spec* pFrontend);
 
@@ -248,7 +251,7 @@ extern int C2_HOOK_FASTCALL CarClickNext(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL ChangeCarMenuOutfunc(tFrontend_spec* pFrontend);
 
-// FRONTEND_ChangeCarMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_ChangeCarMenuHandler(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL StartGameInfunc(tFrontend_spec* pFrontend);
 
@@ -258,7 +261,7 @@ extern int C2_HOOK_FASTCALL CreditsScreenInfunc(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL CreditsScreenOutfunc(tFrontend_spec* pFrontend);
 
-// FRONTEND_GenericMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_GenericMenuHandler(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL FRONTEND_CreateMenuButton(tFrontend_brender_item* pFrontend_brender_item, tS16 pX, tS16 pY, tS16 pWidth, tS16 pHeight, br_colour pColour, br_pixelmap* pMap, const char* pText);
 
@@ -268,13 +271,13 @@ extern int C2_HOOK_FASTCALL FRONTEND_DestroyMenu(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL FRONTEND_PingPongFlash(void);
 
-// FRONTEND_DrawMenu
+extern void C2_HOOK_FASTCALL FRONTEND_DrawMenu(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL FRONTEND_Setup2D(void);
 
 extern void C2_HOOK_FASTCALL FRONTEND_Setup(tFrontendMenuType pType);
 
-// FRONTEND_Redraw
+extern int C2_HOOK_FASTCALL FRONTEND_Redraw(void);
 
 extern void C2_HOOK_FASTCALL MaybeDoMouseCursor(void);
 
@@ -360,13 +363,13 @@ extern void C2_HOOK_FASTCALL PolyClipName(char *pText, int pFont, int pWidth);
 
 extern int C2_HOOK_FASTCALL Ians_GetItemAtMousePos(tFrontend_spec* pFrontend, int pX, int pY);
 
-// TranslateSliderItem
+extern int C2_HOOK_FASTCALL TranslateSliderItem(tFrontend_slider* pScroller, int pIndex);
 
-// GetActiveSlider
+extern tFrontend_slider* C2_HOOK_FASTCALL GetActiveSlider(void);
 
 extern tFrontend_slider* C2_HOOK_FASTCALL GetAnyActiveSlider(void);
 
-// PrepareSliders
+extern void C2_HOOK_FASTCALL PrepareSliders(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL Morph_Initialise(tFrontend_spec* pCurrent, tFrontend_spec* pNext);
 
@@ -374,7 +377,7 @@ extern int C2_HOOK_FASTCALL Generic_Infunc(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL Generic_Outfunc(tFrontend_spec* pFrontend);
 
-// Generic_EventEffect
+extern void C2_HOOK_FASTCALL Generic_EventEffect(void);
 
 extern void C2_HOOK_FASTCALL Generic_LinkInEffect(void);
 
@@ -386,17 +389,17 @@ extern void C2_HOOK_FASTCALL ScrollSet_DisplayEntry(tConnected_items* pScroll_se
 
 extern int C2_HOOK_FASTCALL ScrollSet_GetItem(tConnected_items* pScroll_set, int pIndex);
 
-// GetUpdown
+extern tStruct_00686508* C2_HOOK_FASTCALL GetUpdown(int pItem);
 
 extern int C2_HOOK_FASTCALL ScrollSet_TranslateItemToIndex(tConnected_items* pConnected, int pItem);
 
-// Generic_FindNextActiveItem
+extern int C2_HOOK_FASTCALL Generic_FindNextActiveItem(tFrontend_spec* pFrontend, int pItem);
 
-// Generic_FindPrevActiveItem
+extern int C2_HOOK_FASTCALL Generic_FindPrevActiveItem(tFrontend_spec* pFrontend, int pItem);
 
-// Generic_MungeActiveItems
+extern void C2_HOOK_FASTCALL Generic_MungeActiveItems(tFrontend_spec* pFrontend);
 
-// Generic_UnMungeActiveItems
+extern void C2_HOOK_FASTCALL Generic_UnMungeActiveItems(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL Generic_MenuHandler(tFrontend_spec* pFrontend);
 
@@ -416,7 +419,7 @@ extern void C2_HOOK_FASTCALL ChengeKeyMapIndex(int pIndex);
 
 extern void C2_HOOK_FASTCALL RefreshScrollSet(tFrontend_spec* pFrontend);
 
-// DetermineKeyArrayIndex
+extern int C2_HOOK_FASTCALL DetermineKeyArrayIndex(void);
 
 extern void C2_HOOK_FASTCALL Joystick_BackupSettings(void);
 
@@ -470,11 +473,11 @@ extern void C2_HOOK_FASTCALL CheckPlayersAreResponding2(tU32 pDeadline);
 
 extern void C2_HOOK_FASTCALL CheckPlayersAreResponding(void);
 
-// MungePlayers
+extern void C2_HOOK_FASTCALL MungePlayers(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetSynchRaceStart2(tNet_synch_mode pMode);
 
-// NetSync_Draw
+extern void C2_HOOK_FASTCALL NetSync_Draw(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetSync_Start(tFrontend_spec* pFrontend);
 
@@ -482,7 +485,7 @@ extern int C2_HOOK_FASTCALL NetSync_Abort(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetSync_Infunc(tFrontend_spec* pFrontend);
 
-// NetSync_MenuHandler
+extern int C2_HOOK_FASTCALL NetSync_MenuHandler(tFrontend_spec* pFrontend);
 
 // static void C2_HOOK_FASTCALL NetSummary_Draw(tFrontend_spec* pFrontend);
 
