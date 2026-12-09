@@ -327,6 +327,8 @@ void C2_HOOK_STDCALL lightingColourSpotAttnSpecular(br_soft_renderer* self, br_v
 }
 
 // FUNCTION: CARMA2_HW 0x00548fe0
+// FUNCTION: CARMA2_SW 0x00544680
+// FUNCTION: CARMA2_CHEAT 0x0054ebd0
 void C2_HOOK_STDCALL ActiveLightAccumulateColourSet(active_light* alp) {
 
     switch (alp->type) {
