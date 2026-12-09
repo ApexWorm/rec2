@@ -753,7 +753,7 @@ int C2_HOOK_FASTCALL NetJoinGame(tNet_game_details* pDetails, char* pPlayer_name
         gJoin_request_denied = 0;
         gCar_was_taken = 0;
         gHost_died = 0;
-        the_message = NetBuildGuaranteedMessage(2, 0);
+        the_message = NetBuildGuaranteedMessage(eNet_message_chunk_join, 0);
         FillInThisPlayer(pDetails, &the_message->contents.join.player_info, pCar_index, 0);
         ReenableNetService();
         NetGuaranteedSendMessageToAddress(pDetails, the_message, pDetails, NULL);
@@ -945,14 +945,15 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_game_scores) != 0x94);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_status_report) != 0x4);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_player_list) != 0xe4);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_join) != 0xd8);
     C2_HOOK_BUG_ON(REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) != 0xc);
 
     switch (pType) {
     case 0x01:
         size = 0x7c;
         break;
-    case 0x02:
-        size = 0xd8;
+    case eNet_message_chunk_join:
+        size = sizeof(tNet_message_chunk_join);
         break;
     case eNet_message_chunk_player_list:
         size = sizeof(tNet_message_chunk_player_list);

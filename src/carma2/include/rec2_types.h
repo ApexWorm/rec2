@@ -5483,6 +5483,7 @@ typedef struct {
 
 typedef enum {
     // FIXME: complete NetGetContentsSize when adding a new member
+    eNet_message_chunk_join = 0x2,
     eNet_message_chunk_player_list = 0x3,
     eNet_message_chunk_type_5 = 0x5,
     eNet_message_chunk_poll_car_details = 0x6,
