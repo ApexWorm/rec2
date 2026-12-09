@@ -120,13 +120,16 @@ void C2_HOOK_FASTCALL ClosePackFile(tTWTVFS twt) {
 // FUNCTION: CARMA2_HW 0x004b4760
 // FUNCTION: CARMA2_SW 0x004b08d0
 // FUNCTION: CARMA2_CHEAT 0x004ba030
-void C2_HOOK_FASTCALL PFfclose(FILE* pFile) {
+int C2_HOOK_FASTCALL PFfclose(FILE* pFile) {
 
     if ((uintptr_t)pFile >= REC2_ASIZE(gTwatVfsFiles)) {
-        fclose(pFile);
+        return fclose(pFile);
     } else {
         gTwatVfsFiles[(uintptr_t)pFile].start = NULL;
     }
+#ifndef REC2_MATCHING
+    return 0;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004b4780
@@ -178,12 +181,31 @@ int C2_HOOK_FASTCALL PFfgetc(FILE* pFile) {
         return EOF;
     }
     twtFile->error = 0;
-    result = *twtFile->pos;
+    result = (tS8)*twtFile->pos;
     twtFile->pos++;
     return result;
 }
 
-// PFgetc
+// FUNCTION: CARMA2_HW 0x004b48c0
+// FUNCTION: CARMA2_SW 0x004b0a30
+// FUNCTION: CARMA2_CHEAT 0x004ba190
+int C2_HOOK_FASTCALL PFgetc(FILE* pFile) {
+    tTwatVfsFile* twtFile;
+    int result;
+
+    if ((intptr_t)pFile >= REC2_ASIZE(gTwatVfsFiles)) {
+        return fgetc(pFile);
+    }
+    twtFile = &gTwatVfsFiles[(uintptr_t)pFile];
+    if (twtFile->pos >= twtFile->end) {
+        twtFile->error = -1;
+        return EOF;
+    }
+    twtFile->error = 0;
+    result = (tS8)*twtFile->pos;
+    twtFile->pos++;
+    return result;
+}
 
 // FUNCTION: CARMA2_HW 0x004b4900
 // FUNCTION: CARMA2_SW 0x004b0a70
@@ -437,21 +459,23 @@ void C2_HOOK_FASTCALL PFForEveryFile(const char* pThe_path, tPDForEveryFileRecur
 // FUNCTION: CARMA2_HW 0x004b4d30
 // FUNCTION: CARMA2_SW 0x004b0ea0
 // FUNCTION: CARMA2_CHEAT 0x004ba600
-void C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data) {
+int C2_HOOK_FASTCALL PFForEveryFile2(const char* path, tEnumPathCallback pCallback, void* data) {
     int twt;
     int i;
     tPath_name twt_filePath;
+    tTwatVfsMountPoint* mp;
 
     for (twt = 0; twt < (int)REC2_ASIZE(gTwatVfsMountPoints); twt++) {
-        if (gTwatVfsMountPoints[twt].header != NULL && DRStricmp(gTwatVfsMountPoints[twt].path, path) == 0) {
-            for (i = 0; i < gTwatVfsMountPoints[twt].header->nbFiles; i++) {
-                PathCat(twt_filePath, path, gTwatVfsMountPoints[twt].header->fileHeaders[i].filename);
+        if (gTwatVfsMountPoints[twt].header != NULL && DRStricmp(path, gTwatVfsMountPoints[twt].path) == 0) {
+            mp = &gTwatVfsMountPoints[twt];
+            for (i = 0; i < ((tTwatHeader*)mp->data)->nbFiles; i++) {
+                PathCat(twt_filePath, path, ((tTwatHeader*)mp->data)->fileHeaders[i].filename);
                 pCallback(twt_filePath, data);
             }
-            return;
+            return 0;
         }
     }
-    PDEnumPath(path, pCallback, data);
+    return PDEnumPath(path, pCallback, data);
 }
 
 // FUNCTION: CARMA2_HW 0x004b4df0
