@@ -17,6 +17,7 @@
 
 // GLOBAL: CARMA2_HW 0x0058c080
 // GLOBAL: CARMA2_SW 0x00587048
+// GLOBAL: CARMA2_CHEAT 0x005910e8
 const br_geometry_v1_buckets_dispatch geometryV1BucketsDispatch = {
     NULL,
     NULL,
@@ -41,6 +42,7 @@ const br_geometry_v1_buckets_dispatch geometryV1BucketsDispatch = {
 
 // GLOBAL: CARMA2_HW 0x0058c038
 // GLOBAL: CARMA2_SW 0x00587000
+// GLOBAL: CARMA2_CHEAT 0x005910a0
 br_tv_template_entry geometryV1BucketsTemplateEntries[] ={
     { BRT_IDENTIFIER_CSTR,      NULL,   offsetof(br_geometry_v1_buckets_soft, identifier),          5, 3, 0, 0, },
     { BRT_RENDERER_FACILITY_O,  NULL,   offsetof(br_geometry_v1_buckets_soft, renderer_facility),   5, 3, 0, 0, },
@@ -50,6 +52,7 @@ br_tv_template_entry geometryV1BucketsTemplateEntries[] ={
 
 // FUNCTION: CARMA2_HW 0x005412b0
 // FUNCTION: CARMA2_SW 0x0053c950
+// FUNCTION: CARMA2_CHEAT 0x00546ea0
 br_geometry_v1_buckets* C2_HOOK_STDCALL GeometryV1BucketsAllocate(br_soft_renderer_facility *type, const char *id) {
     br_geometry_v1_buckets_soft* self;
 

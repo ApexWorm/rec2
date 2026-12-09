@@ -58,12 +58,15 @@ extern float gFrontend_wreck_bought_car_dz;
 extern int gFrontend_wrecks_pending_hscroll;
 extern int gFrontend_wrecks_rotate_prev_x;
 extern int gFrontend_wrecks_rotate_prev_y;
+extern tFrontend_spec gFrontend_CHANGE_CAR;
+extern tFrontend_spec gFrontend_GRAPHICS;
 
 extern int gFrontend_controls_count_keys;
 extern int gINT_00688748;
 extern tJoinable_game gGames_to_join[6];
 extern int gLast_graph_sel;
 extern tSave_game gStashed_save_game;
+extern tRace_group_spec* gRace_groups;
 extern br_material* gFrontend_backdrop_materials[3];
 extern br_token_value gFrontend_backdrop1_material_prims[3];
 extern br_token_value gFrontend_backdrop2_material_prims[3];
