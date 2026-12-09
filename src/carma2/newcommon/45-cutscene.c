@@ -171,224 +171,224 @@ void C2_HOOK_FASTCALL PlaySmackerFile(char* pSmack_name) {
             }
         }
     }
-    if (smack_handle == NULL) {
-        dr_dprintf("Smack file '%s' failed to open", pSmack_name);
-        PDServiceSystem(0);
-        return;
-    }
-    dr_dprintf("Smack file opened OK");
-    time_start = PDGetTotalTime();
-    if (gNbPixelBits == 16) {
-        gSmacker_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
-        gSmacker_actor->render_style = BR_RSTYLE_FACES;
-        gSmacker_current_palette = DRPixelmapAllocate(BR_PMT_RGBX_888, 1, 256, NULL, 0);
-        gSmacker_back_palette = DRPixelmapAllocate(BR_PMT_RGBX_888, 1, 256, NULL, 0);
-        BrMapAdd(gSmacker_current_palette);
-        model = BrModelAllocate("Smack Model", 60, 30);
-        if (model == NULL) {
-            PDEnterDebugger("No Smack model");
-            BrActorFree(gSmacker_actor);
-            gSmacker_actor = NULL;
-            BrMapRemove(gSmacker_current_palette);
-            BrPixelmapFree(gSmacker_current_palette);
-        } else {
-            for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
-                gSmacker_materials[i] = BrMaterialAllocate("Devious Smack Material");
-                if (gSmacker_materials[i] == NULL) {
-                    PDEnterDebugger("No Smack material");
-                    BrActorFree(gSmacker_actor);
-                    gSmacker_actor = NULL;
-                    BrMapRemove(gSmacker_current_palette);
-                    BrPixelmapFree(gSmacker_current_palette);
-                    break;
-                }
-                gSmacker_materials[i]->colour_map = BrPixelmapAllocate(BR_PMT_INDEX_8, 64, 64, NULL, 0);
-                gSmacker_materials[i]->colour_map->map = gSmacker_current_palette;
-                gSmacker_materials[i]->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
-                gSmacker_materials[i]->flags |= BR_MATF_MAP_INTERPOLATION;
-                gSmacker_materials[i]->flags |= BR_MATF_MAP_ANTIALIASING;
-                BrMapAdd(gSmacker_materials[i]->colour_map->map);
-                BrMapAdd(gSmacker_materials[i]->colour_map);
-                BrMaterialAdd(gSmacker_materials[i]);
-            }
-            if (gSmacker_actor != NULL) {
-                for (mati = 0, i = 0, vertex_start = 0, face_start = 0; mati < REC2_ASIZE(gSmacker_materials); i++) {
-                    u = (float)(-176 - 128 * i);
-                    b = (float)(-48 - 128 * i);
-                    for (j = 0; j < 5; mati++, j++, vertex_start += 4, face_start += 2) {
-                        l = (float)(128 * j);
-                        r = (float)(128 * j + 128);
-                        model->vertices[vertex_start + 0].p.v[0] = l;
-                        model->vertices[vertex_start + 0].p.v[1] = u;
-                        model->vertices[vertex_start + 0].p.v[2] = -2.0f;
-                        model->vertices[vertex_start + 0].map.v[0] = 0.0078125f;
-                        model->vertices[vertex_start + 0].map.v[1] = 0.9921875f;
-                        model->vertices[vertex_start + 1].p.v[0] = r;
-                        model->vertices[vertex_start + 1].p.v[1] = u;
-                        model->vertices[vertex_start + 1].p.v[2] = -2.0f;
-                        model->vertices[vertex_start + 1].map.v[0] = 0.9921875f;
-                        model->vertices[vertex_start + 1].map.v[1] = 0.9921875f;
-                        model->vertices[vertex_start + 2].p.v[0] = r;
-                        model->vertices[vertex_start + 2].p.v[1] = b;
-                        model->vertices[vertex_start + 2].p.v[2] = -2.0f;
-                        model->vertices[vertex_start + 2].map.v[0] = 0.9921875f;
-                        model->vertices[vertex_start + 2].map.v[1] = 0.0078125f;
-                        model->vertices[vertex_start + 3].p.v[0] = l;
-                        model->vertices[vertex_start + 3].p.v[1] = b;
-                        model->vertices[vertex_start + 3].p.v[2] = -2.0f;
-                        model->vertices[vertex_start + 3].map.v[0] = 0.0078125f;
-                        model->vertices[vertex_start + 3].map.v[1] = 0.0078125f;
-                        model->faces[face_start + 0].vertices[0] = vertex_start + 0;
-                        model->faces[face_start + 0].vertices[1] = vertex_start + 3;
-                        model->faces[face_start + 0].vertices[2] = vertex_start + 1;
-                        model->faces[face_start + 0].material = gSmacker_materials[mati];
-                        model->faces[face_start + 0].smoothing = 0;
-                        model->faces[face_start + 0].flags = 0;
-                        model->faces[face_start + 1].vertices[0] = vertex_start + 1;
-                        model->faces[face_start + 1].vertices[1] = vertex_start + 3;
-                        model->faces[face_start + 1].vertices[2] = vertex_start + 2;
-                        model->faces[face_start + 1].material = gSmacker_materials[mati];
-                        model->faces[face_start + 1].smoothing = 0;
-                        model->faces[face_start + 1].flags = 0;
-                    }
-                }
-                BrModelAdd(model);
-                gSmacker_model = model;
-                gSmacker_actor->model = model;
-#ifdef REC2_HW
-                BrActorAdd(g2d_camera, gSmacker_actor);
-#endif
-            }
-        }
-        if (gSmacker_actor != NULL) {
-            if (!SmackBufferOpen(gHWnd, SMACKFRAMERATE, 320, 200, 320, 200)) {
-                PDEnterDebugger("sbuf");
-            }
-            SmackToBuffer(smack_handle, 0, 0, 320, 200, gSmacker_buffer, 0);
-            for (current_frame = 1; current_frame <= smack_handle->Frames; current_frame++) {
-                frame_start = PDGetTotalTime();
-                if (smack_handle->NewPalette) {
-                    BrMapRemove(gSmacker_current_palette);
-                    gSmacker_previous_palette = gSmacker_back_palette;
-                    tmp_palette = gSmacker_current_palette;
-                    gSmacker_current_palette = gSmacker_back_palette;
-                    gSmacker_back_palette = tmp_palette;
-                    for (i = 0; i < 256; i++) {
-                        palette_colour = BR_COLOUR_RGB(smack_handle->Palette[3 * i + 0], smack_handle->Palette[3 * i + 1], smack_handle->Palette[3 * i + 2]);
-                        if (palette_colour == 0) {
-                            palette_colour = BR_COLOUR_RGB(4, 4, 4);
-                        }
-                        ((br_uint_32*)gSmacker_current_palette->pixels)[i] = palette_colour;
-                    }
-                    BrMapAdd(gSmacker_current_palette);
-                    for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
-                        gSmacker_materials[i]->colour_map->map = gSmacker_current_palette;
-                        BrMapUpdate(gSmacker_materials[i]->colour_map->map, BR_MAPU_ALL);
-                        BrMapUpdate(gSmacker_materials[i]->colour_map, BR_MAPU_ALL);
-                        BrMaterialUpdate(gSmacker_materials[i], BR_MATU_ALL);
-                    }
-                }
-                SmackDoFrame(smack_handle);
-                BrPixelmapFill(gDepth_buffer, 0xffffffff);
-                for (i = 0, buffer_start = 0; i < REC2_ASIZE(gSmacker_materials); buffer_start += 64 * 320) {
-                    for (j = 0, current_buffer_start = buffer_start; j < 5; j++, current_buffer_start += 64, i++) {
-                        for (k = 0; k < 64; k++) {
-                            memcpy((tU8*)gSmacker_materials[i]->colour_map->pixels + 64 * k, (tU8*)gSmacker_buffer + current_buffer_start + 320 * k, 64);
-                        }
-                        BrMapUpdate(gSmacker_materials[i]->colour_map, BR_MAPU_ALL);
-                        BrMaterialUpdate(gSmacker_materials[i], BR_MATU_ALL);
-                    }
-                }
-#ifdef REC2_HW
-                BrZbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
-#endif
-                PDScreenBufferSwap(0);
-                PDServiceSystem(0);
-                if (current_frame != smack_handle->Frames) {
-                    SmackNextFrame(smack_handle);
-                }
-                do {
-                    key_pressed = AnyKeyDown();
-                    waiting = SmackWait(smack_handle);
-                } while (!key_pressed && waiting && PDGetTotalTime() < frame_start + 67);
-                if (key_pressed) {
-                    break;
-                }
-            }
-            if (gSmacker_actor != NULL) {
-                for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
-                    BrMapRemove(gSmacker_materials[i]->colour_map);
-                    BrPixelmapFree(gSmacker_materials[i]->colour_map);
-                    gSmacker_materials[i]->colour_map = NULL;
-                    BrMaterialRemove(gSmacker_materials[i]);
-                    gSmacker_materials[i] = NULL;
-                }
-                BrModelRemove(gSmacker_model);
-                BrActorRemove(gSmacker_actor);
-                BrModelFree(gSmacker_model);
+    if (smack_handle != NULL) {
+        dr_dprintf("Smack file opened OK");
+        time_start = PDGetTotalTime();
+        if (gNbPixelBits == 16) {
+            gSmacker_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+            gSmacker_actor->render_style = BR_RSTYLE_FACES;
+            gSmacker_current_palette = DRPixelmapAllocate(BR_PMT_RGBX_888, 1, 256, NULL, 0);
+            gSmacker_back_palette = DRPixelmapAllocate(BR_PMT_RGBX_888, 1, 256, NULL, 0);
+            BrMapAdd(gSmacker_current_palette);
+            model = BrModelAllocate("Smack Model", 60, 30);
+            if (model == NULL) {
+                PDEnterDebugger("No Smack model");
                 BrActorFree(gSmacker_actor);
-            }
-        }
-        FadePaletteDown();
-        ClearEntireScreen();
-    } else {
-        if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
-            smack_blit_handle = SmackBlitOpen(smack_blit_flags);
-        }
-        if (smack_blit_handle != NULL || !(gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555)) {
-            for (current_frame = 1; current_frame <= smack_handle->Frames; current_frame++) {
-                frame_count++;
-                if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
-                    SmackToBuffer(smack_handle, 0, 0, 320, 200, gSmacker_buffer, 0);
-                } else {
-                    SmackToBuffer(smack_handle, 0, 0, gBack_screen->row_bytes, gBack_screen->height, gBack_screen->pixels, smack_buffer_flags);
+                gSmacker_actor = NULL;
+                BrMapRemove(gSmacker_current_palette);
+                BrPixelmapFree(gSmacker_current_palette);
+            } else {
+                for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
+                    gSmacker_materials[i] = BrMaterialAllocate("Devious Smack Material");
+                    if (gSmacker_materials[i] == NULL) {
+                        PDEnterDebugger("No Smack material");
+                        BrActorFree(gSmacker_actor);
+                        gSmacker_actor = NULL;
+                        BrMapRemove(gSmacker_current_palette);
+                        BrPixelmapFree(gSmacker_current_palette);
+                        break;
+                    }
+                    gSmacker_materials[i]->colour_map = BrPixelmapAllocate(BR_PMT_INDEX_8, 64, 64, NULL, 0);
+                    gSmacker_materials[i]->colour_map->map = gSmacker_current_palette;
+                    gSmacker_materials[i]->flags = BR_MATF_ALWAYS_VISIBLE | BR_MATF_FORCE_FRONT;
+                    gSmacker_materials[i]->flags |= BR_MATF_MAP_INTERPOLATION;
+                    gSmacker_materials[i]->flags |= BR_MATF_MAP_ANTIALIASING;
+                    BrMapAdd(gSmacker_materials[i]->colour_map->map);
+                    BrMapAdd(gSmacker_materials[i]->colour_map);
+                    BrMaterialAdd(gSmacker_materials[i]);
                 }
-                palette_changed = 0;
-                if (smack_handle->NewPalette) {
-                    palette_changed = 1;
-                    palette_change_count++;
-                    if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
-                        SmackBlitSetPalette(smack_blit_handle, smack_handle->Palette, smack_handle->PalType);
-                    } else {
-                        for (i = 0; i < 256; i++) {
-                            palette_pixels[i] = BR_COLOUR_RGB(smack_handle->Palette[3 * i + 0], smack_handle->Palette[3 * i + 1], smack_handle->Palette[3 * i + 2]);
+                if (gSmacker_actor != NULL) {
+                    for (mati = 0, i = 0, vertex_start = 0, face_start = 0; mati < REC2_ASIZE(gSmacker_materials); i++) {
+                        u = (float)(-176 - 128 * i);
+                        b = (float)(-48 - 128 * i);
+                        for (j = 0; j < 5; mati++, j++, vertex_start += 4, face_start += 2) {
+                            l = (float)(128 * j);
+                            r = (float)(128 * j + 128);
+                            model->vertices[vertex_start + 0].p.v[0] = l;
+                            model->vertices[vertex_start + 0].p.v[1] = u;
+                            model->vertices[vertex_start + 0].p.v[2] = -2.0f;
+                            model->vertices[vertex_start + 0].map.v[0] = 1.0 / 128.0f;
+                            model->vertices[vertex_start + 0].map.v[1] = 127.0f / 128.0f;
+                            model->vertices[vertex_start + 1].p.v[0] = r;
+                            model->vertices[vertex_start + 1].p.v[1] = u;
+                            model->vertices[vertex_start + 1].p.v[2] = -2.0f;
+                            model->vertices[vertex_start + 1].map.v[0] = 127.0f / 128.0f;;
+                            model->vertices[vertex_start + 1].map.v[1] = 127.0f / 128.0f;;
+                            model->vertices[vertex_start + 2].p.v[0] = r;
+                            model->vertices[vertex_start + 2].p.v[1] = b;
+                            model->vertices[vertex_start + 2].p.v[2] = -2.0f;
+                            model->vertices[vertex_start + 2].map.v[0] = 127.0f / 128.0f;;
+                            model->vertices[vertex_start + 2].map.v[1] = 1.0f / 128.0f;;
+                            model->vertices[vertex_start + 3].p.v[0] = l;
+                            model->vertices[vertex_start + 3].p.v[1] = b;
+                            model->vertices[vertex_start + 3].p.v[2] = -2.0f;
+                            model->vertices[vertex_start + 3].map.v[0] = 1.0f / 128.0f;;
+                            model->vertices[vertex_start + 3].map.v[1] = 1.0f / 128.0f;;
+                            model->faces[face_start + 0].vertices[0] = vertex_start + 0;
+                            model->faces[face_start + 0].vertices[1] = vertex_start + 3;
+                            model->faces[face_start + 0].vertices[2] = vertex_start + 1;
+                            model->faces[face_start + 0].material = gSmacker_materials[mati];
+                            model->faces[face_start + 0].smoothing = 0;
+                            model->faces[face_start + 0].flags = 0;
+                            model->faces[face_start + 1].vertices[0] = vertex_start + 1;
+                            model->faces[face_start + 1].vertices[1] = vertex_start + 3;
+                            model->faces[face_start + 1].vertices[2] = vertex_start + 2;
+                            model->faces[face_start + 1].material = gSmacker_materials[mati];
+                            model->faces[face_start + 1].smoothing = 0;
+                            model->faces[face_start + 1].flags = 0;
                         }
                     }
+                    BrModelAdd(model);
+                    gSmacker_model = model;
+                    gSmacker_actor->model = model;
+#ifdef REC2_HW
+                    BrActorAdd(g2d_camera, gSmacker_actor);
+#endif
                 }
-                SmackDoFrame(smack_handle);
-                if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
-                    SmackBlit(smack_blit_handle, gBack_screen->pixels, gBack_screen->row_bytes, 0, 40, gSmacker_buffer, 320, 0, 0, 320, 200);
+            }
+            if (gSmacker_actor != NULL) {
+                if (!SmackBufferOpen(gHWnd, SMACKFRAMERATE, 320, 200, 320, 200)) {
+                    PDEnterDebugger("sbuf");
                 }
-                if (current_frame != smack_handle->Frames) {
-                    SmackNextFrame(smack_handle);
+                SmackToBuffer(smack_handle, 0, 0, 320, 200, gSmacker_buffer, 0);
+                for (current_frame = 1; current_frame <= smack_handle->Frames; current_frame++) {
+                    frame_start = PDGetTotalTime();
+                    if (smack_handle->NewPalette) {
+                        BrMapRemove(gSmacker_current_palette);
+                        gSmacker_previous_palette = gSmacker_back_palette;
+                        tmp_palette = gSmacker_current_palette;
+                        gSmacker_current_palette = gSmacker_back_palette;
+                        gSmacker_back_palette = tmp_palette;
+                        for (i = 0; i < 256; i++) {
+                            palette_colour = BR_COLOUR_RGB(smack_handle->Palette[3 * i + 0], smack_handle->Palette[3 * i + 1], smack_handle->Palette[3 * i + 2]);
+                            if (palette_colour == 0) {
+                                palette_colour = BR_COLOUR_RGB(4, 4, 4);
+                            }
+                            ((br_uint_32*)gSmacker_current_palette->pixels)[i] = palette_colour;
+                        }
+                        BrMapAdd(gSmacker_current_palette);
+                        for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
+                            gSmacker_materials[i]->colour_map->map = gSmacker_current_palette;
+                            BrMapUpdate(gSmacker_materials[i]->colour_map->map, BR_MAPU_ALL);
+                            BrMapUpdate(gSmacker_materials[i]->colour_map, BR_MAPU_ALL);
+                            BrMaterialUpdate(gSmacker_materials[i], BR_MATU_ALL);
+                        }
+                    }
+                    SmackDoFrame(smack_handle);
+                    BrPixelmapFill(gDepth_buffer, 0xffffffff);
+                    for (i = 0, buffer_start = 0; i < REC2_ASIZE(gSmacker_materials); buffer_start += 64 * 320) {
+                        for (j = 0, current_buffer_start = buffer_start; j < 5; j++, current_buffer_start += 64, i++) {
+                            for (k = 0; k < 64; k++) {
+                                memcpy((tU8*)gSmacker_materials[i]->colour_map->pixels + 64 * k, (tU8*)gSmacker_buffer + current_buffer_start + 320 * k, 64);
+                            }
+                            BrMapUpdate(gSmacker_materials[i]->colour_map, BR_MAPU_ALL);
+                            BrMaterialUpdate(gSmacker_materials[i], BR_MATU_ALL);
+                        }
+                    }
+#ifdef REC2_HW
+                    BrZbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+#endif
+                    PDScreenBufferSwap(0);
+                    PDServiceSystem(0);
+                    if (current_frame != smack_handle->Frames) {
+                        SmackNextFrame(smack_handle);
+                    }
+                    do {
+                        key_pressed = AnyKeyDown();
+                        waiting = SmackWait(smack_handle);
+                    } while (!key_pressed && waiting && PDGetTotalTime() < frame_start + 67);
+                    if (key_pressed) {
+                        break;
+                    }
                 }
-                if (palette_changed) {
-                    DRSetPalette(gCurrent_palette);
-                }
-                PDScreenBufferSwap(0);
-                PDServiceSystem(0);
-                frame_start = PDGetTotalTime();
-                do {
-                    key_pressed = AnyKeyDown();
-                } while (!key_pressed && SmackWait(smack_handle));
-                if (key_pressed) {
-                    break;
+                if (gSmacker_actor != NULL) {
+                    for (i = 0; i < REC2_ASIZE(gSmacker_materials); i++) {
+                        BrMapRemove(gSmacker_materials[i]->colour_map);
+                        BrPixelmapFree(gSmacker_materials[i]->colour_map);
+                        gSmacker_materials[i]->colour_map = NULL;
+                        BrMaterialRemove(gSmacker_materials[i]);
+                        gSmacker_materials[i] = NULL;
+                    }
+                    BrModelRemove(gSmacker_model);
+                    BrActorRemove(gSmacker_actor);
+                    BrModelFree(gSmacker_model);
+                    BrActorFree(gSmacker_actor);
                 }
             }
             FadePaletteDown();
             ClearEntireScreen();
-            if (smack_blit_handle != NULL) {
-                SmackBlitClose(smack_blit_handle);
+        } else {
+            if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
+                smack_blit_handle = SmackBlitOpen(smack_blit_flags);
+            }
+            if (smack_blit_handle != NULL || !(gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555)) {
+                for (current_frame = 1; current_frame <= smack_handle->Frames; current_frame++) {
+                    frame_count++;
+                    if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
+                        SmackToBuffer(smack_handle, 0, 0, 320, 200, gSmacker_buffer, 0);
+                    } else {
+                        SmackToBuffer(smack_handle, 0, 0, gBack_screen->row_bytes, gBack_screen->height, gBack_screen->pixels, smack_buffer_flags);
+                    }
+                    palette_changed = 0;
+                    if (smack_handle->NewPalette) {
+                        palette_changed = 1;
+                        palette_change_count++;
+                        if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
+                            SmackBlitSetPalette(smack_blit_handle, smack_handle->Palette, smack_handle->PalType);
+                        } else {
+                            for (i = 0; i < 256; i++) {
+                                palette_pixels[i] = BR_COLOUR_RGB(smack_handle->Palette[3 * i + 0], smack_handle->Palette[3 * i + 1], smack_handle->Palette[3 * i + 2]);
+                            }
+                        }
+                    }
+                    SmackDoFrame(smack_handle);
+                    if (gBack_screen->type == BR_PMT_RGB_565 || gBack_screen->type == BR_PMT_RGB_555) {
+                        SmackBlit(smack_blit_handle, gBack_screen->pixels, gBack_screen->row_bytes, 0, 40, gSmacker_buffer, 320, 0, 0, 320, 200);
+                    }
+                    if (current_frame != smack_handle->Frames) {
+                        SmackNextFrame(smack_handle);
+                    }
+                    if (palette_changed) {
+                        DRSetPalette(gCurrent_palette);
+                    }
+                    PDScreenBufferSwap(0);
+                    PDServiceSystem(0);
+                    frame_start = PDGetTotalTime();
+                    do {
+                        key_pressed = AnyKeyDown();
+                    } while (!key_pressed && SmackWait(smack_handle));
+                    if (key_pressed) {
+                        break;
+                    }
+                }
+                FadePaletteDown();
+                ClearEntireScreen();
+                if (smack_blit_handle != NULL) {
+                    SmackBlitClose(smack_blit_handle);
+                }
             }
         }
+        time_end = PDGetTotalTime();
+        SmackClose(smack_handle);
+        dr_dprintf("Frames %d, time %d, pal changes %d, pal changes per sec %f, av fps %f",
+            frame_count, 1000 * time_end - 1000 * time_start, palette_change_count,
+            (double)((float)palette_change_count / (time_end - time_start) * 1000.0f),
+            (double)((float)frame_count / (time_end - time_start) * 1000.0f));
+        PDServiceSystem(0);
+    } else {
+        dr_dprintf("Smack file '%s' failed to open", pSmack_name);
+        PDServiceSystem(0);
     }
-    time_end = PDGetTotalTime();
-    SmackClose(smack_handle);
-    dr_dprintf("Frames %d, time %d, pal changes %d, pal changes per sec %f, av fps %f",
-        frame_count, 1000 * time_end - 1000 * time_start, palette_change_count,
-        (double)((float)palette_change_count / (time_end - time_start) * 1000.0f),
-        (double)((float)frame_count / (time_end - time_start) * 1000.0f));
-    PDServiceSystem(0);
 }
 
 #ifdef REC2_MATCHING
