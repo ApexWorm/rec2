@@ -273,6 +273,7 @@ void C2_HOOK_CDECL BrDevPaletteSetEntryOld(int i, br_colour colour) {
 
 // FUNCTION: CARMA2_HW 0x00529320
 // FUNCTION: CARMA2_SW 0x00528080
+// FUNCTION: CARMA2_CHEAT 0x0052ef10
 br_error C2_HOOK_CDECL BrRendererFacilityFind(br_renderer_facility** prf, br_device_pixelmap* destination, br_token scalar_type) {
     br_renderer_facility* renderer_facility = NULL;
     br_error r;
