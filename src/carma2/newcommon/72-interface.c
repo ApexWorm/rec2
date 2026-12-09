@@ -947,17 +947,14 @@ int C2_HOOK_FASTCALL temp(tFrontend_spec* pFrontend) {
 // FUNCTION: CARMA2_SW 0x00466a70
 // FUNCTION: CARMA2_CHEAT 0x00467130
 void C2_HOOK_FASTCALL MungeButtonModels(tFrontend_spec* pFrontend, int pButton_index) {
-    br_model* model;
     int item_index;
     int i;
 
     for (i = 0; i < pFrontend->scrollers[pButton_index].nbDisplayedAtOnce; i++) {
         item_index = pFrontend->scrollers[pButton_index].indexFirstScrollableItem + i;
-        model = gFrontend_brender_items[item_index].model;
-
         gFrontend_brender_items[item_index].model->vertices[2].p.v[0] = gFrontend_brender_items[item_index].model->vertices[3].p.v[0] = gFrontend_brender_items[item_index].model->vertices[1].p.v[0] + pFrontend->items[item_index].width;
         gFrontend_brender_items[item_index].model->vertices[1].p.v[1] = gFrontend_brender_items[item_index].model->vertices[2].p.v[1] = gFrontend_brender_items[item_index].model->vertices[3].p.v[1] - pFrontend->items[item_index].height;
-        BrModelUpdate(model, BR_MODU_VERTEX_POSITIONS);
+        BrModelUpdate(gFrontend_brender_items[item_index].model, BR_MODU_VERTEX_POSITIONS);
     }
 }
 
@@ -3000,7 +2997,20 @@ void C2_HOOK_FASTCALL FRONTEND_PingPongFlash(void) {
     }
 }
 
-// FRONTEND_DrawMenu
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x0046e020
+// STUB: CARMA2_SW 0x0046d6c0
+// STUB: CARMA2_CHEAT 0x0046e390
+void C2_HOOK_FASTCALL FRONTEND_DrawMenu(tFrontend_spec* pFrontend) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0046cf10
 // FUNCTION: CARMA2_SW 0x0046cbd0
@@ -3137,7 +3147,33 @@ void C2_HOOK_FASTCALL FRONTEND_Setup(tFrontendMenuType pType) {
     PrintMemoryDump(0, "END OF FRONTEND_Setup");
 }
 
-// FRONTEND_Redraw
+inline int C2_HOOK_FASTCALL FRONTEND_Redraw(void) {
+    int i;
+
+    gBack_screen->origin_x = 0;
+    gBack_screen->origin_y = 0;
+    if (gFrontend_backdrop != NULL) {
+        DrPixelmapRectangleCopyPossibleLock(gBack_screen, 0, 0, gFrontend_backdrop, 0, 0, gFrontend_backdrop->width, gFrontend_backdrop->height);
+    }
+    BrPixelmapFill(gDepth_buffer, -1);
+    for (i = 0; i < gFrontend_count_brender_items; i++) {
+        if (gCurrent_frontend_spec->items[i].visible) {
+            gFrontend_brender_items[i].actor->render_style = BR_RSTYLE_FACES;
+        } else {
+            gFrontend_brender_items[i].actor->render_style = BR_RSTYLE_NONE;
+        }
+    }
+#ifdef REC2_CHEAT
+    if (!PDKeyDown(36))
+#endif
+    {
+        BrZsbSceneRender(gFrontend_actor, gFrontend_camera, gBack_screen, gDepth_buffer);
+        FRONTEND_DrawMenu(gCurrent_frontend_spec);
+    }
+    MaybeDoMouseCursor();
+    PDScreenBufferSwap(0);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0046d8b0
 // FUNCTION: CARMA2_SW 0x0046cfb0
@@ -3768,15 +3804,17 @@ int C2_HOOK_FASTCALL TryToLoadGame(int pN) {
 int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
     int selected_item_index;
     tU32 prev;
+    tU32 elapsed;
     int mouse_x;
     int mouse_y;
     int i;
 
     ServiceGame();
     selected_item_index = gFrontend_selected_item_index;
-    prev = gFrontend_scroll_last_update;
-    gFrontend_scroll_last_update = PDGetTotalTime();
-    gFrontend_scroll_time_left -= gFrontend_scroll_last_update - prev;
+    prev = PDGetTotalTime();
+    elapsed = prev - gFrontend_scroll_last_update;
+    gFrontend_scroll_last_update = prev;
+    gFrontend_scroll_time_left -= elapsed;
     if (gFrontend_scroll_time_left < 0) {
         gFrontend_scroll_time_left = 0;
     }
@@ -3815,9 +3853,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         tSave_game* save_game;
         char* text_ptr;
         char text[128];
-        int y_text = 125 + i * 27;
-        int y_apo = 128 + i * 27;
-        char date_str[12];
+        char date_str[16];
         char time_str[16];
         int len_date;
 
@@ -3840,7 +3876,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
                 *text_ptr++ = '-';
             }
         }
-        SolidPolyFontText(text, 42, y_text, font, eJust_left, 1);
+        SolidPolyFontText(text, 42, 125 + i * 27, font, eJust_left, 1);
 
 #ifdef __GNUC__
 #pragma GCC diagnostic push
@@ -3854,12 +3890,12 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
 #pragma GCC diagnostic pop
 #endif
 
-        SolidPolyFontText(text, 120, y_text, font, eJust_left, 1);
+        SolidPolyFontText(text, 120, 125 + i * 27, font, eJust_left, 1);
 
         memset(text, 0, sizeof(text));
         strcpy(text, save_game->player_name);
         PolyClipName(text, font, 127);
-        SolidPolyFontText(text, 190, y_text, font, 0, 1);
+        SolidPolyFontText(text, 190, 125 + i * 27, font, 0, 1);
 
         if (save_game->game_completed) {
             sprintf(text, "! %i", 1 + (gRace_list[save_game->current_race_index].group - gRace_groups));
@@ -3868,17 +3904,17 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         } else {
             sprintf(text, "%i", 1 + (gRace_list[save_game->current_race_index].group - gRace_groups));
         }
-        SolidPolyFontText(text, 325, y_text, font, eJust_right, 1);
+        SolidPolyFontText(text, 325, 125 + i * 27, font, eJust_right, 1);
 
-        SolidPolyFontText(MungeCommas(save_game->credits), 366, y_text, font, eJust_left, 1);
+        SolidPolyFontText(MungeCommas(save_game->credits), 366, 125 + i * 27, font, eJust_left, 1);
 
         BuildAPO(save_game->apo_levels[0], save_game->apo_potential[0], i, 0);
         BuildAPO(save_game->apo_levels[1], save_game->apo_potential[1], i, 1);
         BuildAPO(save_game->apo_levels[2], save_game->apo_potential[2], i, 2);
         PrepareAPO(i);
-        PrintAPO(450, y_apo, i, 0);
-        PrintAPO(500, y_apo, i, 1);
-        PrintAPO(550, y_apo, i, 2);
+        PrintAPO(450, 128 + i * 27, i, 0);
+        PrintAPO(500, 128 + i * 27, i, 1);
+        PrintAPO(550, 128 + i * 27, i, 2);
         sprintf(pFrontend->items[15].text, "%i-%i (%i)",
             gFrontend_load_game_index_top + 1,
             gFrontend_load_game_index_top + 8,
@@ -3901,11 +3937,12 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
         } else {
             result = pFrontend->items[selected_item_index].field_0xc;
         }
-        next = pFrontend->items[gFrontend_selected_item_index].menuInfo;
-        go_back = 0;
-        if (next == (tFrontend_spec*)(uintptr_t)0x1) {
-            go_back = 1;
+        if (pFrontend->items[gFrontend_selected_item_index].menuInfo == (tFrontend_spec*)(uintptr_t)0x1) {
             next = pFrontend->previous;
+            go_back = 1;
+        } else {
+            next = pFrontend->items[gFrontend_selected_item_index].menuInfo;
+            go_back = 0;
         }
         if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
             if (next == NULL && pFrontend->items[gFrontend_selected_item_index].action != temp) {
@@ -3938,7 +3975,7 @@ int C2_HOOK_FASTCALL LoadGameUpdateFunc(tFrontend_spec* pFrontend) {
                 gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
             }
             for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
-                gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop = gCurrent_frontend_spec->scrollers[i].indexTopItem;
+                gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
             }
             UpdateScrollPositions(gCurrent_frontend_spec);
             return result;
@@ -4405,7 +4442,15 @@ void C2_HOOK_FASTCALL RefreshScrollSet(tFrontend_spec* pFrontend) {
     FuckWithWidths(pFrontend);
 }
 
-// DetermineKeyArrayIndex
+inline int C2_HOOK_FASTCALL DetermineKeyArrayIndex(void) {
+    int index;
+
+    index = gFrontend_selected_item_index;
+    if (gFrontend_selected_item_index >= 53) {
+        index = gFrontend_selected_item_index - 10;
+    }
+    return index - 43 + gControls_scroller.field_0x8;
+}
 
 inline void C2_HOOK_FASTCALL Joystick_BackupSettings(void) {
 
@@ -4663,11 +4708,62 @@ int C2_HOOK_FASTCALL Controls_Outfunc(tFrontend_spec* pFrontend) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00472b00
-// STUB: CARMA2_SW 0x00472090
-// STUB: CARMA2_CHEAT 0x00472e90
+// FUNCTION: CARMA2_HW 0x00472b00
+// FUNCTION: CARMA2_SW 0x00472090
+// FUNCTION: CARMA2_CHEAT 0x00472e90
 int C2_HOOK_FASTCALL Controls_SlotActivated(tFrontend_spec* pFrontend) {
-    NOT_IMPLEMENTED();
+    int key_array_index;
+    float dy;
+    int match;
+    int key;
+    int i;
+    int j;
+
+    key_array_index = DetermineKeyArrayIndex();
+    CyclePollKeys();
+    PollKeys();
+    WaitForNoKeys();
+    pFrontend->items[0].visible = 1;
+    dy = (float)(17 * (key_array_index - gControls_scroller.field_0x8));
+    gFrontend_brender_items[0].model->vertices[0].p.v[1] = gFrontend_brender_items[0].model->vertices[3].p.v[1] = -(pFrontend->items[0].y + dy);
+    gFrontend_brender_items[0].model->vertices[1].p.v[1] = gFrontend_brender_items[0].model->vertices[2].p.v[1] = -(pFrontend->items[0].y + dy + 20.0f);
+    BrModelUpdate(gFrontend_brender_items[0].model, BR_MODU_VERTEX_POSITIONS);
+    match = -1;
+    for (;;) {
+        FRONTEND_Redraw();
+        key = PDAnyKeyDown();
+        if (key != -1 && key != 63) {
+            for (i = 28; i <= 76; i++) {
+                if (gKey_mapping[i] == key && i != gControls_frontend_to_key_mapping_lut[key_array_index]) {
+                    for (j = 0; j < gFrontend_controls_count_keys; j++) {
+                        if (gControls_frontend_to_key_mapping_lut[j] == i) {
+                            gKey_mapping[i] = -2;
+                            match = j;
+                            break;
+                        }
+                    }
+                    if (match < 0) {
+                        DRS3StartSound(gEffects_outlet, eSoundId_CantAffordPart);
+                        key = -1;
+                        break;
+                    }
+                }
+            }
+        }
+        CyclePollKeys();
+        PollKeys();
+        ServiceGame();
+        if (key != -1 || EitherMouseButtonDown()) {
+            pFrontend->items[0].visible = 0;
+            DRS3StartSound(gEffects_outlet, eSoundId_Done);
+            WaitForNoKeys();
+            if (key != 63 && key != -1) {
+                gKey_mapping[gControls_frontend_to_key_mapping_lut[key_array_index]] = key;
+            }
+            RefreshScrollSet(pFrontend);
+            return 0;
+        }
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -4709,8 +4805,9 @@ int C2_HOOK_FASTCALL Controls_Ok(tFrontend_spec* pFrontend) {
         ScrollSet_DisplayEntry(&gControls_scroller, i);
         RefreshScrollSet(pFrontend);
         prev_item = gFrontend_selected_item_index;
-        gFrontend_selected_item_index = ScrollSet_GetItem(&gControls_scroller, i);
-        if (gFrontend_selected_item_index == -1) {
+        i = ScrollSet_GetItem(&gControls_scroller, i);
+        gFrontend_selected_item_index = i;
+        if (i == -1) {
             PDFatalError("Screwed up in Controls_Ok().");
             return 0;
         }
