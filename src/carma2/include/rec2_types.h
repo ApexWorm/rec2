@@ -5412,7 +5412,7 @@ typedef enum {
 } tFunk_groove_speed_control;
 
 typedef struct {
-    tS8 type; /* tFunk_groove_type */
+    tU8 type; /* tFunk_groove_type */
     br_actor* actor;
     union {
         struct {
@@ -5481,8 +5481,12 @@ typedef struct {
 
 typedef enum {
     // FIXME: complete NetGetContentsSize when adding a new member
+    eNet_message_chunk_join = 0x2,
+    eNet_message_chunk_player_list = 0x3,
     eNet_message_chunk_type_5 = 0x5,
     eNet_message_chunk_poll_car_details = 0x6,
+    eNet_message_chunk_type_leave = 0x8,
+    eNet_message_chunk_type_hosticide = 0x9,
     eNet_message_chunk_type_race_over = 0xa,
     eNet_message_chunk_type_status_report = 0xb,
     eNet_message_chunk_type_start_race = 0xc,
@@ -5752,9 +5756,26 @@ typedef struct {
     tU32 time;
 } tNet_message_chunk_recover;
 
+typedef struct {
+    tNet_message_chunk_header header;
+    undefined field_0x2[2];
+    int number_of_players;
+    int this_index;
+    int batch_number;
+    tNet_game_player_info player;
+} tNet_message_chunk_player_list;
+
+typedef struct {
+    tNet_message_chunk_header header;
+    undefined field_0x2[2];
+    tNet_game_player_info player_info;
+} tNet_message_chunk_join;
+
 typedef union {
     // FIXME: complete NetGetContentsSize when adding a new member
     tNet_message_chunk_raw raw;
+    tNet_message_chunk_join join; /* type = 0x2 */
+    tNet_message_chunk_player_list player_list; /* type = 0x3 */
     tNet_message_chunk_race_over race_over; /* type = 0xa */
     tNet_message_chunk_status_report status_report; /* type = 0xb */
     tNet_message_chunk_start_race start_race; /* type = 0xc */
@@ -5850,6 +5871,7 @@ enum {
     eMiscString_playing = 70,
     eMiscString_closed = 71,
     eMiscString_open = 72,
+    eMiscString_has_left_the_game = 74,
     eMiscString_status_unknown = 77,
     eMiscString_status_ready = 78,
     eMiscString_status_loading = 79,
@@ -6168,6 +6190,7 @@ enum {
     kFatalError_CannotFindFlicReferencedTranslation_S = 0x65,
     kFatalError_CannotOpenHeadupsFile = 0x66,
     kFatalError_CannotOpenCarResolutionDependentFile = 0x68,
+    kFatalError_ReceivedNewPlayerListWithoutUs = 0x69,
     kFatalError_CantOpenKeyNamesFile = 0x6a,
     kFatalError_CantOpen_S = 0x6b,
     kFatalError_CannotLoadAGeneratedShadeTable = 0x6d,
