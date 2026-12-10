@@ -15,6 +15,8 @@
 
 #define REC2_ASIZE(ARR)  ((sizeof(ARR))/sizeof(*(ARR)))
 
+#define REC2_ALIGN(VALUE, N) (((VALUE) + (N) - 1) & ~((N) - 1))
+
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define REC2_SQR(A) ((A) * (A))
@@ -36,11 +38,14 @@
 #define REC2_PI 3.141592653589793
 #define REC2_PI_F 3.141592653589793f
 #define REC2_TAU (2 * REC2_PI)
+#define REC2_TAU_F (2 * REC2_PI_F)
 #define REC2_PI_OVER_2   1.57079632679489661923
 #define REC2_3PI_OVER_2  4.71238898038468985769
 
 #define Vector2Equals(V1, V2) \
-    ((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1])
+((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1])
+#define Vector2DistanceSquared(V1, V2) \
+    ((((V1)->v[0] - (V2)->v[0])) * (((V1)->v[0] - (V2)->v[0])) + (((V1)->v[1] - (V2)->v[1])) * (((V1)->v[1] - (V2)->v[1])))
 #define Vector3Equals(V1, V2) \
     ((V1)->v[0] == (V2)->v[0] && (V1)->v[1] == (V2)->v[1] && (V1)->v[2] == (V2)->v[2])
 #define Vector3EqualElements(V, A, B, C) \
