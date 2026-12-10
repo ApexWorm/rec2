@@ -262,14 +262,16 @@ br_scalar C2_HOOK_CDECL BrVector3LengthSquared(const br_vector3* v1) {
 // FUNCTION: CARMA2_SW 0x0052fe60
 // FUNCTION: CARMA2_CHEAT 0x0053a3b0
 void C2_HOOK_CDECL BrVector3Normalise(br_vector3* v1, const br_vector3* v2) {
-    br_scalar scale;
+    br_scalar length;
+    br_scalar inv_scale;
 
-    scale = BR_LENGTH3(v2->v[0], v2->v[1], v2->v[2]);
+    length = BR_LENGTH3(v2->v[0], v2->v[1], v2->v[2]);
 
-    if (scale > BR_SCALAR_EPSILON * 2) {
-        v1->v[0] = v2->v[0] / scale;
-        v1->v[1] = v2->v[1] / scale;
-        v1->v[2] = v2->v[2] / scale;
+    if (length > BR_SCALAR_EPSILON * 2) {
+        inv_scale = 1.0f / length;
+        v1->v[0] = BR_MUL(v2->v[0], inv_scale);
+        v1->v[1] = BR_MUL(v2->v[1], inv_scale);
+        v1->v[2] = BR_MUL(v2->v[2], inv_scale);
 
     } else {
         v1->v[0] = BR_SCALAR(1.0);
@@ -284,11 +286,11 @@ void C2_HOOK_CDECL BrVector3Normalise(br_vector3* v1, const br_vector3* v2) {
 void C2_HOOK_CDECL BrVector3NormaliseLP(br_vector3* v1, const br_vector3* v2) {
     br_scalar scale;
 
-    scale = 1.f / (br_scalar)sqrt(BR_MAC3(v2->v[0], v2->v[0], v2->v[1], v2->v[1], v2->v[2], v2->v[2]));
-    if (scale != 0.f) {
-        v1->v[0] = v2->v[0] * scale;
-        v1->v[1] = v2->v[1] * scale;
-        v1->v[2] = v2->v[2] * scale;
+    scale = 1.0f / (br_scalar)sqrt(BR_MAC3(v2->v[0], v2->v[0], v2->v[1], v2->v[1], v2->v[2], v2->v[2]));
+    if (scale != 0.0f) {
+        v1->v[0] = BR_MUL(v2->v[0], scale);
+        v1->v[1] = BR_MUL(v2->v[1], scale);
+        v1->v[2] = BR_MUL(v2->v[2], scale);
     }
 }
 
