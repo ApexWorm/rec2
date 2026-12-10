@@ -433,10 +433,39 @@ int C2_HOOK_FASTCALL DRS3StartSound2(tS3_outlet *pOutlet, tS3_sound_id pSound, i
 
 // FUNCTION: CARMA2_HW 0x004557a0
 // FUNCTION: CARMA2_SW 0x00455530
+// FUNCTION: CARMA2_CHEAT 0x00455ce0
 int C2_HOOK_FASTCALL DRS3ChangeVolume(int pChannel_id, int pVolume) {
 
     if (gSound_enabled) {
         return S3SetChannelVolume(pChannel_id, pVolume);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeLRVolume
+
+// FUNCTION: CARMA2_HW 0x004557e0
+// FUNCTION: CARMA2_SW 0x00455570
+// FUNCTION: CARMA2_CHEAT 0x00455d20
+int C2_HOOK_FASTCALL DRS3ChangePitch(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3SetChannelPitch(pTag, pNew_pitch);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeSpeed
+
+// FUNCTION: CARMA2_HW 0x00455820
+// FUNCTION: CARMA2_SW 0x004555b0
+// FUNCTION: CARMA2_CHEAT 0x00455d60
+int C2_HOOK_FASTCALL DRS3ChangePitchSpeed(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3UpdateFrequencySampleChannel(pTag, pNew_pitch);
     } else {
         return 0;
     }
@@ -770,7 +799,9 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
         return;
     }
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
-    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    gCamera_left.v[0] = gCamera_to_world.m[0][0] * -1.0f;
+    gCamera_left.v[1] = gCamera_to_world.m[0][1] * -1.0f;
+    gCamera_left.v[2] = gCamera_to_world.m[0][2] * -1.0f;
     dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
     dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
     dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];
@@ -912,7 +943,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
         gINT_00595c20 = pSound;
     }
     if (!gCD_is_disabled && gMusic_available && !gINT_00684554 && !gINT_00684568 && S3IsCDAEnabled()) {
+#ifdef REC2_V101A
+        dr_dprintf("CD: Starting track id %d", pSound);
+#else
         dr_dprintf("CDINFO: DRS3StartCDA(): Requested track id %d", pSound);
+#endif
         gCDA_started_playing = 1;
         S3StopOutletSound(gMusic_outlet);
         if (gSound_enabled) {
@@ -935,9 +970,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
             gLast_tune = pSound;
             gINT_00684554 = DRS3StartSoundNoPiping(gMusic_outlet, pSound);
             gINT_00684568 = gINT_00684554;
+#ifdef REC2_V102A
             if (!gINT_00684554) {
                 dr_dprintf("CDINFO: DRS3StartCDA(): Chosen actual CD track %d", pSound);
             }
+#endif
             gUNK_0068455c = 0;
         }
     }
@@ -961,7 +998,9 @@ void C2_HOOK_FASTCALL StartMusicTrack(int pMusic_track) {
     StopMusic();
     if (!gINT_00595c44 || gProgram_state.music_volume >= 128) {
         gNext_track_finished_check = PDGetTotalTime() + 10000;
+#ifdef REC2_V102A
         dr_dprintf("CDINFO: StartMusicTrack(): New gNext_track_finished_check %d", (int)gNext_track_finished_check);
+#endif
         gINT_00684568 = DRS3StartCDA(pMusic_track);
     }
 }

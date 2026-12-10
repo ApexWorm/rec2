@@ -133,6 +133,7 @@ br_file_primitives _BrFilePrimsWriteText = {
 
 // GLOBAL: CARMA2_HW 0x00667250
 // GLOBAL: CARMA2_SW 0x00661830
+// GLOBAL: CARMA2_CHEAT 0x0066eb08
 const char* member_type_names[32] = {
     "int_8",
     "uint_8",
@@ -171,6 +172,7 @@ const char* member_type_names[32] = {
 
 // GLOBAL: CARMA2_HW 0x006ad9b0
 // GLOBAL: CARMA2_SW 0x006a7138
+// GLOBAL: CARMA2_CHEAT 0x006b5040
 datafile_stack_t DatafileStack[1024];
 
 #if defined(BRENDER_FIX_BUGS)
@@ -720,16 +722,13 @@ int C2_HOOK_STDCALL DfStructSizeBinary(br_datafile* df, br_file_struct* str, voi
 int C2_HOOK_STDCALL EnumFromString(br_file_enum* e, char* str) {
     unsigned int m;
 
-    if (e == NULL) {
-        BrFailure("Unknown enum string: %s", str);
-    }
     for (m = 0; m < e->nmembers; m++) {
-        if (BrStrCmp(str, e->members[m].name) == 0) {
+        if (e->members[m].name[0] == *str && BrStrCmp(e->members[m].name, str) == 0) {
             return e->members[m].value;
         }
     }
     BrFailure("Unknown enum string: %s", str);
-    return -1;
+    return 0;
 }
 
 char* C2_HOOK_STDCALL EnumToString(br_file_enum* e, int num) {
@@ -903,25 +902,19 @@ br_uint_32 C2_HOOK_STDCALL DfStructReadText(br_datafile* df, br_file_struct* str
 }
 
 // FUNCTION: CARMA2_HW 0x0052b720
+// FUNCTION: CARMA2_SW 0x005262b0
 // FUNCTION: CARMA2_CHEAT 0x00531310
 br_uint_32 C2_HOOK_STDCALL StructReadTextSub(br_datafile* df, br_file_struct* str, void* base) {
-    unsigned int m;
-    unsigned int r;
-    unsigned int g;
-    unsigned int b;
-    int i;
-    int n;
+    unsigned int m, r, g, b;
+    int i, n;
     void* mp;
     br_file_struct_member* sm;
-    char* id;
-    char* data;
-    char* ep;
+    char *id, *data, *ep;
 
-    for (m = 0; m < str->nmembers; m++) {
-        sm = &str->members[m];
-        mp = ((unsigned char*)base) + sm->offset;
+    for (m = 0, sm = str->members; m < str->nmembers; m++, sm++) {
+        mp = (char*)base + sm->offset;
 
-        if (TextReadLine(df, &id, &data) == 0) {
+        if (!TextReadLine(df, &id, &data)) {
             BrFailure("Unexpected EOF in strructure");
         }
         if (BrStrCmp(id, member_type_names[sm->type]) != 0) {
@@ -933,13 +926,25 @@ br_uint_32 C2_HOOK_STDCALL StructReadTextSub(br_datafile* df, br_file_struct* st
             *(br_int_8*)mp = (br_int_8)BrStrToL(data, NULL, 0);
             break;
         case DF_TYPE_BR_UINT_8:
-            *(br_uint_8*)mp = (br_uint_8)BrStrToL(data, NULL, 0);
+            *(br_uint_8*)mp = (br_uint_8)BrStrToUL(data, NULL, 0);
             break;
         case DF_TYPE_BR_INT_16:
             *(br_int_16*)mp = (br_int_16)BrStrToL(data, NULL, 0);
             break;
         case DF_TYPE_BR_UINT_16:
-            *(br_uint_16*)mp = (br_uint_16)BrStrToL(data, NULL, 0);
+            *(br_uint_16*)mp = (br_uint_16)BrStrToUL(data, NULL, 0);
+            break;
+        case DF_TYPE_BR_COLOUR:
+            r = BrStrToUL(data, &ep, 0);
+            if (*ep != ',') {
+                BrFailure("Incorrect colour");
+            }
+            g = BrStrToUL(ep + 1, &ep, 0);
+            if (*ep != ',') {
+                BrFailure("Incorrect colour");
+            }
+            b = BrStrToUL(ep + 1, &ep, 0);
+            *(br_colour*)mp = BR_COLOUR_RGB(r, g, b);
             break;
         case DF_TYPE_BR_INT_32:
             *(br_int_32*)mp = (br_int_32)BrStrToL(data, NULL, 0);
@@ -949,6 +954,12 @@ br_uint_32 C2_HOOK_STDCALL StructReadTextSub(br_datafile* df, br_file_struct* st
             break;
         case DF_TYPE_BR_FIXED:
             *(br_fixed_ls*)mp = BrFloatToFixed(BrStrToD(data, NULL));
+            break;
+        case DF_TYPE_BR_FRACTION_X:
+            *(br_fixed_ss*)mp = BrFloatToFixedFraction(BrStrToD(data, NULL));
+            break;
+        case DF_TYPE_BR_UFRACTION_X:
+            *(br_fixed_su*)mp = BrFloatToFixedUFraction(BrStrToD(data, NULL));
             break;
         case DF_TYPE_BR_ANGLE:
             *(br_angle*)mp = BrFixedMulDiv(BrFloatToFixed(BrStrToF(data, NULL)), BrIntToFixed(1), BrIntToFixed(360));
@@ -970,6 +981,50 @@ br_uint_32 C2_HOOK_STDCALL StructReadTextSub(br_datafile* df, br_file_struct* st
         case DF_TYPE_ENUM_32:
             *(br_uint_32*)mp = EnumFromString(sm->extra, data);
             break;
+        case DF_TYPE_BR_VECTOR2_X:
+            n = 2;
+            goto get_fixed_vector;
+        case DF_TYPE_BR_VECTOR3_X:
+            n = 3;
+            goto get_fixed_vector;
+        case DF_TYPE_BR_VECTOR4_X:
+            n = 4;
+        get_fixed_vector:
+            for (i = 0; i < n; i++) {
+                while (*data == ',' || ISSPACE(*data)) {
+                    data++;
+                }
+                if (*data == '\0') {
+                    BrFailure("Incorrect vector");
+                }
+                ((br_vector4_x*)mp)->v[i] = BrFloatToFixed(BrStrToF(data, NULL));
+                while (*data != '\0' && *data != ',' && !ISSPACE(*data)) {
+                    data++;
+                }
+            }
+            break;
+        case DF_TYPE_BR_VECTOR2_F:
+            n = 2;
+            goto get_float_vector;
+        case DF_TYPE_BR_VECTOR3_F:
+            n = 3;
+            goto get_float_vector;
+        case DF_TYPE_BR_VECTOR4_F:
+            n = 4;
+        get_float_vector:
+            for (i = 0; i < n; i++) {
+                while (*data == ',' || ISSPACE(*data)) {
+                    data++;
+                }
+                if (*data == '\0') {
+                    BrFailure("Incorrect vector");
+                }
+                ((br_vector4_f*)mp)->v[i] = BrStrToF(data, NULL);
+                while (*data != '\0' && *data != ',' && !ISSPACE(*data)) {
+                    data++;
+                }
+            }
+            break;
         case DF_TYPE_STRUCT:
             if (BrStrCmp(data, ((br_file_struct*)sm->extra)->name) != 0) {
                 BrFailure("Incorrect structure name \"%s\"", data);
@@ -977,80 +1032,10 @@ br_uint_32 C2_HOOK_STDCALL StructReadTextSub(br_datafile* df, br_file_struct* st
             StructReadTextSub(df, sm->extra, mp);
             break;
         case DF_TYPE_ASCIZ:
-            if (BrStrCmp(data, "NULL") == 0) {
+            if (BrStrCmp(data, "NULL") == 0 || *data != '"') {
                 *(char**)mp = NULL;
             } else {
-                *(char**)mp = BrResStrDup(df->res == NULL ? fw.res : df->res, data + 1);
-            }
-            break;
-        case DF_TYPE_BR_COLOUR:
-            r = BrStrToUL(data, &ep, 0);
-            if (*ep != ',') {
-                BrFailure("Incorrect colour");
-            }
-            g = BrStrToUL(ep + 1, &ep, 0);
-            if (*ep != ',') {
-                BrFailure("Incorrect colour");
-            }
-            b = BrStrToUL(ep + 1, &ep, 0);
-            *(br_colour*)mp = BR_COLOUR_RGB(r, g, b);
-            break;
-        case DF_TYPE_BR_FRACTION_X:
-            *(br_fixed_ss*)mp = BrFloatToFixedFraction(BrStrToD(data, NULL));
-            break;
-        case DF_TYPE_BR_UFRACTION_X:
-            *(br_fixed_su*)mp = BrFloatToFixedUFraction(BrStrToD(data, NULL));
-            break;
-        case DF_TYPE_BR_VECTOR2_X:
-            n = 2;
-            goto copy_fixed_vector;
-        case DF_TYPE_BR_VECTOR3_X:
-            n = 3;
-            goto copy_fixed_vector;
-        case DF_TYPE_BR_VECTOR4_X:
-            n = 4;
-        copy_fixed_vector:
-            for (i = 0; i < n; i++) {
-                while (1) {
-                    if ((*data != ',') && (*data != ' ') && (*data != '\t')) {
-                        break;
-                    }
-                    data++;
-                }
-                if (*data == '\0') {
-                    BrFailure("Incorrect vector");
-                }
-                *(br_fixed_ls*)mp = BrFloatToFixed(BrStrToF(data, NULL));
-                while ((*data != ' ' && *data != ',' && *data != ' ' && *data != '\t')) {
-                    data++;
-                }
-                mp = (char*)mp + sizeof(br_fixed_ls);
-            }
-            break;
-        case DF_TYPE_BR_VECTOR2_F:
-            n = 2;
-            goto copy_float_vector;
-        case DF_TYPE_BR_VECTOR3_F:
-            n = 3;
-            goto copy_float_vector;
-        case DF_TYPE_BR_VECTOR4_F:
-            n = 4;
-        copy_float_vector:
-            for (i = 0; i < n; i++) {
-                while (1) {
-                    if ((*data != ',') && (*data != ' ') && (*data != '\t')) {
-                        break;
-                    }
-                    data++;
-                }
-                if (*data == '\0') {
-                    BrFailure("Incorrect vector");
-                }
-                *(float*)mp = BrStrToF(data, NULL);
-                while ((*data != ' ' && *data != ',' && *data != ' ' && *data != '\t')) {
-                    data++;
-                }
-                mp = (char*)mp + sizeof(float);
+                *(char**)mp = BrResStrDup(df->res != NULL ? df->res : fw.res, data + 1);
             }
             break;
         }
@@ -1253,8 +1238,28 @@ int C2_HOOK_STDCALL DfCountSizeBinary(br_datafile* df) {
 }
 
 br_uint_8* C2_HOOK_STDCALL BlockWriteSetup(void* base, int block_size, int block_stride, int block_count, int size) {
-    abort();
-    return NULL;
+    int b;
+    br_uint_8* block;
+    br_uint_8* sp;
+    br_uint_8* dp;
+
+    if (block_stride == block_size) {
+        block_size *= block_count;
+        block_count = 1;
+    }
+    if (size == 1 && block_count == 1) {
+        return base;
+    }
+    block = BrScratchAllocate(block_count * block_size * size);
+    sp = base;
+    dp = block;
+    for (b = 0; b < block_count; b++) {
+        BrMemCpy(dp, sp, block_size * size);
+        sp += block_stride;
+        dp += block_size * size;
+    }
+    BrSwapBlock(block, block_size * block_count, size);
+    return block;
 }
 
 // FUNCTION: CARMA2_HW 0x0052c250
@@ -1262,34 +1267,25 @@ br_uint_8* C2_HOOK_STDCALL BlockWriteSetup(void* base, int block_size, int block
 // FUNCTION: CARMA2_CHEAT 0x00531e40
 int C2_HOOK_STDCALL DfBlockWriteText(br_datafile* df, void* base, int block_size, int block_stride, int block_count, int size) {
     int i;
+    br_uint_8* cp;
     br_uint_8* block;
     int count;
 
-    if (block_stride == block_size) {
-        block_size = block_count * block_size;
-        block_count = 1;
-    }
-    block = base;
-    if ((size != 1) || (block_count != 1)) {
-        block = BrScratchAllocate(block_count * block_size * size);
-        for (count = 0; count < block_count; count++) {
-            BrMemCpy(block + count * block_size * size, (br_uint_8*)base + count * block_stride * size, block_size * size);
-        }
-        BrSwapBlock(block, block_count * block_size, size);
-    }
-    BrFilePrintf(df->h, "  block %d\n", block_count * block_size);
+    count = block_count * block_size;
+    block = BlockWriteSetup(base, block_size, block_stride, block_count, size);
+    BrFilePrintf(df->h, "  block %d\n", count);
     BrFilePrintf(df->h, "  size %d\n", size);
-    for (i = 0; i < block_count * block_size * size; i++) {
-        if ((i & 0x1f) == 0) {
-            BrFilePrintf(df->h, "    %08x: %02x", i, block[i]);
+    for (i = 0, cp = block; i < size * count; i++, cp++) {
+        if ((i % 32) == 0) {
+            BrFilePrintf(df->h, "    %08x: %02x", i, *cp);
         } else {
-            BrFilePrintf(df->h, "%02x", block[i]);
+            BrFilePrintf(df->h, "%02x", *cp);
         }
-        if ((i & 0x1f) == 0x1f) {
+        if ((i % 32) == 31) {
             BrFilePutChar('\n', df->h);
         }
     }
-    if ((i & 0x1f) != 0x0) {
+    if ((i % 32) != 0) {
         BrFilePutChar('\n', df->h);
     }
     if (block != base) {
@@ -1357,23 +1353,13 @@ int C2_HOOK_STDCALL DfBlockWriteBinary(br_datafile* df, void* base, int block_si
     br_uint_32 s;
     void* block;
 
-    l = BrSwap32(block_count * block_size);
+    count = block_size * block_count;
+    l = BrSwap32(count);
     s = BrSwap32(size);
-    if (block_stride == block_size) {
-        block_size = block_count * block_size;
-        block_count = 1;
-    }
-    block = base;
-    if ((size != 1) || (block_count != 1)) {
-        block = BrScratchAllocate(block_count * block_size * size);
-        for (count = 0; count < block_count; count++) {
-            BrMemCpy((br_uint_8*)block + count * block_size * size, (br_uint_8*)base + count * block_stride * size, block_size * size);
-        }
-        BrSwapBlock(block, block_count * block_size, size);
-    }
+    block = BlockWriteSetup(base, block_size, block_stride, block_count, size);
     BrFileWrite(&l, sizeof(l), 1, df->h);
     BrFileWrite(&s, sizeof(s), 1, df->h);
-    BrFileWrite(block, block_count * block_size, size, df->h);
+    BrFileWrite(block, count, size, df->h);
     if (block != base) {
         BrScratchFree(block);
     }
@@ -1645,19 +1631,13 @@ br_datafile* C2_HOOK_STDCALL DfOpen(const char* name, int write, br_token scalar
 // FUNCTION: CARMA2_SW 0x00527710
 // FUNCTION: CARMA2_CHEAT 0x00532770
 void C2_HOOK_STDCALL DfClose(br_datafile* df) {
-    br_datafile* dfp;
 
-    while (1) {
-        if (DatafileStackTop > 0) {
-            if (DatafileStack[DatafileStackTop - 1].type == BR_MEMORY_FILE) {
-                break;
-            }
-            DfPop(DatafileStack[DatafileStackTop - 1].type, NULL);
-        }
+    while (DfTopType() != BR_MEMORY_FILE) {
+        DfPop(DfTopType(), NULL);
     }
-    dfp = DfPop(BR_MEMORY_FILE, NULL);
-    BrFileClose(dfp->h);
-    BrResFree(dfp);
+    DfPop(BR_MEMORY_FILE, NULL);
+    BrFileClose(df->h);
+    BrResFree(df);
 }
 
 // FUNCTION: CARMA2_HW 0x0052cc50
