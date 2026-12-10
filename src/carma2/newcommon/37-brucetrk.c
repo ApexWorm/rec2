@@ -12,6 +12,7 @@
 #include "41-utility.h"
 #include "51-smash.h"
 #include "52-errors.h"
+#include "61-pedestrn-phys.h"
 #include "67-lighting.h"
 
 #include "globvars.h"
@@ -42,6 +43,11 @@ br_material* gDefault_track_material;
 // GLOBAL: CARMA2_SW 0x006739d0
 // GLOBAL: CARMA2_CHEAT 0x00680b10
 int gCount_track_non_cars;
+
+// GLOBAL: CARMA2_HW 0x00679264
+// GLOBAL: CARMA2_SW 0x006739d4
+// GLOBAL: CARMA2_CHEAT 0x00680b14
+br_actor* gMr_blendy;
 
 // GLOBAL: CARMA2_HW 0x00679268
 // GLOBAL: CARMA2_SW 0x006739d8
@@ -251,10 +257,16 @@ intptr_t C2_HOOK_CDECL FindNonCarsCB(br_actor* pActor, void* pData) {
             pActor->t.t.translate.t.v[0] += 2000.0f;
         }
         if (n0 > 1.001 || n1 > 1.001 || n2 > 1.001) {
-            BrVector3InvScale((br_vector3*)pActor->t.t.mat.m[0], (br_vector3*)pActor->t.t.mat.m[0], (float)sqrt((double)n0));
-            BrVector3InvScale((br_vector3*)pActor->t.t.mat.m[1], (br_vector3*)pActor->t.t.mat.m[1], (float)sqrt((double)n1));
-            BrVector3InvScale((br_vector3*)pActor->t.t.mat.m[2], (br_vector3*)pActor->t.t.mat.m[2], (float)sqrt((double)n2));
             dr_dprintf("non car was scaled up %s", pActor->identifier);
+            n0 = (br_scalar)sqrt(n0);
+            n1 = (br_scalar)sqrt(n1);
+            n2 = (br_scalar)sqrt(n2);
+            n0 = BR_RCP(n0);
+            n1 = BR_RCP(n1);
+            n2 = BR_RCP(n2);
+            BrVector3Scale((br_vector3*)pActor->t.t.mat.m[0], (br_vector3*)pActor->t.t.mat.m[0], n0);
+            BrVector3Scale((br_vector3*)pActor->t.t.mat.m[1], (br_vector3*)pActor->t.t.mat.m[1], n1);
+            BrVector3Scale((br_vector3*)pActor->t.t.mat.m[2], (br_vector3*)pActor->t.t.mat.m[2], n2);
         }
         pTrack_spec->non_car_list[id] = pActor;
         pActor->type_data = NULL;
@@ -275,7 +287,77 @@ intptr_t C2_HOOK_CDECL FindNonCarsCB(br_actor* pActor, void* pData) {
     return BrActorEnum(pActor, FindNonCarsCB, pTrack_spec);
 }
 
-// MungeFaces
+// FUNCTION: CARMA2_HW 0x0040d530
+// FUNCTION: CARMA2_SW 0x0040d520
+// FUNCTION: CARMA2_CHEAT 0x0040d5d0
+void C2_HOOK_FASTCALL MungeFaces(br_actor* pActor, br_model* pModel) {
+    int i;
+    int j;
+    int k;
+    br_face* face;
+    br_face* blendy_face;
+    br_vertex* vertex;
+    br_vertex* blendy_vertex;
+    int changed_one;
+
+    changed_one = 0;
+    face = pModel->faces;
+    for (i = 0; i < pModel->nfaces; i++, face++) {
+
+        SpawnPedsOnFace(face, pModel);
+        if (SmashFaceMustBeUpdateable(face->material, pModel)) {
+            if (gMr_blendy == NULL) {
+                gMr_blendy = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+                gMr_blendy->render_style = BR_RSTYLE_FACES;
+                gMr_blendy->model = BrModelAllocate(NULL, 2000, 2000);
+                gMr_blendy->model->nfaces = 0;
+                gMr_blendy->model->nvertices = 0;
+                gMr_blendy->model->flags |= BR_MODF_UPDATEABLE;
+            }
+#ifdef REC2_V101A
+            if (gMr_blendy->model->nfaces >= 2000) {
+                PDFatalError("Huge explosion killing everybody in the vincinity");
+            }
+#endif
+            blendy_face = &gMr_blendy->model->faces[gMr_blendy->model->nfaces];
+            gMr_blendy->model->nfaces++;
+            *blendy_face = *face;
+            for (j = 0; j < 3; j++) {
+                vertex = &pModel->vertices[face->vertices[j]];
+                blendy_vertex = gMr_blendy->model->vertices;
+                for (k = 0; k < gMr_blendy->model->nvertices; k++, blendy_vertex++) {
+                    if (Vector3Equals(&blendy_vertex->p, &vertex->p)
+                            && Vector2Equals(&blendy_vertex->map, &vertex->map)) {
+                        blendy_face->vertices[j] = k;
+                        vertex = NULL;
+                        break;
+                    }
+                }
+                if (vertex != NULL) {
+                    blendy_face->vertices[j] = gMr_blendy->model->nvertices;
+                    gMr_blendy->model->vertices[gMr_blendy->model->nvertices] = *vertex;
+                    gMr_blendy->model->nvertices++;
+                }
+            }
+            if (i < pModel->nfaces - 1) {
+                memmove(&pModel->faces[i], &pModel->faces[i + 1], (pModel->nfaces - i - 1) * sizeof(br_face));
+            }
+            pModel->nfaces--;
+            i--;
+            changed_one = 1;
+            face = &pModel->faces[i];
+
+        }
+    }
+    if (changed_one) {
+        if (pModel->nfaces != 0) {
+            BrModelUpdate(pModel, BR_MODU_ALL);
+        } else {
+            pActor->model = NULL;
+            pActor->render_style = BR_RSTYLE_NONE;
+        }
+    }
+}
 
 // ProcessModelsCB
 
@@ -306,7 +388,7 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
 
     camera = (br_camera*)pCamera->type_data;
     if (pTrack_spec->columns == NULL) {
-        BrZbsSceneRenderAdd(pWorld);
+        BrZsbSceneRenderAdd(pWorld);
     } else {
         XZToColumnXZ(&column_x, &column_z, pCamera_to_world->m[3][0], pCamera_to_world->m[3][2], pTrack_spec);
         min_x = column_x;
@@ -393,9 +475,9 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
                     a = pTrack_spec->columns[idx_z][idx_x].actor_0x0;
                     if (a != NULL) {
                         if (gRender_alternative_track_actors) {
-                            BrZbsSceneRenderAdd(a);
+                            BrZsbSceneRenderAdd(a);
                         } else {
-                            BrZbsSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
+                            BrZsbSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
                         }
                     }
                 }
@@ -408,9 +490,9 @@ void C2_HOOK_FASTCALL RenderTrack(br_actor* pWorld, tTrack_spec* pTrack_spec, br
                     a = pTrack_spec->columns[idx_z][idx_x].actor_0x0;
                     if (a != NULL) {
                         if (gRender_alternative_track_actors) {
-                            BrZbsSceneRenderAdd(a);
+                            BrZsbSceneRenderAdd(a);
                         } else {
-                            BrZbsSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
+                            BrZsbSceneRenderAdd(pTrack_spec->columns[idx_z][idx_x].actor_0x4);
                         }
                     }
                 }
