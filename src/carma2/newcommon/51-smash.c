@@ -98,11 +98,6 @@ tSmashable_item_spec* gSmashable_track_indexable_triggers[100] = { 0 };
 // GLOBAL: CARMA2_CHEAT 0x006aaeb0
 int gShrapnel_child_count;
 
-// GLOBAL: CARMA2_HW 0x006a4698
-// GLOBAL: CARMA2_SW 0x0069e6f8
-// GLOBAL: CARMA2_CHEAT 0x006ac210
-tQueued_smash gQueued_smashes[20];
-
 // GLOBAL: CARMA2_HW 0x006a5138
 // GLOBAL: CARMA2_SW 0x0069f198
 // GLOBAL: CARMA2_CHEAT 0x006accb0
@@ -189,6 +184,11 @@ int gCount_track_smashable_environment_specs_2 = 0;
 // GLOBAL: CARMA2_SW 0x006a22ec
 // GLOBAL: CARMA2_CHEAT 0x006afe04
 int gCount_queued_smashes = 0;
+
+// GLOBAL: CARMA2_HW 0x006a4698
+// GLOBAL: CARMA2_SW 0x0069e6f8
+// GLOBAL: CARMA2_CHEAT 0x006ac210
+tQueued_smash gQueued_smashes[20];
 
 // GLOBAL: CARMA2_HW 0x006abee8
 // GLOBAL: CARMA2_SW 0x006a5438
