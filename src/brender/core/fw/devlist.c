@@ -100,6 +100,7 @@ br_error C2_HOOK_CDECL BrDevAddStatic(br_device** pdev, br_device_begin_fn* dev_
 
 // FUNCTION: CARMA2_HW 0x005285c0
 // FUNCTION: CARMA2_SW 0x00523c40
+// FUNCTION: CARMA2_CHEAT 0x0052e1b0
 br_error C2_HOOK_CDECL BrDevCheckAdd(br_device** pdev, const char* name, const char* args) {
 
     if (BrDevFind(pdev, name) == 0) {
@@ -159,7 +160,7 @@ br_error C2_HOOK_CDECL BrDevRemove(br_device* dev) {
 
     for (i = 0; i < fw.ndev_slots; i++) {
         if (fw.dev_slots[i].dev == dev) {
-            fw.dev_slots[i].dev->dispatch->_free((br_object*)fw.dev_slots[i].dev);
+            dev->dispatch->_free((br_object*)dev);
             if (fw.dev_slots[i].image != NULL) {
                 BrImageDereference(fw.dev_slots[i].image);
             }
