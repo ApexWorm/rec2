@@ -630,7 +630,26 @@ void C2_HOOK_FASTCALL KillThePixies(void) {
     gPixelmap_buffer_size = 0;
 }
 
+#ifdef REC2_SW
+inline void C2_HOOK_FASTCALL ColourPixelmap(br_pixelmap* pMap, tU8 pColour) {
+    int x;
+    int y;
+    tU8* ptr;
+
+    for (y = 0; y < pMap->height; y++) {
+        for (x = 0; x < pMap->width; x++) {
+            ptr = (tU8*)pMap->pixels + x + y * pMap->height;
+            if (*ptr != 0) {
+                *ptr = pColour;
+            }
+        }
+    }
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x004640d0
+// FUNCTION: CARMA2_SW 0x00463b30
+// FUNCTION: CARMA2_CHEAT 0x00464540
 void C2_HOOK_FASTCALL CheckAvailabilityOfThisFont(int pFont) {
 
     if (!gPoly_fonts[pFont].available) {
@@ -747,6 +766,12 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
     int count_characters;
     int ascii;
     br_pixelmap* map;
+#ifdef REC2_SW
+    int avg_red;
+    int avg_grn;
+    int avg_blu;
+    int bg_color;
+#endif
 
     PathCat(the_path, gApplication_path, gGraf_specs[gGraf_spec_index].data_dir_name);
     PathCat(the_path, the_path, "FONTS");
@@ -791,6 +816,35 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
     if (blank_map == NULL) {
         FatalError(kFatalError_CannotLoadFontImage_S, "BLANK.PIX");
     }
+#ifdef REC2_SW
+    avg_red = gPoly_font_border_colours[pIndex].tl.r
+        + gPoly_font_border_colours[pIndex].tr.r
+        + gPoly_font_border_colours[pIndex].bl.r
+        + gPoly_font_border_colours[pIndex].br.r;
+
+    avg_blu = gPoly_font_border_colours[pIndex].tl.g
+        + gPoly_font_border_colours[pIndex].tr.g
+        + gPoly_font_border_colours[pIndex].bl.g
+        + gPoly_font_border_colours[pIndex].br.g;
+
+    avg_grn = gPoly_font_border_colours[pIndex].tl.b
+        + gPoly_font_border_colours[pIndex].tr.b
+        + gPoly_font_border_colours[pIndex].bl.b
+        + gPoly_font_border_colours[pIndex].br.b;
+    avg_red = ((avg_red / 4) * 300) / 256;
+    avg_grn = ((avg_grn / 4) * 300) / 256;
+    avg_blu = ((avg_blu / 4) * 300) / 256;
+    if (avg_red > 255) {
+        avg_red = 255;
+    }
+    if (avg_blu > 255) {
+        avg_blu = 255;
+    }
+    if (avg_grn > 255) {
+        avg_grn = 255;
+    }
+    bg_color = FindBestColourMatch(BR_COLOUR_RGB(avg_red, avg_blu, avg_grn));
+#endif
 
     for (i = 0; i < count_characters; i++) {
 
@@ -800,6 +854,9 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
         PathCat(s, s, s2);
         map = GetThisFuckingPixelmap(the_path, s2, 0);
         if (map != NULL) {
+#ifdef REC2_SW
+            ColourPixelmap(map, bg_color);
+#endif
             if (gTexture_maps[gSize_font_texture_pages] == NULL) {
                 gTexture_maps[gSize_font_texture_pages] = BrPixelmapAllocate(blank_map->type, 64, 64, NULL, 0);
                 if (gTexture_maps[gSize_font_texture_pages] == NULL) {
