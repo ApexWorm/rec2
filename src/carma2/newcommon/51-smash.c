@@ -53,6 +53,11 @@ int gAllow_material_adapt;
 // GLOBAL: CARMA2_CHEAT 0x006aaeb8
 br_material* gMaterials_to_adapt[200];
 
+// GLOBAL: CARMA2_HW 0x006a3660
+// GLOBAL: CARMA2_SW 0x0069d6c0
+// GLOBAL: CARMA2_CHEAT 0x006ab1d8
+tSmashable_item_spec gUnknown_smashable_006a3660;
+
 // GLOBAL: CARMA2_HW 0x006a3940
 // GLOBAL: CARMA2_SW 0x0069d9a0
 // GLOBAL: CARMA2_CHEAT 0x006ab4b8
@@ -62,11 +67,6 @@ tQueued_net_smash gQueued_net_smashes[50] = { 0 };
 // GLOBAL: CARMA2_SW 0x0069e490
 // GLOBAL: CARMA2_CHEAT 0x006abfa8
 tPowerup_queue_item gPowerup_queue[50] = { 0 };
-
-// GLOBAL: CARMA2_HW 0x006a3660
-// GLOBAL: CARMA2_SW 0x0069d6c0
-// GLOBAL: CARMA2_CHEAT 0x006ab1d8
-tSmashable_item_spec gUnknown_smashable_006a3660;
 
 // GLOBAL: CARMA2_HW 0x006a3330
 // GLOBAL: CARMA2_SW 0x0069d390
@@ -204,15 +204,15 @@ int gCount_queued_smashes = 0;
 // GLOBAL: CARMA2_CHEAT 0x006afe0c
 int gDoing_net_smash = 0;
 
-// GLOBAL: CARMA2_HW 0x006a829c
-// GLOBAL: CARMA2_SW 0x006a22fc
-// GLOBAL: CARMA2_CHEAT 0x006afe14
-int gShrapnel_counter = 0;
-
 // GLOBAL: CARMA2_HW 0x006a4698
 // GLOBAL: CARMA2_SW 0x0069e6f8
 // GLOBAL: CARMA2_CHEAT 0x006ac210
 tQueued_smash gQueued_smashes[20];
+
+// GLOBAL: CARMA2_HW 0x006a829c
+// GLOBAL: CARMA2_SW 0x006a22fc
+// GLOBAL: CARMA2_CHEAT 0x006afe14
+int gShrapnel_counter = 0;
 
 // GLOBAL: CARMA2_HW 0x006abee8
 // GLOBAL: CARMA2_SW 0x006a5438
@@ -983,20 +983,19 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                 && face->material->identifier != NULL
                 && strlen(face->material->identifier) == 11
                 && face->material->identifier[5] == '|') {
-                if (side_effect->field_0x28 != 0
-                    && side_effect->field_0x28 != 1
-                    && (side_effect->field_0x28 != 4 || strcmp(face->material->identifier, side_effect->field_0x8) != 0)) {
-                    continue;
+                if (side_effect->field_0x28 == 0
+                        || side_effect->field_0x28 == 1
+                        || (side_effect->field_0x28 == 4 && strcmp(face->material->identifier, side_effect->field_0x8) == 0)) {
+                    position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
+                    position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
+                    position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
+                    type = 0;
+                    spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
                 }
-                position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
-                position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
-                position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
-                type = 0;
-                spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
             } else if (face->a != NULL) {
                 identifier = face->a->identifier;
                 if ((identifier != NULL && ((strlen(identifier) == 11 && identifier[5] == '|') || identifier[1] == (char)0xa3))
-                    || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
+                        || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
                     if (identifier[0] == '&' && identifier[1] >= '0' && identifier[1] <= '9') {
                         if (identifier[3] == '!') {
                             continue;
@@ -1007,8 +1006,8 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                             continue;
                         }
                     } else if (side_effect->field_0x28 != 0
-                        && side_effect->field_0x28 != 2
-                        && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
+                            && side_effect->field_0x28 != 2
+                            && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
                         continue;
                     }
                     type = 1;
@@ -2149,7 +2148,7 @@ void C2_HOOK_FASTCALL DoFragMovement(tSmash_vertex* pFragment, tU32 pTime, float
 #pragma warning(push)
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
 #endif
-        move.v[1] = pFragment->v.v[1] * f_dt - 4.9 * gGravity_multiplier * f_dt * f_dt;
+        move.v[1] = pFragment->v.v[1] * f_dt - 9.8 / 2 * gGravity_multiplier * f_dt * f_dt;
         move.v[2] = pFragment->v.v[2] * f_dt;
         pFragment->actor->t.t.translate.t.v[0] += move.v[0] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[1] += move.v[1] / WORLD_SCALE_D;
@@ -2526,7 +2525,7 @@ void C2_HOOK_FASTCALL FreeConnotations(tConnotations* pConnotations, int pKeep_a
 // FUNCTION: CARMA2_HW 0x004f0d50
 // FUNCTION: CARMA2_SW 0x004ec9b0
 // FUNCTION: CARMA2_CHEAT 0x004f69f0
-int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2) {
+int C2_HOOK_FASTCALL PointInFace(const br_vector3* pPoint, const br_vector3* pNormal, br_scalar pD, const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2) {
     br_scalar u2;
     int axis;
     int i1;
@@ -2547,13 +2546,13 @@ int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_sca
     }
     t = -t;
     p.v[0] = (pNormal->v[0] * t) + pPoint->v[0];
-    p.v[1] = pNormal->v[1] * t + pPoint->v[1];
+    p.v[1] = (pNormal->v[1] * t) + pPoint->v[1];
     p.v[2] = (pNormal->v[2] * t) + pPoint->v[2];
     axis = 0;
-    if (fabs(pNormal->v[0]) < fabs(pNormal->v[1])) {
+    if (fabs(pNormal->v[1]) > fabs(pNormal->v[0])) {
         axis = 1;
     }
-    if (fabs(pNormal->v[axis]) < fabs(pNormal->v[2])) {
+    if (fabs(pNormal->v[2]) > fabs(pNormal->v[axis])) {
         axis = 2;
     }
     switch (axis) {
@@ -2576,12 +2575,12 @@ int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_sca
     v2 = pV2->v[i1] - pV0->v[i1];
     u1 = pV1->v[i0] - pV0->v[i0];
     u0 = p.v[i0] - pV0->v[i0];
-    if (fabs(u1) <= 2.384185791015625e-07) {
+    if (fabs(u1) <= 2 * BR_SCALAR_EPSILON) {
         beta = u0 / u2;
         alpha = (t - beta * v2) / v1;
     } else {
         det = (v2 * u1) - u2 * v1;
-        if (0.0 == det) {
+        if (det == 0.0f) {
             return 0;
         }
         beta = ((t * u1) - u0 * v1) / det;
@@ -3110,7 +3109,7 @@ void C2_HOOK_FASTCALL NonCarSnapSmashCallback(tPhysics_object* pObject, br_vecto
 // FUNCTION: CARMA2_HW 0x004f5470
 // FUNCTION: CARMA2_SW 0x004f10d0
 // FUNCTION: CARMA2_CHEAT 0x004fb110
-int C2_HOOK_FASTCALL SmashFaceMustBeUpdateable(br_material* pMaterial) {
+int C2_HOOK_FASTCALL SmashFaceMustBeUpdateable(br_material* pMaterial, br_model* pModel) {
     int i;
 
     for (i = 0; i < gCount_track_smashable_environment_specs; i++) {
@@ -3538,10 +3537,18 @@ void C2_HOOK_FASTCALL TurnOffSmashDecal(int pIndex) {
     BrActorRemove(gDecals[pIndex].actor);
 }
 
-// STUB: CARMA2_HW 0x004f6060
-// STUB: CARMA2_SW 0x004f1cc0
+// FUNCTION: CARMA2_HW 0x004f6060
+// FUNCTION: CARMA2_SW 0x004f1cc0
+// FUNCTION: CARMA2_CHEAT 0x004fbd00
 void C2_HOOK_FASTCALL ChangeSmashTexture(br_material* pMaterial, tCar_spec* pCar_spec, br_pixelmap* pOld_texture, br_pixelmap* pNew_texture) {
-    NOT_IMPLEMENTED();
+
+    if (pCar_spec != NULL && pCar_spec->field_0x1960 != NULL) {
+        pMaterial->user = pNew_texture;
+    } else {
+        pMaterial->colour_map = pNew_texture;
+    }
+    BrMaterialUpdate(pMaterial, BR_MATU_COLOURMAP);
+    MungeInternalCarGlass(pCar_spec);
 }
 
 inline tCar_spec* C2_HOOK_FASTCALL GetCarSpecFromCollObjID(int pID) {
