@@ -13,15 +13,9 @@ This will be done in two stages:
 
 ## Status
 
-<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_HW.html">
-<img width="33%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_HW.svg">
-</a>
-<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_SW.html">
-<img width="33%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_SW.svg">
-</a>
-<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_SW.html">
-<img width="33%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_CHEAT.svg">
-</a>
+<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_HW.html"><img width="32%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_HW.svg" /></a>
+<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_SW.html"><img width="32%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_SW.svg" /></a>
+<a href="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_CHEAT.html"><img width="32%" src="https://gist.githubusercontent.com/madebr/92b121cfd427c51b771fb614b4c893f4/raw/CARMA2_CHEAT.svg" /></a>
 
 ## Requirements
 
@@ -38,6 +32,21 @@ This will be done in two stages:
   - MSVC does not ship with a *DirectX SDK*: this [time-period correct version on archive.org](https://archive.org/details/MicrosoftDirectX7SDK) works perfect.
 - [libtiff](https://libtiff.gitlab.io/libtiff/): this library is used to convert tiff images to BRender pixelmaps
 - [zlib](https://zlib.net/): there is limited support for compressed textures
+
+## Native Linux build
+
+The SDL3 platform builds natively on Linux, as 32-bit x86 only: the game's structures and BRender's token lists assume 4-byte pointers.
+Install a multilib C/C++ toolchain, CMake 3.25 or newer, Ninja, and the 32-bit development packages of [SDL3](https://libsdl.org/).
+With `-DREC2_VENDORED=OFF`, also install 32-bit libtiff and zlib.
+Point `SDL3_DIR` at the 32-bit SDL3 CMake package if CMake does not find it.
+
+```sh
+cmake -S . -B build/linux-i686 -G Ninja   -DCMAKE_TOOLCHAIN_FILE=cmake/toolchains/linux-i686.cmake   -DREC2_PLATFORM=SDL3 -DCMAKE_BUILD_TYPE=Debug
+cmake --build build/linux-i686 --target rec2_hw
+```
+
+Run it from the game directory (the one containing `DATA/`).
+The SDL3 platform renders with the `glrend` BRender driver, which needs desktop OpenGL 2.1 with framebuffer objects.
 
 ## Goals
 
