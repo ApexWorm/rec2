@@ -211,7 +211,7 @@ br_scalar gYon_squared;
 // FUNCTION: CARMA2_HW 0x004e9680
 // FUNCTION: CARMA2_SW 0x004e5450
 // FUNCTION: CARMA2_CHEAT 0x004ef320
-void C2_HOOK_FASTCALL MungeClipPlane(br_vector3* pLight, tCar_spec* pCar, br_vector3* p1, br_vector3* p2, br_vector3* pOffset) {
+void C2_HOOK_FASTCALL MungeClipPlane(const br_vector3* pLight, const tCar_spec* pCar, const br_vector3* p1, const br_vector3* p2, const br_vector3* pOffset) {
     br_vector3 v1;
     br_vector3 v2;
     br_vector3 v3;
