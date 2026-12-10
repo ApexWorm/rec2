@@ -85,7 +85,7 @@ int gVisible_length;
 
 // GLOBAL: CARMA2_HW 0x0068be48
 // GLOBAL: CARMA2_SW 0x00685e90
-// GLOBAL: CARMA2_cHEAT 0x006936e8
+// GLOBAL: CARMA2_CHEAT 0x006936e8
 int gLetter_y_coords[15];
 
 // GLOBAL: CARMA2_HW 0x0068be84
@@ -106,45 +106,65 @@ int gCurrent_position;
 tU32 gLast_poll_keys;
 
 // GLOBAL: CARMA2_HW 0x006621e4
+// GLOBAL: CARMA2_SW 0x0065cadc
 // GLOBAL: CARMA2_CHEAT 0x00669a50
 int gINT_006621e4 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621e8
+// GLOBAL: CARMA2_SW 0x0065cae0
 // GLOBAL: CARMA2_CHEAT 0x00669a54
 int gINT_006621e8 = 1;
 
 // GLOBAL: CARMA2_HW 0x006621ec
+// GLOBAL: CARMA2_SW 0x0065cae4
+// GLOBAL: CARMA2_CHEAT 0x00669a58
 int gINT_006621ec = 1;
 
 // GLOBAL: CARMA2_HW 0x006621f0
+// GLOBAL: CARMA2_SW 0x0065cae8
+// GLOBAL: CARMA2_CHEAT 0x00669a5c
 int gINT_006621f0 = 1;
 
 // GLOBAL: CARMA2_HW 0x0068be44
+// GLOBAL: CARMA2_SW 0x00685e8c
+// GLOBAL: CARMA2_CHEAT 0x006936e4
 int gJoy1_x;
 
 // GLOBAL: CARMA2_HW 0x0068c13c
+// GLOBAL: CARMA2_SW 0x00686184
+// GLOBAL: CARMA2_CHEAT 0x006939dc
 int gJoy1_y;
 
 // GLOBAL: CARMA2_HW 0x0068be40
+// GLOBAL: CARMA2_SW 0x00685e88
+// GLOBAL: CARMA2_CHEAT 0x006936e0
 int gJoy2_x;
 
 // GLOBAL: CARMA2_HW 0x0068becc
+// GLOBAL: CARMA2_SW 0x00685f14
+// GLOBAL: CARMA2_CHEAT 0x0069376c
 int gJoy2_y;
 
 // GLOBAL: CARMA2_HW 0x0065720c
+// GLOBAL: CARMA2_SW 0x00651bc4
+// GLOBAL: CARMA2_CHEAT 0x0065da9c
 int gLast_key_down = -1000;
 
 // GLOBAL: CARMA2_HW 0x0068c1d0
+// GLOBAL: CARMA2_SW 0x00686218
+// GLOBAL: CARMA2_CHEAT 0x00693a70
 tU32 gLast_key_down_time;
 
 // GLOBAL: CARMA2_HW 0x0068bed8
+// GLOBAL: CARMA2_SW 0x00685f20
+// GLOBAL: CARMA2_CHEAT 0x00693778
 int gModifiers_down;
 
 
 // FUNCTION: CARMA2_HW 0x00482770
 // FUNCTION: CARMA2_SW 0x0047f8b0
 // FUNCTION: CARMA2_CHEAT 0x00482a90
-void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
+inline void C2_HOOK_FASTCALL SetJoystickArrays(int* pKeys, int pMark) {
     int i;
 
     for (i = 0; i < 44; i++) {
@@ -342,7 +362,7 @@ int C2_HOOK_FASTCALL EitherMouseButtonDown(void) {
 static int C2_HOOK_FASTCALL AnyModifiersDown(void) {
     int i;
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i <= 10; i++) {
         if (gKey_array[i] != 0) {
             return 1;
         }
@@ -365,40 +385,40 @@ tKey_down_result C2_HOOK_FASTCALL EdgeTriggeryKey(int pKey_index, int pReset) {
     if (!gEdge_trigger_mode) {
         return gKey_array[pKey_index];
     }
-    if (gKey_array[pKey_index] == 0) {
+    if (gKey_array[pKey_index] != 0) {
+        now = PDGetTotalTime();
+        if (pKey_index == gLast_key_down) {
+            if (gModifiers_down != AnyModifiersDown()) {
+                gLast_key_down = -gLast_key_down;
+                gLast_key_down_time = 0;
+                return tKey_down_no;
+            } else if (now - gLast_key_down_time >= 300) {
+                gLast_key_down_time = now;
+                return tKey_down_repeat;
+            } else {
+                return tKey_down_still;
+            }
+        }
+        if (pKey_index == -gLast_key_down) {
+            return tKey_down_no;
+        }
+        if (pKey_index > 10) {
+            gLast_key_down_time = now;
+            gLast_key_down = pKey_index;
+            gModifiers_down = AnyModifiersDown();
+            return tKey_down_yes;
+        } else {
+            gLast_key_down_time = 0;
+            gLast_key_down = -1000;
+            return tKey_down_yes;
+        }
+    } else {
         if (pKey_index == gLast_key_down) {
             gLast_key_down_time = 0;
             gLast_key_down = -1000;
         }
         return tKey_down_no;
     }
-    now = PDGetTotalTime();
-    if (pKey_index == gLast_key_down) {
-        if (gModifiers_down == AnyModifiersDown()) {
-            if (now - gLast_key_down_time < 300) {
-                return tKey_down_still;
-            } else {
-                gLast_key_down_time = now;
-                return tKey_down_repeat;
-            }
-        } else {
-            gLast_key_down_time = 0;
-            gLast_key_down = -gLast_key_down;
-            return tKey_down_no;
-        }
-    }
-    if (pKey_index == -gLast_key_down) {
-        return tKey_down_no;
-    }
-    if (pKey_index < 11) {
-        gLast_key_down_time = 0;
-        gLast_key_down = -1000;
-        return tKey_down_yes;
-    }
-    gLast_key_down = pKey_index;
-    gLast_key_down_time = now;
-    gModifiers_down = AnyModifiersDown();
-    return tKey_down_yes;
 }
 
 // FUNCTION: CARMA2_HW 0x00482550
@@ -538,17 +558,16 @@ int C2_HOOK_FASTCALL KeyIsDown(int pKey_index) {
     int i;
 
     CheckKeysForMouldiness();
-    switch (pKey_index) {
-    case -2:
+    if (pKey_index == -2) {
         return 1;
-    case -1:
+    } else if (pKey_index == -1) {
         for (i = 0; i < REC2_ASIZE(gGo_ahead_keys); i++) {
             if (gKey_array[gGo_ahead_keys[i]]) {
                 return 1;
             }
         }
         return 0;
-    default:
+    } else {
         return gKey_array[gKey_mapping[pKey_index]];
     }
 }
