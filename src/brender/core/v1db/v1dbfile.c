@@ -748,16 +748,18 @@ int C2_HOOK_STDCALL FopRead_OLD_FACES(br_datafile* df, br_uint_32 id, br_uint_32
 
 inline int C2_HOOK_STDCALL FopWrite_FACE_MATERIAL(br_datafile* df, br_face* faces, int nfaces, br_material** mindex, int nmaterials) {
     br_uint_16* block;
+    br_uint_16* ip;
+    br_face* fp;
     int i;
     int j;
 
     block = BrResAllocate(v1db.res, nfaces * sizeof(br_uint_16), BR_MEMORY_MATERIAL_INDEX);
-    for (i = 0; i < nfaces; i++) {
-        block[i] = 0;
-        if (faces[i].material != NULL) {
+    for (i = 0, fp = faces, ip = block; i < nfaces; i++, fp++, ip++) {
+        *ip = 0;
+        if (fp->material != NULL) {
             for (j = 0; j < nmaterials; j++) {
-                if (mindex[j] == faces[i].material) {
-                    block[i] = j + 1;
+                if (mindex[j] == fp->material) {
+                    *ip = j + 1;
                     break;
                 }
             }
@@ -1132,12 +1134,11 @@ int C2_HOOK_STDCALL FopWrite_TRANSFORM(br_datafile* df, br_transform* t) {
     transform_type* tt;
 
     tt = &TransformTypes[t->type];
-    if (tt->fs == NULL) {
-        df->prims->chunk_write(df, tt->id, 0);
-    } else {
+    if (tt->fs != NULL) {
         df->prims->chunk_write(df, tt->id, df->prims->struct_size(df, tt->fs, t));
-        df->prims->struct_size(df, tt->fs, &t);
         df->prims->struct_write(df, tt->fs, t);
+    } else {
+        df->prims->chunk_write(df, tt->id, 0);
     }
     return 0;
 }
@@ -1446,19 +1447,16 @@ int C2_HOOK_STDCALL WriteActor(br_actor* a, br_datafile* df) {
             break;
         }
     }
-    if (a->children != NULL){
-        last_ap = a->children;
-        while (last_ap->next != NULL) {
-            last_ap = last_ap->next;
+    if (a->children != NULL) {
+        for (ap = a->children; ap != NULL; ap = ap->next) {
+            last_ap = ap;
         }
-        ap = last_ap;
-        while (1) {
+        for (ap = last_ap; ; ap = (br_actor*)ap->prev) {
             WriteActor(ap, df);
             FopWrite_ACTOR_ADD_CHILD(df);
-            if (a->children == ap) {
+            if (ap == a->children) {
                 break;
             }
-            ap = (br_actor*)ap->prev;
         }
     }
     return 0;

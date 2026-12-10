@@ -425,6 +425,7 @@ br_size_t C2_HOOK_CDECL DRStdlibInquire(br_uint_8 type) {
 
 // FUNCTION: CARMA2_HW 0x0044c9d0
 // FUNCTION: CARMA2_SW 0x0044c780
+// FUNCTION: CARMA2_CHEAT 0x0044cf20
 br_uint_32 C2_HOOK_CDECL Claim4ByteAlignment(br_uint_8 type) {
     return 4;
 }
