@@ -85,7 +85,7 @@ int gVisible_length;
 
 // GLOBAL: CARMA2_HW 0x0068be48
 // GLOBAL: CARMA2_SW 0x00685e90
-// GLOBAL: CARMA2_cHEAT 0x006936e8
+// GLOBAL: CARMA2_CHEAT 0x006936e8
 int gLetter_y_coords[15];
 
 // GLOBAL: CARMA2_HW 0x0068be84
@@ -146,12 +146,18 @@ int gJoy2_x;
 int gJoy2_y;
 
 // GLOBAL: CARMA2_HW 0x0065720c
+// GLOBAL: CARMA2_SW 0x00651bc4
+// GLOBAL: CARMA2_CHEAT 0x0065da9c
 int gLast_key_down = -1000;
 
 // GLOBAL: CARMA2_HW 0x0068c1d0
+// GLOBAL: CARMA2_SW 0x00686218
+// GLOBAL: CARMA2_CHEAT 0x00693a70
 tU32 gLast_key_down_time;
 
 // GLOBAL: CARMA2_HW 0x0068bed8
+// GLOBAL: CARMA2_SW 0x00685f20
+// GLOBAL: CARMA2_CHEAT 0x00693778
 int gModifiers_down;
 
 
@@ -356,7 +362,7 @@ int C2_HOOK_FASTCALL EitherMouseButtonDown(void) {
 static int C2_HOOK_FASTCALL AnyModifiersDown(void) {
     int i;
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i <= 10; i++) {
         if (gKey_array[i] != 0) {
             return 1;
         }
@@ -379,40 +385,40 @@ tKey_down_result C2_HOOK_FASTCALL EdgeTriggeryKey(int pKey_index, int pReset) {
     if (!gEdge_trigger_mode) {
         return gKey_array[pKey_index];
     }
-    if (gKey_array[pKey_index] == 0) {
+    if (gKey_array[pKey_index] != 0) {
+        now = PDGetTotalTime();
+        if (pKey_index == gLast_key_down) {
+            if (gModifiers_down != AnyModifiersDown()) {
+                gLast_key_down = -gLast_key_down;
+                gLast_key_down_time = 0;
+                return tKey_down_no;
+            } else if (now - gLast_key_down_time >= 300) {
+                gLast_key_down_time = now;
+                return tKey_down_repeat;
+            } else {
+                return tKey_down_still;
+            }
+        }
+        if (pKey_index == -gLast_key_down) {
+            return tKey_down_no;
+        }
+        if (pKey_index > 10) {
+            gLast_key_down_time = now;
+            gLast_key_down = pKey_index;
+            gModifiers_down = AnyModifiersDown();
+            return tKey_down_yes;
+        } else {
+            gLast_key_down_time = 0;
+            gLast_key_down = -1000;
+            return tKey_down_yes;
+        }
+    } else {
         if (pKey_index == gLast_key_down) {
             gLast_key_down_time = 0;
             gLast_key_down = -1000;
         }
         return tKey_down_no;
     }
-    now = PDGetTotalTime();
-    if (pKey_index == gLast_key_down) {
-        if (gModifiers_down == AnyModifiersDown()) {
-            if (now - gLast_key_down_time < 300) {
-                return tKey_down_still;
-            } else {
-                gLast_key_down_time = now;
-                return tKey_down_repeat;
-            }
-        } else {
-            gLast_key_down_time = 0;
-            gLast_key_down = -gLast_key_down;
-            return tKey_down_no;
-        }
-    }
-    if (pKey_index == -gLast_key_down) {
-        return tKey_down_no;
-    }
-    if (pKey_index < 11) {
-        gLast_key_down_time = 0;
-        gLast_key_down = -1000;
-        return tKey_down_yes;
-    }
-    gLast_key_down = pKey_index;
-    gLast_key_down_time = now;
-    gModifiers_down = AnyModifiersDown();
-    return tKey_down_yes;
 }
 
 // FUNCTION: CARMA2_HW 0x00482550

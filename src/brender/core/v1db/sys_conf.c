@@ -16,6 +16,8 @@
 #include "core/std/brstdlib.h"
 
 // GLOBAL: CARMA2_HW 0x0066c870
+// GLOBAL: CARMA2_SW 0x00667000
+// GLOBAL: CARMA2_CHEAT 0x00674120
 const br_token valid_system_config_tokens[] = {
     BRT_BRENDER_PATH_STR,
     BRT_BRENDER_DRIVERS_STR,
@@ -25,13 +27,12 @@ const br_token valid_system_config_tokens[] = {
 };
 
 br_boolean C2_HOOK_STDCALL Is_Valid_Sys_Config_Token(br_token t) {
-    const br_token *tokens;
+    int i;
     br_boolean found;
 
-    tokens = valid_system_config_tokens;
     found = 0;
-    for (; *tokens != BR_NULL_TOKEN; ) {
-        if (t == *tokens++) {
+    for (i = 0; valid_system_config_tokens[i] != BR_NULL_TOKEN; ) {
+        if (t == valid_system_config_tokens[i++]) {
             found = 1;
             break;
         }
@@ -112,15 +113,9 @@ br_error C2_HOOK_STDCALL LoadRegistryConfig(char* Reg_Path, void* hKey) {
 // FUNCTION: CARMA2_CHEAT 0x00536580
 br_error C2_HOOK_STDCALL BrSetDefaultConfig(br_token t, char* Entry) {
     char Reg_Path[255];
-    int v0;
-    int v1;
-    int v2;
     br_value v;
 
-    v0 = 1;
-    v1 = 3;
-    v2 = 0;
-    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", v0, v1, v2);
+    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", 1, 3, 0);
     if (LoadRegistryEntry(Reg_Path, NULL, t, Entry)) {
         return 0;
     }
@@ -186,6 +181,8 @@ br_error C2_HOOK_CDECL BrSystemConfigLoad(br_token t, char* Param1, void* Param2
 }
 
 // FUNCTION: CARMA2_HW 0x00530d80
+// FUNCTION: CARMA2_SW 0x0052c420
+// FUNCTION: CARMA2_CHEAT 0x00536970
 br_error C2_HOOK_CDECL BrSystemConfigSetString(br_token t, const char* string) {
     br_value v;
 
@@ -212,13 +209,11 @@ br_error C2_HOOK_CDECL BrSystemConfigQueryString(br_token t, char* string, int m
     if (r == 0) {
         if (v.cstr != NULL) {
             BrStrNCpy(string, v.cstr, max_size);
-            return 0;
         } else {
             string[0] = '\0';
-            return 0;
         }
     } else {
         string[0] = '\0';
-        return r;
     }
+    return r;
 }
