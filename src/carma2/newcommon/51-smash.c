@@ -199,15 +199,15 @@ int gCount_queued_smashes = 0;
 // GLOBAL: CARMA2_CHEAT 0x006afe0c
 int gDoing_net_smash = 0;
 
-// GLOBAL: CARMA2_HW 0x006a829c
-// GLOBAL: CARMA2_SW 0x006a22fc
-// GLOBAL: CARMA2_CHEAT 0x006afe14
-int gShrapnel_counter = 0;
-
 // GLOBAL: CARMA2_HW 0x006a4698
 // GLOBAL: CARMA2_SW 0x0069e6f8
 // GLOBAL: CARMA2_CHEAT 0x006ac210
 tQueued_smash gQueued_smashes[20];
+
+// GLOBAL: CARMA2_HW 0x006a829c
+// GLOBAL: CARMA2_SW 0x006a22fc
+// GLOBAL: CARMA2_CHEAT 0x006afe14
+int gShrapnel_counter = 0;
 
 // GLOBAL: CARMA2_HW 0x006abee8
 // GLOBAL: CARMA2_SW 0x006a5438
