@@ -978,20 +978,19 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                 && face->material->identifier != NULL
                 && strlen(face->material->identifier) == 11
                 && face->material->identifier[5] == '|') {
-                if (side_effect->field_0x28 != 0
-                    && side_effect->field_0x28 != 1
-                    && (side_effect->field_0x28 != 4 || strcmp(face->material->identifier, side_effect->field_0x8) != 0)) {
-                    continue;
+                if (side_effect->field_0x28 == 0
+                        || side_effect->field_0x28 == 1
+                        || (side_effect->field_0x28 == 4 && strcmp(face->material->identifier, side_effect->field_0x8) == 0)) {
+                    position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
+                    position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
+                    position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
+                    type = 0;
+                    spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
                 }
-                position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
-                position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
-                position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
-                type = 0;
-                spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
             } else if (face->a != NULL) {
                 identifier = face->a->identifier;
                 if ((identifier != NULL && ((strlen(identifier) == 11 && identifier[5] == '|') || identifier[1] == (char)0xa3))
-                    || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
+                        || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
                     if (identifier[0] == '&' && identifier[1] >= '0' && identifier[1] <= '9') {
                         if (identifier[3] == '!') {
                             continue;
@@ -1002,8 +1001,8 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                             continue;
                         }
                     } else if (side_effect->field_0x28 != 0
-                        && side_effect->field_0x28 != 2
-                        && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
+                            && side_effect->field_0x28 != 2
+                            && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
                         continue;
                     }
                     type = 1;
