@@ -258,7 +258,7 @@ extern void C2_HOOK_FASTCALL DoBackwardShrapnel(tU32 pTime_now, tCar_crush_smash
 
 extern void C2_HOOK_FASTCALL InitRepairAnimations(void);
 
-extern void C2_HOOK_FASTCALL SplondificatalizeIdentifier(br_actor* pActor, char **pIdentifier, int pIndex);
+extern void C2_HOOK_FASTCALL SplondificatalizeIdentifier(void* pOwner, char **pIdentifier, int pIndex);
 
 extern void C2_HOOK_FASTCALL ReadSmashReplace(tSmashReplace* pReplace, FILE* pF);
 
@@ -278,7 +278,7 @@ extern void C2_HOOK_FASTCALL FreeEnvSmash(tSmashable_item_spec* pSmash);
 
 extern void C2_HOOK_FASTCALL FreeConnotations(tConnotations* pConnotations, int pKeep_actors);
 
-// MungeSmashMaterialNames
+extern void C2_HOOK_FASTCALL MungeSmashMaterialNames(void);
 
 // ExtrapolateTextureCoordinates
 
