@@ -39,7 +39,7 @@
 
 // GLOBAL: CARMA2_HW 0x0075b8f8
 // GLOBAL: CARMA2_SW 0x00751e58
-// GLOBAL: CARMA2_cHEAT 0x00762f98
+// GLOBAL: CARMA2_CHEAT 0x00762f98
 br_pixelmap* gDigits_pix;
 
 // GLOBAL: CARMA2_HW 0x0068d920
@@ -55,9 +55,19 @@ tNet_game_player_info* gLast_lepper;
 // GLOBAL: CARMA2_SW 0x00687980
 int gLast_it_change;
 
+// GLOBAL: CARMA2_HW 0x0068d938
+// GLOBAL: CARMA2_SW 0x00687990
+// GLOBAL: CARMA2_CHEAT 0x006951d8
+int gWinner_declared;
+
+// GLOBAL: CARMA2_HW 0x00659c00
+// GLOBAL: CARMA2_SW 0x00654598
+// GLOBAL: CARMA2_CHEAT 0x00660520
+int gGame_scores[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20 };
+
 // GLOBAL: CARMA2_HW 0x0068d92c
 // GLOBAL: CARMA2_SW 0x00687984
-// GLOBAL: CARMA2_cHEAT 0x006951cc
+// GLOBAL: CARMA2_CHEAT 0x006951cc
 tU32 gTime_for_punishment;
 
 // SendShapeNumbers
@@ -462,11 +472,55 @@ void C2_HOOK_FASTCALL DisposeNetHeadups(void) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0049a760
-// STUB: CARMA2_SW 0x004968e0
-// STUB: CARMA2_CHEAT 0x0049ab10
+// FUNCTION: CARMA2_HW 0x0049a760
+// FUNCTION: CARMA2_SW 0x004968e0
+// FUNCTION: CARMA2_CHEAT 0x0049ab10
 void C2_HOOK_FASTCALL DeclareWinner(int pWinner_index) {
-    NOT_IMPLEMENTED();
+    tNet_message* the_message;
+    int i;
+    int j;
+    int best_score_index;
+    char s[256];
+
+    if (gWinner_declared) {
+        return;
+    }
+    gWinner_declared = 1;
+    DoNetScores2(1);
+    the_message = NetBuildGuaranteedMessage(eNet_message_chunk_type_race_over, 0);
+    the_message->contents.race_over.reason = eRace_over_8;
+    NetGuaranteedSendMessageToPlayer(gCurrent_net_game, the_message, gNet_players[pWinner_index].ID, NULL);
+    gNet_players[pWinner_index].field_0x88++;
+    if (gCurrent_net_game->type == eNet_game_type_4 || gCurrent_net_game->type == eNet_game_type_fight_to_death) {
+        gNet_players[pWinner_index].score += gGame_scores[11];
+    }
+    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(eMiscString_is_the_winner));
+    for (i = 0; i < gNumber_of_net_players; i++) {
+        if (gCurrent_net_game->type != eNet_game_type_4 && gCurrent_net_game->type != eNet_game_type_fight_to_death) {
+            best_score_index = gNet_players[i].last_score_index;
+            for (j = 0; j < gNumber_of_net_players; j++) {
+                if (gNet_players[j].score2 == gNet_players[i].score2 && gNet_players[j].last_score_index < best_score_index) {
+                    best_score_index = gNet_players[j].last_score_index;
+                }
+            }
+            gNet_players[i].score += gGame_scores[11 - best_score_index];
+        }
+        gNet_players[i].field_0x7c++;
+        if (i != pWinner_index) {
+            the_message = NetBuildGuaranteedMessage(eNet_message_chunk_type_race_over, 0);
+            the_message->contents.race_over.reason = eRace_over_9;
+            NetGuaranteedSendMessageToPlayer(gCurrent_net_game, the_message, gNet_players[i].ID, NULL);
+            NetSendHeadupToPlayer(s, gNet_players[i].ID);
+        }
+    }
+    gReceived_game_scores = 1;
+    the_message = NetBuildGuaranteedMessage(eNet_message_chunk_type_game_scores, 0);
+    for (i = 0; i < gNumber_of_net_players; i++) {
+        the_message->contents.game_scores.players[i].field_0x0 = gNet_players[i].field_0x7c;
+        the_message->contents.game_scores.players[i].field_0x4 = gNet_players[i].field_0x88;
+        the_message->contents.game_scores.players[i].field_0x8 = gNet_players[i].score;
+    }
+    NetGuaranteedSendMessageToAllPlayers(gCurrent_net_game, the_message, NULL);
 }
 
 #ifdef REC2_MATCHING
@@ -514,7 +568,7 @@ void C2_HOOK_FASTCALL PlayerIsInfected(tNet_game_player_info* pPlayer) {
             pPlayer->car->power_up_levels[i] = pPlayer->car->power_up_slots[i];
         }
         if (gNet_mode == eNet_mode_host) {
-            sprintf(s, "%s", GetMiscString(186));
+            sprintf(s, "%s", GetMiscString(eMiscString_you_are_undead));
             NetSendHeadupToPlayer(s, pPlayer->ID);
             for (i = 0; i < gNumber_of_net_players; i++) {
                 if (&gNet_players[i] != pPlayer) {
@@ -668,7 +722,12 @@ void C2_HOOK_FASTCALL InitialisePlayerScore(tNet_game_player_info* pPlayer) {
     pPlayer->reposition_time = 0;
 }
 
-// InitPlayers
+// STUB: CARMA2_HW 0x0049b720
+// STUB: CARMA2_SW 0x004978a0
+// STUB: CARMA2_CHEAT 0x0049bad0
+void C2_HOOK_FASTCALL InitPlayers(void) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x0049b7e0
 // FUNCTION: CARMA2_SW 0x00497960
@@ -709,6 +768,7 @@ void C2_HOOK_FASTCALL UseGeneralScore(int pScore) {
 
 // STUB: CARMA2_HW 0x0049b9a0
 // STUB: CARMA2_SW 0x00497b20
+// STUB: CARMA2_CHEAT 0x0049bd50
 void C2_HOOK_FASTCALL CheckForNeedyEnvironmentRecipients(void) {
     NOT_IMPLEMENTED();
 }
