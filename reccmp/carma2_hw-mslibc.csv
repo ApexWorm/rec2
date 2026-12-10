@@ -12,6 +12,7 @@ address,type,name
 0x00576080,library,_memmove
 0x00576490,library,_qsort
 0x005766d0,library,_strncpy
+0x0057d2d8,library,__checkTOS_withFB
 0x005767d0,library,_strstr
 0x00576860,library,_tolower
 0x00576960,library,_srand
@@ -19,6 +20,7 @@ address,type,name
 0x005769a0,library,__CIpow
 0x00576bca,library,__CIfmod
 0x00576c00,library,_div
+0x00576c30,library,__CIacos
 0x00576d00,library,_fprintf
 0x00576d40,library,_malloc
 0x00576d60,library,__nh_malloc
@@ -79,10 +81,11 @@ address,type,name
 0x00578ee0,library,_vsprintf
 0x00578f50,library,_longjmp
 0x00578fd0,library,__filbuf
-0x005790c0,library,_memmove
+0x005790c0,library,_memcpy
 0x00579400,library,_memset
 0x005799b0,library,_strlen
 0x00579a30,library,_strcpy
+0x00579a40,library,_strcat
 0x00579b20,library,_calloc
 0x00579bc0,library,_ldexp
 0x00579e20,library,_exp
@@ -184,7 +187,7 @@ address,type,name
 0x005847c0,library,__set_osfhnd
 0x00584870,library,__free_osfhnd
 0x00584910,library,__get_osfhandle
-0x00584a00,library,_open
+0x00584a00,library,__open
 0x00584a20,library,__sopen
 0x00584de0,library,__lseeki64
 0x00584ed0,library,___strgtold12
