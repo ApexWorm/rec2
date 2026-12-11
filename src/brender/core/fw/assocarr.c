@@ -128,6 +128,7 @@ br_error C2_HOOK_STDCALL BrAssociativeArrayRemoveEntry(br_associative_array* pAr
 
 // FUNCTION: CARMA2_HW 0x00531810
 // FUNCTION: CARMA2_SW 0x0052ceb0
+// FUNCTION: CARMA2_CHEAT 0x00537400
 br_error C2_HOOK_STDCALL BrAssociativeArrayQuery(br_associative_array* pArray, br_token t, br_value* pValue) {
     br_uint_16 i;
 

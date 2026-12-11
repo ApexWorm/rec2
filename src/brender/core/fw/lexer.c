@@ -77,6 +77,7 @@ void C2_HOOK_CDECL BrLexerFree(br_lexer* l) {
 
 // FUNCTION: CARMA2_HW 0x0052f4f0
 // FUNCTION: CARMA2_SW 0x0052ab90
+// FUNCTION: CARMA2_CHEAT 0x005350e0
 void C2_HOOK_CDECL fileGetchar(br_lexer_source* source) {
 
     source->next = BrFileGetChar(source->ptr);
@@ -111,6 +112,7 @@ br_error C2_HOOK_CDECL BrLexerPushFile(br_lexer* l, char* file) {
 
 // FUNCTION: CARMA2_HW 0x0052f570
 // FUNCTION: CARMA2_SW 0x0052ac10
+// FUNCTION: CARMA2_CHEAT 0x00535160
 void C2_HOOK_CDECL stringGetchar(br_lexer_source* source) {
     char* cp;
 
@@ -159,104 +161,115 @@ br_lexer_source* C2_HOOK_CDECL BrLexerPop(br_lexer* l) {
 
 // FUNCTION: CARMA2_HW 0x0052f5c0
 // FUNCTION: CARMA2_SW 0x0052ac60
+// FUNCTION: CARMA2_CHEAT 0x005351b0
 void C2_HOOK_STDCALL lexerAdvance(br_lexer* l) {
     int n;
     br_boolean got_point;
 
-    while (1) {
+    for (;;) {
         if (l->source == NULL) {
             l->current.id = T_EOF;
             return;
         }
+
         if (l->source->next == -1) {
             BrLexerPop(l);
             continue;
-        }
-        if (l->eol_comment != '\0' && l->eol_comment == l->source->next) {
-            l->source->getchar(l->source);
-            while (l->source->next != '\n' && l->source->next != -1) {
+        } else if (l->eol_comment != '\0' && l->source->next == l->eol_comment) {
+            for (;;) {
                 l->source->getchar(l->source);
+                if (l->source->next == '\n' || l->source->next == -1) {
+                    break;
+                }
             }
             continue;
-        }
-        if (l->source->next == '\n') {
+        } else if (l->source->next == '\n') {
             l->source->line++;
             l->source->getchar(l->source);
             continue;
-        }
-        if (l->source->next == '\"') {
-            for (n = 0; n < l->string_buffer_size; n++) {
+        } else if (l->source->next == '"') {
+            n = 0;
+            for (n = 0; n < l->string_buffer_size;) {
                 l->source->getchar(l->source);
-                l->string_buffer[n] = l->source->next;
-                if ((l->source->next == '\"') || (l->source->next == '\n') || (l->source->next == -1)) {
+                if (l->source->next == '"' || l->source->next == '\n' || l->source->next == -1) {
                     break;
                 }
+                l->string_buffer[n++] = (char)l->source->next;
             }
-            if (l->source->next != '\"') {
+            if (l->source->next != '"') {
                 l->current.id = T_ERROR;
                 l->current.v.string = "Unterminated string";
-            } else {
-                l->string_buffer[n] = '\0';
-                l->current.id = T_STRING;
-                l->current.v.string = l->string_buffer;
+                l->source->getchar(l->source);
+                return;
             }
+            l->string_buffer[n] = '\0';
+            l->current.v.string = l->string_buffer;
+            l->current.id = T_STRING;
             l->source->getchar(l->source);
             return;
-        }
-        if (BrIsSpace(l->source->next) || l->source->next == '\x1a') {
+        } else if (BrIsSpace(l->source->next) || l->source->next == '\x1a') {
             l->source->getchar(l->source);
             continue;
-        }
-        if (BrIsAlpha(l->source->next) != 0 || l->source->next == '_') {
-            l->string_buffer[0] = l->source->next;
-            for (n = 1; n < l->string_buffer_size - 1; n++) {
+        } else if (BrIsAlpha(l->source->next) || l->source->next == '_') {
+            l->string_buffer[0] = (char)l->source->next;
+            for (n = 1; n < l->string_buffer_size - 1;) {
                 l->source->getchar(l->source);
-                if (BrIsAlpha(l->source->next) == 0 && BrIsDigit(l->source->next) == 0 && l->source->next != '_') {
+                if (!(BrIsAlpha(l->source->next) || BrIsDigit(l->source->next) || l->source->next == '_')) {
                     break;
                 }
-                l->string_buffer[n] = l->source->next;
+                l->string_buffer[n++] = (char)l->source->next;
             }
             l->string_buffer[n] = '\0';
             l->current.v.string = l->string_buffer;
             for (n = 0; n < l->nkeywords; n++) {
-                if ((l->keywords[n].name[0] == l->string_buffer[0]) && (BrStrCmp(l->keywords[n].name, l->string_buffer) == 0)) {
+                if (l->keywords[n].name[0] == l->string_buffer[0] && BrStrICmp(l->keywords[n].name, l->string_buffer) == 0) {
                     l->current.id = l->keywords[n].id;
                     return;
                 }
             }
             l->current.id = T_IDENT;
+            l->current.v.string = l->string_buffer;
             return;
-        }
-        if (BrIsDigit(l->source->next) != 0) {
+        } else if (BrIsDigit(l->source->next)) {
+            l->string_buffer[0] = (char)l->source->next;
+            l->source->getchar(l->source);
             got_point = 0;
-            l->string_buffer[0] = l->source->next;
             for (n = 1; n < l->string_buffer_size - 1; n++) {
-                l->source->getchar(l->source);
-                if (l->source->next == '.') {
-                    got_point = 1;
-                } else if (!(('0' <= l->source->next && l->source->next <= '9')
-                    || ('A' <= l->source->next && l->source->next <= 'F') || (l->source->next == 'X')
-                    || ('a' <= l->source->next && l->source->next <= 'f') || (l->source->next == 'x'))) {
+                switch (l->source->next) {
+                case '0': case '1': case '2': case '3': case '4': case '5':
+                case '6': case '7': case '8': case '9': case 'x': case 'X':
+                case 'A': case 'B': case 'C': case 'D': case 'E': case 'F':
+                case 'a': case 'b': case 'c': case 'd': case 'e': case 'f':
+                    l->string_buffer[n] = (char)l->source->next;
+                    l->source->getchar(l->source);
                     break;
+                case '.':
+                    got_point = 1;
+                    l->string_buffer[n] = (char)l->source->next;
+                    l->source->getchar(l->source);
+                    break;
+                default:
+                    goto done;
                 }
-                l->string_buffer[n] = l->source->next;
             }
+done:
             l->string_buffer[n] = '\0';
-            if (got_point != 0) {
+            if (got_point) {
                 l->current.v.real = BrStrToF(l->string_buffer, NULL);
                 l->current.id = T_REAL;
+                return;
             } else {
                 l->current.v.integer = BrStrToL(l->string_buffer, NULL, 0);
                 l->current.id = T_INTEGER;
+                return;
             }
-            return;
-        }
-        if (BrIsPrint(l->source->next) != 0) {
+        } else if (BrIsPrint(l->source->next)) {
             l->current.id = l->source->next;
             l->source->getchar(l->source);
             return;
+        } else {
+            l->current.id = T_ERROR;
         }
-        l->current.id = T_ERROR;
         l->current.v.string = "Unexpected character";
         l->source->getchar(l->source);
         return;
@@ -376,7 +389,7 @@ br_fixed_ls C2_HOOK_CDECL BrParseFixed(br_lexer* l) {
 // FUNCTION: CARMA2_HW 0x0052fb40
 // FUNCTION: CARMA2_SW 0x0052b1e0
 // FUNCTION: CARMA2_CHEAT 0x00535730
-br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l) {
+inline br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l) {
     br_boolean neg;
     br_float f;
 
@@ -432,43 +445,46 @@ br_int_32 C2_HOOK_CDECL BrParseInteger(br_lexer* l) {
     return i;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x0052fc00
 // FUNCTION: CARMA2_SW 0x0052b2a0
 // FUNCTION: CARMA2_CHEAT 0x005357f0
 br_int_32 C2_HOOK_CDECL BrParseVectorFixed(br_lexer* l, br_fixed_ls* v, br_int_32 max) {
     int n;
 
-    if (l->current.id == T_LSQUARE) {
-        l->advance(l);
-    } else {
+    if (l->current.id != T_LSQUARE) {
         BrLexerTokenError(l, T_LSQUARE);
+    } else {
+        l->advance(l);
     }
+
     for (n = 0; n < max; n++) {
 #ifdef BRENDER_FIX_BUGS
         if (l->current.id == T_RSQUARE) {
             break;
         }
 #endif
-        *v = BrParseFixed(l);
-        v++;
+        *v++ = BrParseFixed(l);
+
         if (l->current.id == T_RSQUARE) {
-            n++;
             break;
         }
-        if (n != max - 1) {
-            if (l->current.id == T_COMMA) {
-                l->advance(l);
-            } else {
-                BrLexerTokenError(l, T_COMMA);
-            }
+        if (l->current.id != T_COMMA) {
+            BrLexerTokenError(l, T_COMMA);
+        } else {
+            l->advance(l);
         }
     }
-    if (l->current.id == T_RSQUARE) {
-        l->advance(l);
-    } else {
+
+    if (l->current.id != T_RSQUARE) {
         BrLexerTokenError(l, T_RSQUARE);
+    } else {
+        l->advance(l);
     }
-    return n;
+    return n + 1;
 }
 
 // FUNCTION: CARMA2_HW 0x0052fc90
@@ -482,33 +498,36 @@ br_int_32 C2_HOOK_CDECL BrParseVectorFloat(br_lexer* l, br_float* v, br_int_32 m
     } else {
         l->advance(l);
     }
+
     for (n = 0; n < max; n++) {
 #ifdef BRENDER_FIX_BUGS
         if (l->current.id == T_RSQUARE) {
             break;
         }
 #endif
-        *v = BrParseFloat(l);
-        v++;
+        *v++ = BrParseFloat(l);
+
         if (l->current.id == T_RSQUARE) {
-            n++;
             break;
         }
-        if (n != max - 1) {
-            if (l->current.id == T_COMMA) {
-                l->advance(l);
-            } else {
-                BrLexerTokenError(l, T_COMMA);
-            }
+        if (l->current.id != T_COMMA) {
+            BrLexerTokenError(l, T_COMMA);
+        } else {
+            l->advance(l);
         }
     }
-    if (l->current.id == T_RSQUARE) {
-        l->advance(l);
-    } else {
+
+    if (l->current.id != T_RSQUARE) {
         BrLexerTokenError(l, T_RSQUARE);
+    } else {
+        l->advance(l);
     }
-    return n;
+    return n + 1;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0052fd80
 // FUNCTION: CARMA2_SW 0x0052b420
@@ -516,35 +535,37 @@ br_int_32 C2_HOOK_CDECL BrParseVectorFloat(br_lexer* l, br_float* v, br_int_32 m
 br_int_32 C2_HOOK_CDECL BrParseMatrixFixed(br_lexer* l, br_fixed_ls* m, br_int_32 width, br_int_32 max_h) {
     int n;
 
-    if (l->current.id == T_LSQUARE) {
-        l->advance(l);
-    } else {
+    if (l->current.id != T_LSQUARE) {
         BrLexerTokenError(l, T_LSQUARE);
+    } else {
+        l->advance(l);
     }
-    for (n = 0; n < max_h; n++, m = m + width) {
+
+    for (n = 0; n < max_h; n++, m += width) {
 #ifdef BRENDER_FIX_BUGS
         if (l->current.id == T_RSQUARE) {
             break;
         }
 #endif
         BrParseVectorFixed(l, m, width);
+
         if (l->current.id == T_RSQUARE) {
-            n++;
             break;
         }
-        if (n != max_h - 1) {
-            if (l->current.id == T_COMMA) {
-                l->advance(l);
-            } else {
-                BrLexerTokenError(l, T_COMMA);
-            }
+
+        if (l->current.id != T_COMMA) {
+            BrLexerTokenError(l, T_COMMA);
+        } else {
+            l->advance(l);
         }
     }
-    if (l->current.id == T_RSQUARE) {
-        l->advance(l);
-    } else {
+
+    if (l->current.id != T_RSQUARE) {
         BrLexerTokenError(l, T_RSQUARE);
+    } else {
+        l->advance(l);
     }
+
     return n;
 }
 
@@ -554,34 +575,36 @@ br_int_32 C2_HOOK_CDECL BrParseMatrixFixed(br_lexer* l, br_fixed_ls* m, br_int_3
 br_int_32 C2_HOOK_CDECL BrParseMatrixFloat(br_lexer* l, br_float* m, br_int_32 width, br_int_32 max_h) {
     int n;
 
-    if (l->current.id == T_LSQUARE) {
-        l->advance(l);
-    } else {
+    if (l->current.id != T_LSQUARE) {
         BrLexerTokenError(l, T_LSQUARE);
+    } else {
+        l->advance(l);
     }
-    for (n = 0; n < max_h; n++, m = m + width) {
+
+    for (n = 0; n < max_h; n++, m += width) {
 #ifdef BRENDER_FIX_BUGS
         if (l->current.id == T_RSQUARE) {
             break;
         }
 #endif
         BrParseVectorFloat(l, m, width);
+
         if (l->current.id == T_RSQUARE) {
-            n++;
             break;
         }
-        if (n != max_h - 1) {
-            if (l->current.id == T_COMMA) {
-                l->advance(l);
-            } else {
-                BrLexerTokenError(l, T_COMMA);
-            }
+
+        if (l->current.id != T_COMMA) {
+            BrLexerTokenError(l, T_COMMA);
+        } else {
+            l->advance(l);
         }
     }
-    if (l->current.id == T_RSQUARE) {
-        l->advance(l);
-    } else {
+
+    if (l->current.id != T_RSQUARE) {
         BrLexerTokenError(l, T_RSQUARE);
+    } else {
+        l->advance(l);
     }
+
     return n;
 }
