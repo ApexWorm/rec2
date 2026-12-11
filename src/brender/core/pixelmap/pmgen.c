@@ -591,6 +591,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_textBounds(br_device_pixelmap* 
 
 // FUNCTION: CARMA2_HW 0x0053d8a0
 // FUNCTION: CARMA2_SW 0x00538f40
+// FUNCTION: CARMA2_CHEAT 0x00543490
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_copyBits(br_device_pixelmap* self, br_point* point, br_uint_8* src, br_uint_16 s_stride, br_rectangle* bit_rect, br_uint_32 colour) {
     br_int_32 x;
     br_int_32 y;
@@ -600,7 +601,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_copyBits(br_device_pixelmap* se
 
     for (y = bit_rect->y; y < bit_rect->y + bit_rect->h; y++) {
         for (x = bit_rect->x; x < bit_rect->x + bit_rect->w; x++) {
-            if (src[y * s_stride + x / 8] & (0x80 >> (x % 8))) {
+            if (src[y * s_stride + x / 8] & (br_uint_8)(0x80 >> (x % 8))) {
                 p.x = point->x + x;
                 p.y = point->y + y;
                 self->dispatch->_pixelSet(self, &p, colour);
