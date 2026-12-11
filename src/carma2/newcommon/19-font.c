@@ -1375,38 +1375,107 @@ void C2_HOOK_FASTCALL DRPixelmapText(br_pixelmap* pPixelmap, int pX, int pY, con
 // FUNCTION: CARMA2_SW 0x00465770
 // FUNCTION: CARMA2_CHEAT 0x00465f20
 void C2_HOOK_FASTCALL DRPixelmapCleverText(br_pixelmap* pPixelmap, int pX, int pY, tDR_font* pFont, const char* pText, int pRight_edge) {
+#ifdef REC2_HW
     int i;
     char s[512];
     int s_end;
     int x_text;
     int x_cursor;
     int len_text;
+    const char* c;
+    tDR_font* new_font;
+    int ch;
 
     s_end = -1;
     x_text = pX;
     x_cursor = pX;
     len_text = strlen(pText);
-    for (i = 0; i < len_text; i++) {
-
-        if (pText[i] < 0) {
+    for (i = 0, c = pText; i < len_text; i++, c++) {
+        if (*c < 0) {
             if (s_end >= 0) {
                 s[s_end + 1] = '\0';
                 PolyFontText(s, x_text, pY, GetPolyFontIndexToReplaceDRfontWith(pFont), eJust_left, gRender_poly_text);
                 s_end = -1;
                 x_text = x_cursor;
             }
-            pY -= (PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(&gFonts[-pText[i]])) - PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(pFont))) / 2;
-            pFont = &gFonts[-pText[i]];
+            new_font = &gFonts[-*c];
+            pY -= (PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(new_font)) - PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(pFont))) / 2;
+            pFont = new_font;
         } else {
-            s_end += 1;
-            s[s_end] = pText[i];
-            x_cursor += CharacterWidth(GetPolyFontIndexToReplaceDRfontWith(pFont), pText[i]) + GetSpacing(GetPolyFontIndexToReplaceDRfontWith(pFont));
+            ch = *c;
+            s_end++;
+            s[s_end] = ch;
+            x_cursor += CharacterWidth(GetPolyFontIndexToReplaceDRfontWith(pFont), ch) + GetSpacing(GetPolyFontIndexToReplaceDRfontWith(pFont));
         }
     }
     if (s_end >= 0) {
         s[s_end + 1] = '\0';
         PolyFontText(s, x_text, pY, GetPolyFontIndexToReplaceDRfontWith(pFont), eJust_left, gRender_poly_text);
     }
+#endif
+#ifdef REC2_SW
+    int i;
+    // int x;
+    int len;
+    int chr;
+    int ch_width;
+    tDR_font* new_font;
+
+    // x = pX;
+    len = strlen(pText);
+    if (pRight_edge == 0) {
+        pRight_edge = pX + DRTextCleverWidth(pFont, pText);
+    }
+    if (pX >= 0 && pRight_edge <= pPixelmap->width && pY >= 0 && pY + pFont->height <= pPixelmap->height) {
+        for (i = 0; i < len; i++) {
+            tS8 c;
+
+            c = pText[i];
+            if (c < 0) {
+                new_font = &gFonts[-c];
+                pY -= (new_font->height - pFont->height) / 2;
+                pFont = new_font;
+            } else {
+                chr = c - pFont->offset;
+                ch_width = pFont->width_table[chr];
+                DRPixelmapRectangleOnscreenCopy(
+                    gBack_screen,
+                    pX,
+                    pY,
+                    pFont->images,
+                    0,
+                    chr * pFont->height,
+                    ch_width,
+                    pFont->height);
+                pX += ch_width + pFont->spacing;
+            }
+        }
+    } else {
+        for (i = 0; i < len; i++) {
+            tS8 c;
+
+            c = pText[i];
+            if (c < 0) {
+                new_font = &gFonts[-c];
+                pY -= (new_font->height - pFont->height) / 2;
+                pFont = new_font;
+            } else {
+                chr = c - pFont->offset;
+                ch_width = pFont->width_table[chr];
+                DRPixelmapRectangleMaskedCopy(
+                    gBack_screen,
+                    pX,
+                    pY,
+                    pFont->images,
+                    0,
+                    chr * pFont->height,
+                    ch_width,
+                    pFont->height);
+                pX += ch_width + pFont->spacing;
+            }
+        }
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00465ca0
