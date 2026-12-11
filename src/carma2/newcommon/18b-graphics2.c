@@ -11,6 +11,8 @@
 #include "globvrpb.h"
 #include "platform.h"
 
+#include <brender/brender.h>
+
 #include <string.h>
 
 // FUNCTION: CARMA2_HW 0x0047b450
@@ -888,17 +890,25 @@ void C2_HOOK_FASTCALL DR8BitPixelmapBlendedLine(br_pixelmap* pDest, int pX1, int
         }                                                                   \
         *ptr = ((tU8*)pPalette->pixels)[*ptr + pColour];                    \
     } while (0)
+#define SWAP3(X, Y, TEMP) \
+    do { \
+        TEMP = (X); \
+        X = (Y); \
+        Y = (TEMP); \
+    } while (0)
+#define SWAP_XOR(X, Y) \
+    do { \
+        X ^= Y; \
+        Y ^= X; \
+        X ^= Y; \
+    } while (0)
 
     max_y = pDest->height - 1;
     pColour <<= 8;
     max_x = pDest->width - 1;
     if (pX1 > pX2) {
-        temp = pX1;
-        pX1 = pX2;
-        pX2 = temp;
-        temp = pY1;
-        pY1 = pY2;
-        pY2 = temp;
+        SWAP3(pX1, pX2, temp);
+        SWAP3(pY1, pY2, temp);
     }
     if (pX2 < 0 || pX1 > max_x) {
         return;
@@ -981,15 +991,9 @@ void C2_HOOK_FASTCALL DR8BitPixelmapBlendedLine(br_pixelmap* pDest, int pX1, int
         step = -1;
     }
     if (dy > dx) {
-        pX1 ^= pY1;
-        pY1 ^= pX1;
-        pX1 ^= pY1;
-        pX2 ^= pY2;
-        pY2 ^= pX2;
-        pX2 ^= pY2;
-        dx ^= dy;
-        dy ^= dx;
-        dx ^= dy;
+        SWAP_XOR(pX1, pY1);
+        SWAP_XOR(pX2, pY2);
+        SWAP_XOR(dx, dy);
         reverse = 1;
     } else {
         reverse = 0;
@@ -1133,6 +1137,8 @@ void C2_HOOK_FASTCALL DR8BitPixelmapBlendedLine(br_pixelmap* pDest, int pX1, int
         }
     }
 #undef BLENDED_PLOT
+#undef SWAP3
+#undef SWAP_XOR
 }
 
 #ifdef REC2_MATCHING
