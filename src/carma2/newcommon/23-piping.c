@@ -19,6 +19,7 @@
 #include "30-opponent.h"
 #include "32-spark.h"
 #include "37-brucetrk.h"
+#include "39-oil.h"
 #include "41-utility.h"
 #include "46-win95sys.h"
 #include "51-smash.h"
@@ -52,6 +53,7 @@ tU8* gPipe_buffer_working_end;
 
 // GLOBAL: CARMA2_HW 0x006768c8
 // GLOBAL: CARMA2_SW 0x00671038
+// GLOBAL: CARMA2_CHEAT 0x0067e178
 tU8* gEnd_of_session = NULL;
 
 #ifdef REC2_MATCHING
@@ -142,18 +144,54 @@ int gDisable_advance;
 // GLOBAL: CARMA2_CHEAT 0x0067e1c0
 int gPipe_count_callbacks;
 
+// GLOBAL: CARMA2_HW 0x006940d0
+// GLOBAL: CARMA2_SW 0x0068e128
+// GLOBAL: CARMA2_CHEAT 0x0069bc48
+tU32 gOldest_time;
+
+// GLOBAL: CARMA2_HW 0x006940d8
+// GLOBAL: CARMA2_SW 0x0068e130
+// GLOBAL: CARMA2_CHEAT 0x0069bc50
+br_scalar gMax_distance;
+
+// GLOBAL: CARMA2_HW 0x006940e0
+// GLOBAL: CARMA2_SW 0x0068e138
+// GLOBAL: CARMA2_CHEAT 0x0069bc58
+br_vector3 gReference_pos;
+
+// GLOBAL: CARMA2_HW 0x006940f0
+// GLOBAL: CARMA2_SW 0x0068e148
+// GLOBAL: CARMA2_CHEAT 0x0069bc68
+br_vector3 gCar_pos;
+
+// GLOBAL: CARMA2_HW 0x00694100
+// GLOBAL: CARMA2_SW 0x0068e158
+// GLOBAL: CARMA2_CHEAT 0x0069bc78
+tCar_spec* gCar_ptr;
+
 // GLOBAL: CARMA2_HW 0x00694104
 // GLOBAL: CARMA2_SW 0x0068e15c
 // GLOBAL: CARMA2_CHEAT 0x0069bc7c
 tPipe_smudge_data* gCrush_space;
+
+// GLOBAL: CARMA2_HW 0x00694108
+// GLOBAL: CARMA2_SW 0x0068e160
+// GLOBAL: CARMA2_CHEAT 0x0069bc80
+tU32 gYoungest_time;
 
 // GLOBAL: CARMA2_HW 0x0069410c
 // GLOBAL: CARMA2_SW 0x0068e164
 // GLOBAL: CARMA2_CHEAT 0x0069bc84
 tFloat_u32_union gFloat_pipe_union;
 
+// GLOBAL: CARMA2_HW 0x00694110
+// GLOBAL: CARMA2_SW 0x0068e168
+// GLOBAL: CARMA2_CHEAT 0x0069bc88
+tU32 gTrigger_time;
+
 // FUNCTION: CARMA2_HW 0x00402300
 // FUNCTION: CARMA2_SW 0x00402300
+// FUNCTION: CARMA2_CHEAT 0x00402300
 int C2_HOOK_FASTCALL ARReplayForwards(void) {
     if (gPipe_play_ptr == gPipe_record_ptr) {
         return 0;
@@ -301,6 +339,7 @@ tU32 C2_HOOK_FASTCALL LengthOfSession(tPipe_session* pSession) {
 
 // FUNCTION: CARMA2_HW 0x004024e0
 // FUNCTION: CARMA2_SW 0x004024e0
+// FUNCTION: CARMA2_CHEAT 0x004024e0
 void C2_HOOK_FASTCALL ARAdvanceChunkPtr(tU8** pChunk, int pType) {
     tU8* old_chunk;
 
@@ -568,16 +607,30 @@ void C2_HOOK_CDECL ARDoSingleVariedSession(int pType, uintptr_t pOwner, int pCou
     AREndPipingSession();
 }
 
-// ARResetPipePlayToEnd
+// FUNCTION: CARMA2_HW 0x00402dd0
+// FUNCTION: CARMA2_SW 0x00402dd0
+// FUNCTION: CARMA2_CHEAT 0x00402dd0
+void C2_HOOK_FASTCALL ARResetPipePlayToEnd(void) {
+    gPipe_play_ptr = gPipe_record_ptr;
+}
+
+// FUNCTION: CARMA2_HW 0x00402de0
+// FUNCTION: CARMA2_SW 0x00402de0
+// FUNCTION: CARMA2_CHEAT 0x00402de0
+void C2_HOOK_FASTCALL ARResetPipePlayToBeginning(void) {
+    gPipe_play_ptr = gPipe_buffer_oldest;
+}
 
 // FUNCTION: CARMA2_HW 0x00402df0
 // FUNCTION: CARMA2_SW 0x00402df0
+// FUNCTION: CARMA2_CHEAT 0x00402df0
 tU8* C2_HOOK_FASTCALL ARGetPipePlayPtr(void) {
     return gPipe_play_ptr;
 }
 
 // FUNCTION: CARMA2_HW 0x00402e00
 // FUNCTION: CARMA2_SW 0x00402e00
+// FUNCTION: CARMA2_CHEAT 0x00402e00
 void C2_HOOK_FASTCALL ARSetPipePlayPtr(tU8* pPtr) {
     gPipe_play_ptr = pPtr;
 }
@@ -629,6 +682,7 @@ int C2_HOOK_FASTCALL SoundTimeout(tU32 pTime) {
 
 // FUNCTION: CARMA2_HW 0x00403020
 // FUNCTION: CARMA2_SW 0x00403020
+// FUNCTION: CARMA2_CHEAT 0x00403020
 tU32 C2_HOOK_FASTCALL ARGetStartTime(void) {
     tPipe_session* session;
 
@@ -858,11 +912,88 @@ int C2_HOOK_FASTCALL PipeObjectPosition(tPhysics_object* pObject, void* pContext
 
 // PipeCarPositions
 
-// DoOilSpillAR
+inline void C2_HOOK_FASTCALL DoOilSpillAR(tPipe_chunk** pChunk, tU32 pStop_time) {
 
-// CheckCar
+    AdjustOilSpill((*pChunk)->subject_index,
+        &(*pChunk)->data.oil_spill.mat,
+        (*pChunk)->data.oil_spill.size_min,
+        (*pChunk)->data.oil_spill.size_max,
+        (*pChunk)->data.oil_spill.spill_time,
+        pStop_time,
+        (*pChunk)->data.oil_spill.car,
+        &(*pChunk)->data.oil_spill.original_pos,
+        (*pChunk)->data.oil_spill.pixelmap);
+}
 
-// CarTimeout
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth(0)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004c6a30
+// FUNCTION: CARMA2_SW 0x004c3160
+// FUNCTION: CARMA2_CHEAT 0x004cc550
+int C2_HOOK_FASTCALL CheckCar(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime) {
+    int i;
+    tCar_spec* car;
+    br_vector3 com_offset_c;
+    br_vector3 com_offset_w;
+    br_vector3 difference;
+    tPipe_chunk* temp_ptr;
+
+    temp_ptr = pChunk_ptr;
+    if (ARReplayForwards()) {
+        if (pTime <= gOldest_time) {
+            return 0;
+        }
+    } else {
+        if (pTime >= gOldest_time) {
+            return 0;
+        }
+    }
+    for (i = 0; i < pChunk_count; i++) {
+        if (VEHICLE_TYPE_FROM_ID(temp_ptr->subject_index) == eVehicle_self) {
+            car = &gProgram_state.current_car;
+        } else {
+            car = GetCarSpec(VEHICLE_TYPE_FROM_ID(temp_ptr->subject_index), VEHICLE_INDEX_FROM_ID(temp_ptr->subject_index));
+        }
+        if (car == gCar_ptr) {
+            BrVector3Copy(&gCar_pos, (br_vector3*)temp_ptr->data.car.mat.m[3]);
+            BrVector3InvScale(&com_offset_c, &car->centre_of_mass_world_scale, WORLD_SCALE);
+            BrMatrix34ApplyV(&com_offset_w, &com_offset_c, &temp_ptr->data.car.mat);
+            BrVector3Accumulate(&gCar_pos, &com_offset_w);
+            BrVector3Sub(&difference, &gCar_pos, &gReference_pos);
+            gTrigger_time = pTime;
+            if (BrVector3LengthSquared(&difference) <= gMax_distance) {
+                return 0;
+            } else {
+                return 1;
+            }
+        }
+        ARAdvanceChunkPtr((tU8**)&temp_ptr, ePipe_chunk_car);
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x004c6bc0
+// FUNCTION: CARMA2_SW 0x004c32f0
+// FUNCTION: CARMA2_CHEAT 0x004cc6e0
+int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
+
+    if (ARReplayForwards()) {
+        if (pTime > gYoungest_time) {
+            return 0;
+        }
+    } else {
+        if (pTime < gYoungest_time) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth()
+#endif
 
 // ScanCarsPositions
 
@@ -911,6 +1042,7 @@ void C2_HOOK_FASTCALL AddSparkToPipingSession(int pSpark_index, const br_vector3
 
 // FUNCTION: CARMA2_HW 0x004c6f40
 // FUNCTION: CARMA2_SW 0x004c3670
+// FUNCTION: CARMA2_CHEAT 0x004cca60
 void C2_HOOK_FASTCALL AddShrapnelToPipingSession(int pShrapnel_index, const br_vector3* pPos, tU16 pAge, br_material* pMaterial) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_shrapnel, pos, 0x0);
     C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_shrapnel, pos, 0xc);
@@ -944,6 +1076,7 @@ void C2_HOOK_FASTCALL AddNonCarToPipingSession(int pIndex, br_actor* pActor) {
 
 // FUNCTION: CARMA2_HW 0x004c7010
 // FUNCTION: CARMA2_SW 0x004c3740
+// FUNCTION: CARMA2_CHEAT 0x004ccb30
 void C2_HOOK_FASTCALL AddSmokeToPipingSession(int pIndex, tU8 pType, br_vector3* pPos, br_scalar pRadius, br_scalar pStrength) {
     tReduced_pos reduced_pos;
 
@@ -1088,6 +1221,7 @@ void C2_HOOK_FASTCALL AddModelMashToPipingSession(br_model* pModel, br_vector3* 
 
 // FUNCTION: CARMA2_HW 0x004c7940
 // FUNCTION: CARMA2_SW 0x004c4070
+// FUNCTION: CARMA2_CHEAT 0x004cd460
 void C2_HOOK_FASTCALL AddRepulseRayToPipingSession(int pIndex, br_vector3* pOrigin, br_vector3* pVictim, tU32 pTime) {
     C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_repulse_ray, origin, 0x4);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_repulse_ray, victim, 0x4);
@@ -1103,6 +1237,7 @@ void C2_HOOK_FASTCALL AddRepulseRayToPipingSession(int pIndex, br_vector3* pOrig
 
 // FUNCTION: CARMA2_HW 0x004c7e70
 // FUNCTION: CARMA2_SW 0x004c45a0
+// FUNCTION: CARMA2_CHEAT 0x004cd990
 void C2_HOOK_FASTCALL AddNapalmBoltToPipingSession(int pIndex, tPedestrian* pPed, br_vector3* pPositions) {
     C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_napalm_bolt, ped, 0x4);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_napalm_bolt, positions, 0x4);
@@ -1171,6 +1306,7 @@ void C2_HOOK_FASTCALL PipeSingleNonCar(uintptr_t pId, br_actor* pActor) {
 
 // FUNCTION: CARMA2_HW 0x004c82e0
 // FUNCTION: CARMA2_SW 0x004c4a10
+// FUNCTION: CARMA2_CHEAT 0x004cde00
 void C2_HOOK_FASTCALL PipeSingleOilSpill(int pIndex, br_matrix34* pMat, br_scalar pFull_size, br_scalar pGrow_rate, tU32 pSpill_time, tU32 pStop_time, tCar_spec* pCar, br_vector3* pOriginal_pos, br_pixelmap* pPixelmap) {
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_oil_spill, mat, 0x0);
@@ -1289,6 +1425,7 @@ void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor)
 
 // FUNCTION: CARMA2_HW 0x004c85b0
 // FUNCTION: CARMA2_SW 0x004c4ce0
+// FUNCTION: CARMA2_CHEAT 0x004ce0d0
 void C2_HOOK_FASTCALL PipeSingleWallIncident(float pSeverity, br_vector3* pImpact_point) {
 }
 
@@ -2018,7 +2155,13 @@ void C2_HOOK_FASTCALL ApplyExtendedSplash(tPipe_chunk** pChunk) {
         &(*pChunk)->data.extended_splash.bb);
 }
 
-// ApplyOilSpill
+// FUNCTION: CARMA2_HW 0x004c9330
+// FUNCTION: CARMA2_SW 0x004c5a60
+// FUNCTION: CARMA2_CHEAT 0x004cee50
+void C2_HOOK_FASTCALL ApplyOilSpill(tPipe_chunk** pChunk) {
+
+    DoOilSpillAR(pChunk, 0);
+}
 
 // FUNCTION: CARMA2_HW 0x004c9360
 // FUNCTION: CARMA2_SW 0x004c5a90
@@ -2396,7 +2539,20 @@ void C2_HOOK_FASTCALL ApplyPHILObject(tPipe_chunk** pChunk) {
     PHILApplyPHILObject((tPhysics_object*)chunk->subject_index, &chunk->data.phil_object.matrix);
 }
 
-// ApplyGibShower
+// FUNCTION: CARMA2_HW 0x004c9b90
+// FUNCTION: CARMA2_SW 0x004c62c0
+// FUNCTION: CARMA2_CHEAT 0x004cf6c0
+void C2_HOOK_FASTCALL ApplyGibShower(tPipe_chunk** pChunk) {
+
+    PedApplyGibShower((*pChunk)->subject_index,
+        (*pChunk)->data.gib_shower.time,
+        (*pChunk)->data.gib_shower.uid,
+        (*pChunk)->data.gib_shower.force,
+        (*pChunk)->data.gib_shower.field_0x0,
+        &(*pChunk)->data.gib_shower.p1,
+        &(*pChunk)->data.gib_shower.p2,
+        &(*pChunk)->data.gib_shower.v);
+}
 
 // FUNCTION: CARMA2_HW 0x004c9bc0
 // FUNCTION: CARMA2_SW 0x004c62f0
@@ -2630,7 +2786,21 @@ void C2_HOOK_FASTCALL UndoSmudge(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
 
 // UndoDamage
 
-// UndoSpecial
+// FUNCTION: CARMA2_HW 0x004c9e20
+// FUNCTION: CARMA2_SW 0x004c6550
+// FUNCTION: CARMA2_CHEAT 0x004cf950
+void C2_HOOK_FASTCALL UndoSpecial(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
+
+    if ((*pChunk)->subject_index == ePipe_special_action_recovery) {
+        ApplySpecial(pChunk);
+        return;
+    }
+    switch ((*pChunk)->subject_index) {
+    case ePipe_special_action_tail_growth:
+        UndoInitialTail();
+        break;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c9e50
 // FUNCTION: CARMA2_SW 0x004c6580
@@ -2660,7 +2830,19 @@ void C2_HOOK_FASTCALL UndoSplash(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
     AREnableAdvance();
 }
 
-// UndoExtendedSplash
+// FUNCTION: CARMA2_HW 0x004c9ee0
+// FUNCTION: CARMA2_SW 0x004c6610
+// FUNCTION: CARMA2_CHEAT 0x004cfa10
+void C2_HOOK_FASTCALL UndoExtendedSplash(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
+
+    ARDisableAdvance();
+    if (pPrev_chunk != NULL) {
+        ApplyExtendedSplash(&pPrev_chunk);
+    } else {
+        ClearSplashReplay((*pChunk)->subject_index);
+    }
+    AREnableAdvance();
+}
 
 // FUNCTION: CARMA2_HW 0x004c9f20
 // FUNCTION: CARMA2_SW 0x004c6650
@@ -2724,8 +2906,14 @@ void C2_HOOK_FASTCALL UndoRelink(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
         } else {
             BrActorRemove(actor);
         }
-    } else if (parent != NULL) {
-        BrActorAdd(parent, actor);
+    } else {
+        if (parent != NULL) {
+            BrActorAdd(parent, actor);
+        } else {
+#ifdef REC2_CHEAT
+            NonFatalError(kFatalError_RelinActorNullToNullInActionReplay);
+#endif
+        }
     }
 }
 
