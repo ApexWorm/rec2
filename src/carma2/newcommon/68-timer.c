@@ -52,6 +52,7 @@ tU32 gTimers_frame_start_time;
 
 // GLOBAL: CARMA2_HW 0x006aaa5c
 // GLOBAL: CARMA2_SW 0x006a44ac
+// GLOBAL: CARMA2_CHEAT 0x006b25d4
 tU32 gTimers_tolerance;
 
 #ifdef REC2_MATCHING
