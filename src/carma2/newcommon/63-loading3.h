@@ -21,9 +21,13 @@ extern br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const c
 
 extern br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name);
 
+#ifdef REC2_V102A
 extern br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap(const char* pPath_name);
 
 extern br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap2(const char* pPath_name);
+#else
+#define LoadPixelmap RealLoadPixelmap
+#endif
 
 extern br_pixelmap* C2_HOOK_FASTCALL LoadPixelmapForcedSize(const char* pName, int pWidth, int pHeight);
 
