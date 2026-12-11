@@ -2677,12 +2677,12 @@ void C2_HOOK_FASTCALL UndoSpecial(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk
 
     if ((*pChunk)->subject_index == ePipe_special_action_recovery) {
         ApplySpecial(pChunk);
-    } else {
-        switch ((*pChunk)->subject_index) {
-        case ePipe_special_action_tail_growth:
-            UndoInitialTail();
-            break;
-        }
+        return;
+    }
+    switch ((*pChunk)->subject_index) {
+    case ePipe_special_action_tail_growth:
+        UndoInitialTail();
+        break;
     }
 }
 
