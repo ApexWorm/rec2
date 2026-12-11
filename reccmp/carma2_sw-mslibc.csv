@@ -8,6 +8,7 @@ address,type,name
 0x005713a0,library,_strtok
 0x00571480,library,_sprintf
 0x005714f0,library,_floor
+0x005715f0,library,_strncat
 0x00571720,library,_memmove
 0x00571b30,library,_qsort
 0x00571d70,library,_strncpy
@@ -18,6 +19,11 @@ address,type,name
 0x0057204a,library,__CIfmod
 0x00572080,library,_div
 0x005720b0,library,__CIacos
+0x00572330,library,_fgetchar
+0x00572b70,library,_unlink
+0x00573a90,library,__CIpow
+0x00573d70,library,_ceil
+0x00574540,library,_strtoul
 0x00578958,library,__checkTOS_withFB
 0x00572180,library,_fprintf
 0x005721c0,library,_malloc
@@ -167,6 +173,8 @@ address,type,name
 0x0057e120,library,___crtMessageBoxA
 0x0057e3d0,library,__copysign
 0x0057e960,library,__mbsnbcpy
+0x0057ec40,library,__ZeroTail
+0x0057ecb0,library,__IncMan
 0x0057ed20,library,__RoundMan
 0x0057edc0,library,__CopyMan
 0x0057ede0,library,__FillZeroMan
@@ -176,6 +184,7 @@ address,type,name
 0x0057f0a0,library,__ld12tod
 0x0057f410,library,_mbtowc
 0x0057f600,library,_isspace
+0x0057f740,library,__iscsymf
 0x0057f7e0,library,__allshl
 0x0057f800,library,__isatty
 0x0057f830,library,_wctomb
@@ -194,10 +203,18 @@ address,type,name
 0x00580a30,library,__tzset
 0x00580ce0,library,__isindst
 0x005810f0,library,__getcwd
+0x00581110,library,__getdcwd
+0x00581240,library,__validdrive
 0x00581280,library,_wcslen
 0x005814f0,library,___crtCompareStringA
 0x005817f0,library,___crtsetenv
+0x00581af0,library,___addl
+0x00581b20,library,___add_12
+0x00581b90,library,___shl_12
+0x00581bc0,library,___shr_12
+0x00581bf0,library,___mtold12
 0x00582080,library,__chsize
+0x00582200,library,___ld12mul
 0x005824c0,library,___multtenpow12
 0x00582550,library,_wcstombs
 0x00582780,library,_realloc
