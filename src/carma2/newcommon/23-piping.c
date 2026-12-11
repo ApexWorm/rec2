@@ -951,10 +951,10 @@ int C2_HOOK_FASTCALL CheckCar(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pT
         }
     }
     for (i = 0; i < pChunk_count; i++) {
-        if ((temp_ptr->subject_index & 0xffffff00) == (eVehicle_self << 8)) {
+        if (VEHICLE_TYPE_FROM_ID(temp_ptr->subject_index) == eVehicle_self) {
             car = &gProgram_state.current_car;
         } else {
-            car = GetCarSpec(temp_ptr->subject_index >> 8, temp_ptr->subject_index & 0xff);
+            car = GetCarSpec(VEHICLE_TYPE_FROM_ID(temp_ptr->subject_index), VEHICLE_INDEX_FROM_ID(temp_ptr->subject_index));
         }
         if (car == gCar_ptr) {
             BrVector3Copy(&gCar_pos, (br_vector3*)temp_ptr->data.car.mat.m[3]);
