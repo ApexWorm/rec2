@@ -25,6 +25,8 @@
 #include "platform.h"
 #include "rec2_macros.h"
 
+#include "s3/internal/resource.h"
+
 #include "c2_string.h"
 
 #include <ctype.h>
@@ -32,6 +34,7 @@
 
 
 // GLOBAL: CARMA2_HW 0x006abef8
+// GLOBAL: CARMA2_SW 0x006a5448
 // GLOBAL: CARMA2_CHEAT 0x006b3588
 tU32 last_service;
 
@@ -108,6 +111,7 @@ int C2_HOOK_FASTCALL CheckQuit(void) {
     int result;
 
     // GLOBAL: CARMA2_HW 0x006abee0
+    // GLOBAL: CARMA2_SW 0x006a5430
     // GLOBAL: CARMA2_CHEAT 0x006b3570
     static int active;
 
@@ -280,29 +284,10 @@ br_pixelmap* C2_HOOK_FASTCALL DRImageLoad(const char* pPath) {
     tPath_name path_buffer;
     tPath_name directory;
     tPath_name name;
-    size_t length;
-    size_t start;
-    size_t i;
     int error;
 
     strcpy(path_buffer, pPath);
-    length = strlen(path_buffer);
-    start = 0;
-    for (i = length - 1; i != 0; i--) {
-        if (path_buffer[i] == gDir_separator[0]) {
-            start = i;
-            break;
-        }
-    }
-    memcpy(directory, path_buffer, start);
-    directory[start] = '\0';
-    if (directory[0] != '\0') {
-        start++;
-    }
-    for (i = 0; path_buffer[start + i] != '.' && start + i != length; i++) {
-        name[i] = path_buffer[start + i];
-    }
-    name[i] = '\0';
+    SepDirAndFilename(path_buffer, directory, name);
     return DRLdImg(directory, name, gRender_palette, gPixelFlags, &error);
 }
 
@@ -326,7 +311,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRPixelmapLoad(char* pFile_name) {
 // FUNCTION: CARMA2_HW 0x005139a0
 // FUNCTION: CARMA2_SW 0x0050ede0
 // FUNCTION: CARMA2_CHEAT 0x00519390
-void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
+inline void C2_HOOK_FASTCALL SepDirAndFilename(const char* path, char* dirPath, char* stemPath) {
     size_t pathLen;
     size_t dirLen;
     size_t i;
@@ -682,17 +667,23 @@ void C2_HOOK_FASTCALL PrintScreenFile(FILE* pF) {
 }
 
 #ifdef REC2_HW
-void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
+inline void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     int i;
     int j;
     int bit_map_size;
     tU16* pixel_ptr;
+    tU16 pixel;
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
+#ifdef REC2_V101A
+        if (gBack_screen->pixels == NULL) {
+            PDFatalError("gBack_screen lock failed");
+        }
+#endif
     }
 
-    bit_map_size = gBack_screen->height * 3 * gBack_screen->width;
+    bit_map_size = gBack_screen->width * gBack_screen->height * 3;
 
     // 1. BMP Header
     //    1. 'BM' Signature
@@ -732,29 +723,31 @@ void C2_HOOK_FASTCALL PrintScreenFile16(FILE* pF) {
     WriteU32L(pF, 256);
 
     // 4. Pixel Data (=LUT)
-    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + bit_map_size - gBack_screen->row_bytes);
+    pixel_ptr = (tU16*)((tU8*)gBack_screen->pixels + gBack_screen->row_bytes * (gBack_screen->height - 1));
     for (i = 0; i < gBack_screen->height; i++) {
-        for (j = 0; j < gBack_screen->width; j++) {
-            tU8 r, g, b;
-            tU16 pixel = *pixel_ptr++;
+        for (j = 0; j < gBack_screen->width; j++, pixel_ptr++) {
+            pixel = *pixel_ptr;
+#ifdef REC2_V101A
+            WriteU8L(pF, pixel << 3);
+            WriteU8L(pF, (pixel >> 3) & 0xf8);
+            WriteU8L(pF, (pixel >> 8) & 0xf8);
+#else
             if (gBack_screen->type == BR_PMT_RGB_565) {
-                b = pixel << 3;
-                g = (pixel >> 3) & 0xf8;
-                r = (pixel >> 8) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 3) & 0xf8);
+                WriteU8L(pF, (pixel >> 8) & 0xf8);
             } else if (gBack_screen->type == BR_PMT_RGB_555) {
-                b = pixel << 3;
-                g = (pixel >> 2) & 0xf8;
-                r = (pixel >> 7) & 0xf8;
+                WriteU8L(pF, pixel << 3);
+                WriteU8L(pF, (pixel >> 2) & 0xf8);
+                WriteU8L(pF, (pixel >> 7) & 0xf8);
             } else {
-                b = 0;
-                g = 0;
-                r = 0;
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
+                WriteU8L(pF, 0);
             }
-            WriteU8L(pF, b);
-            WriteU8L(pF, g);
-            WriteU8L(pF, r);
+#endif
         }
-        pixel_ptr = (tU16*)((tU8*)pixel_ptr + 2 * gBack_screen->width - gBack_screen->row_bytes);
+        pixel_ptr = (tU16*)((tU8*)pixel_ptr - (gBack_screen->row_bytes + 2 * gBack_screen->width));
     }
     WriteU16L(pF, 0);
 
@@ -772,10 +765,10 @@ tU32 C2_HOOK_FASTCALL GetTotalTime(void) {
     if (gAction_replay_mode) {
         return gLast_replay_frame_time;
     } else {
-        if (gNet_mode != eNet_mode_none) {
-            return gLast_tick_count + gFrame_period;
-        } else {
+        if (gNet_mode == eNet_mode_none) {
             return gLast_tick_count + gFrame_period - gLost_time;
+        } else {
+            return gLast_tick_count + gFrame_period;
         }
     }
 }
@@ -816,7 +809,11 @@ void C2_HOOK_FASTCALL TimerString(tU32 pTime, char* pStr, undefined4 pArg3, int 
     seconds = (pTime + 500) / 1000;
     if (pFudge_colon || seconds > 59) {
         if (pArg3) {
+#ifdef REC2_SW
+            sprintf(pStr, "%d/%02d", seconds / 60, seconds % 60);
+#else
             sprintf(pStr, "%d:%02d", seconds / 60, seconds % 60);
+#endif
         } else {
             sprintf(pStr, "%d:%02d", seconds / 60, seconds % 60);
         }
@@ -913,12 +910,12 @@ void C2_HOOK_FASTCALL BuildShadeTablePath(char* pThe_path, int pR, int pG, int p
 
     s[0] = 's';
     s[1] = 't';
-    s[2] = 'A' + ((pR >> 4) % 0x10);
-    s[3] = 'A' + ((pR >> 0) % 0x10);
-    s[4] = 'A' + ((pG >> 4) % 0x10);
-    s[5] = 'A' + ((pG >> 0) % 0x10);
-    s[6] = 'A' + ((pB >> 4) % 0x10);
-    s[7] = 'A' + ((pB >> 0) % 0x10);
+    s[2] = 'A' + (pR / 16);
+    s[3] = 'A' + (pR % 16);
+    s[4] = 'A' + (pG / 16);
+    s[5] = 'A' + (pG % 16);
+    s[6] = 'A' + (pB / 16);
+    s[7] = 'A' + (pB % 16);
     s[8] = '\0';
     strcat(s, ".TAB");
     PathCat(pThe_path, gApplication_path, "SHADETAB");
@@ -971,7 +968,6 @@ br_pixelmap* C2_HOOK_FASTCALL GenerateDarkenedShadeTable(int pHeight, br_pixelma
     int f_i;
     double f_total_minus_1;
     double ratio1;
-    double ratio2;
     int i;
     int c;
 
@@ -987,7 +983,8 @@ br_pixelmap* C2_HOOK_FASTCALL GenerateDarkenedShadeTable(int pHeight, br_pixelma
         ref_col.green = pGreen_mix;
         ref_col.blue = pBlue_mix;
 
-        for (c = 0, tab_ptr = the_table->pixels; c < 256; c++, tab_ptr++) {
+        tab_ptr = the_table->pixels;
+        for (c = 0; c < 256; c++) {
             the_RGB.red = (int)(((cp[c] >> 16) & 0xff) * pDarken);
             the_RGB.green = (int)(((cp[c] >> 8) & 0xff) * pDarken);
             the_RGB.blue = (int)(((cp[c] >> 0) & 0xff) * pDarken);
@@ -997,7 +994,8 @@ br_pixelmap* C2_HOOK_FASTCALL GenerateDarkenedShadeTable(int pHeight, br_pixelma
             } else {
                 f_total_minus_1 = (double)(pHeight - 1);
             }
-            for (i = 0, shade_ptr = tab_ptr; i < pHeight; i++, shade_ptr += 0x100) {
+            shade_ptr = tab_ptr++;
+            for (i = 0; i < pHeight; i++, shade_ptr += 0x100) {
                 if (pHeight == 1) {
                     f_i = 1;
                 } else {
@@ -1014,13 +1012,12 @@ br_pixelmap* C2_HOOK_FASTCALL GenerateDarkenedShadeTable(int pHeight, br_pixelma
                     if (ratio1 < 0.75) {
                         ratio1 = pHalf + (ratio1 - 0.5) * (pThree_quarter - pHalf) * 4.0;
                     } else {
-                        ratio1 = 1.0 - (1.0 - pThree_quarter) * (1.0 - ratio1) * 4.0;
+                        ratio1 = 1.0 - (1.0f - pThree_quarter) * (1.0 - ratio1) * 4.0;
                     }
                 }
-                ratio2 = 1.0 - ratio1;
-                new_RGB.red = (int)(ref_col.red * ratio1 + the_RGB.red * ratio2);
-                new_RGB.green = (int)(ref_col.green * ratio1 + the_RGB.green * ratio2);
-                new_RGB.blue = (int)(ref_col.blue * ratio1 + the_RGB.blue * ratio2);
+                new_RGB.red = (int)(ref_col.red * ratio1 + the_RGB.red * (1.0 - ratio1));
+                new_RGB.green = (int)(ref_col.green * ratio1 + the_RGB.green * (1.0 - ratio1));
+                new_RGB.blue = (int)(ref_col.blue * ratio1 + the_RGB.blue * (1.0 - ratio1));
                 *shade_ptr = FindBestMatch(&new_RGB, pPalette);
             }
         }
@@ -1048,17 +1045,12 @@ void C2_HOOK_FASTCALL PossibleService(void) {
 // FUNCTION: CARMA2_SW 0x00510a80
 // FUNCTION: CARMA2_CHEAT 0x0051b000
 void C2_HOOK_FASTCALL DRMatrix34TApplyP(br_vector3* pA, const br_vector3* pB, const br_matrix34* pC) {
-    br_scalar t1;
-    br_scalar t2;
-    br_scalar t3;
+    br_vector3 tv;
 
-    t1 = pB->v[0] - pC->m[3][0];
-    t2 = pB->v[1] - pC->m[3][1];
-    t3 = pB->v[2] - pC->m[3][2];
-
-    pA->v[0] = pC->m[0][2] * t3 + pC->m[0][0] * t1 + pC->m[0][1] * t2;
-    pA->v[1] = pC->m[1][2] * t3 + pC->m[1][0] * t1 + pC->m[1][1] * t2;
-    pA->v[2] = pC->m[2][2] * t3 + pC->m[2][0] * t1 + pC->m[2][1] * t2;
+    BrVector3Sub(&tv, pB, (const br_vector3*)pC->m[3]);
+    pA->v[0] = BrVector3Dot(&tv, (const br_vector3*)pC->m[0]);
+    pA->v[1] = BrVector3Dot(&tv, (const br_vector3*)pC->m[1]);
+    pA->v[2] = BrVector3Dot(&tv, (const br_vector3*)pC->m[2]);
 }
 
 // FUNCTION: CARMA2_HW 0x00515690
@@ -1082,7 +1074,7 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleFill(br_pixelmap* dst, br_int_16 x, br_
 // FUNCTION: CARMA2_CHEAT 0x0051b0f0
 int C2_HOOK_FASTCALL NormalSideOfPlane(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD) {
 
-    return (BrVector3Dot(pNormal, pPoint) - pD) * BrVector3Dot(pNormal, pNormal) >= 0.0f;
+    return DistanceFromFaceND(pPoint, pNormal, pD) * BrVector3LengthSquared(pNormal) >= 0.0f;
 }
 
 // FUNCTION: CARMA2_HW 0x00515780
@@ -1279,7 +1271,11 @@ void C2_HOOK_FASTCALL BlendifyMaterialTablishly(br_material* pMaterial, int pPer
             s = "BLEND25.TAB";
             break;
         default:
+#ifdef REC2_CHEAT
+            PDFatalError("Invalid alpha");
+#else
             return;
+#endif
         }
         pMaterial->index_blend = BrTableFind(s);
         if (pMaterial->index_blend == NULL) {
@@ -1294,6 +1290,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
 
     // GLOBAL: CARMA2_HW 0x00661688
     // GLOBAL: CARMA2_SW 0x0065bfe0
+    // GLOBAL: CARMA2_CHEAT 0x00668ec0
     static br_token_value alpha25[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x40) } },
@@ -1301,6 +1298,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616a0
     // GLOBAL: CARMA2_SW 0x0065bff8
+    // GLOBAL: CARMA2_CHEAT 0x00668ed8
     static br_token_value alpha50[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0x80) } },
@@ -1308,6 +1306,7 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
     // GLOBAL: CARMA2_HW 0x006616b8
     // GLOBAL: CARMA2_SW 0x0065c010
+    // GLOBAL: CARMA2_CHEAT 0x00668ef0
     static br_token_value alpha75[] = {
         { BRT_BLEND_B, { /*.b = */ 1 } },
         { BRT_OPACITY_X, { /*.x = */ BR_FIXED_INT(0xc0) } },
@@ -1315,6 +1314,9 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     };
 
     switch (pPercent) {
+    case 0:
+        pMaterial->extra_prim = NULL;
+        break;
     case 25:
         pMaterial->extra_prim = alpha25;
         break;
@@ -1324,10 +1326,15 @@ void C2_HOOK_FASTCALL BlendifyMaterialPrimitively(br_material* pMaterial, int pP
     case 75:
         pMaterial->extra_prim = alpha75;
         break;
-    case 0:
     case 100:
         pMaterial->extra_prim = NULL;
         break;
+#ifdef REC2_CHEAT
+#ifdef REC2_CHEAT
+    default:
+        PDFatalError("Invalid alpha");
+#endif
+#endif
     }
 }
 
@@ -1624,6 +1631,11 @@ void C2_HOOK_FASTCALL PossibleLock(int pValue) {
 
     if (gBack_screen->pixels == NULL) {
         BrPixelmapDirectLock(gBack_screen, 1);
+#ifdef REC2_CHEAT
+        if (gBack_screen->pixels == NULL) {
+            PDFatalError("gBack_screen lock failed");
+        }
+#endif
     }
 }
 
@@ -1711,9 +1723,7 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
         src_start = (tU8*)pSrc->pixels + pSrc->row_bytes * y;
         dst_start = (tU16*)((tU8*)pDst->pixels + pDst->row_bytes * y);
         for (x = 0; x < pDst->width; x++) {
-            *dst_start = palette_entry[*src_start];
-            src_start++;
-            dst_start++;
+            dst_start[x] = palette_entry[src_start[x]];
         }
     }
 }
@@ -1722,14 +1732,17 @@ void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSrc, br_p
 // FUNCTION: CARMA2_CHEAT 0x0051d7c0
 void C2_HOOK_FASTCALL DRPixelmapCopy(br_pixelmap* dst, br_pixelmap* src) {
 
-    if (dst->type == src->type) {
+    if (dst->type != src->type) {
+        if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
+            Copy8BitTo16Bit(dst, src, gCurrent_palette);
+        }
+    } else {
         BrPixelmapCopy(dst, src);
-    } else if (dst->type != BR_PMT_INDEX_8 && src->type == BR_PMT_INDEX_8) {
-        Copy8BitTo16Bit(dst, src, gCurrent_palette);
     }
 }
 
-static tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList) {
+#ifdef REC2_HW
+inline tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList) {
 
     for (; pList != NULL; pList = pList->next) {
         if (DRStricmp(pIdentifier, pList->texture_name) == 0) {
@@ -1738,6 +1751,7 @@ static tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pId
     }
     return pList;
 }
+#endif
 
 // FUNCTION: CARMA2_HW 0x00517fa0
 // FUNCTION: CARMA2_CHEAT 0x0051d9d0
@@ -1776,6 +1790,19 @@ void C2_HOOK_FASTCALL NobbleNonzeroBlacks(br_pixelmap* pPalette) {
 // FUNCTION: CARMA2_CHEAT 0x0051dd20
 void C2_HOOK_FASTCALL GlorifyMaterial(br_material** pMaterials, int pCount, tRendererShadingType pShading) {
     int i;
+#ifdef REC2_SW
+    tRGB_colour rgb;
+
+    for (i = 0; i < pCount; i++) {
+        if (pMaterials[i]->colour_map == NULL) {
+            rgb.red = BR_RED(pMaterials[i]->colour);
+            rgb.blue = BR_BLU(pMaterials[i]->colour);
+            rgb.green = BR_GRN(pMaterials[i]->colour);
+            pMaterials[i]->index_base = FindBestMatch(&rgb, gRender_palette);
+            pMaterials[i]->index_range = 0;
+        }
+    }
+#else
     tMaterial_exception *material_exception;
 
     for (i = 0; i < pCount; i++) {
@@ -1836,6 +1863,7 @@ void C2_HOOK_FASTCALL GlorifyMaterial(br_material** pMaterials, int pCount, tRen
             break;
         }
     }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x005184c0
@@ -1913,6 +1941,20 @@ void C2_HOOK_FASTCALL WhitenVertexRGB(br_model** pModels, int pCount) {
         }
     }
 }
+
+#ifdef REC2_V101A
+// FUNCTION: CARMA2_CHEAT 0x0051e120
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath) {
+    return NULL;
+}
+#endif
+#ifdef REC2_V102A
+// FUNCTION: CARMA2_HW 0x005186f0
+// FUNCTION: CARMA2_SW 0x005123d0
+FILE* C2_HOOK_FASTCALL S3_low_memory_fopen(const char* pPath, const char* pMode) {
+    return NULL;
+}
+#endif
 
 #ifdef REC2_MATCHING
 // FUNCTION: CARMA2_HW 0x00518700
@@ -1998,10 +2040,10 @@ void C2_HOOK_FASTCALL PrintScreen(void) {
     f = OpenUniqueFileB("DUMP", "BMP");
     if (f != NULL) {
 #ifdef REC2_HW
-        if (gBack_screen->type == BR_PMT_INDEX_8) {
-            PrintScreenFile(f);
-        } else {
+        if (gBack_screen->type != BR_PMT_INDEX_8) {
             PrintScreenFile16(f);
+        } else {
+            PrintScreenFile(f);
         }
 #endif
 #ifdef REC2_SW
@@ -2080,6 +2122,7 @@ intptr_t C2_HOOK_CDECL DumpVisibleActorsCB(br_actor* pActor, void* pData) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518cf0
+// FUNCTION: CARMA2_SW 0x005127b0
 // FUNCTION: CARMA2_CHEAT 0x0051e6e0
 const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor) {
 
@@ -2114,11 +2157,29 @@ const char* C2_HOOK_FASTCALL GetActorRenderStyleString(br_actor* pActor) {
     }
 }
 
-// STUB: CARMA2_HW 0x00518d60
-// STUB: CARMA2_SW 0x00512820
-// STUB: CARMA2_CHEAT 0x0051e750
+// FUNCTION: CARMA2_HW 0x00518d60
+// FUNCTION: CARMA2_SW 0x00512820
+// FUNCTION: CARMA2_CHEAT 0x0051e750
 tU32 C2_HOOK_FASTCALL FudgeBRenderIntoTheNinetiesWithSomeProperFuckingColourSupport(br_pixelmap* pm, tU32 red, tU32 grn, tU32 blu, tU32 alp) {
-    NOT_IMPLEMENTED();
+
+    switch (pm->type) {
+    case BR_PMT_RGB_555:
+        return (((red >> 3) & 0x1f) << 10) | (((grn >> 3) & 0x1f) << 5) | ((blu >> 3) & 0x1f);
+    case BR_PMT_RGB_565:
+        return (((red >> 3) & 0x1f) << 11) | (((grn >> 2) & 0x3f) << 5) | ((blu >> 3) & 0x1f);
+    case BR_PMT_RGB_888:
+        return (red << 16) | (grn << 8) | (blu << 0);
+    case BR_PMT_RGBX_888:
+        return (red << 16) | (grn << 8) | (blu << 0);
+    case BR_PMT_RGBA_8888:
+        return (alp << 24) | (red << 16) | (grn << 8) | (blu << 0);
+    case BR_PMT_RGBA_4444:
+        return ((alp >> 4) << 12) | ((red >> 4) << 8) | ((grn >> 4) << 4) | (blu >> 4);
+    case BR_PMT_ARGB_1555:
+        return ((alp >> 7) << 15) | (((red >> 3) & 0x1f) << 10) | (((grn >> 3) & 0x1f) << 5) | ((blu >> 3) & 0x1f);
+    default:
+        return (red << 16) | (grn << 8) | (blu << 0);
+    }
 }
 
 // GetBlenficatiousnessOfMaterialTablishly
@@ -2178,6 +2239,7 @@ char* C2_HOOK_FASTCALL MungeCommas(int pValue) {
 }
 
 // FUNCTION: CARMA2_HW 0x00518fa0
+// FUNCTION: CARMA2_SW 0x00512a80
 // FUNCTION: CARMA2_CHEAT 0x0051e9b0
 void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* pRepl) {
     int i;
@@ -2203,8 +2265,8 @@ void C2_HOOK_FASTCALL MungeMetaCharacters(char* pText, char pMeta, const char* p
 void C2_HOOK_FASTCALL MungeMetaCharactersChar(char* pText, char pMeta, char pChar) {
     char repl[2];
 
-    repl[1] = '\0';
     repl[0] = pChar;
+    repl[1] = '\0';
     MungeMetaCharacters(pText, pMeta, repl);
 }
 

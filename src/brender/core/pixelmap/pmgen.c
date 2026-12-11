@@ -528,19 +528,18 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_text(br_device_pixelmap* self, 
         return 0;
     }
 
-    p.x = point->x;
-    p.y = point->y;
+    p = *point;
 
     r.x = 0;
     r.y = 0;
     r.h = font->glyph_y;
 
     if (font->flags & BR_FONTF_VARIABLE_WIDTH) {
-        for (;*text != '\0'; text++) {
-            r.w = font->width[*(br_uint_8*)text];
+        for (; *text != '\0'; text++) {
+            r.w = font->width[(br_int_8)*text];
             s_stride = (r.w + 7) / 8;
             if (x + r.w > 0) {
-                self->dispatch->_copyBits(self, &p, &font->glyphs[font->encoding[*(br_uint_8*)text]], s_stride, &r, colour);
+                self->dispatch->_copyBits(self, &p, &font->glyphs[font->encoding[(br_int_8)*text]], s_stride, &r, colour);
             }
             x += r.w + 1;
             p.x += r.w + 1;
@@ -553,10 +552,10 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_text(br_device_pixelmap* self, 
         s_stride = (r.w + 7) / 8;
         for (; *text != '\0'; text++) {
             if (x + r.w > 0) {
-                self->dispatch->_copyBits(self, &p, &font->glyphs[font->encoding[*(br_uint_8*)text]], s_stride, &r, colour);
+                self->dispatch->_copyBits(self, &p, &font->glyphs[font->encoding[(br_int_8)*text]], s_stride, &r, colour);
             }
             x += r.w + 1;
-            p.x += r.w  + 1;
+            p.x += r.w + 1;
             if (x > self->pm_width) {
                 break;
             }
@@ -576,23 +575,23 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_textBounds(br_device_pixelmap* 
     rect->y = 0;
     rect->w = 0;
     rect->h = font->glyph_y;
-    if (text == NULL) {
-        return 0;
+
+    if (text != NULL) {
+        if (font->flags & BR_FONTF_VARIABLE_WIDTH) {
+            for (i = 0, j = BrStrLen(text); i < j; i++, text++) {
+                rect->w += font->width[(br_int_8)*text] + 1;
+            }
+            rect->w -= 1;
+        } else {
+            rect->w = (font->glyph_x + 1) * BrStrLen(text) - 1;
+        }
     }
-    if (!(font->flags & BR_FONTF_VARIABLE_WIDTH)) {
-        rect->w = BrStrLen(text) * (font->glyph_x + 1) - 1;
-        return 0;
-    }
-    j = BrStrLen(text);
-    for (i = 0; i < j; i++) {
-        rect->w += font->width[(br_uint_8)text[i]] + 1;
-    }
-    rect->w -= 1;
     return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0053d8a0
 // FUNCTION: CARMA2_SW 0x00538f40
+// FUNCTION: CARMA2_CHEAT 0x00543490
 br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_copyBits(br_device_pixelmap* self, br_point* point, br_uint_8* src, br_uint_16 s_stride, br_rectangle* bit_rect, br_uint_32 colour) {
     br_int_32 x;
     br_int_32 y;
@@ -602,7 +601,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_gen_copyBits(br_device_pixelmap* se
 
     for (y = bit_rect->y; y < bit_rect->y + bit_rect->h; y++) {
         for (x = bit_rect->x; x < bit_rect->x + bit_rect->w; x++) {
-            if (src[y * s_stride + x / 8] & (0x80 >> (x % 8))) {
+            if (src[y * s_stride + x / 8] & (br_uint_8)(0x80 >> (x % 8))) {
                 p.x = point->x + x;
                 p.y = point->y + y;
                 self->dispatch->_pixelSet(self, &p, colour);
