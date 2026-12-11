@@ -292,7 +292,7 @@ typedef struct tPedestrian {
     tS8 hit_points;
     undefined field_0x05;
     undefined2 field_0x06;
-    tU16 flags;
+    tS16 flags;
     undefined field_0x0a;
     undefined field_0x0b;
     tPed_cache_006944c0* field_0x0c;
@@ -3953,8 +3953,8 @@ typedef struct {
     tPed_move* move;
 } tPed_form_move;
 
-typedef struct {
-    undefined field_0x0[0x30];
+typedef struct tPed_form_dismembered_character {
+    br_matrix34 bone_matrices[1]; /* FIXME: one per bone of the form */
 } tPed_form_dismembered_character;
 
 typedef struct {
