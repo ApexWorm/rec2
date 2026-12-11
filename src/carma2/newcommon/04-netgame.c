@@ -914,6 +914,23 @@ inline void C2_HOOK_FASTCALL SelectRandomFox(int pNot_this_one) {
             return;
         }
     }
+#ifdef REC2_FIX_BUGS
+    /* The original retries with `&&`: when the fox is wasted (car->knackered is already set) the first roll is
+     * accepted, so the wasted fox can be picked again, and so can other wasted players.
+     * Only pick players that are neither excluded nor wasted, when there is one. */
+    for (i = 0; i < gNumber_of_net_players; i++) {
+        if (i != pNot_this_one && !gNet_players[i].car->knackered) {
+            break;
+        }
+    }
+    if (i < gNumber_of_net_players) {
+        do {
+            new_choice = IRandomBetween(0, gNumber_of_net_players - 1);
+        } while (new_choice == pNot_this_one || gNet_players[new_choice].car->knackered);
+        PlayerIsIt(&gNet_players[new_choice]);
+        return;
+    }
+#endif
     do {
         new_choice = IRandomBetween(0, gNumber_of_net_players - 1);
     } while (new_choice == pNot_this_one && !gNet_players[new_choice].car->knackered);
