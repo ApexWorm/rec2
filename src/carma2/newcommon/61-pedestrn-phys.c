@@ -968,8 +968,6 @@ void C2_HOOK_FASTCALL SetPedXZDirection(tPedestrian* pPed, br_vector3* pDir, flo
 }
 
 #ifdef REC2_MATCHING
-<<<<<<< HEAD
-=======
 #pragma auto_inline(on)
 #endif
 
@@ -983,7 +981,6 @@ inline void C2_HOOK_FASTCALL StopPedNoise(tPedestrian* pPed) {
 }
 
 #ifdef REC2_MATCHING
->>>>>>> origin/master
 #pragma auto_inline(off)
 #endif
 
@@ -1791,7 +1788,7 @@ int C2_HOOK_FASTCALL BastardIt(tPedestrian* pPed, tCar_spec* pCar, float pDistan
     }
     if (!gImmortal_peds) {
         KillPedestrian(pPed, pCar->collision_info);
-        SetPedMove(pPed, 0x71, -1, 0, 1, pTime, ePed_action_dead);
+        SetPedMove(pPed, 113, -1, 0, 1, pTime, ePed_action_dead);
     }
     for (i = 0; i < (int)REC2_ASIZE(gProximity_rays); i++) {
         if (gProximity_rays[i].start_time == 0) {
@@ -1799,9 +1796,9 @@ int C2_HOOK_FASTCALL BastardIt(tPedestrian* pPed, tCar_spec* pCar, float pDistan
             gProximity_rays[i].car = pCar;
             gProximity_rays[i].ped = pPed;
             if (pCar != NULL && pCar->driver == eDriver_local_human) {
-                DRS3StartSound(gCar_outlet, 0x157c);
+                DRS3StartSound(gCar_outlet, eSOundId_ZapZap);
             } else {
-                DRS3StartSound3D(gCar_outlet, 0x157c, &pCar->pos, &gZero_v__car, 1, 255, 0x10000, 0x10000);
+                DRS3StartSound3D(gCar_outlet, eSOundId_ZapZap, &pCar->pos, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
             }
             return 0;
         }
@@ -2160,7 +2157,7 @@ void C2_HOOK_FASTCALL PedProcessForces(tPhysics_object* pObject, tPhysics_object
             }
         }
         if ((ped->flags & 0x4) && (ped->flags & 0x2) && !(ped->flags & 0x8)) {
-            SetPedMove(ped, 0x60, -1, 0, 1, GetTotalTime(), ePed_action_impacting);
+            SetPedMove(ped, 96, -1, 0, 1, GetTotalTime(), ePed_action_impacting);
             ped->flags |= 0x8;
             if (gPed_recent_points != 0 && gPTR_00694120 == ped && ped->hit_points <= 0 && GetTotalTime() - ped->field_0x30 < 750) {
                 DoFancyHeadup(1);
