@@ -261,7 +261,12 @@ inline void C2_HOOK_FASTCALL WeightedFindNearestNodeAndSection(tCar_spec* pCar, 
         if (the_distance_squared < closest_distance_squared) {
             closest_distance_squared = the_distance_squared;
             if (pCar != NULL) {
+#ifdef REC2_FIX_BUGS
+                /* The original swaps the trail nodes: this is the distance to the section's end node */
+                *pNearest_node = section_no + 1;
+#else
                 *pNearest_node = section_no;
+#endif
             } else {
                 *pNearest_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1];
             }
@@ -271,7 +276,12 @@ inline void C2_HOOK_FASTCALL WeightedFindNearestNodeAndSection(tCar_spec* pCar, 
         if (the_distance_squared < closest_distance_squared) {
             closest_distance_squared = the_distance_squared;
             if (pCar != NULL) {
+#ifdef REC2_FIX_BUGS
+                /* ... and this is the distance to its start node */
+                *pNearest_node = section_no;
+#else
                 *pNearest_node = section_no + 1;
+#endif
             } else {
                 *pNearest_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0];
             }
