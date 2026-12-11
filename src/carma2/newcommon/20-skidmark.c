@@ -26,6 +26,21 @@ const char* gBoring_material_names[2] = { "OILSMEAR.MAT", "ROBSMEAR.MAT" };
 // GLOBAL: CARMA2_CHEAT 0x00667658
 const char* gMaterial_names[2] = { "OILSMEAR.MAT", "GIBSMEAR.MAT" };
 
+// GLOBAL: CARMA2_HW 0x0065fe88
+// GLOBAL: CARMA2_SW 0x0065a7c8
+// GLOBAL: CARMA2_CHEAT 0x006676d0
+const char* gSmashable_item_mode_names[6] = { "nochange", "decal", "texturechange", "remove", "replacemodel", "crush" };
+
+// GLOBAL: CARMA2_HW 0x0065fea0
+// GLOBAL: CARMA2_SW 0x0065a7e0
+// GLOBAL: CARMA2_CHEAT 0x006676e8
+const char* gSmashable_collision_type_names[3] = { "solid", "passthrough", "edges" };
+
+// GLOBAL: CARMA2_HW 0x0065feb0
+// GLOBAL: CARMA2_SW 0x0065a7f0
+// GLOBAL: CARMA2_CHEAT 0x006676f8
+const char* gRepeatability_names[4] = { "none", "singleshot", "repeated", "doitregardless" };
+
 // GLOBAL: CARMA2_HW 0x0065fec0
 // GLOBAL: CARMA2_SW 0x0065a800
 // GLOBAL: CARMA2_CHEAT 0x00667708
@@ -48,6 +63,16 @@ const char* gExplosion_rotate_names[2] = {
     "randomrotate",
 };
 
+// GLOBAL: CARMA2_HW 0x0065fef0
+// GLOBAL: CARMA2_SW 0x0065a830
+// GLOBAL: CARMA2_CHEAT 0x00667738
+const char* gSmash_side_effect_direction_names[3] = { "parallel", "toward", "away" };
+
+// GLOBAL: CARMA2_HW 0x0065ff00
+// GLOBAL: CARMA2_SW 0x0065a840
+// GLOBAL: CARMA2_CHEAT 0x00667748
+const char* gPosition_type_names[2] = { "relative", "absolute" };
+
 // GLOBAL: CARMA2_HW 0x006a27f0
 // GLOBAL: CARMA2_SW 0x0069c848
 // GLOBAL: CARMA2_CHEAT 0x006aa368
@@ -68,7 +93,6 @@ void C2_HOOK_FASTCALL StretchMark(tSkid* pMark, br_vector3* pFrom, br_vector3* p
     br_vector3 temp;
     br_vector3* rows;
     br_scalar len;
-    br_scalar delta;
     br_model* model;
 
     rows = (br_vector3*)&pMark->actor->t.t.mat.m;
@@ -77,13 +101,17 @@ void C2_HOOK_FASTCALL StretchMark(tSkid* pMark, br_vector3* pFrom, br_vector3* p
     if (len < 0.001f) {
         BrMatrix34Scale(&pMark->actor->t.t.mat, 0.001f, 1.0f, 0.001f);
     } else {
-        delta = pTexture_step / len;
         BrVector3Copy(&rows[1], &pMark->normal);
         BrVector3Cross(&rows[2], &temp, &pMark->normal);
-        BrVector3Scale(&rows[2], &rows[2], delta);
+        BrVector3Scale(&rows[2], &rows[2], pTexture_step / len);
         BrVector3Scale(&rows[0], &temp, len / len);
-        BrVector3Add(&pMark->pos, pFrom, pTo);
-        BrVector3Scale(&pMark->pos, &pMark->pos, 0.5f);
+        // FIXME: BrVector3Add(&temp, pFrom, pTo); BrVector3Scale(&pMark->pos, &temp, 0.5f);
+        temp.v[0] = pFrom->v[0] + pTo->v[0];
+        temp.v[1] = pFrom->v[1] + pTo->v[1];
+        temp.v[2] = pFrom->v[2] + pTo->v[2];
+        pMark->pos.v[0] = temp.v[0] * 0.5f;
+        pMark->pos.v[1] = temp.v[1] * 0.5f;
+        pMark->pos.v[2] = temp.v[2] * 0.5f;
         rows[3] = pMark->pos;
 
         model = pMark->actor->model;
@@ -121,6 +149,9 @@ void C2_HOOK_FASTCALL InitSkids(void) {
     br_model* square;
     br_pixelmap* pm;
     char* str;
+#ifdef REC2_FIX_BUGS
+    char name_buf[32];
+#endif
 
     for (mat = 0; mat < (int)REC2_ASIZE(gMaterial_names); mat++) {
         if (gProgram_state.sausage_eater_mode) {
@@ -135,6 +166,11 @@ void C2_HOOK_FASTCALL InitSkids(void) {
             } else {
                 str = (char*)gMaterial_names[mat];
             }
+#ifdef REC2_FIX_BUGS
+            /* The original edits the string literal in place; literals are read-only here */
+            strcpy(name_buf, str);
+            str = name_buf;
+#endif
 
             str = strtok(str, ".");
             sl = strlen(str);
