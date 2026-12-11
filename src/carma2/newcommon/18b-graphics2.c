@@ -11,6 +11,8 @@
 #include "globvrpb.h"
 #include "platform.h"
 
+#include <brender/brender.h>
+
 #include <string.h>
 
 // FUNCTION: CARMA2_HW 0x0047b450
@@ -163,77 +165,76 @@ void C2_HOOK_FASTCALL DRPixelmapRectangleMaskedCopy(br_pixelmap* pDest, br_int_1
     }
     for (y_count = 0; y_count < pHeight; y_count++) {
         for (x_count = 0; x_count < pWidth; x_count++) {
-            the_byte = *source_ptr;
+            the_byte = *source_ptr++;
             if (the_byte != 0) {
                 *dest_ptr = the_byte;
             }
-            source_ptr++;
             dest_ptr++;
         }
-        source_ptr += source_row_wrap;
         dest_ptr += dest_row_wrap;
+        source_ptr += source_row_wrap;
     }
 #else
-    int y;
-    int x;
+    int y_count;
+    int x_count;
     int dest_row_wrap;
     int source_row_wrap;
+    int x_delta;
     tU16 the_byte;
     tU16* source_ptr;
     tU16* dest_ptr;
-    int dest_x;
-    int dest_y;
 
-    source_ptr = (tU16*)pSource->pixels + pSource->row_bytes * pSource_y / sizeof(tU16) + pSource_x;
-    dest_x = pDest_x;
-    dest_y = pDest_y;
-    dest_ptr = (tU16*)pDest->pixels + dest_y * pDest->row_bytes / sizeof(tU16) + pDest->base_x / sizeof(tU16) + dest_x;
-    source_row_wrap = pSource->row_bytes / sizeof(tU16) - pWidth;
-    dest_row_wrap = pDest->row_bytes / sizeof(tU16) - pWidth;
+    source_ptr = (tU16*)pSource->pixels + pSource->row_bytes * pSource_y / (int)sizeof(tU16) + pSource_x;
+    dest_ptr = (tU16*)pDest->pixels + pDest->row_bytes * pDest_y / (int)sizeof(tU16) + pDest->base_x / (int)sizeof(tU16) + pDest_x;
+    source_row_wrap = pSource->row_bytes / (int)sizeof(tU16) - pWidth;
+    dest_row_wrap = pDest->row_bytes / (int)sizeof(tU16) - pWidth;
 
-    if (dest_y < 0) {
-        pHeight += dest_y;
+    if (pDest_y < 0) {
+        pHeight += pDest_y;
         if (pHeight <= 0) {
             return;
         }
-        source_ptr -= dest_y * pSource->row_bytes / sizeof(tU16);
-        dest_ptr -= dest_y * pDest->row_bytes / sizeof(tU16);
-        dest_y = 0;
+        source_ptr -= pDest_y * pSource->row_bytes / (int)sizeof(tU16);
+        dest_ptr -= pDest_y * pDest->row_bytes / (int)sizeof(tU16);
+        pDest_y = 0;
     }
-    if (dest_y < pDest->height) {
-        if (pDest->height < dest_y + pHeight) {
-            pHeight = pDest->height - dest_y;
+    if (pDest_y >= pDest->height) {
+        return;
+    }
+    if (pDest_y + pHeight > pDest->height) {
+        pHeight = pDest->height - pDest_y;
+    }
+    if (pDest_x < 0) {
+        pWidth += pDest_x;
+        if (pWidth <= 0) {
+            return;
         }
-        if (dest_x < 0) {
-            pWidth += dest_x;
-            if (pWidth <= 0) {
-                return;
-            }
-            dest_x = 0;
-            source_ptr -= dest_x;
-            dest_ptr -= dest_x;
-            source_row_wrap -= dest_x;
-            dest_row_wrap -= dest_x;
-        }
-        if (dest_x < pDest->width) {
-            if (dest_x + pWidth > pDest->width) {
-                pWidth -= pWidth + dest_x - pDest->width;
-                source_row_wrap += pWidth + dest_x - pDest->width;
-                dest_row_wrap += pWidth + dest_x - pDest->width;
-            }
-            for (y = 0; y < pHeight; y++) {
-                for (x = 0; x < pWidth; x++) {
-                    the_byte = *source_ptr;
-                    if (the_byte != 0) {
-                        *dest_ptr = the_byte;
-                    }
-                    source_ptr++;
-                    dest_ptr++;
-                }
-                source_ptr += source_row_wrap;
-                dest_ptr += dest_row_wrap;
+        source_ptr -= pDest_x;
+        dest_ptr -= pDest_x;
+        source_row_wrap -= pDest_x;
+        dest_row_wrap -= pDest_x;
+        pDest_x = 0;
+    }
+    if (pDest_x >= pDest->width) {
+        return;
+    }
+    if (pDest_x + pWidth > pDest->width) {
+        x_delta = pDest_x + pWidth - pDest->width;
+        pWidth -= x_delta;
+        source_row_wrap += x_delta;
+        dest_row_wrap += x_delta;
+    }
+    for (y_count = 0; y_count < pHeight; y_count++) {
+        for (x_count = 0; x_count < pWidth; x_count++) {
+            the_byte = *source_ptr++;
+            if (the_byte != 0) {
+                *dest_ptr++ = the_byte;
+            } else {
+                dest_ptr++;
             }
         }
+        dest_ptr += dest_row_wrap;
+        source_ptr += source_row_wrap;
     }
 #endif
 }
@@ -606,22 +607,25 @@ void C2_HOOK_FASTCALL DropOutImageThruTop(br_pixelmap* pImage, int pLeft, int pT
 // FUNCTION: CARMA2_CHEAT 0x0047c9d0
 int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 0) {
-        int mode = 1;
-        gCurrent_graf_data = &gGraf_data[mode];
-        gGraf_spec_index = gReal_graf_data_index = gGraf_data_index = mode;
+        gCurrent_graf_data = &gGraf_data[1];
+        gGraf_data_index = 1;
+        gReal_graf_data_index = 1;
+        gGraf_spec_index = 1;
         PDSwitchToHiresMode();
         gRender_screen->pixels = gBack_screen->pixels;
         gRender_screen->row_bytes = gBack_screen->row_bytes;
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -631,6 +635,8 @@ int C2_HOOK_FASTCALL SwitchToHiresMode(void) {
 // FUNCTION: CARMA2_CHEAT 0x0047c9e0
 int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
 #ifdef REC2_SW
+    int result;
+
     if (gGraf_spec_index == 1) {
         gCurrent_graf_data = &gGraf_data[0];
         gGraf_data_index = 0;
@@ -642,12 +648,12 @@ int C2_HOOK_FASTCALL SwitchToLoresMode(void) {
         gRender_screen->width = gBack_screen->width;
         gRender_screen->height = gBack_screen->height;
         SetupDepthBuffer();
-        DRSetPalette(gRender_palette);
-        return 1;
+        result = 1;
     } else {
-        DRSetPalette(gRender_palette);
-        return 0;
+        result = 0;
     }
+    DRSetPalette(gRender_palette);
+    return result;
 #endif
     return 0;
 }
@@ -763,7 +769,7 @@ void C2_HOOK_FASTCALL DeviouslyDimRectangle(br_pixelmap* pPixelmap, int pLeft, i
     if (gDim_actor->prev == NULL) {
         BrActorAdd(g2d_camera, gDim_actor);
     }
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     if (gDim_actor->parent != NULL) {
         BrActorRemove(gDim_actor);
     }
@@ -851,9 +857,288 @@ void C2_HOOK_FASTCALL DimRectangleClipped(br_pixelmap* pPixelmap, int pLeft, int
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_SW 0x0047c440
+// FUNCTION: CARMA2_SW 0x0047c440
 void C2_HOOK_FASTCALL DR8BitPixelmapBlendedLine(br_pixelmap* pDest, int pX1, int pY1, int pX2, int pY2, int pColour, br_pixelmap *pPalette) {
-    NOT_IMPLEMENTED();
+    int dx;
+    int dy;
+    int incr1;
+    int incr2;
+    int D;
+    int x;
+    int y;
+    int xend;
+    int c;
+    int pixels_left;
+    int x1;
+    int y1;
+    int sign_x;
+    int sign_y;
+    int step;
+    int reverse;
+    int i;
+    int temp;
+    br_int_16 max_x;
+    br_int_16 max_y;
+    tU8* ptr;
+
+#define BLENDED_PLOT(X, Y)                                                  \
+    do {                                                                    \
+        if (reverse) {                                                      \
+            ptr = (tU8*)pDest->pixels + (Y) + (X) * pDest->row_bytes;       \
+        } else {                                                            \
+            ptr = (tU8*)pDest->pixels + (X) + (Y) * pDest->row_bytes;       \
+        }                                                                   \
+        *ptr = ((tU8*)pPalette->pixels)[*ptr + pColour];                    \
+    } while (0)
+#define SWAP3(X, Y, TEMP) \
+    do { \
+        TEMP = (X); \
+        X = (Y); \
+        Y = (TEMP); \
+    } while (0)
+#define SWAP_XOR(X, Y) \
+    do { \
+        X ^= Y; \
+        Y ^= X; \
+        X ^= Y; \
+    } while (0)
+
+    max_y = pDest->height - 1;
+    pColour <<= 8;
+    max_x = pDest->width - 1;
+    if (pX1 > pX2) {
+        SWAP3(pX1, pX2, temp);
+        SWAP3(pY1, pY2, temp);
+    }
+    if (pX2 < 0 || pX1 > max_x) {
+        return;
+    }
+    if (pY1 < pY2) {
+        if (pY2 < 0 || pY1 > max_y) {
+            return;
+        }
+        if (pY1 < 0) {
+            pX1 += -(pX2 - pX1) * pY1 / (unsigned int)(pY2 - pY1);
+            if (pX1 > max_x) {
+                return;
+            }
+            pY1 = 0;
+        }
+        if (pY2 > max_y) {
+            pX2 -= (pY2 - max_y) * (pX2 - pX1) / (unsigned int)(pY2 - pY1);
+            if (pX2 < 0) {
+                return;
+            }
+            pY2 = max_y;
+        }
+        if (pX1 < 0) {
+            pY1 += -(pY2 - pY1) * pX1 / (unsigned int)(pX2 - pX1);
+            pX1 = 0;
+        }
+        if (pX2 > max_x) {
+            pY2 -= (pX2 - max_x) * (pY2 - pY1) / (unsigned int)(pX2 - pX1);
+            pX2 = max_x;
+        }
+    } else {
+        if (pY1 < 0 || pY2 > max_y) {
+            return;
+        }
+        if (pY1 > max_y) {
+            pX1 += (pY1 - max_y) * (pX2 - pX1) / (unsigned int)(pY1 - pY2);
+            if (pX1 > max_x) {
+                return;
+            }
+            pY1 = max_y;
+        }
+        if (pY2 < 0) {
+            pX2 -= -(pX2 - pX1) * pY2 / (unsigned int)(pY1 - pY2);
+            if (pX2 < 0) {
+                return;
+            }
+            pY2 = 0;
+        }
+        if (pX1 < 0) {
+            pY1 -= -(pY1 - pY2) * pX1 / (unsigned int)(pX2 - pX1);
+            pX1 = 0;
+        }
+        if (pX2 > max_x) {
+            pY2 += (pX2 - max_x) * (pY1 - pY2) / (unsigned int)(pX2 - pX1);
+            pX2 = max_x;
+        }
+    }
+    BrPixelmapPixelSize(pDest);
+
+    if (pX2 - pX1 < 0) {
+        sign_x = -1;
+    } else {
+        sign_x = 1;
+    }
+    dx = (pX2 - pX1) * sign_x;
+    if (pY2 - pY1 < 0) {
+        sign_y = -1;
+    } else {
+        sign_y = 1;
+    }
+    dy = (pY2 - pY1) * sign_y;
+    if (dx == 0 && dy == 0) {
+        ptr = (tU8*)pDest->pixels + pY1 * pDest->row_bytes + pX1;
+        *ptr = ((tU8*)pPalette->pixels)[*ptr + pColour];
+        return;
+    }
+    if (sign_x == sign_y) {
+        step = 1;
+    } else {
+        step = -1;
+    }
+    if (dy > dx) {
+        SWAP_XOR(pX1, pY1);
+        SWAP_XOR(pX2, pY2);
+        SWAP_XOR(dx, dy);
+        reverse = 1;
+    } else {
+        reverse = 0;
+    }
+    if (pX1 > pX2) {
+        x = pX2;
+        y = pY2;
+        x1 = pX1;
+        y1 = pY1;
+    } else {
+        x = pX1;
+        y = pY1;
+        x1 = pX2;
+        y1 = pY2;
+    }
+
+    xend = (dx - 1) / 4;
+    pixels_left = (dx - 1) % 4;
+    BLENDED_PLOT(x, y);
+    BLENDED_PLOT(x1, y1);
+    incr2 = 4 * dy - 2 * dx;
+    if (incr2 < 0) {
+        c = 2 * dy;
+        incr1 = 2 * c;
+        D = incr1 - dx;
+
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D < 0) {
+                BLENDED_PLOT(x, y);
+                BLENDED_PLOT(++x, y);
+                BLENDED_PLOT(x1, y1);
+                BLENDED_PLOT(--x1, y1);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    BLENDED_PLOT(x, y);
+                    BLENDED_PLOT(++x, y += step);
+                    BLENDED_PLOT(x1, y1);
+                    BLENDED_PLOT(--x1, y1 -= step);
+                } else {
+                    BLENDED_PLOT(x, y += step);
+                    BLENDED_PLOT(++x, y);
+                    BLENDED_PLOT(x1, y1 -= step);
+                    BLENDED_PLOT(--x1, y1);
+                }
+                D += incr2;
+            }
+        }
+
+        if (pixels_left) {
+            if (D < 0) {
+                BLENDED_PLOT(++x, y);
+                if (pixels_left > 1) {
+                    BLENDED_PLOT(++x, y);
+                }
+                if (pixels_left > 2) {
+                    BLENDED_PLOT(--x1, y1);
+                }
+            } else {
+                if (D < c) {
+                    BLENDED_PLOT(++x, y);
+                    if (pixels_left > 1) {
+                        BLENDED_PLOT(++x, y += step);
+                    }
+                    if (pixels_left > 2) {
+                        BLENDED_PLOT(--x1, y1);
+                    }
+                } else {
+                    BLENDED_PLOT(++x, y += step);
+                    if (pixels_left > 1) {
+                        BLENDED_PLOT(++x, y);
+                    }
+                    if (pixels_left > 2) {
+                        BLENDED_PLOT(--x1, y1 -= step);
+                    }
+                }
+            }
+        }
+    } else {
+        c = 2 * (dy - dx);
+        incr1 = 2 * c;
+        D = incr1 + dx;
+        for (i = 0; i < xend; i++) {
+            ++x;
+            --x1;
+            if (D > 0) {
+                BLENDED_PLOT(x, y += step);
+                BLENDED_PLOT(++x, y += step);
+                BLENDED_PLOT(x1, y1 -= step);
+                BLENDED_PLOT(--x1, y1 -= step);
+                D += incr1;
+            } else {
+                if (D < c) {
+                    BLENDED_PLOT(x, y);
+                    BLENDED_PLOT(++x, y += step);
+                    BLENDED_PLOT(x1, y1);
+                    BLENDED_PLOT(--x1, y1 -= step);
+                } else {
+                    BLENDED_PLOT(x, y += step);
+                    BLENDED_PLOT(++x, y);
+                    BLENDED_PLOT(x1, y1 -= step);
+                    BLENDED_PLOT(--x1, y1);
+                }
+                D += incr2;
+            }
+        }
+        if (pixels_left) {
+            if (D > 0) {
+                BLENDED_PLOT(++x, y += step);
+                if (pixels_left > 1) {
+                    BLENDED_PLOT(++x, y += step);
+                }
+                if (pixels_left > 2) {
+                    BLENDED_PLOT(--x1, y1 -= step);
+                }
+            } else {
+                if (D < c) {
+                    BLENDED_PLOT(++x, y);
+                    if (pixels_left > 1) {
+                        BLENDED_PLOT(++x, y += step);
+                    }
+                    if (pixels_left > 2) {
+                        BLENDED_PLOT(--x1, y1);
+                    }
+                } else {
+                    BLENDED_PLOT(++x, y += step);
+                    if (pixels_left > 1) {
+                        BLENDED_PLOT(++x, y);
+                    }
+                    if (pixels_left > 2) {
+                        if (D > c) {
+                            BLENDED_PLOT(--x1, y1 -= step);
+                        } else {
+                            BLENDED_PLOT(--x1, y1);
+                        }
+                    }
+                }
+            }
+        }
+    }
+#undef BLENDED_PLOT
+#undef SWAP3
+#undef SWAP_XOR
 }
 
 #ifdef REC2_MATCHING
