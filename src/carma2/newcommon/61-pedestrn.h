@@ -16,6 +16,8 @@ extern int gPed_count_limbed_actors;
 extern br_actor* gLimbs_actor;
 extern tSmashable_initial_position_spec gGiblet_initial_position;
 extern float gGiblet_scrape_start;
+extern tProximity_ray gProximity_rays[20];
+extern int gPed_severing_damage;
 extern float gPed_process_distance;
 extern float gPed_process_distance_inner;
 extern float gPed_popup_distance;
@@ -61,6 +63,7 @@ extern int gSelected_ped;
 extern int gCount_active_peds;
 extern int gPeds_suicidal;
 extern int gExploding_pedestrians;
+extern tPedestrian* gPedestrians_in_sight;
 extern tNapalm_bolt gNapalm_bolts[5];
 extern int gPed_severing_chance;
 
