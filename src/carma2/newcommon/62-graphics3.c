@@ -335,7 +335,14 @@ void C2_HOOK_FASTCALL ToggleTargetLock(void) {
             return;
         }
     }
+#ifdef REC2_FIX_BUGS
+    /* gTarget_lock_car_2 is only set while the map blips are drawn (and cleared every frame when no lock is held),
+     * so with the map hidden (pratcam) or no opponents it is NULL while gTarget_lock_car_1 still holds an old car:
+     * the original then dereferences NULL below. */
+    if (gTarget_lock_car_1 == NULL || (gTarget_lock_car_2 == NULL && !gTarget_lock_enabled)) {
+#else
     if (gTarget_lock_car_1 == NULL) {
+#endif
         NewTextHeadupSlot2(4, 0, 1500, -4, GetMiscString(eMiscString_no_target_to_lock_onto), 0);
     } else {
         gTarget_lock_enabled = !gTarget_lock_enabled;
@@ -365,6 +372,13 @@ void C2_HOOK_FASTCALL CycleTargetLock(void) {
 
     if (gNet_mode == eNet_mode_none || (gCurrent_net_game->type != eNet_game_type_foxy && gCurrent_net_game->options.show_players_on_map)) {
         category = gNet_mode != eNet_mode_none ? eVehicle_net_player : eVehicle_opponent;
+#ifdef REC2_FIX_BUGS
+        /* Missions without opponents: GetCarSpec(category, 0) would return a stale car_spec */
+        if (category != eVehicle_self && GetCarCount(category) == 0) {
+            NewTextHeadupSlot2(4, 0, 1500, -4, GetMiscString(eMiscString_no_target_to_lock_onto), 0);
+            return;
+        }
+#endif
         if (gTarget_lock_car_1 == NULL) {
             if (category == eVehicle_self) {
                 gTarget_lock_car_1 = &gProgram_state.current_car;
