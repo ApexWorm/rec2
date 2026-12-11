@@ -2070,6 +2070,13 @@ void C2_HOOK_FASTCALL ResetInvulnerability(tPowerup* pPowerup, tCar_spec* pCar) 
     }
     pCar->invulnerable_no_crushage = 0;
     pCar->invulnerable_no_damage = 0;
+#ifdef REC2_FIX_BUGS
+    /* Don't switch off the invulnerability cheat when the powerup runs out */
+    if (pCar->driver == eDriver_local_human) {
+        pCar->invulnerable_no_damage = gInvulnerability & 0x1;
+        pCar->invulnerable_no_crushage = gInvulnerability & 0x2;
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004dc8a0

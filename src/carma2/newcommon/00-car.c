@@ -408,6 +408,14 @@ void C2_HOOK_FASTCALL InitialiseCar2(tCar_spec* pCar, int pClear_disabled_flag) 
         pCar->invulnerable_no_crushage = 0;
         pCar->invulnerable_no_damage = 0;
         pCar->invulnerable_no_wastage = 0;
+#ifdef REC2_FIX_BUGS
+        /* The invulnerability cheat only sets these flags when toggled: keep its setting for the next race */
+        if (pCar->driver == eDriver_local_human) {
+            pCar->invulnerable_no_damage = gInvulnerability & 0x1;
+            pCar->invulnerable_no_crushage = gInvulnerability & 0x2;
+            pCar->invulnerable_no_wastage = gInvulnerability & 0x4;
+        }
+#endif
     }
     pCar->wall_climber_mode = 0;
     pCar->grip_multiplier = 1.0f;
