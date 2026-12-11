@@ -91,7 +91,7 @@ extern void C2_HOOK_FASTCALL ARDoSingleSession(int pType, uintptr_t pOwner, void
 
 extern void C2_HOOK_CDECL ARDoSingleVariedSession(int pType, uintptr_t pOwner, int pCount, ...);
 
-// ARResetPipePlayToEnd
+extern void C2_HOOK_FASTCALL ARResetPipePlayToEnd(void);
 
 extern tU8* C2_HOOK_FASTCALL ARGetPipePlayPtr(void);
 
@@ -157,11 +157,11 @@ extern int C2_HOOK_FASTCALL PipeObjectPosition(tPhysics_object* pObject, void* p
 
 extern void C2_HOOK_FASTCALL DoSmudge(tPipe_chunk** pChunk, int pDir);
 
-// DoOilSpillAR
+extern void C2_HOOK_FASTCALL DoOilSpillAR(tPipe_chunk** pChunk, tU32 pStop_time);
 
-// CheckCar
+extern int C2_HOOK_FASTCALL CheckCar(tPipe_chunk* pChunk_ptr, int pChunk_count, tU32 pTime);
 
-// CarTimeout
+extern int C2_HOOK_FASTCALL CarTimeout(tU32 pTime);
 
 // ScanCarsPositions
 
@@ -175,7 +175,7 @@ extern void C2_HOOK_FASTCALL DisposeActionReplay(void);
 
 // AddCrushToPipingSession
 
-// AddSmudgeToPipingSession
+extern void C2_HOOK_FASTCALL AddSmudgeToPipingSession(tU16 pCar_ID, int pModel_index, int pVertex_count, tSmudged_vertex* pCoordinates);
 
 extern void C2_HOOK_FASTCALL AddSparkToPipingSession(int pSpark_index, const br_vector3* pPos, const br_vector3* pV);
 
@@ -337,7 +337,7 @@ extern void C2_HOOK_FASTCALL ApplySplash(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyExtendedSplash(tPipe_chunk** pChunk);
 
-// ApplyOilSpill
+extern void C2_HOOK_FASTCALL ApplyOilSpill(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyFrameBoundary(tPipe_chunk** pChunk);
 
@@ -407,7 +407,7 @@ extern void C2_HOOK_FASTCALL ApplyPedPos(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyPHILObject(tPipe_chunk** pChunk);
 
-// ApplyGibShower
+extern void C2_HOOK_FASTCALL ApplyGibShower(tPipe_chunk** pChunk);
 
 extern void C2_HOOK_FASTCALL ApplyBloodSpurt(tPipe_chunk** pChunk);
 
@@ -453,13 +453,13 @@ extern void C2_HOOK_FASTCALL UndoSmudge(tPipe_chunk** pChunk, tPipe_chunk* pPrev
 
 // UndoDamage
 
-// UndoSpecial
+extern void C2_HOOK_FASTCALL UndoSpecial(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
 extern void C2_HOOK_FASTCALL UndoScreenWobble(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
 extern void C2_HOOK_FASTCALL UndoSplash(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
-// UndoExtendedSplash
+extern void C2_HOOK_FASTCALL UndoExtendedSplash(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
 extern void C2_HOOK_FASTCALL UndoSkidAdjustment(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk);
 
