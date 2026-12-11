@@ -91,7 +91,7 @@ extern void C2_HOOK_FASTCALL ARDoSingleSession(int pType, uintptr_t pOwner, void
 
 extern void C2_HOOK_CDECL ARDoSingleVariedSession(int pType, uintptr_t pOwner, int pCount, ...);
 
-// ARResetPipePlayToEnd
+extern void C2_HOOK_FASTCALL ARResetPipePlayToEnd(void);
 
 extern tU8* C2_HOOK_FASTCALL ARGetPipePlayPtr(void);
 
