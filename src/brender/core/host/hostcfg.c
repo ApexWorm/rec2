@@ -16,6 +16,7 @@
 
 // FUNCTION: CARMA2_HW 0x0053fba0
 // FUNCTION: CARMA2_SW 0x0053b240
+// FUNCTION: CARMA2_CHEAT 0x00545790
 const char* C2_HOOK_CDECL HostDefaultDevice(void) {
 
     return "DDRAW";
@@ -46,6 +47,8 @@ br_error C2_HOOK_CDECL HostIniQuery(char* ini_file, char* section_name, char* en
 
 #ifdef _WIN32
     // GLOBAL: CARMA2_HW 0x006b0a58
+    // GLOBAL: CARMA2_SW 0x006aa1e0
+    // GLOBAL: CARMA2_CHEAT 0x006b80e8
     static char default_entry[] = "";
 
     *size = (br_uint_16)GetPrivateProfileStringA(section_name, entry, default_entry, Buffer, max, ini_file);
