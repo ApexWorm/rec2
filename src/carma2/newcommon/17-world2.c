@@ -105,6 +105,7 @@ void C2_HOOK_FASTCALL InitialiseExtraRenders(void) {
 
 // FUNCTION: CARMA2_HW 0x004e5cc0
 // FUNCTION: CARMA2_SW 0x004e1ce0
+// FUNCTION: CARMA2_CHEAT 0x004eb9d0
 void C2_HOOK_FASTCALL AddExtraRender(br_actor* pActor, br_material* pMaterial) {
 
     gExtra_renders[gCount_extra_renders].actor = pActor;
@@ -670,7 +671,7 @@ void C2_HOOK_FASTCALL ReallySetWallTexturingLevel(tWall_texturing_level pLevel) 
         { WallPerspToUntex, WallPerspToLinear, NULL },
     };
 
-    if (pLevel != gWall_texturing_level) {
+    if (gWall_texturing_level != pLevel) {
         ProcessFaceMaterials(gProgram_state.track_spec.the_actor, tweaker[gWall_texturing_level][pLevel]);
     }
 }
@@ -854,11 +855,10 @@ void C2_HOOK_FASTCALL BuildColourTable(br_pixelmap* pPalette) {
         for (j = 0; j < 256; j++) {
             // FIXME: big endian incompatible
             sum = sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 2) - red));
-#ifdef REC2_HW
+#if defined(REC2_HW) && !defined(REC2_CHEAT)
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j) - blue));
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 1) - green));
-#endif
-#ifdef REC2_SW
+#else
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j + 1) - green));
             sum += sqr((double)(signed int)(*((br_uint_8*)pPalette->pixels + 4 * j) - blue));
 #endif

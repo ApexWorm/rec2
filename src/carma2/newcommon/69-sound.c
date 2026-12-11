@@ -799,7 +799,9 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
         return;
     }
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
-    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    gCamera_left.v[0] = gCamera_to_world.m[0][0] * -1.0f;
+    gCamera_left.v[1] = gCamera_to_world.m[0][1] * -1.0f;
+    gCamera_left.v[2] = gCamera_to_world.m[0][2] * -1.0f;
     dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
     dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
     dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];

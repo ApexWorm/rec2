@@ -57,19 +57,6 @@ br_boolean C2_HOOK_STDCALL LoadIniEntry(char* ini_file, char* section_name, br_t
     return 0;
 }
 
-br_error C2_HOOK_STDCALL LoadIniConfig(char* ini_file, char* section_name) {
-
-    if (!HostIniSectionExists(ini_file, section_name)) {
-        return 0x1002;
-    }
-    LoadIniEntry(ini_file, section_name, BRT_BRENDER_PATH_STR, "BRENDER_PATH");
-    LoadIniEntry(ini_file, section_name, BRT_BRENDER_DRIVERS_STR, "BRENDER_DRIVERS");
-    LoadIniEntry(ini_file, section_name, BRT_BRENDER_DEVICES_STR, "BRENDER_DEVICES");
-    LoadIniEntry(ini_file, section_name, BRT_DEFAULT_DEVICE_STR, "BRENDER_DOS_GFX");
-    LoadIniEntry(ini_file, section_name, BRT_DEFAULT_DEVICE_STR, "BR_DEFAULT_DEVICE");
-    return 0;
-}
-
 // FUNCTION: CARMA2_HW 0x00530920
 // FUNCTION: CARMA2_SW 0x0052bfc0
 // FUNCTION: CARMA2_CHEAT 0x00536510
@@ -88,40 +75,14 @@ br_boolean C2_HOOK_STDCALL LoadRegistryEntry(char* Reg_Path, void* hKey, br_toke
     return 1;
 }
 
-br_error C2_HOOK_STDCALL LoadRegistryConfig(char* Reg_Path, void* hKey) {
-
-    if (!LoadRegistryEntry(Reg_Path, hKey, BRT_BRENDER_PATH_STR, "BRENDER_PATH")) {
-        return 0x1002;
-    }
-    if (!LoadRegistryEntry(Reg_Path, hKey, BRT_BRENDER_DRIVERS_STR, "BRENDER_DRIVERS")) {
-        return 0x1002;
-    }
-    if (!LoadRegistryEntry(Reg_Path, hKey, BRT_BRENDER_DEVICES_STR, "BRENDER_DEVICES")) {
-        return 0x1002;
-    }
-    if (!LoadRegistryEntry(Reg_Path, hKey, BRT_DEFAULT_DEVICE_STR, "BRENDER_DOS_GFX")) {
-        return 0x1002;
-    }
-    if (!LoadRegistryEntry(Reg_Path, hKey, BRT_DEFAULT_DEVICE_STR, "BR_DEFAULT_DEVICE")) {
-        return 0x1002;
-    }
-    return 0;
-}
-
 // FUNCTION: CARMA2_HW 0x00530990
 // FUNCTION: CARMA2_SW 0x0052c030
 // FUNCTION: CARMA2_CHEAT 0x00536580
 br_error C2_HOOK_STDCALL BrSetDefaultConfig(br_token t, char* Entry) {
     char Reg_Path[255];
-    int v0;
-    int v1;
-    int v2;
     br_value v;
 
-    v0 = 1;
-    v1 = 3;
-    v2 = 0;
-    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", v0, v1, v2);
+    BrSprintf(Reg_Path, "%s\\%d.%d.%d", "SOFTWARE\\Argonaut\\BRender", 1, 3, 0);
     if (LoadRegistryEntry(Reg_Path, NULL, t, Entry)) {
         return 0;
     }
@@ -171,15 +132,38 @@ br_error C2_HOOK_CDECL BrSystemConfigBegin(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00530a90
+// FUNCTION: CARMA2_SW 0x0052c130
+// FUNCTION: CARMA2_CHEAT 0x00536680
 br_error C2_HOOK_CDECL BrSystemConfigLoad(br_token t, char* Param1, void* Param2) {
 
     switch (t) {
     case BRT_REGISTRY_STR:
-        return LoadRegistryConfig(Param1, Param2);
-        break;
+        if (!LoadRegistryEntry(Param1, Param2, BRT_BRENDER_PATH_STR, "BRENDER_PATH")) {
+            return 0x1002;
+        }
+        if (!LoadRegistryEntry(Param1, Param2, BRT_BRENDER_DRIVERS_STR, "BRENDER_DRIVERS")) {
+            return 0x1002;
+        }
+        if (!LoadRegistryEntry(Param1, Param2, BRT_BRENDER_DEVICES_STR, "BRENDER_DEVICES")) {
+            return 0x1002;
+        }
+        if (!LoadRegistryEntry(Param1, Param2, BRT_DEFAULT_DEVICE_STR, "BRENDER_DOS_GFX")) {
+            return 0x1002;
+        }
+        if (!LoadRegistryEntry(Param1, Param2, BRT_DEFAULT_DEVICE_STR, "BR_DEFAULT_DEVICE")) {
+            return 0x1002;
+        }
+        return 0;
     case BRT_INI_STR:
-        return LoadIniConfig(Param1, Param2);
-        break;
+        if (!HostIniSectionExists(Param1, Param2)) {
+            return 0x1002;
+        }
+        LoadIniEntry(Param1, Param2, BRT_BRENDER_PATH_STR, "BRENDER_PATH");
+        LoadIniEntry(Param1, Param2, BRT_BRENDER_DRIVERS_STR, "BRENDER_DRIVERS");
+        LoadIniEntry(Param1, Param2, BRT_BRENDER_DEVICES_STR, "BRENDER_DEVICES");
+        LoadIniEntry(Param1, Param2, BRT_DEFAULT_DEVICE_STR, "BRENDER_DOS_GFX");
+        LoadIniEntry(Param1, Param2, BRT_DEFAULT_DEVICE_STR, "BR_DEFAULT_DEVICE");
+        return 0;
     default:
         BrFailure("Invalid system config load token. Must be REGISTRY or INI");
         return 0x1002;
@@ -215,13 +199,11 @@ br_error C2_HOOK_CDECL BrSystemConfigQueryString(br_token t, char* string, int m
     if (r == 0) {
         if (v.cstr != NULL) {
             BrStrNCpy(string, v.cstr, max_size);
-            return 0;
         } else {
             string[0] = '\0';
-            return 0;
         }
     } else {
         string[0] = '\0';
-        return r;
     }
+    return r;
 }

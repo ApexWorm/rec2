@@ -289,8 +289,8 @@ br_scalar C2_HOOK_CDECL BrScreenZToCamera(br_actor* camera, br_scalar sz) {
     br_scalar yon;
 
     data = camera->type_data;
-    yon = data->yon_z;
     hither = data->hither_z;
+    yon = data->yon_z;
     if (sz <= -32768.0f) {
         return -hither;
     }
@@ -299,11 +299,11 @@ br_scalar C2_HOOK_CDECL BrScreenZToCamera(br_actor* camera, br_scalar sz) {
     }
     switch (data->type) {
     case BR_CAMERA_PARALLEL:
-        return 0.5f * sz * (hither - yon) * 0.5f / 16384.0f - (yon + hither) * 0.5f;
+        return BR_SUB(BR_MUL(BR_MUL(BR_SCALAR(0.5), sz), BR_MUL(BR_SCALAR(0.5), BR_SUB(hither, yon))) / BR_SCALAR(16384.0), BR_MUL(BR_ADD(yon, hither), BR_SCALAR(0.5)));
     case BR_CAMERA_PERSPECTIVE_FOV:
-        return 2.0f * ((yon * hither) / (0.5f * sz * (yon - hither) / 16384.0f - (yon + hither)));
+        return BR_MUL(BR_SCALAR(2.0), BR_DIV(BR_MUL(yon, hither), BR_SUB(BR_DIV(BR_MUL(BR_MUL(sz, BR_SCALAR(0.5)), BR_SUB(yon, hither)), BR_SCALAR(16384.0)), BR_ADD(yon, hither))));
     default:
-        return 0.f;
+        return 0.0f;
     }
 }
 #ifdef REC2_MATCHING
