@@ -19,6 +19,7 @@
 
 // FUNCTION: CARMA2_HW 0x005417f0
 // FUNCTION: CARMA2_SW 0x0053ce90
+// FUNCTION: CARMA2_CHEAT 0x005473e0
 br_error C2_HOOK_STDCALL CheckPrimitiveState(br_soft_renderer* self) {
     br_error r;
 
@@ -362,6 +363,7 @@ br_error C2_HOOK_CDECL _M_br_soft_renderer_modelInvert(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00541e70
 // FUNCTION: CARMA2_SW 0x0053d510
+// FUNCTION: CARMA2_CHEAT 0x00547a60
 br_error C2_HOOK_STDCALL StateCopy(soft_state_all* dest, soft_state_all* src, br_uint_32 copy_mask, void* res) {
     int i;
 
