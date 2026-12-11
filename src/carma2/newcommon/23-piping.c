@@ -3225,16 +3225,19 @@ void C2_HOOK_FASTCALL UndoTransformType(tPipe_chunk** pChunk, tPipe_chunk* pPrev
 }
 
 // FUNCTION: CARMA2_HW 0x004ca3f0
+// FUNCTION: CARMA2_SW 0x004c6b20
+// FUNCTION: CARMA2_CHEAT 0x004cff30
 int C2_HOOK_FASTCALL CalcCrushLength(tPipe_chunk* pChunk) {
     br_model* model;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
-    model = *(br_model**)&pChunk->data;
-    return 0xa + 2 * model->nvertices;
+    model = pChunk->data.crush.model;
+    return offsetof(tPipe_chunk_crush, values) + sizeof(tU16) * model->nvertices;
 }
 
 // FUNCTION: CARMA2_HW 0x004ca400
+// FUNCTION: CARMA2_SW 0x004c6b30
 // FUNCTION: CARMA2_CHEAT 0x004cff40
 int C2_HOOK_FASTCALL CalcShrapnelLength(tPipe_chunk* pChunk) {
     C2_HOOK_BUG_ON(sizeof(tPipe_chunk_shrapnel) != 0x14);
