@@ -46,30 +46,27 @@ void C2_HOOK_CDECL BrSetScreenZOffset(br_uint_32 pOffset) {
     }
 }
 
-static br_uint_32 calculate_outcode(const br_vector4* v) {
-    br_uint_32 outcode;
-
-    outcode = 0xfff0000;
-    if (v->v[0] >= v->v[3]) {
-        outcode ^= 0x00020002;
-    }
-    if (v->v[0] < -v->v[3]) {
-        outcode ^= 0x00010001;
-    }
-    if (v->v[1] >=  v->v[3]) {
-        outcode ^= 0x00040004;
-    }
-    if (v->v[1] < -v->v[3]) {
-        outcode ^= 0x00080008;
-    }
-    if (v->v[2] >= v->v[3]) {
-        outcode ^= 0x00100010;
-    }
-    if (v->v[2] < -v->v[3]) {
-        outcode ^= 0x00200020;
-    }
-    return outcode;
-}
+#define OUTCODE_POINT(outcode, screen)          \
+    do {                                        \
+        if ((screen)->v[0] >= (screen)->v[3]) { \
+            (outcode) ^= 0x00020002;            \
+        }                                       \
+        if ((screen)->v[0] < -(screen)->v[3]) { \
+            (outcode) ^= 0x00010001;            \
+        }                                       \
+        if ((screen)->v[1] >= (screen)->v[3]) { \
+            (outcode) ^= 0x00040004;            \
+        }                                       \
+        if ((screen)->v[1] < -(screen)->v[3]) { \
+            (outcode) ^= 0x00080008;            \
+        }                                       \
+        if ((screen)->v[2] >= (screen)->v[3]) { \
+            (outcode) ^= 0x00100010;            \
+        }                                       \
+        if ((screen)->v[2] < -(screen)->v[3]) { \
+            (outcode) ^= 0x00200020;            \
+        }                                       \
+    } while (0)
 
 // FUNCTION: CARMA2_HW 0x005269f0
 // FUNCTION: CARMA2_SW 0x00522090
@@ -113,19 +110,19 @@ br_uint_8 C2_HOOK_CDECL BrOriginToScreenXY(br_vector2* screen) {
 // FUNCTION: CARMA2_SW 0x00522210
 // FUNCTION: CARMA2_CHEAT 0x0052c760
 br_uint_32 C2_HOOK_CDECL BrOriginToScreenXYZO(br_vector3* screen) {
-    br_uint_32 outcode;
+    br_uint_32 outcode = 0x0fff0000;
 
     if (!v1db.model_to_screen_valid) {
         BrModelToScreenQuery(&v1db.model_to_screen);
         v1db.model_to_screen_valid = 1;
     }
 
-    outcode = calculate_outcode((br_vector4*)v1db.model_to_screen.m[3]);
+    OUTCODE_POINT(outcode, (br_vector4*)v1db.model_to_screen.m[3]);
 
-    if ((outcode & 0x00000fff) == 0) {
+    if (!(outcode & 0x00000fff)) {
         screen->v[0] = v1db.vp_ox + v1db.vp_width * v1db.model_to_screen.m[3][0] / v1db.model_to_screen.m[3][3];
         screen->v[1] = v1db.vp_oy + v1db.vp_height * v1db.model_to_screen.m[3][1] / v1db.model_to_screen.m[3][3];
-        screen->v[2] = gScreenZOffset + v1db.model_to_screen.m[3][3] / v1db.model_to_screen.m[3][2] * 32767.f;
+        screen->v[2] = (br_scalar)(gScreenZOffset - (32767.0 * v1db.model_to_screen.m[3][2] / v1db.model_to_screen.m[3][3]));
     }
     return outcode;
 }
@@ -152,19 +149,20 @@ br_uint_8 C2_HOOK_CDECL BrPointToScreenXY(br_vector2* screen, const br_vector3* 
 // FUNCTION: CARMA2_CHEAT 0x0052c9e0
 br_uint_32 C2_HOOK_CDECL BrPointToScreenXYZO(br_vector3* screen, const br_vector3* point) {
     br_vector4 sp;
-    br_uint_32 outcode;
+    br_uint_32 outcode = 0x0fff0000;
 
     if (!v1db.model_to_screen_valid) {
         BrModelToScreenQuery(&v1db.model_to_screen);
         v1db.model_to_screen_valid = 1;
     }
     BrMatrix4ApplyP(&sp, point, &v1db.model_to_screen);
-    outcode = calculate_outcode(&sp);
 
-    if ((outcode & 0x00000fff) == 0) {
-        screen->v[0] = v1db.vp_ox + v1db.vp_width * v1db.model_to_screen.m[3][0] / v1db.model_to_screen.m[3][3];
-        screen->v[1] = v1db.vp_oy + v1db.vp_height * v1db.model_to_screen.m[3][1] / v1db.model_to_screen.m[3][3];
-        screen->v[2] = gScreenZOffset + v1db.model_to_screen.m[3][3] / v1db.model_to_screen.m[3][2] * 32767.f;
+    OUTCODE_POINT(outcode, &sp);
+
+    if (!(outcode & 0x00000fff)) {
+        screen->v[0] = v1db.vp_ox + v1db.vp_width * sp.v[0] / sp.v[3];
+        screen->v[1] = v1db.vp_oy + v1db.vp_height * sp.v[1] / sp.v[3];
+        screen->v[2] = (br_scalar)(gScreenZOffset - (32767.0 * sp.v[2] / sp.v[3]));
     }
     return outcode;
 }
@@ -193,24 +191,29 @@ void C2_HOOK_CDECL BrPointToScreenXYMany(br_vector2* screens, const br_vector3* 
 // FUNCTION: CARMA2_SW 0x00522710
 // FUNCTION: CARMA2_CHEAT 0x0052cc60
 void C2_HOOK_CDECL BrPointToScreenXYZOMany(br_vector3* screens, br_uint_32* outcodes, br_vector3* points, br_uint_32 npoints) {
-    br_uint_32 outcode;
     br_vector4 sp;
     br_uint_32 i;
+    br_uint_32 outcode = 0x0fff0000;
 
     if (!v1db.model_to_screen_valid) {
         BrModelToScreenQuery(&v1db.model_to_screen);
         v1db.model_to_screen_valid = 1;
     }
 
-    for (i = 0; i < npoints; i++) {
-        BrMatrix4ApplyP(&sp, &points[i], &v1db.model_to_screen);
-        outcode = calculate_outcode(&sp);
+    for (i = 0; i < npoints; i++, screens++, points++, outcodes++) {
+        BrMatrix4ApplyP(&sp, points, &v1db.model_to_screen);
 
-        if ((outcode & 0x00000fff) == 0) {
-            screens[i].v[0] = v1db.vp_ox + v1db.vp_width * v1db.model_to_screen.m[3][0] / v1db.model_to_screen.m[3][3];
-            screens[i].v[1] = v1db.vp_oy + v1db.vp_height * v1db.model_to_screen.m[3][1] / v1db.model_to_screen.m[3][3];
-            screens[i].v[2] = gScreenZOffset + v1db.model_to_screen.m[3][3] / v1db.model_to_screen.m[3][2] * 32767.f;
+        /* FIXME: outcode is not reset between points (BRender does the same) */
+        OUTCODE_POINT(outcode, &sp);
+        *outcodes = outcode;
+
+        if (outcode & 0x00000fff) {
+            continue;
         }
+
+        screens->v[0] = v1db.vp_ox + v1db.vp_width * sp.v[0] / sp.v[3];
+        screens->v[1] = v1db.vp_oy + v1db.vp_height * sp.v[1] / sp.v[3];
+        screens->v[2] = (br_scalar)(gScreenZOffset - (32767.0 * sp.v[2] / sp.v[3]));
     }
 }
 
@@ -267,7 +270,7 @@ br_scalar C2_HOOK_CDECL BrZsScreenZToDepth(br_scalar sz, br_camera* camera) {
 
     hither = camera->hither_z;
     yon = camera->yon_z;
-    depth = ((yon + hither) + (sz / 2.0f) * (yon - hither) / 16384.0f) / 2.0f;
+    depth = (((sz / 2.0f) * (yon - hither) / 16384.0f) + (yon + hither)) / 2.0f;
     if (sz <= -32768.0f) {
         return hither;
     } else if (sz >= 32768.0f) {
@@ -289,8 +292,8 @@ br_scalar C2_HOOK_CDECL BrScreenZToCamera(br_actor* camera, br_scalar sz) {
     br_scalar yon;
 
     data = camera->type_data;
-    yon = data->yon_z;
     hither = data->hither_z;
+    yon = data->yon_z;
     if (sz <= -32768.0f) {
         return -hither;
     }
@@ -299,11 +302,11 @@ br_scalar C2_HOOK_CDECL BrScreenZToCamera(br_actor* camera, br_scalar sz) {
     }
     switch (data->type) {
     case BR_CAMERA_PARALLEL:
-        return 0.5f * sz * (hither - yon) * 0.5f / 16384.0f - (yon + hither) * 0.5f;
+        return BR_SUB(BR_MUL(BR_MUL(BR_SCALAR(0.5), sz), BR_MUL(BR_SCALAR(0.5), BR_SUB(hither, yon))) / BR_SCALAR(16384.0), BR_MUL(BR_ADD(yon, hither), BR_SCALAR(0.5)));
     case BR_CAMERA_PERSPECTIVE_FOV:
-        return 2.0f * ((yon * hither) / (0.5f * sz * (yon - hither) / 16384.0f - (yon + hither)));
+        return BR_MUL(BR_SCALAR(2.0), BR_DIV(BR_MUL(yon, hither), BR_SUB(BR_DIV(BR_MUL(BR_MUL(sz, BR_SCALAR(0.5)), BR_SUB(yon, hither)), BR_SCALAR(16384.0)), BR_ADD(yon, hither))));
     default:
-        return 0.f;
+        return 0.0f;
     }
 }
 #ifdef REC2_MATCHING
@@ -321,26 +324,25 @@ void C2_HOOK_CDECL BrScreenXYZToCamera(br_vector3* point, br_actor* camera, br_p
     br_camera* data;
     br_angle fov;
     br_scalar scale;
-    br_scalar sw;
-    br_scalar sh;
 
     data = camera->type_data;
+
     vz = BrScreenZToCamera(camera, sz);
-    sw = screen_buffer->width;
-    sh = screen_buffer->height;
-    hx = (br_scalar)(screen_buffer->width - 2 * (x + screen_buffer->origin_x)) / sw;
-    hy = (br_scalar)(2 * (y + screen_buffer->origin_y) - screen_buffer->height) / sh;
+
+    hx = BR_DIV(BrIntToScalar(screen_buffer->width - 2 * (x + screen_buffer->origin_x)), BrIntToScalar(screen_buffer->width));
+    hy = BR_DIV(BrIntToScalar(2 * (y + screen_buffer->origin_y) - screen_buffer->height), BrIntToScalar(screen_buffer->height));
+
     switch (data->type) {
     case BR_CAMERA_PARALLEL:
-        point->v[0] = (-hx) * (data->width * data->aspect) / 2.0f;
-        point->v[1] = (-hy) * data->height / 2.0f;
+        point->v[0] = BR_CONST_DIV(BR_MUL(BR_NEG(hx), BR_MUL(data->width, data->aspect)), 2);
+        point->v[1] = BR_CONST_DIV(BR_MUL(BR_NEG(hy), data->height), 2);
         point->v[2] = vz;
         break;
     case BR_CAMERA_PERSPECTIVE_FOV:
         fov = (br_angle)(data->field_of_view / 2);
-        scale = BR_COS(fov) / BR_SIN(fov);
-        point->v[0] = vz * (hx * data->aspect) / scale;
-        point->v[1] = hy * vz / scale;
+        scale = BR_DIV(BR_COS(fov), BR_SIN(fov));
+        point->v[0] = BR_MULDIV(BR_MUL(hx, data->aspect), vz, scale);
+        point->v[1] = BR_MULDIV(hy, vz, scale);
         point->v[2] = vz;
         break;
     default:

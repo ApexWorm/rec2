@@ -163,7 +163,7 @@ static int FopWrite_PIXELS(br_datafile* df, br_pixelmap* pixelmap) {
             mipSize += currentMipSize * currentMipSize * bytes;
         }
         df->prims->chunk_write(df, CHUNKID_PIXELMAP_PIXELS, df->prims->block_size(df, pixels, mipSize / size, mipSize, 1, size));
-        df->prims->block_write(df, pixels, mipSize, mipSize, 1, size);
+        df->prims->block_write(df, pixels, mipSize / size, mipSize, 1, size);
     } else {
         df->prims->chunk_write(df, CHUNKID_PIXELMAP_PIXELS, df->prims->block_size(df, pixels, block_count, pixelmap->row_bytes, pixelmap->height, size));
         df->prims->block_write(df, pixels, block_count, pixelmap->row_bytes, pixelmap->height, size);
@@ -271,6 +271,7 @@ br_uint_32 C2_HOOK_CDECL BrPixelmapLoadMany(const char* filename, br_pixelmap** 
 }
 
 // FUNCTION: CARMA2_HW 0x00539170
+// FUNCTION: CARMA2_SW 0x00534810
 // FUNCTION: CARMA2_CHEAT 0x0053ed60
 int C2_HOOK_STDCALL WritePixelmap(br_pixelmap* pp, br_datafile* df) {
 
@@ -291,6 +292,8 @@ int C2_HOOK_STDCALL WritePixelmap(br_pixelmap* pp, br_datafile* df) {
 }
 
 // FUNCTION: CARMA2_HW 0x00538f60
+// FUNCTION: CARMA2_SW 0x00534600
+// FUNCTION: CARMA2_CHEAT 0x0053eb50
 br_uint_32 C2_HOOK_CDECL BrPixelmapSaveMany(const char* filename, br_pixelmap** pixelmaps, br_uint_16 num) {
     br_datafile* df;
     int i;
