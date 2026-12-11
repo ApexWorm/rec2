@@ -28,13 +28,13 @@ br_int_32 C2_HOOK_CDECL BrPlaneEquation(br_vector4* eqn, const br_vector3* v0, c
     BrVector3Sub(&a, v1, v0);
     BrVector3Sub(&b, v2, v0);
 
-    ax = a.v[0];
-    ay = a.v[1];
-    az = a.v[2];
+    ax = (a.v[0]);
+    ay = (a.v[1]);
+    az = (a.v[2]);
 
-    bx = b.v[0];
-    by = b.v[1];
-    bz = b.v[2];
+    bx = (b.v[0]);
+    by = (b.v[1]);
+    bz = (b.v[2]);
 
     nx = ay * bz - az * by;
     ny = az * bx - ax * bz;
@@ -53,12 +53,12 @@ br_int_32 C2_HOOK_CDECL BrPlaneEquation(br_vector4* eqn, const br_vector3* v0, c
         nz = 1.0f;
     }
 
-    d = nx * v0->v[0] + ny * v0->v[1] + nz * v0->v[2];
+    d = nx * (v0->v[0]) + ny * (v0->v[1]) + nz * (v0->v[2]);
 
-    eqn->v[0] = nx;
-    eqn->v[1] = ny;
-    eqn->v[2] = nz;
-    eqn->v[3] = d;
+    eqn->v[0] = (nx);
+    eqn->v[1] = (ny);
+    eqn->v[2] = (nz);
+    eqn->v[3] = (d);
 
     return l == 0.0f;
 }
