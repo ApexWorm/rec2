@@ -195,6 +195,87 @@ tFloat_u32_union gFloat_pipe_union;
 // GLOBAL: CARMA2_CHEAT 0x0069bc88
 tU32 gTrigger_time;
 
+// GLOBAL: CARMA2_HW 0x0065d0c8
+// GLOBAL: CARMA2_SW 0x00657a00
+// GLOBAL: CARMA2_CHEAT 0x00664780
+const tReplay_callback gPiping_function_array[70] = {
+    // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
+    { NULL, sizeof(tPipe_chunk_frame_boundary), NULL, ApplyFrameBoundary, 0x0, NULL },
+    { NULL, sizeof(tPipe_chunk_incident), NULL, NULL, 0x0, NULL },
+    { NULL, sizeof(tPipe_chunk_sound), NULL, NULL /* FIXME: ApplySound */, 0x0, NULL },
+    { NULL, 0x0, NULL /* FIXME: CalcCrushLength */, NULL /* FIXME: ApplyCrush */, 0x5, NULL /* FIXME: UndoCrush */ },
+    { NULL, 0x0, NULL, NULL, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_car), NULL, ApplyCar, 0x3, NULL },
+    { NULL, sizeof(tPipe_graphical_wheel_stuff), NULL, ApplyGWS, 0x3, NULL },
+    { NULL, sizeof(tPipe_chunk_damage), NULL, NULL /* FIXME: ApplyDamage */, 0x4, NULL /* FIXME: UndoDamage */ },
+    { NULL, 0x2, NULL, ApplySpecial, 0x4, UndoSpecial },
+    { NULL, 0x0, NULL, NULL, 0x2, NULL },
+    { ResetSparks, sizeof(tPipe_chunk_spark), NULL, ApplySpark, 0x2, NULL },
+    { ResetShrapnel, 0x0, CalcShrapnelLength, ApplyShrapnel, 0x2, NULL },
+    { ResetScreenWobble, sizeof(tPipe_chunk_screen_wobble), NULL, ApplyScreenWobble, 0x4, UndoScreenWobble },
+    { NULL, sizeof(tPipe_chunk_groove_stop), NULL, NULL /* FIXME: ApplyGrooveStop */, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_non_car), NULL, ApplyNonCar, 0x3, NULL },
+    { ResetSmoke, sizeof(tPipe_chunk_smoke), NULL, ApplySmoke, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_oil_spill), NULL, ApplyOilSpill, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_smoke_column), NULL, ApplySmokeColumn, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_flame), NULL, ApplyFlame, 0x1, NULL },
+    { NULL, 0x0, CalcSmudgeLength, ApplySmudge, 0x4, UndoSmudge },
+    { NULL, sizeof(tPipe_chunk_splash), NULL, ApplySplash, 0x4, UndoSplash },
+    { NULL /* FIXME: ResetProxRay */, sizeof(tPipe_chunk_prox_ray), NULL, ApplyProxRay, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_skid_adjustment), NULL, ApplySkidAdjustment, 0x4, UndoSkidAdjustment },
+    { NULL, sizeof(tPipe_chunk_flap), NULL, ApplyFlap, 0x5, UndoFlap },
+    { NULL, 0x0, CalcModelMashLength, ApplyModelMash, 0x5, UndoModelMash },
+    { NULL, sizeof(tPipe_chunk_relink), NULL, ApplyRelink, 0x5, UndoRelink },
+    { NULL, sizeof(tPipe_chunk_identity), NULL, ApplyIdentity, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_split_weld), NULL, ApplySplitWeld, 0x4, UndoSplitWeld },
+    { NULL, 0x18, NULL, ApplyBend, 0x5, UndoBend },
+    { NULL, 0x6, NULL, ApplyUnBend, 0x5, UndoUnBend },
+    { NULL, 0xd0, NULL, NULL /* FIXME: ApplyShrapnelShower */, 0x4, NULL /* FIXME: UndoShrapnelShower */ },
+    { NULL, sizeof(tPipe_chunk_explosion), NULL, ApplyExplosion, 0x2, NULL },
+    { NULL, 0x4, NULL, ApplyNonCarCreation, 0x5, UndoNonCarCreation },
+    { NULL, sizeof(tPipe_chunk_smash_model_change), NULL, ApplySmashModelChange, 0x5, UndoSmashModelChange },
+    { NULL, 0x0, NULL /* FIXME: CalcRemoveFacesLength */, ApplySmashRemoveFaces, 0x5, UndoSmashRemoveFaces },
+    { NULL, 0x4, NULL, ApplySmashDecal, 0x5, UndoSmashDecal },
+    { NULL, sizeof(tPipe_smash_texture_change), NULL, ApplySmashTextureChange, 0x5, UndoSmashTextureChange },
+    { ResetRepulseRay, sizeof(tPipe_chunk_repulse_ray), NULL, ApplyRepulseRay, 0x2, NULL },
+    { NULL, 0x0, CalcEndMyBendLength, ApplyEndMyBend, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_actor_trans), NULL, ApplyActorTrans, 0x5, UndoActorTrans },
+    { NULL, sizeof(tPipe_chunk_ped_status), NULL, NULL /* FIXME: ApplyPedStatus */, 0x5, NULL /* FIXME: UndoPedStatus */ },
+    { NULL, sizeof(tPipe_chunk_ped_dir), NULL, ApplyPedDir, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_ped_move), NULL, NULL /* FIXME: ApplyPedMove */, 0x5, NULL /* FIXME: UndoPedMove */ },
+    { NULL, sizeof(tPipe_chunk_ped_physics), NULL, NULL /* FIXME: ApplyPedPhysics */, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_ped_dismember), NULL, NULL /* FIXME: ApplyPedDismember */, 0x5, UndoPedDismember },
+    { NULL, sizeof(tPipe_chunk_ped_fp_change), NULL, ApplyPedFPChange, 0x5, UndoPedFPChange },
+    { NULL, sizeof(tPipe_chunk_ped_pos), NULL, ApplyPedPos, 0x5, UndoPedPos },
+    { NULL, sizeof(tPipe_chunk_ped_model_change), NULL, NULL /* FIXME: ApplyPedModelChange */, 0x5, NULL /* FIXME: UndoPedModelChange */ },
+    { NULL, sizeof(tPipe_chunk_phil_object), NULL, ApplyPHILObject, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_gib_shower), NULL, ApplyGibShower, 0x4, NULL /* FIXME: UndoGibShower */ },
+    { NULL, sizeof(tPipe_chunk_blood_spurt), NULL, ApplyBloodSpurt, 0x4, NULL /* FIXME: UndoBloodSpurt */ },
+    { NULL, sizeof(tPipe_chunk_groove_on_off), NULL, ApplyGrooveOnOff, 0x5, UndoGrooveOnOff },
+    { NULL, 0x0, NULL, ApplyPowerupGot, 0x5, UndoPowerupGot },
+    { NULL, 0x0, NULL, ApplyPowerupLose, 0x5, UndoPowerupLose },
+    { NULL, sizeof(tPipe_funk_enable), NULL, ApplyFunkEnable, 0x5, UndoFunkEnable },
+    { NULL, sizeof(tPipe_single_vanished_dismembered), NULL, ApplyVanishDismembered, 0x5, UndoVanishDismembered },
+    { NULL, sizeof(tPipe_single_ds_model), NULL, ApplyDSModel, 0x1, NULL },
+    { NULL, sizeof(tPipe_ped_diagnostic), NULL, ApplyPedDiagnostics, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_vector3), NULL, ApplyVector3, 0x5, UndoVector3 },
+    { NULL, sizeof(tPipe_chunk_extended_splash), NULL, ApplyExtendedSplash, 0x4, UndoExtendedSplash },
+    { NULL, sizeof(tPipe_chunk_drone_render), NULL, NULL /* FIXME: ApplyDroneRender */, 0x1, NULL },
+    { NULL, sizeof(tPipe_drone_corner_pos), NULL, ApplyDroneCornerPos, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_drone_straight_pos), NULL, ApplyDroneStraightPos, 0x1, NULL },
+    { NULL, 0x4, NULL, ApplyDroneUnused, 0x1, NULL },
+    { ARResetNapalmBolts, sizeof(tPipe_chunk_napalm_bolt), NULL, ApplyNapalmBolt, 0x4, UndoNapalmBolt },
+    { NULL, sizeof(tPipe_chunk_powerup_respawn), NULL, ApplyPowerupRespawn, 0x5, UndoPowerupRespawn },
+    { NULL, sizeof(tPipe_chunk_shit_mine), NULL, ApplyShitMine, 0x5, UndoShitMine },
+    { NULL, sizeof(tPipe_chunk_end_shit_mine), NULL, ApplyEndShitMine, 0x5, UndoEndShitMine },
+    { NULL, sizeof(tPipe_chunk_transform_type), NULL, ApplyTransformType, 0x5, UndoTransformType },
+    { NULL, sizeof(tPipe_chunk_oppo_renderage), NULL, ApplyOppoRenderage, 0x1, NULL },
+};
+
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth(0)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00402300
 // FUNCTION: CARMA2_SW 0x00402300
 // FUNCTION: CARMA2_CHEAT 0x00402300
@@ -1004,86 +1085,6 @@ int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
 
 // ScanCarsPositions
 
-// GLOBAL: CARMA2_HW 0x0065d0c8
-// GLOBAL: CARMA2_SW 0x00657a00
-// GLOBAL: CARMA2_CHEAT 0x00664780
-tReplay_callback gPiping_function_array[70] = {
-    { NULL, 0x4, NULL, ApplyFrameBoundary, 0x0, NULL },
-    { NULL, 0x14, NULL, NULL, 0x0, NULL },
-    { NULL, 0x14, NULL, NULL /* FIXME: ApplySound */, 0x0, NULL },
-    { NULL, 0x0, NULL /* FIXME: CalcCrushLength */, NULL /* FIXME: ApplyCrush */, 0x5, NULL /* FIXME: UndoCrush */ },
-    { NULL, 0x0, NULL, NULL, 0x1, NULL },
-    { NULL, 0x44, NULL, ApplyCar, 0x3, NULL },
-    { NULL, 0x6, NULL, ApplyGWS, 0x3, NULL },
-    { NULL, 0xc, NULL, NULL /* FIXME: ApplyDamage */, 0x4, NULL /* FIXME: UndoDamage */ },
-    { NULL, 0x2, NULL, ApplySpecial, 0x4, UndoSpecial },
-    { NULL, 0x0, NULL, NULL, 0x2, NULL },
-    { ResetSparks, 0x18, NULL, ApplySpark, 0x2, NULL },
-    { ResetShrapnel, 0x0, CalcShrapnelLength, ApplyShrapnel, 0x2, NULL },
-    { ResetScreenWobble, 0x2, NULL, ApplyScreenWobble, 0x4, UndoScreenWobble },
-    { NULL, 0x40, NULL, NULL /* FIXME: ApplyGrooveStop */, 0x2, NULL },
-    { NULL, 0x34, NULL, ApplyNonCar, 0x3, NULL },
-    { ResetSmoke, 0xa, NULL, ApplySmoke, 0x2, NULL },
-    { NULL, 0x54, NULL, ApplyOilSpill, 0x2, NULL },
-    { NULL, 0x14, NULL, ApplySmokeColumn, 0x1, NULL },
-    { NULL, 0x14, NULL, ApplyFlame, 0x1, NULL },
-    { NULL, 0x0, CalcSmudgeLength, ApplySmudge, 0x4, UndoSmudge },
-    { NULL, 0x10, NULL, ApplySplash, 0x4, UndoSplash },
-    { NULL /* FIXME: ResetProxRay */, 0x8, NULL, ApplyProxRay, 0x1, NULL },
-    { NULL, 0x34, NULL, ApplySkidAdjustment, 0x4, UndoSkidAdjustment },
-    { NULL, 0x8, NULL, ApplyFlap, 0x5, UndoFlap },
-    { NULL, 0x0, CalcModelMashLength, ApplyModelMash, 0x5, UndoModelMash },
-    { NULL, 0xc, NULL, ApplyRelink, 0x5, UndoRelink },
-    { NULL, 0x4, NULL, ApplyIdentity, 0x1, NULL },
-    { NULL, 0x14, NULL, ApplySplitWeld, 0x4, UndoSplitWeld },
-    { NULL, 0x18, NULL, ApplyBend, 0x5, UndoBend },
-    { NULL, 0x6, NULL, ApplyUnBend, 0x5, UndoUnBend },
-    { NULL, 0xd0, NULL, NULL /* FIXME: ApplyShrapnelShower */, 0x4, NULL /* FIXME: UndoShrapnelShower */ },
-    { NULL, 0x78, NULL, ApplyExplosion, 0x2, NULL },
-    { NULL, 0x4, NULL, ApplyNonCarCreation, 0x5, UndoNonCarCreation },
-    { NULL, 0x8, NULL, ApplySmashModelChange, 0x5, UndoSmashModelChange },
-    { NULL, 0x0, NULL /* FIXME: CalcRemoveFacesLength */, ApplySmashRemoveFaces, 0x5, UndoSmashRemoveFaces },
-    { NULL, 0x4, NULL, ApplySmashDecal, 0x5, UndoSmashDecal },
-    { NULL, 0x10, NULL, ApplySmashTextureChange, 0x5, UndoSmashTextureChange },
-    { ResetRepulseRay, 0xc, NULL, ApplyRepulseRay, 0x2, NULL },
-    { NULL, 0x0, CalcEndMyBendLength, ApplyEndMyBend, 0x1, NULL },
-    { NULL, 0x10, NULL, ApplyActorTrans, 0x5, UndoActorTrans },
-    { NULL, 0x50, NULL, NULL /* FIXME: ApplyPedStatus */, 0x5, NULL /* FIXME: UndoPedStatus */ },
-    { NULL, 0xc, NULL, ApplyPedDir, 0x2, NULL },
-    { NULL, 0x64, NULL, NULL /* FIXME: ApplyPedMove */, 0x5, NULL /* FIXME: UndoPedMove */ },
-    { NULL, 0x30, NULL, NULL /* FIXME: ApplyPedPhysics */, 0x2, NULL },
-    { NULL, 0x4, NULL, NULL /* FIXME: ApplyPedDismember */, 0x5, UndoPedDismember },
-    { NULL, 0x8, NULL, ApplyPedFPChange, 0x5, UndoPedFPChange },
-    { NULL, 0x18, NULL, ApplyPedPos, 0x5, UndoPedPos },
-    { NULL, 0x18, NULL, NULL /* FIXME: ApplyPedModelChange */, 0x5, NULL /* FIXME: UndoPedModelChange */ },
-    { NULL, 0x30, NULL, ApplyPHILObject, 0x2, NULL },
-    { NULL, 0x34, NULL, ApplyGibShower, 0x4, NULL /* FIXME: UndoGibShower */ },
-    { NULL, 0x2c, NULL, ApplyBloodSpurt, 0x4, NULL /* FIXME: UndoBloodSpurt */ },
-    { NULL, 0x8, NULL, ApplyGrooveOnOff, 0x5, UndoGrooveOnOff },
-    { NULL, 0x0, NULL, ApplyPowerupGot, 0x5, UndoPowerupGot },
-    { NULL, 0x0, NULL, ApplyPowerupLose, 0x5, UndoPowerupLose },
-    { NULL, 0x2, NULL, ApplyFunkEnable, 0x5, UndoFunkEnable },
-    { NULL, 0x8, NULL, ApplyVanishDismembered, 0x5, UndoVanishDismembered },
-    { NULL, 0x2, NULL, ApplyDSModel, 0x1, NULL },
-    { NULL, 0x26c, NULL, ApplyPedDiagnostics, 0x2, NULL },
-    { NULL, 0xc, NULL, ApplyVector3, 0x5, UndoVector3 },
-    { NULL, 0x2c, NULL, ApplyExtendedSplash, 0x4, UndoExtendedSplash },
-    { NULL, 0x2, NULL, NULL /* FIXME: ApplyDroneRender */, 0x1, NULL },
-    { NULL, 0x1e, NULL, ApplyDroneCornerPos, 0x1, NULL },
-    { NULL, 0x8, NULL, ApplyDroneStraightPos, 0x1, NULL },
-    { NULL, 0x4, NULL, ApplyDroneUnused, 0x1, NULL },
-    { ARResetNapalmBolts, 0x58, NULL, ApplyNapalmBolt, 0x4, UndoNapalmBolt },
-    { NULL, 0x4, NULL, ApplyPowerupRespawn, 0x5, UndoPowerupRespawn },
-    { NULL, 0x30, NULL, ApplyShitMine, 0x5, UndoShitMine },
-    { NULL, 0x30, NULL, ApplyEndShitMine, 0x5, UndoEndShitMine },
-    { NULL, 0x2, NULL, ApplyTransformType, 0x5, UndoTransformType },
-    { NULL, 0x2, NULL, ApplyOppoRenderage, 0x1, NULL },
-};
-
-#if defined(REC2_MATCHING) && defined(_MSC_VER)
-#pragma inline_depth(0)
-#endif
-
 // FUNCTION: CARMA2_HW 0x004c6bf0
 // FUNCTION: CARMA2_SW 0x004c3320
 // FUNCTION: CARMA2_CHEAT 0x004cc710
@@ -1526,7 +1527,7 @@ void C2_HOOK_FASTCALL PipeSingleSpecial(tPipe_special_action pType) {
 void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPosition, float pForce) {
 
     gFloat_pipe_union.f = pForce;
-    ARDoSingleVariedSession(ePipe_chunk_ped_incident, 1, 3,
+    ARDoSingleVariedSession(ePipe_chunk_incident, 1, 3,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.force), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.car_ID), (tU16)pCar->car_ID,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.position), pPosition);
@@ -1538,7 +1539,7 @@ void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPositi
 void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor) {
 
     gFloat_pipe_union.f = 0.0f;
-    ARDoSingleVariedSession(ePipe_chunk_ped_incident, 0, 3,
+    ARDoSingleVariedSession(ePipe_chunk_incident, 0, 3,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.field_0x0), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.ped), pPed,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.actor), pActor);
@@ -2013,10 +2014,10 @@ void C2_HOOK_FASTCALL PipeSingleVector3(br_vector3* pDest, br_vector3* pValue) {
 // FUNCTION: CARMA2_SW 0x004c55d0
 // FUNCTION: CARMA2_CHEAT 0x004ce9c0
 void C2_HOOK_FASTCALL PipeSingleDroneRender(tDrone_spec* pDrone_spec, int pRender) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_drone_render, render, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_render, render, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_drone_render, pDrone_spec->id, 1,
-        SIZE_OFFSET_PIPING(tPipe_drone_render, render), pRender);
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_render, render), pRender);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8ec0
@@ -2096,23 +2097,23 @@ void C2_HOOK_FASTCALL PipeSingleEndShitMine(br_actor* pActor) {
 void C2_HOOK_FASTCALL PipeSingleTransformType(br_actor* pActor, tS16 pTransform_type) {
     tU16 type_from = pActor->t.type;
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_transform_type, type_from, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_transform_type, type_to, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_transform_type, type_from, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_transform_type, type_to, 0x1);
 
     ARDoSingleVariedSession(ePipe_chunk_transform_type, (uintptr_t)pActor, 2,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_from), type_from,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_to), (tU16)pTransform_type);
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_from), type_from,
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_to), (tU16)pTransform_type);
 }
 
 // FUNCTION: CARMA2_HW 0x004c9020
 // FUNCTION: CARMA2_SW 0x004c5750
 // FUNCTION: CARMA2_CHEAT 0x004ceb40
 void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec* pOpponent_spec, int pEnable) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_oppo_renderage, enable, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_oppo_renderage, enable, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_oppo_renderage, (uintptr_t)pOpponent_spec, 1,
-        SIZE_OFFSET_PIPING(tPipe_single_oppo_renderage, enable), pEnable);
+        SIZE_OFFSET_PIPING(tPipe_chunk_oppo_renderage, enable), pEnable);
 }
 
 // ApplyCrush
@@ -2549,7 +2550,7 @@ void C2_HOOK_FASTCALL ApplySmashModelChange(tPipe_chunk** pChunk) {
 void C2_HOOK_FASTCALL ApplySmashRemoveFaces(tPipe_chunk** pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
-    SmashRemoveSomeFaces((br_model*)(*pChunk)->subject_index, (*pChunk)->data.remove_faces.count);
+    SmashRemoveSomeFaces((br_model*)(*pChunk)->subject_index, (*pChunk)->data.smash_remove_faces.count);
 }
 
 // FUNCTION: CARMA2_HW 0x004c9a20
@@ -2690,10 +2691,10 @@ void C2_HOOK_FASTCALL ApplyGrooveOnOff(tPipe_chunk** pChunk) {
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_groove_on_off, block_flags, 0x4);
 
-    if ((*pChunk)->data.groove.enable) {
-        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+    if ((*pChunk)->data.groove_on_off.enable) {
+        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     } else {
-        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     }
 }
 
@@ -2868,7 +2869,7 @@ void C2_HOOK_FASTCALL ApplyTransformType(tPipe_chunk** pChunk) {
     tPipe_chunk* chunk;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_transform_type, type_to, 0x1);
 
     chunk = *pChunk;
     ((br_actor*)chunk->subject_index)->t.type = chunk->data.transform_type.type_to;
@@ -3100,9 +3101,9 @@ void C2_HOOK_FASTCALL UndoSmashRemoveFaces(tPipe_chunk** pChunk, tPipe_chunk* pP
 
     (void)pPrev_chunk;
     SmashRestoreSomeFaces((br_model*)(*pChunk)->subject_index,
-        (*pChunk)->data.remove_faces.count,
-        (*pChunk)->data.remove_faces.faces,
-        (*pChunk)->data.remove_faces.material);
+        (*pChunk)->data.smash_remove_faces.count,
+        (*pChunk)->data.smash_remove_faces.faces,
+        (*pChunk)->data.smash_remove_faces.material);
 }
 
 // FUNCTION: CARMA2_HW 0x004ca150
@@ -3198,10 +3199,10 @@ void C2_HOOK_FASTCALL UndoGrooveOnOff(tPipe_chunk** pChunk, tPipe_chunk* pPrev_c
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_groove_on_off, block_flags, 0x4);
 
-    if ((*pChunk)->data.groove.enable) {
-        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+    if ((*pChunk)->data.groove_on_off.enable) {
+        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     } else {
-        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     }
 }
 
@@ -3378,7 +3379,7 @@ int C2_HOOK_FASTCALL CalcModelMashLength(tPipe_chunk* pChunk) {
 int C2_HOOK_FASTCALL CalcEndMyBendLength(tPipe_chunk* pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
-    return pChunk->data.bend.size;
+    return pChunk->data.end_my_bend.size;
 }
 
 // CalcRemoveFacesLength

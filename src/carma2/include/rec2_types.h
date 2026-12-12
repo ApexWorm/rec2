@@ -459,7 +459,7 @@ typedef struct {
 
 typedef struct {
     tU16 render;
-} tPipe_drone_render;
+} tPipe_chunk_drone_render;
 
 typedef struct {
     tS16 move_id;
@@ -522,7 +522,7 @@ typedef struct {
 typedef struct {
     tU8 type_from;
     tU8 type_to;
-} tPipe_single_transform_type;
+} tPipe_chunk_transform_type;
 
 typedef struct {
     br_model* model;
@@ -541,7 +541,7 @@ typedef struct {
 
 typedef struct {
     tU16 enable;
-} tPipe_single_oppo_renderage;
+} tPipe_chunk_oppo_renderage;
 
 typedef struct {
     undefined field_0x00;
@@ -573,6 +573,7 @@ typedef struct {
     undefined2 field_0x4;
     undefined2 field_0x6;
     br_model* model;
+    undefined field_0xc[0x18 - 0x0c];
 } tPipe_chunk_ped_model_change;
 
 typedef struct {
@@ -603,13 +604,13 @@ typedef struct {
         undefined4 field_0x0;
         tPedestrian* ped;
         br_actor* actor;
-    } ped;
+    } ped; /* owner=0 */
     struct {
         float force;
         tU16 car_ID;
         tU16 padding_0x6;
         br_vector3 position;
-    } car;
+    } car; /* owner=1 */
 } tPipe_chunk_incident;
 
 typedef struct {
@@ -654,6 +655,7 @@ typedef struct {
 typedef struct {
     tSmoke_column_core core;
     tU16 vertex;
+    tU16 field_0x12;
 } tPipe_chunk_smoke_column;
 
 typedef struct {
@@ -707,7 +709,7 @@ typedef struct {
 typedef struct {
     tU32 size; // size is size of complete chunk (including size member)
     tU8 data[];
-} tPipe_chunk_bend;
+} tPipe_chunk_end_my_bend;
 
 typedef struct {
     tS16 v[3];
@@ -759,13 +761,17 @@ typedef struct {
 } tPipe_chunk_oil_spill;
 
 typedef enum {
+        // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
     ePipe_chunk_frame_finish = 0,
-    ePipe_chunk_ped_incident = 1,
+    ePipe_chunk_incident = 1,
     ePipe_chunk_sound = 2,
+    ePipe_chunk_crush = 3,
+    ePipe_chunk_4 = 4,
     ePipe_chunk_car = 5,
     ePipe_chunk_graphical_wheel_stuff = 6,
     ePipe_chunk_damage = 7,
     ePipe_chunk_special = 8,
+    ePipe_chunk_9 = 9,
     ePipe_chunk_spark = 10,
     ePipe_chunk_shrapnel = 11,
     ePipe_chunk_screen_wobble = 12,
@@ -784,12 +790,18 @@ typedef enum {
     ePipe_chunk_relink = 25,
     ePipe_chunk_identity = 26,
     ePipe_chunk_split_weld = 27,
+    ePipe_chunk_bend = 28,
+    ePipe_chunk_unbend = 29,
+    ePipe_chunk_shrapnel_shower = 30,
     ePipe_chunk_explosion = 31,
     ePipe_chunk_non_car_creation = 32,
     ePipe_chunk_smash_model_change = 33,
+    ePipe_chunk_smash_remove_faces = 34,
     ePipe_chunk_smash_decal = 35,
     ePipe_smash_texture_change = 36,
     ePipe_chunk_repulse_ray = 37,
+    ePipe_chunk_end_my_bend = 38,
+    ePipe_chunk_actor_trans = 39,
     ePipe_chunk_ped_status = 40,
     ePipe_chunk_ped_dir = 41,
     ePipe_chunk_ped_move = 42,
@@ -813,6 +825,7 @@ typedef enum {
     ePipe_chunk_drone_render = 60,
     ePipe_chunk_drone_corner_pos = 61,
     ePipe_chunk_drone_straight_pos = 62,
+    ePipe_chunk_drone_unused = 63,
     ePipe_chunk_napalm_bolt = 64,
     ePipe_chunk_powerup_respawn = 65,
     ePipe_chunk_shit_mine = 66,
@@ -854,7 +867,7 @@ typedef struct {
     br_material* material;
     tS32 count;
     tPipe_remove_face faces[];
-} tPipe_chunk_remove_faces;
+} tPipe_chunk_smash_remove_faces;
 
 typedef struct {
     tCar_spec* car_spec;
@@ -875,17 +888,28 @@ typedef struct {
     br_vector3 normal;
 } tPipe_chunk_splash;
 
+typedef struct {
+    tU8 deltas[12];
+} tPipe_chunk_damage;
+
 typedef struct tPipe_chunk {
     uintptr_t subject_index;
     union {
+        // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
         tPipe_chunk_frame_boundary frame_boundary;
         tPipe_chunk_incident incident;
         tPipe_chunk_sound sound;
+        /* 3: crush */
+        /* 4 (unknown) */
         tPipe_chunk_car car;
         tPipe_graphical_wheel_stuff graphical_wheel_stuff;
+        tPipe_chunk_damage damage;
+        /* 8: special */
+        /* 9 (unknown) */
         tPipe_chunk_spark spark;
         tPipe_chunk_shrapnel shrapnel;
         tPipe_chunk_screen_wobble wobble;
+        tPipe_chunk_groove_stop groove_stop;
         tPipe_chunk_non_car non_car;
         tPipe_chunk_smoke smoke;
         tPipe_chunk_oil_spill oil_spill;
@@ -900,10 +924,18 @@ typedef struct tPipe_chunk {
         tPipe_chunk_relink relink;
         tPipe_chunk_identity identity;
         tPipe_chunk_split_weld split_weld;
+        /* 28: bend */
+        /* 29: unbend */
+        /* 30: shrapnel_shower */
         tPipe_chunk_explosion explosion;
+        /* 32: non_car_creation */
         tPipe_chunk_smash_model_change smash_model_change;
+        tPipe_chunk_smash_remove_faces smash_remove_faces;
+        /* 35: smash_decal */
         tPipe_smash_texture_change smash_texture_change;
         tPipe_chunk_repulse_ray repulse_ray;
+        tPipe_chunk_end_my_bend end_my_bend;
+        tPipe_chunk_actor_trans actor_trans;
         tPipe_chunk_ped_status ped_status;
         tPipe_chunk_ped_dir ped_dir;
         tPipe_chunk_ped_move ped_move;
@@ -915,7 +947,7 @@ typedef struct tPipe_chunk {
         tPipe_chunk_phil_object phil_object;
         tPipe_chunk_gib_shower gib_shower;
         tPipe_chunk_blood_spurt blood_spurt;
-        tPipe_chunk_groove_on_off groove;
+        tPipe_chunk_groove_on_off groove_on_off;
         tPipe_chunk_powerup_got powerup_got;
         tPipe_chunk_powerup_lose powerup_lose;
         tPipe_funk_enable funk_enable;
@@ -924,19 +956,16 @@ typedef struct tPipe_chunk {
         tPipe_ped_diagnostic ped_diagnostic;
         tPipe_chunk_vector3 vector3;
         tPipe_chunk_extended_splash extended_splash;
-        tPipe_drone_render drone_render;
+        tPipe_chunk_drone_render drone_render;
         tPipe_drone_corner_pos drone_corner_pos;
         tPipe_chunk_drone_straight_pos drone_straight_pos;
+        /* 63: drone_unused */
         tPipe_chunk_napalm_bolt napalm_bolt;
         tPipe_chunk_powerup_respawn powerup_respawn;
         tPipe_chunk_shit_mine shit_mine;
         tPipe_chunk_end_shit_mine end_shit_mine;
-        tPipe_single_transform_type transform_type;
-        tPipe_single_oppo_renderage oppo_renderage;
-
-        tPipe_chunk_remove_faces remove_faces;
-        tPipe_chunk_bend bend;
-        tPipe_chunk_actor_trans actor_trans;
+        tPipe_chunk_transform_type transform_type;
+        tPipe_chunk_oppo_renderage oppo_renderage;
         char raw_data[0];
     } data;
 } tPipe_chunk;

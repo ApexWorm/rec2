@@ -22,6 +22,7 @@
 
 #include "rec2_macros.h"
 
+#include "../include/rec2_types.h"
 #include "c2_string.h"
 
 #include <stdarg.h>
@@ -451,12 +452,12 @@ void C2_HOOK_FASTCALL AddCarToPipingSession(int pCar_id, br_matrix34* pMatrix, b
 }
 
 void C2_HOOK_FASTCALL AddDamageToPipingSession(int pCar_id, tU8 *pDamage_deltas) {
-    tU8 damage_deltas[12];
+    tPipe_chunk_damage damage;
 
-    C2_HOOK_BUG_ON(sizeof(damage_deltas) != 12);
+    C2_HOOK_BUG_ON(sizeof(tPipe_chunk_damage) != 12);
 
-    memcpy(damage_deltas, pDamage_deltas, sizeof(damage_deltas));
-    ARAddDataToSession(ePipe_chunk_damage, (uintptr_t)pCar_id, damage_deltas, sizeof(damage_deltas));
+    memcpy(damage.deltas, pDamage_deltas, sizeof(damage_deltas));
+    ARAddDataToSession(ePipe_chunk_damage, (uintptr_t)pCar_id, &damage, sizeof(damage));
 }
 
 // FUNCTION: CARMA2_HW 0x004c6640
@@ -760,11 +761,11 @@ void C2_HOOK_FASTCALL PipeSinglePedDir(int pId, const br_vector3* pDir) {
 // FUNCTION: CARMA2_HW 0x004c8ea0
 void C2_HOOK_FASTCALL PipeSingleDroneRender(tDrone_spec* pDrone_spec, int pRender) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_drone_render, render, 0x0);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_drone_render, render, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_drone_render, render, 0x0);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_render, render, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_drone_render, pDrone_spec->id, 1,
-        SIZE_OFFSET_PIPING(tPipe_drone_render, render),         pRender);
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_render, render),         pRender);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8ec0
@@ -836,8 +837,8 @@ void C2_HOOK_FASTCALL PipeSingleGrooveOnOff(int pOn, br_actor *pActor, int pBloc
 void C2_HOOK_FASTCALL PipeSingleTransformType(br_actor* pActor, tS16 pTransform_type) {
 
     ARDoSingleVariedSession(ePipe_chunk_transform_type, (uintptr_t)pActor, 2,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_from), pActor->t.type,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_to), pTransform_type);
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_from), pActor->t.type,
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_to), pTransform_type);
 }
 
 // FUNCTION: CARMA2_HW 0x0043bf30
@@ -903,7 +904,7 @@ void C2_HOOK_FASTCALL PipeSingleDroneStraightPos(tDrone_spec* pDrone, undefined4
 void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec *pOpponent_spec, int pEnable) {
 
     ARDoSingleVariedSession(ePipe_chunk_oppo_renderage, (uintptr_t)pOpponent_spec, 1,
-        SIZE_OFFSET_PIPING(tPipe_single_oppo_renderage, enable), pEnable);
+        SIZE_OFFSET_PIPING(tPipe_chunk_oppo_renderage, enable), pEnable);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8a90
@@ -966,7 +967,7 @@ void C2_HOOK_FASTCALL PipeSingleGraphicalWheelStuff(tCar_spec* pCar) {
 void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor) {
 
     gUNK_0069410c = 0;
-    ARDoSingleVariedSession(ePipe_chunk_ped_incident, 0, 3,
+    ARDoSingleVariedSession(ePipe_chunk_incident, 0, 3,
         SIZE_OFFSET_PIPING(tPipe_ped_incident, field_0x0), 0,
         SIZE_OFFSET_PIPING(tPipe_ped_incident, ped), pPed,
         SIZE_OFFSET_PIPING(tPipe_ped_incident, actor), pActor);
