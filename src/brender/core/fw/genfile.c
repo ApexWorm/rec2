@@ -17,6 +17,7 @@
 
 // GLOBAL: CARMA2_HW 0x006670f0
 // GLOBAL: CARMA2_SW 0x006616d0
+// GLOBAL: CARMA2_CHEAT 0x0066e9a8
 br_file_enum_member file_type_FM[] = {
     { FILE_TYPE_NONE, "FILE_TYPE_NONE" },
     { FILE_TYPE_ACTORS, "FILE_TYPE_ACTORS" },
@@ -32,10 +33,12 @@ br_file_enum_member file_type_FM[] = {
 
 // GLOBAL: CARMA2_HW 0x00667140
 // GLOBAL: CARMA2_SW 0x00661720
+// GLOBAL: CARMA2_CHEAT 0x0066e9f8
 br_file_enum file_type_F = { BR_ASIZE(file_type_FM), file_type_FM };
 
 // GLOBAL: CARMA2_HW 0x00667148
 // GLOBAL: CARMA2_SW 0x00661728
+// GLOBAL: CARMA2_CHEAT 0x0066ea00
 br_file_struct_member file_info_FM[] = {
     { DF_TYPE_ENUM_32,  offsetof(file_info, type), "type", &file_type_F },
     { DF_TYPE_BR_UINT_32, offsetof(file_info, version), "version", NULL },

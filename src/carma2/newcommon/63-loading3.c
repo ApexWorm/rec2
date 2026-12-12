@@ -11,6 +11,7 @@
 #include "08-loading1.h"
 #include "18-graphics2.h"
 #include "18b-graphics2.h"
+#include "28-world3.h"
 #include "41-utility.h"
 #include "69-sound.h"
 #include "70-packfile.h"
@@ -24,7 +25,8 @@
 
 // GLOBAL: CARMA2_HW 0x0065852c
 // GLOBAL: CARMA2_SW 0x00652f0c
-char* gPedTexturePath = "PIXELMAP";
+// GLOBAL: CARMA2_CHEAT 0x0065edc8
+const char* gPedTexturePath = "PIXELMAP";
 
 // FUNCTION: CARMA2_HW 0x0048ea40
 // FUNCTION: CARMA2_SW 0x0048bce0
@@ -85,6 +87,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const char* te
 
 // FUNCTION: CARMA2_HW 0x0048ec20
 // FUNCTION: CARMA2_SW 0x0048bec0
+// FUNCTION: CARMA2_CHEAT 0x0048efe0
 br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     const char* ext;
     tPath_name path;
@@ -116,9 +119,9 @@ br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     return pm;
 }
 
+#ifdef REC2_V102A
 // FUNCTION: CARMA2_HW 0x0048ec00
 // FUNCTION: CARMA2_SW 0x0048bea0
-// FUNCTION: CARMA2_CHEAT 0x0048efe0
 br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap(const char* pPath_name) {
     br_pixelmap *pm;
 
@@ -136,6 +139,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap2(const char* pPath_name) {
     EnsurePixelmapAllowed(pm, 1);
     return pm;
 }
+#endif
 
 // FUNCTION: CARMA2_HW 0x0048ee20
 // FUNCTION: CARMA2_SW 0x0048c0c0
@@ -381,6 +385,9 @@ void C2_HOOK_FASTCALL LoadInFiles(const char* pThe_path, const char* pArchive_na
 // FUNCTION: CARMA2_SW 0x0048c620
 // FUNCTION: CARMA2_CHEAT 0x0048f740
 int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
+#ifdef REC2_CHEAT
+    return 1;
+#else
     struct {
         tPath_name path_txt;
         tPath_name cd_data;
@@ -429,10 +436,12 @@ int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
         }
     }
     return 0;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0048f6a0
 // FUNCTION: CARMA2_SW 0x0048c910
+// FUNCTION: CARMA2_CHEAT 0x0048f750
 int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
     return gCD_is_in_drive;
@@ -440,12 +449,55 @@ int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
 // FUNCTION: CARMA2_HW 0x0048f6b0
 // FUNCTION: CARMA2_SW 0x0048c920
+// FUNCTION: CARMA2_CHEAT 0x0048f760
 int C2_HOOK_FASTCALL CarmaCDinDriveOrFullGameInstalled(void) {
 
     if (gCD_fully_installed) {
         return 1;
     }
     return OriginalCarmaCDinDrive();
+}
+
+// FUNCTION: CARMA2_HW 0x0048f6d0
+// FUNCTION: CARMA2_SW 0x0048c940
+// FUNCTION: CARMA2_CHEAT 0x0048f780
+void C2_HOOK_FASTCALL LoadSomePixelmaps(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%d", &count);
+    LoadNPixelmaps(pStorage_space, pF, count);
+}
+
+// FUNCTION: CARMA2_HW 0x0048f730
+// FUNCTION: CARMA2_SW 0x0048c9a0
+// FUNCTION: CARMA2_CHEAT 0x0048f7e0
+void C2_HOOK_FASTCALL LoadSomeShadeTables(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "\t ,/");
+    sscanf(str, "%d", &count);
+    LoadNShadeTables(pStorage_space, pF, count);
+}
+
+// FUNCTION: CARMA2_HW 0x0048f790
+// FUNCTION: CARMA2_SW 0x0048ca00
+// FUNCTION: CARMA2_CHEAT 0x0048f840
+void C2_HOOK_FASTCALL LoadSomeTrackModels(tBrender_storage* pStorage_space, FILE* pF) {
+    char s[256];
+    char* str;
+    int count;
+
+    GetALineAndDontArgue(pF, s);
+    str = strtok(s, "	 ,/");
+    sscanf(str, "%d", &count);
+    LoadNTrackModels(pStorage_space, pF, count);
 }
 
 // FUNCTION: CARMA2_HW 0x0048f7f0
@@ -464,6 +516,7 @@ void C2_HOOK_FASTCALL ConfigureBloodPedTexturePath(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0048f810
+// FUNCTION: CARMA2_SW 0x0048ca80
 // FUNCTION: CARMA2_CHEAT 0x0048f8c0
 void C2_HOOK_FASTCALL ConfigureZombiePedTexturePath(void) {
     gPedTexturePath = "ZOMPIXELMAP";
