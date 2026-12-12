@@ -207,13 +207,13 @@ const tReplay_callback gPiping_function_array[70] = {
     { NULL, 0x0, NULL, NULL, 0x1, NULL },
     { NULL, sizeof(tPipe_chunk_car), NULL, ApplyCar, 0x3, NULL },
     { NULL, sizeof(tPipe_chunk_graphical_wheel_stuff), NULL, ApplyGWS, 0x3, NULL },
-    { NULL, sizeof(tPipe_chunk_damage), NULL, NULL /* FIXME: ApplyDamage */, 0x4, NULL /* FIXME: UndoDamage */ },
+    { NULL, sizeof(tPipe_chunk_damage), NULL, ApplyDamage, 0x4, UndoDamage },
     { NULL, 0x2, NULL, ApplySpecial, 0x4, UndoSpecial },
     { NULL, 0x0, NULL, NULL, 0x2, NULL },
     { ResetSparks, sizeof(tPipe_chunk_spark), NULL, ApplySpark, 0x2, NULL },
     { ResetShrapnel, 0x0, CalcShrapnelLength, ApplyShrapnel, 0x2, NULL },
     { ResetScreenWobble, sizeof(tPipe_chunk_screen_wobble), NULL, ApplyScreenWobble, 0x4, UndoScreenWobble },
-    { NULL, sizeof(tPipe_chunk_groove_stop), NULL, NULL /* FIXME: ApplyGrooveStop */, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_groove_stop), NULL, ApplyGrooveStop, 0x2, NULL },
     { NULL, sizeof(tPipe_chunk_non_car), NULL, ApplyNonCar, 0x3, NULL },
     { ResetSmoke, sizeof(tPipe_chunk_smoke), NULL, ApplySmoke, 0x2, NULL },
     { NULL, sizeof(tPipe_chunk_oil_spill), NULL, ApplyOilSpill, 0x2, NULL },
@@ -2239,7 +2239,18 @@ void C2_HOOK_FASTCALL ApplyScreenWobble(tPipe_chunk** pChunk) {
         (*pChunk)->data.wobble.wobble_y);
 }
 
-// ApplyGrooveStop
+// FUNCTION: CARMA2_HW 0x004c9190
+// FUNCTION: CARMA2_SW 0x004c58c0
+// FUNCTION: CARMA2_CHEAT 0x004cecb0
+void C2_HOOK_FASTCALL ApplyGrooveStop(tPipe_chunk** pChunk) {
+
+    SetGrooveInterrupt((*pChunk)->subject_index,
+        &(*pChunk)->data.groove_stop.matrix,
+        (*pChunk)->data.groove_stop.path_interrupt,
+        (*pChunk)->data.groove_stop.object_interrupt,
+        (*pChunk)->data.groove_stop.path_resumption,
+        (*pChunk)->data.groove_stop.object_resumption);
+}
 
 // FUNCTION: CARMA2_HW 0x004c91b0
 // FUNCTION: CARMA2_SW 0x004c58e0
@@ -2430,7 +2441,22 @@ void C2_HOOK_FASTCALL ApplyGWS(tPipe_chunk** pChunk) {
     car->steering_angle = (br_scalar)((tS16)(*pChunk)->data.graphical_wheel_stuff.steering_angle * (60.0 / 32767.0));
 }
 
-// ApplyDamage
+// FUNCTION: CARMA2_HW 0x004c9770
+// FUNCTION: CARMA2_SW 0x004c5ea0
+// FUNCTION: CARMA2_CHEAT 0x004cf290
+void C2_HOOK_FASTCALL ApplyDamage(tPipe_chunk** pChunk) {
+    tCar_spec* car;
+    int i;
+
+    if (VEHICLE_TYPE_FROM_ID((*pChunk)->subject_index) == eVehicle_self) {
+        car = &gProgram_state.current_car;
+    } else {
+        car = GetCarSpec(VEHICLE_TYPE_FROM_ID((*pChunk)->subject_index), VEHICLE_INDEX_FROM_ID((*pChunk)->subject_index));
+    }
+    for (i = 0; i < (int)REC2_ASIZE(car->damage_units); i++) {
+        car->damage_units[i].damage_level += (*pChunk)->data.damage.deltas[i];
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c97c0
 // FUNCTION: CARMA2_SW 0x004c5ef0
@@ -2975,7 +3001,22 @@ void C2_HOOK_FASTCALL UndoSmudge(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
     DoSmudge(pChunk, -1);
 }
 
-// UndoDamage
+// FUNCTION: CARMA2_HW 0x004c9dd0
+// FUNCTION: CARMA2_SW 0x004c6500
+// FUNCTION: CARMA2_CHEAT 0x004cf900
+void C2_HOOK_FASTCALL UndoDamage(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
+    tCar_spec* car;
+    int i;
+
+    if (VEHICLE_TYPE_FROM_ID((*pChunk)->subject_index) == eVehicle_self) {
+        car = &gProgram_state.current_car;
+    } else {
+        car = GetCarSpec(VEHICLE_TYPE_FROM_ID((*pChunk)->subject_index), VEHICLE_INDEX_FROM_ID((*pChunk)->subject_index));
+    }
+    for (i = 0; i < (int)REC2_ASIZE(car->damage_units); i++) {
+        car->damage_units[i].damage_level -= (*pChunk)->data.damage.deltas[i];
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c9e20
 // FUNCTION: CARMA2_SW 0x004c6550

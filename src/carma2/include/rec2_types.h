@@ -895,7 +895,7 @@ typedef struct {
 } tPipe_chunk_splash;
 
 typedef struct {
-    tU8 deltas[12];
+    tS8 deltas[12];
 } tPipe_chunk_damage;
 
 typedef struct tPipe_chunk {
