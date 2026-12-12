@@ -2032,7 +2032,7 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
     C2_HOOK_BUG_ON(REC2_ASIZE(positions) != REC2_ASIZE(gNapalm_bolts[0].actors));
 
     the_time = GetTotalTime();
-    ARStartPipingSession(ePipe_chunk_burning_ped);
+    ARStartPipingSession(ePipe_chunk_napalm_bolt);
     for (i = 0; i < (int)REC2_ASIZE(gNapalm_bolts); i++) {
         bolt = &gNapalm_bolts[i];
         if (bolt->ped == NULL) {

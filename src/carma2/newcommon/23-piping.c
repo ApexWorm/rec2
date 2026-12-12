@@ -29,6 +29,7 @@
 #include "60-phil.h"
 #include "69-sound.h"
 #include "globvars.h"
+#include "globvrpb.h"
 #include "platform.h"
 
 #include "rec2_macros.h"
@@ -193,6 +194,83 @@ tFloat_u32_union gFloat_pipe_union;
 // GLOBAL: CARMA2_SW 0x0068e168
 // GLOBAL: CARMA2_CHEAT 0x0069bc88
 tU32 gTrigger_time;
+
+// GLOBAL: CARMA2_HW 0x0065d0c8
+// GLOBAL: CARMA2_SW 0x00657a00
+// GLOBAL: CARMA2_CHEAT 0x00664780
+const tReplay_callback gPiping_function_array[70] = {
+    // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
+    { NULL, sizeof(tPipe_chunk_frame_boundary), NULL, ApplyFrameBoundary, 0x0, NULL },
+    { NULL, sizeof(tPipe_chunk_incident), NULL, NULL, 0x0, NULL },
+    { NULL, sizeof(tPipe_chunk_sound), NULL, NULL /* FIXME: ApplySound */, 0x0, NULL },
+    { NULL, 0x0, CalcCrushLength , ApplyCrush, 0x5, UndoCrush },
+    { NULL, 0x0, NULL, NULL, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_car), NULL, ApplyCar, 0x3, NULL },
+    { NULL, sizeof(tPipe_chunk_graphical_wheel_stuff), NULL, ApplyGWS, 0x3, NULL },
+    { NULL, sizeof(tPipe_chunk_damage), NULL, NULL /* FIXME: ApplyDamage */, 0x4, NULL /* FIXME: UndoDamage */ },
+    { NULL, 0x2, NULL, ApplySpecial, 0x4, UndoSpecial },
+    { NULL, 0x0, NULL, NULL, 0x2, NULL },
+    { ResetSparks, sizeof(tPipe_chunk_spark), NULL, ApplySpark, 0x2, NULL },
+    { ResetShrapnel, 0x0, CalcShrapnelLength, ApplyShrapnel, 0x2, NULL },
+    { ResetScreenWobble, sizeof(tPipe_chunk_screen_wobble), NULL, ApplyScreenWobble, 0x4, UndoScreenWobble },
+    { NULL, sizeof(tPipe_chunk_groove_stop), NULL, NULL /* FIXME: ApplyGrooveStop */, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_non_car), NULL, ApplyNonCar, 0x3, NULL },
+    { ResetSmoke, sizeof(tPipe_chunk_smoke), NULL, ApplySmoke, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_oil_spill), NULL, ApplyOilSpill, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_smoke_column), NULL, ApplySmokeColumn, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_flame), NULL, ApplyFlame, 0x1, NULL },
+    { NULL, 0x0, CalcSmudgeLength, ApplySmudge, 0x4, UndoSmudge },
+    { NULL, sizeof(tPipe_chunk_splash), NULL, ApplySplash, 0x4, UndoSplash },
+    { NULL /* FIXME: ResetProxRay */, sizeof(tPipe_chunk_prox_ray), NULL, ApplyProxRay, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_skid_adjustment), NULL, ApplySkidAdjustment, 0x4, UndoSkidAdjustment },
+    { NULL, sizeof(tPipe_chunk_flap), NULL, ApplyFlap, 0x5, UndoFlap },
+    { NULL, 0x0, CalcModelMashLength, ApplyModelMash, 0x5, UndoModelMash },
+    { NULL, sizeof(tPipe_chunk_relink), NULL, ApplyRelink, 0x5, UndoRelink },
+    { NULL, sizeof(tPipe_chunk_identity), NULL, ApplyIdentity, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_split_weld), NULL, ApplySplitWeld, 0x4, UndoSplitWeld },
+    { NULL, 0x18, NULL, ApplyBend, 0x5, UndoBend },
+    { NULL, 0x6, NULL, ApplyUnBend, 0x5, UndoUnBend },
+    { NULL, 0xd0, NULL, NULL /* FIXME: ApplyShrapnelShower */, 0x4, NULL /* FIXME: UndoShrapnelShower */ },
+    { NULL, sizeof(tPipe_chunk_explosion), NULL, ApplyExplosion, 0x2, NULL },
+    { NULL, 0x4, NULL, ApplyNonCarCreation, 0x5, UndoNonCarCreation },
+    { NULL, sizeof(tPipe_chunk_smash_model_change), NULL, ApplySmashModelChange, 0x5, UndoSmashModelChange },
+    { NULL, 0x0, NULL /* FIXME: CalcRemoveFacesLength */, ApplySmashRemoveFaces, 0x5, UndoSmashRemoveFaces },
+    { NULL, 0x4, NULL, ApplySmashDecal, 0x5, UndoSmashDecal },
+    { NULL, sizeof(tPipe_smash_texture_change), NULL, ApplySmashTextureChange, 0x5, UndoSmashTextureChange },
+    { ResetRepulseRay, sizeof(tPipe_chunk_repulse_ray), NULL, ApplyRepulseRay, 0x2, NULL },
+    { NULL, 0x0, CalcEndMyBendLength, ApplyEndMyBend, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_actor_trans), NULL, ApplyActorTrans, 0x5, UndoActorTrans },
+    { NULL, sizeof(tPipe_chunk_ped_status), NULL, NULL /* FIXME: ApplyPedStatus */, 0x5, NULL /* FIXME: UndoPedStatus */ },
+    { NULL, sizeof(tPipe_chunk_ped_dir), NULL, ApplyPedDir, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_ped_move), NULL, NULL /* FIXME: ApplyPedMove */, 0x5, NULL /* FIXME: UndoPedMove */ },
+    { NULL, sizeof(tPipe_chunk_ped_physics), NULL, NULL /* FIXME: ApplyPedPhysics */, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_ped_dismember), NULL, NULL /* FIXME: ApplyPedDismember */, 0x5, UndoPedDismember },
+    { NULL, sizeof(tPipe_chunk_ped_fp_change), NULL, ApplyPedFPChange, 0x5, UndoPedFPChange },
+    { NULL, sizeof(tPipe_chunk_ped_pos), NULL, ApplyPedPos, 0x5, UndoPedPos },
+    { NULL, sizeof(tPipe_chunk_ped_model_change), NULL, NULL /* FIXME: ApplyPedModelChange */, 0x5, NULL /* FIXME: UndoPedModelChange */ },
+    { NULL, sizeof(tPipe_chunk_phil_object), NULL, ApplyPHILObject, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_gib_shower), NULL, ApplyGibShower, 0x4, NULL /* FIXME: UndoGibShower */ },
+    { NULL, sizeof(tPipe_chunk_blood_spurt), NULL, ApplyBloodSpurt, 0x4, NULL /* FIXME: UndoBloodSpurt */ },
+    { NULL, sizeof(tPipe_chunk_groove_on_off), NULL, ApplyGrooveOnOff, 0x5, UndoGrooveOnOff },
+    { NULL, 0x0, NULL, ApplyPowerupGot, 0x5, UndoPowerupGot },
+    { NULL, 0x0, NULL, ApplyPowerupLose, 0x5, UndoPowerupLose },
+    { NULL, sizeof(tPipe_funk_enable), NULL, ApplyFunkEnable, 0x5, UndoFunkEnable },
+    { NULL, sizeof(tPipe_single_vanished_dismembered), NULL, ApplyVanishDismembered, 0x5, UndoVanishDismembered },
+    { NULL, sizeof(tPipe_single_ds_model), NULL, ApplyDSModel, 0x1, NULL },
+    { NULL, sizeof(tPipe_ped_diagnostic), NULL, ApplyPedDiagnostics, 0x2, NULL },
+    { NULL, sizeof(tPipe_chunk_vector3), NULL, ApplyVector3, 0x5, UndoVector3 },
+    { NULL, sizeof(tPipe_chunk_extended_splash), NULL, ApplyExtendedSplash, 0x4, UndoExtendedSplash },
+    { NULL, sizeof(tPipe_chunk_drone_render), NULL, NULL /* FIXME: ApplyDroneRender */, 0x1, NULL },
+    { NULL, sizeof(tPipe_drone_corner_pos), NULL, ApplyDroneCornerPos, 0x1, NULL },
+    { NULL, sizeof(tPipe_chunk_drone_straight_pos), NULL, ApplyDroneStraightPos, 0x1, NULL },
+    { NULL, 0x4, NULL, ApplyDroneUnused, 0x1, NULL },
+    { ARResetNapalmBolts, sizeof(tPipe_chunk_napalm_bolt), NULL, ApplyNapalmBolt, 0x4, UndoNapalmBolt },
+    { NULL, sizeof(tPipe_chunk_powerup_respawn), NULL, ApplyPowerupRespawn, 0x5, UndoPowerupRespawn },
+    { NULL, sizeof(tPipe_chunk_shit_mine), NULL, ApplyShitMine, 0x5, UndoShitMine },
+    { NULL, sizeof(tPipe_chunk_end_shit_mine), NULL, ApplyEndShitMine, 0x5, UndoEndShitMine },
+    { NULL, sizeof(tPipe_chunk_transform_type), NULL, ApplyTransformType, 0x5, UndoTransformType },
+    { NULL, sizeof(tPipe_chunk_oppo_renderage), NULL, ApplyOppoRenderage, 0x1, NULL },
+};
 
 // FUNCTION: CARMA2_HW 0x00402300
 // FUNCTION: CARMA2_SW 0x00402300
@@ -1003,11 +1081,30 @@ int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
 
 // ScanCarsPositions
 
-// InitialiseActionReplay
-
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
 #pragma inline_depth(0)
 #endif
+
+// FUNCTION: CARMA2_HW 0x004c6bf0
+// FUNCTION: CARMA2_SW 0x004c3320
+// FUNCTION: CARMA2_CHEAT 0x004cc710
+void C2_HOOK_FASTCALL InitialiseActionReplay(void) {
+    int enable;
+
+    if (!gAusterity_mode && gNet_mode == eNet_mode_none) {
+        enable = 1;
+    } else {
+        enable = 0;
+    }
+    ARInitialise(enable, REC2_ASIZE(gPiping_function_array), gPiping_function_array);
+    if (!gAusterity_mode && gNet_mode == eNet_mode_none) {
+        gCrush_space = BrMemAllocate(0x4000, kMem_pipe_model_geometry);
+        gSmudge_space = gCrush_space;
+    } else {
+        gCrush_space = NULL;
+        gSmudge_space = NULL;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c6c60
 // FUNCTION: CARMA2_SW 0x004c3390
@@ -1299,7 +1396,7 @@ void C2_HOOK_FASTCALL AddNapalmBoltToPipingSession(int pIndex, tPedestrian* pPed
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_napalm_bolt, positions, 0x4);
     C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_napalm_bolt, positions, 0x54);
 
-    ARAddVariedDataToSession(ePipe_chunk_burning_ped, pIndex, 2,
+    ARAddVariedDataToSession(ePipe_chunk_napalm_bolt, pIndex, 2,
         SIZE_OFFSET_PIPING(tPipe_chunk_napalm_bolt, ped), pPed,
         SIZE_OFFSET_PIPING(tPipe_chunk_napalm_bolt, positions), pPositions);
 }
@@ -1430,34 +1527,34 @@ void C2_HOOK_FASTCALL PipeSingleFrameFinish(void) {
 void C2_HOOK_FASTCALL PipeSingleGraphicalWheelStuff(tCar_spec* pCar) {
 
     ARDoSingleVariedSession(ePipe_chunk_graphical_wheel_stuff, (tU16)pCar->car_ID, 5,
-        SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, steering_angle), (int)(pCar->steering_angle * (32767.0 / 60.0)),
-        SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, lf_sus_position), (int)(pCar->lf_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, rf_sus_position), (int)(pCar->rf_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, lr_sus_position), (int)(pCar->lr_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_single_graphical_wheel_stuff, rr_sus_position), (int)(pCar->rr_sus_position * 127.f * (20.0 / 3.0)));
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, steering_angle), (int)(pCar->steering_angle * (32767.0 / 60.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, lf_sus_position), (int)(pCar->lf_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, rf_sus_position), (int)(pCar->rf_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, lr_sus_position), (int)(pCar->lr_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, rr_sus_position), (int)(pCar->rr_sus_position * 127.f * (20.0 / 3.0)));
 }
 
 // FUNCTION: CARMA2_HW 0x004c84a0
 // FUNCTION: CARMA2_SW 0x004c4bd0
 // FUNCTION: CARMA2_CHEAT 0x004cdfc0
 void C2_HOOK_FASTCALL PipeSingleSound(tS3_outlet* pOutlet, int pSound, tS3_volume pL_volume, tS3_volume pR_volume, int pPitch, const br_vector3* pPosition) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_shunk_single_sound, pitch, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_shunk_single_sound, position, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_shunk_single_sound, position, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_shunk_single_sound, outlet, 0x10);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_shunk_single_sound, outlet, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_shunk_single_sound, volume, 0x12);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_shunk_single_sound, volume, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_sound, pitch, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_sound, position, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_sound, position, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_sound, outlet, 0x10);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_sound, outlet, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_sound, volume, 0x12);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_sound, volume, 0x2);
 
     if (!gAction_replay_mode && gProgram_state.racing) {
         if (pPosition == NULL) {
             pPosition = &gZero_vector__smash;
         }
         ARDoSingleVariedSession(ePipe_chunk_sound, pSound, 4,
-            SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, pitch), pPitch,
-            SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, position), pPosition,
-            SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, outlet), GetIndexFromOutlet(pOutlet),
-            SIZE_OFFSET_PIPING(tPipe_shunk_single_sound, volume), (pR_volume << 8) + pL_volume);
+            SIZE_OFFSET_PIPING(tPipe_chunk_sound, pitch), pPitch,
+            SIZE_OFFSET_PIPING(tPipe_chunk_sound, position), pPosition,
+            SIZE_OFFSET_PIPING(tPipe_chunk_sound, outlet), GetIndexFromOutlet(pOutlet),
+            SIZE_OFFSET_PIPING(tPipe_chunk_sound, volume), (pR_volume << 8) + pL_volume);
     }
 }
 
@@ -1474,27 +1571,22 @@ void C2_HOOK_FASTCALL PipeSingleSpecial(tPipe_special_action pType) {
 void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPosition, float pForce) {
 
     gFloat_pipe_union.f = pForce;
-    ARDoSingleVariedSession(ePipe_chunk_ped_incident, 1, 3,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car_incident, force), gFloat_pipe_union.u32,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car_incident, car_ID), (tU16)pCar->car_ID,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car_incident, position), pPosition);
+    ARDoSingleVariedSession(ePipe_chunk_incident, 1, 3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.force), gFloat_pipe_union.u32,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.car_ID), (tU16)pCar->car_ID,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.position), pPosition);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8580
 // FUNCTION: CARMA2_SW 0x004c4cb0
 // FUNCTION: CARMA2_CHEAT 0x004ce0a0
 void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_incident, field_0x0, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_incident, ped, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_incident, ped, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_incident, actor, 0x8);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_incident, actor, 0x4);
 
-    gFloat_pipe_union.f = 0.f;
-    ARDoSingleVariedSession(ePipe_chunk_ped_incident, 0, 3,
-        SIZE_OFFSET_PIPING(tPipe_ped_incident, field_0x0), gFloat_pipe_union.u32,
-        SIZE_OFFSET_PIPING(tPipe_ped_incident, ped), pPed,
-        SIZE_OFFSET_PIPING(tPipe_ped_incident, actor), pActor);
+    gFloat_pipe_union.f = 0.0f;
+    ARDoSingleVariedSession(ePipe_chunk_incident, 0, 3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.field_0x0), gFloat_pipe_union.u32,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.ped), pPed,
+        SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.actor), pActor);
 }
 
 // FUNCTION: CARMA2_HW 0x004c85b0
@@ -1667,50 +1759,50 @@ void C2_HOOK_FASTCALL PipeSingleRepulseRay(int pIndex, br_vector3* pOrigin, br_v
 // FUNCTION: CARMA2_SW 0x004c51c0
 // FUNCTION: CARMA2_CHEAT 0x004ce5b0
 void C2_HOOK_FASTCALL PipeSinglePedStatus(const tPedestrian* pPed, tS8 pArg2, tS8 pArg3, tS8 pArg4, tS8 pArg5, tS8 pArg6, tU8 pArg7, tS8 pArg8, tU8 pArg9, const br_vector3* pArg10, const br_vector3* pArg11, const br_matrix34* pArg12) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x00, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x01, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x01, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x02, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x02, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x03, 0x3);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x03, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x04, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x04, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x05, 0x5);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x05, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x06, 0x6);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x06, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x07, 0x7);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x07, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x08, 0x8);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x08, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x14, 0x14);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x14, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_status, field_0x20, 0x20);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_status, field_0x20, 0x30);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x00, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x01, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x01, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x02, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x02, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x03, 0x3);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x03, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x04, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x04, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x05, 0x5);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x05, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x06, 0x6);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x06, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x07, 0x7);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x07, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x08, 0x8);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x08, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x14, 0x14);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x14, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_status, field_0x20, 0x20);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_status, field_0x20, 0x30);
 
     ARDoSingleVariedSession(ePipe_chunk_ped_status, (uintptr_t)pPed, 11,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x00), pArg2,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x01), pArg3,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x02), pArg4,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x03), pArg5,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x04), pArg6,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x05), (tS8)pArg7,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x06), pArg8,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x07), (tS8)pArg9,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x08), pArg10,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x14), pArg11,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_status, field_0x20), pArg12);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x00), pArg2,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x01), pArg3,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x02), pArg4,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x03), pArg5,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x04), pArg6,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x05), (tS8)pArg7,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x06), pArg8,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x07), (tS8)pArg9,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x08), pArg10,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x14), pArg11,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_status, field_0x20), pArg12);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8b10
 // FUNCTION: CARMA2_SW 0x004c5240
 // FUNCTION: CARMA2_CHEAT 0x004ce630
 void C2_HOOK_FASTCALL PipeSinglePedDir(int pId, const br_vector3* pDir) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_dir_data, direction, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_dir, direction, 0xc);
 
     ARDoSingleVariedSession(ePipe_chunk_ped_dir, pId, 1,
-        SIZE_OFFSET_PIPING(tPipe_ped_dir_data, direction), pDir);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_dir, direction), pDir);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8b30
@@ -1719,132 +1811,132 @@ void C2_HOOK_FASTCALL PipeSinglePedDir(int pId, const br_vector3* pDir) {
 void C2_HOOK_FASTCALL PipeSinglePedMove(tPedestrian* pPed, tS16 pArg2, tS16 pOriginal_move_id, tS16 pMove_id, float pOriginal_speed, float pSpeed, int pArg7, int pArg8, br_vector3* pOriginal_pos, br_vector3* pPos, int pOriginal_action, int pAction, br_matrix34* pMatrix) {
     int changed = 0;
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, move_id, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, original_move_id, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, original_move_id, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0x4, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0x4, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0x6, 0x6);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0x6, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0x8, 0x8);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0x8, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0xc, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0xc, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0x10, 0x10);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0x10, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, original_pos, 0x14);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, original_pos, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, pos, 0x20);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, pos, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, original_action, 0x2c);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, original_action, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, action, 0x30);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, action, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_move_data, field_0x34, 0x34);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_move_data, field_0x34, 0x30);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, move_id, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, original_move_id, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, original_move_id, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0x4, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0x4, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0x6, 0x6);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0x6, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0x8, 0x8);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0x8, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0xc, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0xc, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0x10, 0x10);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0x10, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, original_pos, 0x14);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, original_pos, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, pos, 0x20);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, pos, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, original_action, 0x2c);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, original_action, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, action, 0x30);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, action, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_move, field_0x34, 0x34);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_move, field_0x34, 0x30);
 
     if (pArg7 != 0) {
         changed = 1;
     }
     gFloat_pipe_union.f = pOriginal_speed;
     ARDoSingleVariedSession(ePipe_chunk_ped_move, (uintptr_t)pPed, 12,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, original_move_id), pOriginal_move_id,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, move_id), pMove_id,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0x6), pArg2,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0xc), gFloat_pipe_union.u32,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0x8), gFloat_pipe_union.u32,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0x4), changed,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0x10), pArg8,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, original_pos), pOriginal_pos,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, pos), pPos,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, original_action), pOriginal_action,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, action), pAction,
-        SIZE_OFFSET_PIPING(tPipe_ped_move_data, field_0x34), pMatrix);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, original_move_id), pOriginal_move_id,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, move_id), pMove_id,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0x6), pArg2,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0xc), gFloat_pipe_union.u32,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0x8), gFloat_pipe_union.u32,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0x4), changed,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0x10), pArg8,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, original_pos), pOriginal_pos,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, pos), pPos,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, original_action), pOriginal_action,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, action), pAction,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_move, field_0x34), pMatrix);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8bd0
 // FUNCTION: CARMA2_SW 0x004c5300
 // FUNCTION: CARMA2_CHEAT 0x004ce6f0
 void C2_HOOK_FASTCALL PipeSinglePedPhysics(int pId, br_matrix34* pMat) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_physics_data, matrix, 0x30);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_physics, matrix, 0x30);
 
     ARDoSingleVariedSession(ePipe_chunk_ped_physics, (uintptr_t)pId, 1,
-        SIZE_OFFSET_PIPING(tPipe_ped_physics_data, matrix), pMat);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_physics, matrix), pMat);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8bf0
 // FUNCTION: CARMA2_SW 0x004c5320
 // FUNCTION: CARMA2_CHEAT 0x004ce710
 void C2_HOOK_FASTCALL PipeSinglePedDismember(tPedestrian* pPed, tU8 pBone_index, tS8 pOld_value, tS8 pNew_value) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_dismember, bone_index, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_dismember, old_value, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_dismember, old_value, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_dismember, new_value, 0x3);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_dismember, new_value, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_dismember, bone_index, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_dismember, old_value, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_dismember, old_value, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_dismember, new_value, 0x3);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_dismember, new_value, 0x1);
 
     ARDoSingleVariedSession(ePipe_chunk_single_ped_dismember, (uintptr_t)pPed, 3,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_dismember, bone_index), pBone_index,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_dismember, old_value), pOld_value,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_dismember, new_value), pNew_value);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_dismember, bone_index), pBone_index,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_dismember, old_value), pOld_value,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_dismember, new_value), pNew_value);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8c30
 // FUNCTION: CARMA2_SW 0x004c5360
 // FUNCTION: CARMA2_CHEAT 0x004ce750
 void C2_HOOK_FASTCALL PipeSinglePedFPChange(tPedestrian* pPed, float pOld_speed, float pNew_speed) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_fp_change_data, old_speed, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_fp_change_data, new_speed, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_ped_fp_change_data, new_speed, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_fp_change, old_speed, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_fp_change, new_speed, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_fp_change, new_speed, 0x4);
 
     gFloat_pipe_union.f = pOld_speed;
     ARDoSingleVariedSession(ePipe_chunk_single_ped_fp_change, (uintptr_t)pPed, 2,
-        SIZE_OFFSET_PIPING(tPipe_ped_fp_change_data, old_speed), gFloat_pipe_union.u32,
-        SIZE_OFFSET_PIPING(tPipe_ped_fp_change_data, new_speed), gFloat_pipe_union.u32);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_fp_change, old_speed), gFloat_pipe_union.u32,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_fp_change, new_speed), gFloat_pipe_union.u32);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8c60
 // FUNCTION: CARMA2_SW 0x004c5390
 // FUNCTION: CARMA2_CHEAT 0x004ce780
 void C2_HOOK_FASTCALL PipeSinglePedPos(const tPedestrian* pPed, const br_vector3* pPos, const br_vector3* pVelocity) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_pos, p, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_pos, v, 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_pos, v, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_pos, p, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_pos, v, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_pos, v, 0xc);
 
     ARDoSingleVariedSession(ePipe_chunk_single_ped_pos, (uintptr_t)pPed, 2,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_pos, p), pPos,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_pos, v), pVelocity);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_pos, p), pPos,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_pos, v), pVelocity);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8c80
 // FUNCTION: CARMA2_SW 0x004c53b0
 // FUNCTION: CARMA2_CHEAT 0x004ce7a0
 void C2_HOOK_FASTCALL PipeSinglePedModelChange(tPedestrian* pPed, int pBone_index, br_model* pOld_model, int pModel_index, int pOld_model_set, int pModel_set) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_model_change, field_0x0, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_model_change, field_0x2, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_model_change, field_0x2, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_model_change, field_0x4, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_model_change, field_0x4, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_model_change, field_0x6, 0x6);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_model_change, field_0x6, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_model_change, model, 0x8);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_ped_model_change, model, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_model_change, field_0x0, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_model_change, field_0x2, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_model_change, field_0x2, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_model_change, field_0x4, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_model_change, field_0x4, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_model_change, field_0x6, 0x6);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_model_change, field_0x6, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_model_change, model, 0x8);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_ped_model_change, model, 0x4);
 
     ARDoSingleVariedSession(ePipe_chunk_single_ped_model_change, (uintptr_t)pPed, 5,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_model_change, field_0x0), pBone_index,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_model_change, model), pOld_model,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_model_change, field_0x2), pModel_index,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_model_change, field_0x6), pOld_model_set,
-        SIZE_OFFSET_PIPING(tPipe_single_ped_model_change, field_0x4), pModel_set);
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_model_change, field_0x0), pBone_index,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_model_change, model), pOld_model,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_model_change, field_0x2), pModel_index,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_model_change, field_0x6), pOld_model_set,
+        SIZE_OFFSET_PIPING(tPipe_chunk_ped_model_change, field_0x4), pModel_set);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8cc0
 // FUNCTION: CARMA2_SW 0x004c53f0
 // FUNCTION: CARMA2_CHEAT 0x004ce7e0
 void C2_HOOK_FASTCALL PipeSinglePHILObject(tPhysics_object* pObject) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_phil_object, matrix, 0x30);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_phil_object, matrix, 0x30);
 
     ARDoSingleVariedSession(ePipe_chunk_phil_object, (uintptr_t)pObject, 1,
-        SIZE_OFFSET_PIPING(tPipe_phil_object, matrix), &pObject->actor->t.t.mat);
+        SIZE_OFFSET_PIPING(tPipe_chunk_phil_object, matrix), &pObject->actor->t.t.mat);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8ce0
@@ -1880,13 +1972,13 @@ void C2_HOOK_FASTCALL PipeSingleBloodSpurt(uintptr_t pId, tU32 pTime, tU32 pSeed
 // FUNCTION: CARMA2_SW 0x004c54b0
 // FUNCTION: CARMA2_CHEAT 0x004ce8a0
 void C2_HOOK_FASTCALL PipeSingleGrooveOnOff(int pOn, br_actor* pActor, int pBlock_flags) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_groove_on_of, enable, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_groove_on_of, block_flags, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_groove_on_of, block_flags, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_groove_on_off, enable, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_groove_on_off, block_flags, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_groove_on_off, block_flags, 0x4);
 
     ARDoSingleVariedSession(ePipe_chunk_groove_on_off, (uintptr_t)pActor, 2,
-        SIZE_OFFSET_PIPING(tPipe_single_groove_on_of, enable), pOn,
-        SIZE_OFFSET_PIPING(tPipe_single_groove_on_of, block_flags), pBlock_flags);
+        SIZE_OFFSET_PIPING(tPipe_chunk_groove_on_off, enable), pOn,
+        SIZE_OFFSET_PIPING(tPipe_chunk_groove_on_off, block_flags), pBlock_flags);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8da0
@@ -1956,20 +2048,20 @@ void C2_HOOK_FASTCALL PipeSinglePedDiagnostic(tPedestrian* pPed) {
 // FUNCTION: CARMA2_SW 0x004c55b0
 // FUNCTION: CARMA2_CHEAT 0x004ce9a0
 void C2_HOOK_FASTCALL PipeSingleVector3(br_vector3* pDest, br_vector3* pValue) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_vector, vector, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_vector3, vector, 0xc);
 
     ARDoSingleVariedSession(ePipe_chunk_vector3, (uintptr_t)pDest, 1,
-        SIZE_OFFSET_PIPING(tPipe_single_vector, vector), pValue);
+        SIZE_OFFSET_PIPING(tPipe_chunk_vector3, vector), pValue);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8ea0
 // FUNCTION: CARMA2_SW 0x004c55d0
 // FUNCTION: CARMA2_CHEAT 0x004ce9c0
 void C2_HOOK_FASTCALL PipeSingleDroneRender(tDrone_spec* pDrone_spec, int pRender) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_drone_render, render, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_render, render, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_drone_render, pDrone_spec->id, 1,
-        SIZE_OFFSET_PIPING(tPipe_drone_render, render), pRender);
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_render, render), pRender);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8ec0
@@ -2000,16 +2092,16 @@ void C2_HOOK_FASTCALL PipeSingleDroneCornerPos(tDrone_spec* pDrone, tU16 pField_
 // FUNCTION: CARMA2_SW 0x004c5660
 // FUNCTION: CARMA2_CHEAT 0x004cea50
 void C2_HOOK_FASTCALL PipeSingleDroneStraightPos(tDrone_spec* pDrone, tDrone_path_node_section* pSection, tU16 pSpeed, tU16 pDistance) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_drone_straight_pos, section, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_drone_straight_pos, speed, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_drone_straight_pos, speed, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_drone_straight_pos, distance, 0x6);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_drone_straight_pos, distance, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_straight_pos, section, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_drone_straight_pos, speed, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_straight_pos, speed, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_drone_straight_pos, distance, 0x6);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_drone_straight_pos, distance, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_drone_straight_pos, pDrone->id, 3,
-        SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, section), pSection,
-        SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, speed), pDistance,
-        SIZE_OFFSET_PIPING(tPipe_single_drone_straight_pos, distance), pDistance);
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_straight_pos, section), pSection,
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_straight_pos, speed), pDistance,
+        SIZE_OFFSET_PIPING(tPipe_chunk_drone_straight_pos, distance), pDistance);
 }
 
 // FUNCTION: CARMA2_HW 0x004c8f90
@@ -2049,23 +2141,23 @@ void C2_HOOK_FASTCALL PipeSingleEndShitMine(br_actor* pActor) {
 void C2_HOOK_FASTCALL PipeSingleTransformType(br_actor* pActor, tS16 pTransform_type) {
     tU16 type_from = pActor->t.type;
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_transform_type, type_from, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_transform_type, type_to, 0x1);
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_transform_type, type_from, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_transform_type, type_to, 0x1);
 
     ARDoSingleVariedSession(ePipe_chunk_transform_type, (uintptr_t)pActor, 2,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_from), type_from,
-        SIZE_OFFSET_PIPING(tPipe_single_transform_type, type_to), (tU16)pTransform_type);
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_from), type_from,
+        SIZE_OFFSET_PIPING(tPipe_chunk_transform_type, type_to), (tU16)pTransform_type);
 }
 
 // FUNCTION: CARMA2_HW 0x004c9020
 // FUNCTION: CARMA2_SW 0x004c5750
 // FUNCTION: CARMA2_CHEAT 0x004ceb40
 void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec* pOpponent_spec, int pEnable) {
-    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_single_oppo_renderage, enable, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk_oppo_renderage, enable, 0x2);
 
     ARDoSingleVariedSession(ePipe_chunk_oppo_renderage, (uintptr_t)pOpponent_spec, 1,
-        SIZE_OFFSET_PIPING(tPipe_single_oppo_renderage, enable), pEnable);
+        SIZE_OFFSET_PIPING(tPipe_chunk_oppo_renderage, enable), pEnable);
 }
 
 // FUNCTION: CARMA2_HW 0x004c9040
@@ -2296,10 +2388,10 @@ void C2_HOOK_FASTCALL ApplyGWS(tPipe_chunk** pChunk) {
     tCar_spec* car;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_graphical_wheel_stuff, lf_sus_position, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_graphical_wheel_stuff, rf_sus_position, 0x3);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_graphical_wheel_stuff, lr_sus_position, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_graphical_wheel_stuff, rr_sus_position, 0x5);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, lf_sus_position, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, rf_sus_position, 0x3);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, lr_sus_position, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, rr_sus_position, 0x5);
 
     if (((*pChunk)->subject_index >> 8) == eVehicle_self) {
         car = &gProgram_state.current_car;
@@ -2508,7 +2600,7 @@ void C2_HOOK_FASTCALL ApplySmashModelChange(tPipe_chunk** pChunk) {
 void C2_HOOK_FASTCALL ApplySmashRemoveFaces(tPipe_chunk** pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
-    SmashRemoveSomeFaces((br_model*)(*pChunk)->subject_index, (*pChunk)->data.remove_faces.count);
+    SmashRemoveSomeFaces((br_model*)(*pChunk)->subject_index, (*pChunk)->data.smash_remove_faces.count);
 }
 
 // FUNCTION: CARMA2_HW 0x004c9a20
@@ -2564,8 +2656,8 @@ void C2_HOOK_FASTCALL ApplyActorTrans(tPipe_chunk** pChunk) {
 // FUNCTION: CARMA2_CHEAT 0x004cf600
 void C2_HOOK_FASTCALL ApplyPedDir(tPipe_chunk** pChunk) {
 
-    C2_HOOK_BUG_ON(sizeof(tPipe_ped_dir_data) != 0xc);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_dir_data, direction, 0x0);
+    C2_HOOK_BUG_ON(sizeof(tPipe_chunk_ped_dir) != 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_dir, direction, 0x0);
 
     PedApplyPedDir((*pChunk)->subject_index, &(*pChunk)->data.ped_dir.direction);
 }
@@ -2581,7 +2673,7 @@ void C2_HOOK_FASTCALL ApplyPedDir(tPipe_chunk** pChunk) {
 // FUNCTION: CARMA2_CHEAT 0x004cf670
 void C2_HOOK_FASTCALL ApplyPedFPChange(tPipe_chunk** pChunk) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_fp_change_data, new_speed, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_fp_change, new_speed, 0x4);
 
     PedApplyPedFPChange((tPedestrian*)(*pChunk)->subject_index, (*pChunk)->data.ped_fp_change.new_speed);
 }
@@ -2591,7 +2683,7 @@ void C2_HOOK_FASTCALL ApplyPedFPChange(tPipe_chunk** pChunk) {
 // FUNCTION: CARMA2_CHEAT 0x004cf680
 void C2_HOOK_FASTCALL ApplyPedPos(tPipe_chunk** pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_pos, v, 0xc);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_pos, v, 0xc);
 
     PedApplyPedPos((tPedestrian*)(*pChunk)->subject_index, &(*pChunk)->data.ped_pos.v);
 }
@@ -2607,7 +2699,7 @@ void C2_HOOK_FASTCALL ApplyPHILObject(tPipe_chunk** pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, subject_index, 0x0);
     C2_HOOK_STATIC_ASSERT_STRUCT_MEMBER_SIZE(tPipe_chunk, subject_index, 0x4);
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_phil_object, matrix, 0x0);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_phil_object, matrix, 0x0);
 
     chunk = *pChunk;
     PHILApplyPHILObject((tPhysics_object*)chunk->subject_index, &chunk->data.phil_object.matrix);
@@ -2647,12 +2739,12 @@ void C2_HOOK_FASTCALL ApplyBloodSpurt(tPipe_chunk** pChunk) {
 // FUNCTION: CARMA2_CHEAT 0x004cf710
 void C2_HOOK_FASTCALL ApplyGrooveOnOff(tPipe_chunk** pChunk) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_groove_on_of, block_flags, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_groove_on_off, block_flags, 0x4);
 
-    if ((*pChunk)->data.groove.enable) {
-        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+    if ((*pChunk)->data.groove_on_off.enable) {
+        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     } else {
-        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     }
 }
 
@@ -2738,7 +2830,7 @@ void C2_HOOK_FASTCALL ApplyVector3(tPipe_chunk** pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
     BrVector3Add((br_vector3*)(*pChunk)->subject_index,
-        &(*pChunk)->data.vector.vector,
+        &(*pChunk)->data.vector3.vector,
         (br_vector3*)(*pChunk)->subject_index);
 }
 
@@ -2827,7 +2919,7 @@ void C2_HOOK_FASTCALL ApplyTransformType(tPipe_chunk** pChunk) {
     tPipe_chunk* chunk;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_transform_type, type_to, 0x1);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_transform_type, type_to, 0x1);
 
     chunk = *pChunk;
     ((br_actor*)chunk->subject_index)->t.type = chunk->data.transform_type.type_to;
@@ -3026,7 +3118,7 @@ void C2_HOOK_FASTCALL UndoBend(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
 // FUNCTION: CARMA2_HW 0x004ca060
 // FUNCTION: CARMA2_SW 0x004c6790
 // FUNCTION: CARMA2_CHEAT 0x004cfba0
-void C2_HOOK_FASTCALL UndoUnBend(void) {
+void C2_HOOK_FASTCALL UndoUnBend(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
 }
 
 // UndoShrapnelShower
@@ -3065,9 +3157,9 @@ void C2_HOOK_FASTCALL UndoSmashRemoveFaces(tPipe_chunk** pChunk, tPipe_chunk* pP
 
     (void)pPrev_chunk;
     SmashRestoreSomeFaces((br_model*)(*pChunk)->subject_index,
-        (*pChunk)->data.remove_faces.count,
-        (*pChunk)->data.remove_faces.faces,
-        (*pChunk)->data.remove_faces.material);
+        (*pChunk)->data.smash_remove_faces.count,
+        (*pChunk)->data.smash_remove_faces.faces,
+        (*pChunk)->data.smash_remove_faces.material);
 }
 
 // FUNCTION: CARMA2_HW 0x004ca150
@@ -3120,7 +3212,7 @@ void C2_HOOK_FASTCALL UndoPedDismember(tPipe_chunk** pChunk, tPipe_chunk* pPrev_
     int old_value;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_ped_dismember, old_value, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_dismember, old_value, 0x2);
 
     (void)pPrev_chunk;
     old_value = (*pChunk)->data.ped_dismember.old_value;
@@ -3134,7 +3226,7 @@ void C2_HOOK_FASTCALL UndoPedDismember(tPipe_chunk** pChunk, tPipe_chunk* pPrev_
 // FUNCTION: CARMA2_CHEAT 0x004cfd70
 void C2_HOOK_FASTCALL UndoPedFPChange(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_ped_fp_change_data, old_speed, 0x0);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_ped_fp_change, old_speed, 0x0);
 
     (void)pPrev_chunk;
     PedApplyPedFPChange((tPedestrian*)(*pChunk)->subject_index, (*pChunk)->data.ped_fp_change.old_speed);
@@ -3161,12 +3253,12 @@ void C2_HOOK_FASTCALL UndoPedPos(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk)
 // FUNCTION: CARMA2_CHEAT 0x004cfe10
 void C2_HOOK_FASTCALL UndoGrooveOnOff(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
 
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_single_groove_on_of, block_flags, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_groove_on_off, block_flags, 0x4);
 
-    if ((*pChunk)->data.groove.enable) {
-        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+    if ((*pChunk)->data.groove_on_off.enable) {
+        DisableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     } else {
-        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove.block_flags);
+        EnableGroovidelic((br_actor*)(*pChunk)->subject_index, (*pChunk)->data.groove_on_off.block_flags);
     }
 }
 
@@ -3231,7 +3323,7 @@ void C2_HOOK_FASTCALL UndoVector3(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk
     (void)pPrev_chunk;
     BrVector3Sub((br_vector3*)(*pChunk)->subject_index,
         (br_vector3*)(*pChunk)->subject_index,
-        &((tPipe_single_vector*)(*pChunk)->data.raw_data)->vector);
+        &(*pChunk)->data.vector3.vector);
 }
 
 // FUNCTION: CARMA2_HW 0x004ca390
@@ -3354,7 +3446,7 @@ int C2_HOOK_FASTCALL CalcModelMashLength(tPipe_chunk* pChunk) {
 int C2_HOOK_FASTCALL CalcEndMyBendLength(tPipe_chunk* pChunk) {
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
 
-    return pChunk->data.bend.size;
+    return pChunk->data.end_my_bend.size;
 }
 
 // CalcRemoveFacesLength
