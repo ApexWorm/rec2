@@ -767,7 +767,7 @@ typedef struct {
 } tPipe_chunk_crush;
 
 typedef enum {
-        // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
+    // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
     ePipe_chunk_frame_finish = 0,
     ePipe_chunk_incident = 1,
     ePipe_chunk_sound = 2,
