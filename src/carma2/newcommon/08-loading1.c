@@ -25,7 +25,7 @@
 #include "52-errors.h"
 #include "56-aiworld.h"
 #include "60-phil.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "67-lighting.h"
 #include "69-sound.h"
 #include "70-packfile.h"
@@ -48,10 +48,30 @@
 // GLOBAL: CARMA2_CHEAT 0x0065c6b8
 int gDecode_thing = '@';
 
+// GLOBAL: CARMA2_HW 0x0058f038
+// GLOBAL: CARMA2_SW 0x0058a038
+// GLOBAL: CARMA2_CHEAT 0x00594038
+int gFirst_drone_processing = 1;
+
 // GLOBAL: CARMA2_HW 0x0079efb8
 // GLOBAL: CARMA2_SW 0x00795558
 // GLOBAL: CARMA2_CHEAT 0x007a6658
 tU32 gTime_stamp_for_this_munging;
+
+// GLOBAL: CARMA2_HW 0x0079efc4
+// GLOBAL: CARMA2_SW 0x00795564
+// GLOBAL: CARMA2_CHEAT 0x007a6664
+tU32 gFrame_period_for_this_munging;
+
+// GLOBAL: CARMA2_HW 0x0079efc0
+// GLOBAL: CARMA2_SW 0x00795560
+// GLOBAL: CARMA2_CHEAT 0x007a6660
+float gDrone_delta_time;
+
+// GLOBAL: CARMA2_HW 0x0079efbc
+// GLOBAL: CARMA2_SW 0x0079555c
+// GLOBAL: CARMA2_CHEAT 0x007a665c
+float gTrack_drone_min_y;
 
 // GLOBAL: CARMA2_HW 0x00658610
 // GLOBAL: CARMA2_SW 0x00652ff0
@@ -59,6 +79,8 @@ tU32 gTime_stamp_for_this_munging;
 int gAllow_open_to_fail = 1;
 
 // GLOBAL: CARMA2_HW 0x00658614
+// GLOBAL: CARMA2_SW 0x00652ff4
+// GLOBAL: CARMA2_CHEAT 0x0065eea4
 int g_source_exists = 1;
 
 // GLOBAL: CARMA2_HW 0x006585f0
@@ -81,11 +103,6 @@ const tU8 gOther_long_key[16] = {
 // GLOBAL: CARMA2_SW 0x00759aa0
 // GLOBAL: CARMA2_CHEAT 0x0076abe0
 int gFunk_groove_flags[30];
-
-#ifdef REC2_SW
-// GLOBAL: CARMA2_SW 0x00795220
-br_pixelmap* gCursors[8];
-#endif
 
 // FUNCTION: CARMA2_HW 0x0048f830
 // FUNCTION: CARMA2_SW 0x0048caa0
@@ -121,16 +138,23 @@ tU8 C2_HOOK_FASTCALL ReadU8(FILE* pF) {
 
 // FUNCTION: CARMA2_HW 0x0048f890
 // FUNCTION: CARMA2_SW 0x0048cb00
+// FUNCTION: CARMA2_CHEAT 0x0048f940
 float C2_HOOK_FASTCALL ReadF32(FILE* pF) {
-    float f;
+    tU32 u32;
+    union {
+        float f;
+        tU32 u;
+    } f_u;
 
-    PFfread(&f, sizeof(f), 1, pF);
+    PFfread(&u32, sizeof(u32), 1, pF);
     // FIXME: byteswap for BE
-    return f;
+    f_u.u = u32;
+    return f_u.f;
 }
 
 // FUNCTION: CARMA2_HW 0x0048f8b0
 // FUNCTION: CARMA2_SW 0x0048cb20
+// FUNCTION: CARMA2_CHEAT 0x0048f960
 tS32 C2_HOOK_FASTCALL ReadS32(FILE* pF) {
     tS32 raw_long;
 
@@ -141,6 +165,7 @@ tS32 C2_HOOK_FASTCALL ReadS32(FILE* pF) {
 
 // FUNCTION: CARMA2_HW 0x0048f8d0
 // FUNCTION: CARMA2_SW 0x0048cb40
+// FUNCTION: CARMA2_CHEAT 0x0048f980
 tS16 C2_HOOK_FASTCALL ReadS16(FILE* pF) {
     tS16 raw_short;
 
@@ -151,6 +176,7 @@ tS16 C2_HOOK_FASTCALL ReadS16(FILE* pF) {
 
 // FUNCTION: CARMA2_HW 0x0048f8f0
 // FUNCTION: CARMA2_SW 0x0048cb60
+// FUNCTION: CARMA2_CHEAT 0x0048f9a0
 tS8 C2_HOOK_FASTCALL ReadS8(FILE* pF) {
     tS8 raw_byte;
 
@@ -192,6 +218,7 @@ void C2_HOOK_FASTCALL WriteU8L(FILE* pF, tU8 pNumber) {
 
 // FUNCTION: CARMA2_HW 0x0048f980
 // FUNCTION: CARMA2_SW 0x0048cbf0
+// FUNCTION: CARMA2_CHEAT 0x0048fa30
 void C2_HOOK_FASTCALL WriteS32L(FILE* pF, tS32 pNumber) {
     tS32 raw_long;
 
@@ -202,6 +229,7 @@ void C2_HOOK_FASTCALL WriteS32L(FILE* pF, tS32 pNumber) {
 
 // FUNCTION: CARMA2_HW 0x0048f9a0
 // FUNCTION: CARMA2_SW 0x0048cc10
+// FUNCTION: CARMA2_CHEAT 0x0048fa50
 void C2_HOOK_FASTCALL WriteS16L(FILE* pF, tS16 pNumber) {
     tS16 raw_short;
 
@@ -212,6 +240,7 @@ void C2_HOOK_FASTCALL WriteS16L(FILE* pF, tS16 pNumber) {
 
 // FUNCTION: CARMA2_HW 0x0048f9d0
 // FUNCTION: CARMA2_SW 0x0048cc40
+// FUNCTION: CARMA2_CHEAT 0x0048fa80
 void C2_HOOK_FASTCALL WriteS8L(FILE* pF, tS8 pNumber) {
     tS8 raw_byte;
 
@@ -221,6 +250,7 @@ void C2_HOOK_FASTCALL WriteS8L(FILE* pF, tS8 pNumber) {
 
 // FUNCTION: CARMA2_HW 0x0048f9f0
 // FUNCTION: CARMA2_SW 0x0048cc60
+// FUNCTION: CARMA2_CHEAT 0x0048faa0
 void C2_HOOK_FASTCALL SkipBytes(FILE* pF, int pBytes_to_skip) {
 
     PFfseek(pF, pBytes_to_skip, SEEK_CUR);
@@ -228,6 +258,7 @@ void C2_HOOK_FASTCALL SkipBytes(FILE* pF, int pBytes_to_skip) {
 
 // FUNCTION: CARMA2_HW 0x0048fa00
 // FUNCTION: CARMA2_SW 0x0048cc70
+// FUNCTION: CARMA2_CHEAT 0x0048fab0
 tU32 C2_HOOK_FASTCALL MemReadU32(char** pPtr) {
     tU32 raw_long;
 
@@ -239,6 +270,7 @@ tU32 C2_HOOK_FASTCALL MemReadU32(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa10
 // FUNCTION: CARMA2_SW 0x0048cc80
+// FUNCTION: CARMA2_CHEAT 0x0048fac0
 tU16 C2_HOOK_FASTCALL MemReadU16(char** pPtr) {
     tU16 raw_short;
 
@@ -250,6 +282,7 @@ tU16 C2_HOOK_FASTCALL MemReadU16(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa20
 // FUNCTION: CARMA2_SW 0x0048cc90
+// FUNCTION: CARMA2_CHEAT 0x0048fad0
 tU8 C2_HOOK_FASTCALL MemReadU8(char** pPtr) {
     tU8 raw_byte;
 
@@ -260,6 +293,7 @@ tU8 C2_HOOK_FASTCALL MemReadU8(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa30
 // FUNCTION: CARMA2_SW 0x0048cca0
+// FUNCTION: CARMA2_CHEAT 0x0048fae0
 tS32 C2_HOOK_FASTCALL MemReadS32(char** pPtr) {
     tS32 raw_long;
 
@@ -271,6 +305,7 @@ tS32 C2_HOOK_FASTCALL MemReadS32(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa40
 // FUNCTION: CARMA2_SW 0x0048ccb0
+// FUNCTION: CARMA2_CHEAT 0x0048faf0
 tS16 C2_HOOK_FASTCALL MemReadS16(char** pPtr) {
     tS16 raw_short;
 
@@ -282,6 +317,7 @@ tS16 C2_HOOK_FASTCALL MemReadS16(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa50
 // FUNCTION: CARMA2_SW 0x0048ccc0
+// FUNCTION: CARMA2_CHEAT 0x0048fb00
 tS8 C2_HOOK_FASTCALL MemReadS8(char** pPtr) {
     tS8 raw_byte;
 
@@ -292,6 +328,7 @@ tS8 C2_HOOK_FASTCALL MemReadS8(char** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x0048fa60
 // FUNCTION: CARMA2_SW 0x0048ccd0
+// FUNCTION: CARMA2_CHEAT 0x0048fb10
 void C2_HOOK_FASTCALL MemSkipBytes(char** pPtr, int pBytes_to_skip) {
 
     *pPtr += pBytes_to_skip;
@@ -333,11 +370,11 @@ int C2_HOOK_FASTCALL GetAnInt(FILE* pF) {
 // FUNCTION: CARMA2_SW 0x0048cdc0
 // FUNCTION: CARMA2_CHEAT 0x0048fc00
 unsigned int C2_HOOK_FASTCALL BinIntegerToInteger(unsigned int pValue) {
-    unsigned int result;
+    int result;
 
     result = 0;
     for (; pValue != 0; pValue /= 10) {
-        result = (result << 1) | (pValue % 10);
+        result = (pValue % 10) | (result << 1);
     }
     return result;
 }
@@ -427,6 +464,7 @@ void C2_HOOK_FASTCALL GetThreeInts(FILE* pF, int* pF1, int* pF2, int* pF3) {
 
 // FUNCTION: CARMA2_HW 0x0048fed0
 // FUNCTION: CARMA2_SW 0x0048d140
+// FUNCTION: CARMA2_CHEAT 0x0048ff80
 void C2_HOOK_FASTCALL GetThreeIntsAndAString(FILE* pF, int* pF1, int* pF2, int* pF3, char* pS) {
     char s[256];
     char* str;
@@ -444,6 +482,7 @@ void C2_HOOK_FASTCALL GetThreeIntsAndAString(FILE* pF, int* pF1, int* pF2, int* 
 
 // FUNCTION: CARMA2_HW 0x0048ffa0
 // FUNCTION: CARMA2_SW 0x0048d210
+// FUNCTION: CARMA2_CHEAT 0x00490050
 void C2_HOOK_FASTCALL GetIntAndAString(FILE* pF, int* pF1, char* pS) {
     char s[256];
     char* str;
@@ -668,7 +707,7 @@ void C2_HOOK_CDECL SubsStringJob(char *pFormat, ...) {
 static void StripCRNLPrefix(char *line) {
 
     while (line[0] == ' ' || line[0] == '\t') {
-        memmove(line, &line[1], strlen(line) - 1);
+        memmove(line, &line[1], strlen(line));
     }
 }
 
@@ -676,37 +715,25 @@ static void C2_HOOK_FASTCALL DecodeLine2(char* pS) {
     int len;
     int seed;
     int i;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
     seed = len % 16;
     for (i = 0; i < len; i++) {
-        c = pS[i];
-        if (i >= 2) {
-            if (pS[i - 1] == '/' && pS[i - 2] == '/') {
-                key = gOther_long_key;
-            }
+        if (i > 2 && pS[i - 1] == '/' && pS[i - 2] == '/') {
+            key = gOther_long_key;
         }
-        if (c == '\t') {
-            c = 0x9f;
+        if (pS[i] == '\t') {
+            pS[i] = (char)0x9f;
         }
-
-        c -= 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
@@ -717,15 +744,14 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
     int seed;
     int i;
     int comment_count;
-    unsigned char c;
     const tU8* key;
 
     len = strlen(pS);
     comment_count = 0;
     key = gLong_key;
-    while (len > 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+    while (len != 0 && (pS[len - 1] == '\r' || pS[len - 1] == '\n')) {
+        pS[len - 1] = '\0';
         len--;
-        pS[len] = '\0';
     }
 
     seed = len % 16;
@@ -735,24 +761,16 @@ static void C2_HOOK_FASTCALL EncodeLine2(char* pS) {
             key = gOther_long_key;
         }
         if (pS[i] == '/') {
-            comment_count += 1;
+            comment_count++;
         } else {
             comment_count = 0;
         }
         if (pS[i] == '\t') {
             pS[i] = (char)0x9f;
         }
-
-        c = pS[i] - 0x20;
-        c ^= key[seed];
-        c &= 0x7f;
-        c += 0x20;
-        pS[i] = c;
-
-        seed += 7;
-        seed %= 16;
-
-        if (c == 0x9f) {
+        pS[i] = ((key[seed] ^ (pS[i] - 0x20)) & 0x7f) + 0x20;
+        seed = (seed + 7) % 16;
+        if (pS[i] == (char)0x9f) {
             pS[i] = '\t';
         }
     }
@@ -985,7 +1003,7 @@ char * C2_HOOK_FASTCALL GetALineAndDontArgue(FILE* pF, char* pS) {
     return GetALineWithNoPossibleService(pF, pS);
 }
 
-FILE* OldDRfopen(const char* pFilename, const char* pMode) {
+inline FILE* OldDRfopen(const char* pFilename, const char* pMode) {
     FILE* fp;
 
     fp = PFfopen(pFilename, pMode);
@@ -999,11 +1017,12 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
         if (g_source_exists == 1) {
             char general_file[256];
             char paths_file[256];
-            char source_check[256];
+            FILE* paths_fp;
 
             strcpy(general_file, "DATA");
             strcat(general_file, gDir_separator);
             strcat(general_file, "GENERAL.TXT");
+            paths_file[0] = '\0';
             strcpy(paths_file, gApplication_path);
             strcat(paths_file, gDir_separator);
             strcat(paths_file, "PATHS.TXT");
@@ -1011,19 +1030,19 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists = 0;
                 return NULL;
             }
-            fp = PFfopen(paths_file, "rt");
-            if (fp == NULL) {
+            paths_fp = PFfopen(paths_file, "rt");
+            if (paths_fp == NULL) {
                 g_source_exists = 0;
                 return NULL;
             }
             source_check[0] = '\0';
             PossibleService();
-            GetALineWithNoPossibleService(fp, source_check);
+            GetALineWithNoPossibleService(paths_fp, source_check);
             if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
                 strcat(source_check, gDir_separator);
             }
             strcat(source_check, general_file);
-            PFfclose(fp);
+            PFfclose(paths_fp);
             if (!PDCheckDriveExists(source_check)) {
                 PDFatalError("Carmageddon CD not in drive.");
                 if (gCD_fully_installed) {
@@ -1033,57 +1052,52 @@ FILE* OldDRfopen(const char* pFilename, const char* pMode) {
                 g_source_exists += 1;
             }
         }
-        if (g_source_exists == 0) {
-            return NULL;
+        if (g_source_exists != 0) {
+            data_pos = strstr(pFilename, "DATA");
+            if (data_pos == NULL) {
+                return NULL;
+            }
+            if (!GetRegisterSourceLocation(source_check)) {
+                return NULL;
+            }
+            if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
+                strcat(source_check, gDir_separator);
+            }
+            strcat(source_check, data_pos);
+            if (!PDCheckDriveExists(source_check)) {
+                return NULL;
+            }
+            fp = PFfopen(source_check, pMode);
         }
-        data_pos = strstr(pFilename, "DATA");
-        if (data_pos == NULL) {
-            return NULL;
-        }
-
-        if (!GetRegisterSourceLocation(source_check)) {
-            return NULL;
-        }
-        if (strchr(gDir_separator, source_check[strlen(source_check) - 1]) == NULL) {
-            strcat(source_check, gDir_separator);
-        }
-        strcat(source_check, data_pos);
-        if (!PDCheckDriveExists(source_check)) {
-            return NULL;
-        }
-        return PFfopen(source_check, pMode);
     } else {
         int len;
         char ch;
 
-        if (!gDecode_thing) {
-            return fp;
-        }
         len = strlen(pFilename);
-        if (strcmp(&pFilename[len - 4], ".TXT") != 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP0.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP1.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP2.TXT") == 0
-                || strcmp(&pFilename[len - 12], "DKEYMAP3.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_0.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_1.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_2.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYMAP_3.TXT") == 0
-                || strcmp(&pFilename[len - 11], "OPTIONS.TXT") == 0
-                || strcmp(&pFilename[len - 12], "KEYNAMES.TXT") == 0
-                || strcmp(&pFilename[len - 10], "KEYMAP.TXT") == 0
-                || strcmp(&pFilename[len - 9], "PATHS.TXT") == 0
-                || strcmp(&pFilename[len - 11], "PRATCAM.TXT") == 0) {
-            return fp;
-        }
-        ch = PFfgetc(fp);
-        if (ch == gDecode_thing) {
+        if (gDecode_thing
+                && strcmp(&pFilename[len - 4], ".TXT") == 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP0.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP1.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP2.TXT") != 0
+                && strcmp(&pFilename[len - 12], "DKEYMAP3.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_0.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_1.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_2.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYMAP_3.TXT") != 0
+                && strcmp(&pFilename[len - 11], "OPTIONS.TXT") != 0
+                && strcmp(&pFilename[len - 12], "KEYNAMES.TXT") != 0
+                && strcmp(&pFilename[len - 10], "KEYMAP.TXT") != 0
+                && strcmp(&pFilename[len - 9], "PATHS.TXT") != 0
+                && strcmp(&pFilename[len - 11], "PRATCAM.TXT") != 0) {
+            ch = PFgetc(fp);
+            if (ch != gDecode_thing) {
+                PFfclose(fp);
+                return NULL;
+            }
             PFungetc(ch, fp);
-            return fp;
         }
-        PFfclose(fp);
-        return NULL;
     }
+    return fp;
 }
 
 // FUNCTION: CARMA2_HW 0x004910b0
@@ -1108,13 +1122,13 @@ void C2_HOOK_FASTCALL DoNotAllowOpenToFail(void) {
 // FUNCTION: CARMA2_CHEAT 0x00491220
 FILE* C2_HOOK_FASTCALL DRfopen(const char* pFilename, const char* pMode) {
     FILE *result;
+    char source_location[256];
+    char buffer[256];
 
     result = OldDRfopen(pFilename, pMode);
     if (result == NULL && !gAllow_open_to_fail) {
-        char buffer[256];
-
-        if (GetRegisterSourceLocation(buffer)) {
-            if (!PDCheckDriveExists(buffer)) {
+        if (GetRegisterSourceLocation(source_location)) {
+            if (!PDCheckDriveExists(source_location)) {
                 if (gMisc_strings[0] != NULL) {
                     PDFatalError(GetMiscString(eMiscString_could_not_find_carmageddon_cd));
                 } else {
