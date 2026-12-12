@@ -206,7 +206,7 @@ const tReplay_callback gPiping_function_array[70] = {
     { NULL, 0x0, NULL /* FIXME: CalcCrushLength */, NULL /* FIXME: ApplyCrush */, 0x5, NULL /* FIXME: UndoCrush */ },
     { NULL, 0x0, NULL, NULL, 0x1, NULL },
     { NULL, sizeof(tPipe_chunk_car), NULL, ApplyCar, 0x3, NULL },
-    { NULL, sizeof(tPipe_graphical_wheel_stuff), NULL, ApplyGWS, 0x3, NULL },
+    { NULL, sizeof(tPipe_chunk_graphical_wheel_stuff), NULL, ApplyGWS, 0x3, NULL },
     { NULL, sizeof(tPipe_chunk_damage), NULL, NULL /* FIXME: ApplyDamage */, 0x4, NULL /* FIXME: UndoDamage */ },
     { NULL, 0x2, NULL, ApplySpecial, 0x4, UndoSpecial },
     { NULL, 0x0, NULL, NULL, 0x2, NULL },
@@ -1487,11 +1487,11 @@ void C2_HOOK_FASTCALL PipeSingleFrameFinish(void) {
 void C2_HOOK_FASTCALL PipeSingleGraphicalWheelStuff(tCar_spec* pCar) {
 
     ARDoSingleVariedSession(ePipe_chunk_graphical_wheel_stuff, (tU16)pCar->car_ID, 5,
-        SIZE_OFFSET_PIPING(tPipe_graphical_wheel_stuff, steering_angle), (int)(pCar->steering_angle * (32767.0 / 60.0)),
-        SIZE_OFFSET_PIPING(tPipe_graphical_wheel_stuff, lf_sus_position), (int)(pCar->lf_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_graphical_wheel_stuff, rf_sus_position), (int)(pCar->rf_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_graphical_wheel_stuff, lr_sus_position), (int)(pCar->lr_sus_position * 127.f * (20.0 / 3.0)),
-        SIZE_OFFSET_PIPING(tPipe_graphical_wheel_stuff, rr_sus_position), (int)(pCar->rr_sus_position * 127.f * (20.0 / 3.0)));
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, steering_angle), (int)(pCar->steering_angle * (32767.0 / 60.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, lf_sus_position), (int)(pCar->lf_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, rf_sus_position), (int)(pCar->rf_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, lr_sus_position), (int)(pCar->lr_sus_position * 127.f * (20.0 / 3.0)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_graphical_wheel_stuff, rr_sus_position), (int)(pCar->rr_sus_position * 127.f * (20.0 / 3.0)));
 }
 
 // FUNCTION: CARMA2_HW 0x004c84a0
@@ -2120,7 +2120,13 @@ void C2_HOOK_FASTCALL PipeSingleOppoRenderage(tOpponent_spec* pOpponent_spec, in
         SIZE_OFFSET_PIPING(tPipe_chunk_oppo_renderage, enable), pEnable);
 }
 
-// ApplyCrush
+// FUNCTION: CARMA2_HW 0x004c9040
+// FUNCTION: CARMA2_SW 0x004c5770
+// FUNCTION: CARMA2_CHEAT 0x004ceb60
+void C2_HOOK_FASTCALL ApplyCrush(tPipe_chunk** pChunk) {
+
+    ARApplyCrush((*pChunk)->data.crush.model, &(*pChunk)->data.crush.direction, (*pChunk)->data.crush.values);
+}
 
 // FUNCTION: CARMA2_HW 0x004c9060
 // FUNCTION: CARMA2_SW 0x004c5790
@@ -2342,10 +2348,10 @@ void C2_HOOK_FASTCALL ApplyGWS(tPipe_chunk** pChunk) {
     tCar_spec* car;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_graphical_wheel_stuff, lf_sus_position, 0x2);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_graphical_wheel_stuff, rf_sus_position, 0x3);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_graphical_wheel_stuff, lr_sus_position, 0x4);
-    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_graphical_wheel_stuff, rr_sus_position, 0x5);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, lf_sus_position, 0x2);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, rf_sus_position, 0x3);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, lr_sus_position, 0x4);
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk_graphical_wheel_stuff, rr_sus_position, 0x5);
 
     if (((*pChunk)->subject_index >> 8) == eVehicle_self) {
         car = &gProgram_state.current_car;
@@ -2888,7 +2894,13 @@ void C2_HOOK_FASTCALL ApplyOppoRenderage(tPipe_chunk** pChunk) {
     ApplyOppoRenderage2((tOpponent_spec*)(*pChunk)->subject_index, (*pChunk)->data.oppo_renderage.enable);
 }
 
-// UndoCrush
+// FUNCTION: CARMA2_HW 0x004c9d90
+// FUNCTION: CARMA2_SW 0x004c64c0
+// FUNCTION: CARMA2_CHEAT 0x004cf8c0
+void C2_HOOK_FASTCALL UndoCrush(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk) {
+
+    ARUndoCrush((*pChunk)->data.crush.model, &(*pChunk)->data.crush.direction, (*pChunk)->data.crush.values);
+}
 
 // FUNCTION: CARMA2_HW 0x004c9db0
 // FUNCTION: CARMA2_SW 0x004c64e0
@@ -3338,9 +3350,20 @@ void C2_HOOK_FASTCALL UndoTransformType(tPipe_chunk** pChunk, tPipe_chunk* pPrev
     ((br_actor*)chunk->subject_index)->t.type = chunk->data.transform_type.type_from;
 }
 
-// CalcCrushLength
+// FUNCTION: CARMA2_HW 0x004ca3f0
+// FUNCTION: CARMA2_SW 0x004c6b20
+// FUNCTION: CARMA2_CHEAT 0x004cff30
+int C2_HOOK_FASTCALL CalcCrushLength(tPipe_chunk* pChunk) {
+    br_model* model;
+
+    C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tPipe_chunk, data, 0x4);
+
+    model = pChunk->data.crush.model;
+    return offsetof(tPipe_chunk_crush, values) + sizeof(tU16) * model->nvertices;
+}
 
 // FUNCTION: CARMA2_HW 0x004ca400
+// FUNCTION: CARMA2_SW 0x004c6b30
 // FUNCTION: CARMA2_CHEAT 0x004cff40
 int C2_HOOK_FASTCALL CalcShrapnelLength(tPipe_chunk* pChunk) {
     C2_HOOK_BUG_ON(sizeof(tPipe_chunk_shrapnel) != 0x14);

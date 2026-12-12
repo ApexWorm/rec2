@@ -582,7 +582,7 @@ typedef struct {
     tU8 rf_sus_position;
     tU8 lr_sus_position;
     tU8 rr_sus_position;
-} tPipe_graphical_wheel_stuff;
+} tPipe_chunk_graphical_wheel_stuff;
 
 typedef struct {
     br_matrix34 mat;
@@ -760,6 +760,12 @@ typedef struct {
     br_pixelmap* pixelmap;
 } tPipe_chunk_oil_spill;
 
+typedef struct {
+    br_model* model;
+    tCompressed_vector3 direction;
+    tU16 values[];
+} tPipe_chunk_crush;
+
 typedef enum {
         // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
     ePipe_chunk_frame_finish = 0,
@@ -899,10 +905,10 @@ typedef struct tPipe_chunk {
         tPipe_chunk_frame_boundary frame_boundary;
         tPipe_chunk_incident incident;
         tPipe_chunk_sound sound;
-        /* 3: crush */
+        tPipe_chunk_crush crush;
         /* 4 (unknown) */
         tPipe_chunk_car car;
-        tPipe_graphical_wheel_stuff graphical_wheel_stuff;
+        tPipe_chunk_graphical_wheel_stuff graphical_wheel_stuff;
         tPipe_chunk_damage damage;
         /* 8: special */
         /* 9 (unknown) */
