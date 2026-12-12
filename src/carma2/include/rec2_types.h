@@ -479,8 +479,8 @@ typedef struct {
 typedef struct {
     int pitch;
     br_vector3 position;
-    tS16 outlet;
-    tS16 volume;
+    tU16 outlet;
+    tU16 volume;
 } tPipe_chunk_sound;
 
 typedef struct {

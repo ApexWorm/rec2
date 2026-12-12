@@ -202,7 +202,7 @@ const tReplay_callback gPiping_function_array[70] = {
     // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
     { NULL, sizeof(tPipe_chunk_frame_boundary), NULL, ApplyFrameBoundary, 0x0, NULL },
     { NULL, sizeof(tPipe_chunk_incident), NULL, NULL, 0x0, NULL },
-    { NULL, sizeof(tPipe_chunk_sound), NULL, NULL /* FIXME: ApplySound */, 0x0, NULL },
+    { NULL, sizeof(tPipe_chunk_sound), NULL, ApplySound, 0x0, NULL },
     { NULL, 0x0, CalcCrushLength , ApplyCrush, 0x5, UndoCrush },
     { NULL, 0x0, NULL, NULL, 0x1, NULL },
     { NULL, sizeof(tPipe_chunk_car), NULL, ApplyCar, 0x3, NULL },
@@ -2340,7 +2340,32 @@ void C2_HOOK_FASTCALL ApplyFrameBoundary(tPipe_chunk** pChunk) {
     ApplyTime((*pChunk)->data.frame_boundary.time);
 }
 
-// ApplySound
+// FUNCTION: CARMA2_HW 0x004c9370
+// FUNCTION: CARMA2_SW 0x004c5aa0
+// FUNCTION: CARMA2_CHEAT 0x004cee90
+void C2_HOOK_FASTCALL ApplySound(tPipe_chunk** pChunk) {
+
+    if (!gDisable_piped_sounds) {
+        if ((*pChunk)->data.sound.volume == 0) {
+            DRS3StartSound2(GetOutletFromIndex((*pChunk)->data.sound.outlet),
+                (*pChunk)->subject_index, 1, -1, -1,
+                (int)(fabs(ARGetReplayRate()) * 65536.0), S3_FIXED_INT(1));
+        } else if (BrVector3LengthSquared(&(*pChunk)->data.sound.position) == 0.0f) {
+            DRS3StartSound2(GetOutletFromIndex((*pChunk)->data.sound.outlet),
+                (*pChunk)->subject_index, 1,
+                (*pChunk)->data.sound.volume & 0xff,
+                (*pChunk)->data.sound.volume >> 8,
+                (int)(fabs(ARGetReplayRate()) * (*pChunk)->data.sound.pitch), S3_FIXED_INT(1));
+        } else {
+            DRS3StartSound3D(GetOutletFromIndex((*pChunk)->data.sound.outlet),
+                (*pChunk)->subject_index,
+                &(*pChunk)->data.sound.position,
+                &gZero_vector__smash, 1,
+                (*pChunk)->data.sound.volume,
+                (int)(fabs(ARGetReplayRate()) * (*pChunk)->data.sound.pitch), S3_FIXED_INT(1));
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004c9490
 // FUNCTION: CARMA2_SW 0x004c5bc0
