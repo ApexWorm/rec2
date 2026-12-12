@@ -272,10 +272,6 @@ const tReplay_callback gPiping_function_array[70] = {
     { NULL, sizeof(tPipe_chunk_oppo_renderage), NULL, ApplyOppoRenderage, 0x1, NULL },
 };
 
-#if defined(REC2_MATCHING) && defined(_MSC_VER)
-#pragma inline_depth(0)
-#endif
-
 // FUNCTION: CARMA2_HW 0x00402300
 // FUNCTION: CARMA2_SW 0x00402300
 // FUNCTION: CARMA2_CHEAT 0x00402300
