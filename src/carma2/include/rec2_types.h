@@ -599,7 +599,7 @@ typedef struct {
     int field_0x40;
 } tPipe_chunk_car;
 
-typedef struct {
+typedef union {
     struct {
         undefined4 field_0x0;
         tPedestrian* ped;
