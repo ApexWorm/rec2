@@ -1085,6 +1085,10 @@ int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
 
 // ScanCarsPositions
 
+#if defined(REC2_MATCHING) && defined(_MSC_VER)
+#pragma inline_depth(0)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004c6bf0
 // FUNCTION: CARMA2_SW 0x004c3320
 // FUNCTION: CARMA2_CHEAT 0x004cc710
@@ -3267,7 +3271,7 @@ void C2_HOOK_FASTCALL UndoVector3(tPipe_chunk** pChunk, tPipe_chunk* pPrev_chunk
     (void)pPrev_chunk;
     BrVector3Sub((br_vector3*)(*pChunk)->subject_index,
         (br_vector3*)(*pChunk)->subject_index,
-        &((tPipe_chunk_vector3*)(*pChunk)->data.raw_data)->vector);
+        &(*pChunk)->data.vector3.vector);
 }
 
 // FUNCTION: CARMA2_HW 0x004ca390

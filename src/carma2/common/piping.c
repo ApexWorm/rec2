@@ -22,7 +22,6 @@
 
 #include "rec2_macros.h"
 
-#include "../include/rec2_types.h"
 #include "c2_string.h"
 
 #include <stdarg.h>
