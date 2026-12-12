@@ -80,6 +80,8 @@ typedef struct tCar_crush_vertex_data tCar_crush_vertex_data;
 typedef struct tPed_face_cache_0x34 tPed_face_cache_0x34;
 typedef struct tPed_anim_seq tPed_anim_seq;
 typedef struct tPed_morph tPed_morph;
+typedef struct tShrapnel_spec tShrapnel_spec;
+typedef struct tCar_crush_smashable_part tCar_crush_smashable_part;
 
 typedef char tPed_animal_name[50]; /* FIXME: should not really exist */
 
@@ -766,6 +768,24 @@ typedef struct {
     tU16 values[];
 } tPipe_chunk_crush;
 
+typedef struct {
+    tCar_crush_smashable_part* field_0x0;
+    br_vector3 field_0x4;
+    br_vector3 field_0x10;
+    br_vector3 field_0x1c;
+    br_vector3 field_0x28;
+    br_vector3 field_0x34;
+    int field_0x40;
+    tU32 time;
+    undefined4 field_0x48;
+    br_actor* field_0x4c;
+    br_matrix34 mat;
+    tShrapnel_spec* shrapnel;
+    br_bounds3 bounds;
+    float field_0x9c;
+    br_vector3 field_0xa0[4];
+} tPipe_chunk_shrapnel_shower;
+
 typedef enum {
     // FIXME: Keep tPipe_chunk, tPipe_chunk_type and gPiping_function_array in sync
     ePipe_chunk_frame_finish = 0,
@@ -932,7 +952,7 @@ typedef struct tPipe_chunk {
         tPipe_chunk_split_weld split_weld;
         /* 28: bend */
         /* 29: unbend */
-        /* 30: shrapnel_shower */
+        tPipe_chunk_shrapnel_shower shrapnel_shower;
         tPipe_chunk_explosion explosion;
         /* 32: non_car_creation */
         tPipe_chunk_smash_model_change smash_model_change;
@@ -3577,7 +3597,7 @@ typedef struct tSmoke_fire_chance {
     int max_smokiness;
 } tSmoke_fire_chance;
 
-typedef struct {
+typedef struct tShrapnel_spec {
     tShrapnel_type type;
     tMovement_spec initial_speed;
     tShrapnel_time_info time_info;
@@ -4230,7 +4250,7 @@ typedef struct  {
     undefined field_0x78[16];
 } tCar_crush_detach_data;
 
-typedef struct {
+typedef struct tCar_crush_smashable_part {
     char material_name[16];
     undefined field_0x10[48];
     int funk;
