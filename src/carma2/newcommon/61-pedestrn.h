@@ -16,6 +16,20 @@ extern int gPed_count_limbed_actors;
 extern br_actor* gLimbs_actor;
 extern tSmashable_initial_position_spec gGiblet_initial_position;
 extern float gGiblet_scrape_start;
+extern tProximity_ray gProximity_rays[20];
+extern int gPed_severing_damage;
+extern float gPed_process_distance;
+extern float gPed_process_distance_inner;
+extern float gPed_popup_distance;
+extern float gPed_popup_distance_inner;
+extern float gPed_cos_max_slope;
+extern float gPed_reach_squared;
+extern float gPed_min_dist_avoid_collisions_squared;
+extern float gPed_buoyancy_factor;
+extern float gPed_damage_per_force;
+extern tExplosion_animation gNapalmed_ped_animation;
+extern int gPed_animal_count;
+extern char gPed_animal_names[50][32];
 extern tSlick_spec gPed_slick;
 extern int gPed_spurting_period;
 extern br_material* gPed_smear_material;
@@ -30,10 +44,15 @@ extern int gPed_move_fsm[118][7];
 
 extern tPedForms_vtable* gPed_vtable;
 
+extern float gPed_cos_table[256];
+extern float gFLOAT_00677230;
 extern int gPed_retain_root_mode;
 
+extern tPed_move* gPed_moves[250];
 extern br_material* gPedestrian_character_cloned_materials[50];
+extern tPed_morph gPed_morphs[20];
 extern int gCount_pedestrian_personality_cloned_materials;
+extern float gFLOAT_00677728;
 
 extern tPed_remap* gPed_remaps[10];
 
@@ -44,8 +63,13 @@ extern int gSelected_ped;
 extern int gCount_active_peds;
 extern int gPeds_suicidal;
 extern int gExploding_pedestrians;
+extern tPedestrian* gPedestrians_in_sight;
 extern tNapalm_bolt gNapalm_bolts[5];
 extern int gPed_severing_chance;
+
+extern int gPed_severing_damage;
+extern float gPed_max_survivable_impact;
+extern br_pixelmap* gProx_ray_shade_table;
 extern br_material* gPed_slick_material;
 extern br_material* gNapalm_bolt_materials[7];
 extern br_model* gNapalm_bolt_models[7];
@@ -66,6 +90,8 @@ extern tSmashable_initial_position_spec gPed_spurt_initial_position;
 extern int gDancing_peds;
 extern int gDrunk_pedestrians;
 extern int gPeds_already_munged;
+extern tPedForms_vtable gPed_forms_vtable;
+extern int gPed_cache_sizes_2[4];
 extern int gPed_cache_sizes_1[4];
 extern tPed_face_cache_0x34* gPed_face_cache_heads[4];
 extern int gPed_cache_notify_flags;
@@ -79,372 +105,13 @@ extern br_vector3 gPed_scale;
 extern float gAverage_ped_scale;
 extern tPed_cache_006944c0 gPed_cache_006944c0[100];
 extern tPed_face_cache_0x34* gPed_face_caches[4];
+extern tFace_ref* gPed_face_cache;
 extern int gPipe_halted_ped_status;
 extern int gPed_valium_left;
 
-extern int C2_HOOK_FASTCALL OrientationChanged(const br_matrix34* pOrientation_1, const br_matrix34* pOrientation_2, float pCos_angle);
+extern void C2_HOOK_FASTCALL ClearOutMorphs(void);
 
-extern void C2_HOOK_FASTCALL AssertRootObjectsMatrix(tPed_character_instance* pPed);
-
-// InitFaceCaches
-
-extern void C2_HOOK_FASTCALL ResetPedFaceCache(void);
-
-// SetPedCurrentFace
-
-// RecachePedestrian
-
-// SetCharacterDirectionAR
-
-extern void C2_HOOK_FASTCALL PedApplyPedDir(tU32 pId, const br_vector3* pDir);
-
-extern void C2_HOOK_FASTCALL SetCharacterMoveAR(tPed_character_instance* pCharacter, int pMove_action, float pSpeed, int pArg4, int pArg5, tU32 pTime);
-
-// SetPedStartRun
-
-// PedApplyPedMove
-
-// PedUndoPedMove
-
-extern void C2_HOOK_FASTCALL PedApplyPedFPChange(tPedestrian* pPed, float pSpeed);
-
-// PedApplyStatus
-
-// PedUndoStatus
-
-extern void C2_HOOK_CDECL SetCharacterPhysicsLevelAR(tPed_character_instance* pCharacter, tU32 pLevel, ...);
-
-// PedApplyPedPhysics
-
-extern void C2_HOOK_FASTCALL PedApplyPedPos(tPedestrian* pPedestrian, br_vector3* pPos);
-
-extern void C2_HOOK_FASTCALL PedApplyVanishDismembered(tPedestrian* pPedestrian, tU32 pValue);
-
-// SetCharacterPositionAR
-
-// SetCharacterBoneModelAR
-
-// PedApplyPedModelChangeP
-
-// PedApplyPedModelChange
-
-extern int C2_HOOK_FASTCALL DismemberCharacterAR(tPed_character_instance* pCharacter, int pBone_index, br_vector3* pVelocity, br_vector3* pAngular_velocity);
-
-// PedApplyDismember
-
-extern void C2_HOOK_FASTCALL PedUndoDismember(tPedestrian* pPed, int pBone_index, tS8 pValue);
-
-extern void C2_HOOK_FASTCALL ReadPedSpecs(FILE* pF);
-
-extern br_vector3* C2_HOOK_FASTCALL GetPedPos(tPedestrian* pPed);
-
-extern void C2_HOOK_FASTCALL SetUpGibSlicks(void);
-
-extern void C2_HOOK_FASTCALL ReadInGiblets(FILE* pFile);
-
-// ReadSettingsFile
-
-// InitOtherPedStuff
-
-extern void C2_HOOK_FASTCALL InitNapalmNolts(void);
-
-extern void C2_HOOK_FASTCALL InitPolyPedSystem(void);
-
-extern void C2_HOOK_FASTCALL DisposePedSpawnSpec(void);
-
-extern void C2_HOOK_FASTCALL DisposeCharacterInstances(void);
-
-extern void C2_HOOK_FASTCALL DisposePedStuff(void);
-
-extern FILE* C2_HOOK_FASTCALL BonerOpenCharacterForm(const char* pName);
-
-extern FILE* C2_HOOK_FASTCALL BonerOpenDefaultMoves(const char* pName);
-
-extern FILE* C2_HOOK_FASTCALL BonerOpenPersonality(const char* pName);
-
-extern FILE* C2_HOOK_FASTCALL BonerOpenMoves(const char* pName);
-
-extern FILE* C2_HOOK_FASTCALL BonerOpenRemaps(const char* pFile_name);
-
-extern void C2_HOOK_FASTCALL BonerReadPersonalityModels(const char* pName);
-
-extern void C2_HOOK_FASTCALL MakeActorRenderable(br_actor* pActor, int pBone_index, tPed_character_instance* pCharacter);
-
-extern void C2_HOOK_FASTCALL StopActorBeingRenderable(br_actor* pActor);
-
-extern int C2_HOOK_FASTCALL IsActorRenderworthy(br_actor* pActor);
-
-// SetPedXZDirection
-
-// StopPedNoise
-
-// MakePedNoise
-
-extern void C2_HOOK_FASTCALL SetPedMove(tPedestrian* pPed, int pMove_action, int pWalk_speed_factor, int pArg4, int pArg5, tU32 pTime, tPed_action pAction);
-
-extern void C2_HOOK_FASTCALL StartPedRunning(tPedestrian* pPed, tU32 pTime, int pArg3);
-
-// AcceleratePed
-
-// MungePedHeadAnim
-
-// SetPedHeadAnim
-
-// ClearPedHeadAnim
-
-// ScarePedestrian
-
-// PedAnimCausesMovement
-
-// StopSmoothTurning
-
-// SetKnockedOverMove
-
-// DoPostElectricution
-
-// CBMoveCompleted
-
-extern void C2_HOOK_FASTCALL CBLoadForm(tPed_form* pPed_form, FILE* pF);
-
-extern void C2_HOOK_FASTCALL CBDisposeForm(tPed_form* pForm);
-
-extern void C2_HOOK_FASTCALL CBLoadPersonality(tPed_personality* pPersonality, FILE* pF);
-
-extern void C2_HOOK_FASTCALL CBDisposePersonality(tPed_personality* pPersonality);
-
-extern void C2_HOOK_FASTCALL CBFillInObject(tPhysics_object* pObject, undefined4 pType);
-
-extern void C2_HOOK_FASTCALL DoGibShower(tU32 pId, tU32 pTime, unsigned int pSeed, float pForce, int pStart_size, br_vector3* pPosition, br_vector3* pAlternate_position, br_vector3* pImpactee_velocity);
-
-extern void C2_HOOK_FASTCALL PedApplyGibShower(tU32 pId, tU32 pTime, unsigned int pSeed, float pForce, int pStart_size, br_vector3* pPosition, br_vector3* pAlternate_position, br_vector3* pImpactee_velocity);
-
-// PedUndoGibShower
-
-// DoGiblets
-
-extern void C2_HOOK_FASTCALL DoBloodSpurt(tU32 pId, tU32 pTime, unsigned int pSeed, br_vector3* pPosition, br_vector3* pImpactee_velocity, br_vector3* pNormal);
-
-// DoSpurt
-
-extern void C2_HOOK_FASTCALL PedApplyBloodSpurt(tU32 pId, tU32 pTime, unsigned int pSeed, br_vector3* pPosition, br_vector3* pImpactee_velocity, br_vector3* pNormal);
-
-extern void C2_HOOK_FASTCALL PedUndoBloodSpurt(tU32 pCurrent_time, tU32 pId, tU32 pTime, unsigned int pSeed, br_vector3* pPosition, br_vector3* pImpactee_velocity, br_vector3* pNormal);
-
-extern void C2_HOOK_FASTCALL OneLessPed(tPedestrian* pPed);
-
-extern void C2_HOOK_FASTCALL ScoreForKilledPedestrian(tPedestrian* pPed, float pHeight);
-
-// KillPedestrian
-
-extern int C2_HOOK_FASTCALL DismemberPed(tPedestrian* pPed, int pBone_index);
-
-extern void C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int pArg3, int pArg4, tPhysics_object* pObject);
-
-// SetLastHitter
-
-// MakePedVanish
-
-// CBPassiveCollision
-
-// BastardIt
-
-// MungeProxRay
-
-// DoToPeds
-
-// DoPedAnnihilator
-
-// RepulseIt
-
-// DoPedestrianRepulsifictor
-
-// CompileBurnableList
-
-// SortPedListFunction
-
-// ChoosePedToNapalm
-
-// DoPedNapalm
-
-// KillNapalmBolt
-
-// MungeNapalm
-
-// PedHeadingTowardsCollisionObject
-
-// OutsideFaceXZ
-
-// RescanPedProximity
-
-// RecacheAndSetFace
-
-// PedScanForObjects
-
-// CatAndMouseBonus
-
-// StillifyCorpse
-
-// StraightenOutPed
-
-extern int C2_HOOK_FASTCALL ActiveHalted(tPed_character_instance* pCharacter, tPhysics_object* pObject, tFace_ref* pFace);
-
-extern int C2_HOOK_FASTCALL CBActiveHalted(tPed_character_instance* pCharacter, tPhysics_object* pObject);
-
-// RecordPedSlide
-
-// PedProcessForces
-
-// CBMovedByPhysics
-
-extern int C2_HOOK_FASTCALL GetPedCount(void);
-
-extern int C2_HOOK_FASTCALL GetPedPosition(int pIndex, br_vector3* pPos);
-
-extern void C2_HOOK_CDECL TurnLimbsOnAndOff(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pOrder_table, br_uint_8 pStyle, int pOn_screen);
-
-// SetModelCallBacks
-
-// BuildPedestrian
-
-// AreaOfTriangle
-
-// MakeRandomPointInTriangle
-
-// SpawnPedsOnFace
-
-extern void C2_HOOK_FASTCALL FinishUpLoadingPeds(void);
-
-extern void C2_HOOK_FASTCALL MakeFlagWavingBastardWaveHisFlagWhichIsTheProbablyTheLastThingHeWillEverDo(void);
-
-// SetNextRandomTurn
-
-// RandomWander
-
-// ResetScanDirection
-
-// CheckForAvoidingAction
-
-// SmoothTurnPedestrian
-
-extern void C2_HOOK_FASTCALL SetThisPedPhysicing(tPedestrian* pPed);
-
-#ifdef REC2_MATCHING
-extern void C2_HOOK_FASTCALL FUN_004d3600(void);
-#endif
-
-// InitProcessData
-
-// PedFallingForever
-
-// MakeEmBleed
-
-// CheckPowerupMoveSubstitution
-
-// SetRandomOmega
-
-extern void C2_HOOK_FASTCALL RenderLimbs(void);
-
-// MungePedestrians
-
-// FUN_1011cb0c
-
-// PossiblePedSmear
-
-// LastChanceForPedEffects
-
-extern void C2_HOOK_FASTCALL ResetPedSystem(void);
-
-extern void C2_HOOK_FASTCALL ResetNapalmBolts(void);
-
-extern void C2_HOOK_FASTCALL ARResetNapalmBolts(void);
-
-extern void C2_HOOK_FASTCALL AdjustNapalmBolt(int pIndex, tPedestrian* pPed, br_vector3* pPositions);
-
-extern void C2_HOOK_FASTCALL InitPedsForRace(void);
-
-// RenderElectroBastardRays
-
-extern void C2_HOOK_FASTCALL AdjustProxRay(int pRay_index, tU16 pCar_ID, tU16 pPed_index, tU32 pTime);
-
-// ResetProxRay
-
-extern tPed_character_instance* C2_HOOK_FASTCALL GetTestPed(void);
-
-extern void C2_HOOK_FASTCALL NextPedCam(void);
-
-extern void C2_HOOK_FASTCALL PrevPedCam(void);
-
-extern void C2_HOOK_FASTCALL FindNearestPed(void);
-
-extern void C2_HOOK_FASTCALL ResetPedNearness(void);
-
-extern void C2_HOOK_FASTCALL GetPedestrianDebugInfo(char* pBuffer, int pPed_index);
-
-extern void C2_HOOK_FASTCALL ShowActivePedCount(void);
-
-extern void C2_HOOK_FASTCALL PedPreCollisionStuff(void);
-
-// UpdateIfBackwardsAR
-
-extern int C2_HOOK_FASTCALL ChangePedScaling(br_vector3* pScale);
-
-// ChangeHeadScaling
-
-extern void C2_HOOK_FASTCALL MakeMaterialBlendy(br_material* pMaterial);
-
-extern void C2_HOOK_FASTCALL UnmakeMaterialBlendy(br_material* pMaterial);
-
-extern void C2_HOOK_FASTCALL TurnOffCollisions(tPhysics_object* pObject);
-
-extern void C2_HOOK_FASTCALL TurnOnCollisions(tPhysics_object* pObject);
-
-extern void C2_HOOK_FASTCALL UpdateModels(br_model* pModel);
-
-extern void C2_HOOK_FASTCALL TurnOnGhostPeds(void);
-
-extern void C2_HOOK_FASTCALL TurnOffGhostPeds(void);
-
-extern void C2_HOOK_FASTCALL MutatePed(tPed_character_instance* pCharacter, void* pUnused, tU8* pAngle_x, tU8* pAngle_y, tU8* pAngle_z);
-
-extern void C2_HOOK_FASTCALL FlushAllPedCaches(void);
-
-extern void C2_HOOK_FASTCALL SavePedStuff(void);
-
-extern void C2_HOOK_FASTCALL ComparePedStuff(void);
-
-extern void C2_HOOK_FASTCALL AdjustPedDiagnostics(tU32 pSubject_index, void* pUnused2, void* pUnused3, void* pUnused4);
-
-extern int C2_HOOK_FASTCALL CalmDownAllPeds(void);
-
-extern void C2_HOOK_FASTCALL SetDefaultPedFolderNames(void);
-
-extern void C2_HOOK_FASTCALL SetZombiePedFolderNames(void);
-
-extern void C2_HOOK_FASTCALL SetBloodPedFolderNames(void);
-
-extern void C2_HOOK_FASTCALL SetAlienPedFolderNames(void);
-
-extern void C2_HOOK_FASTCALL AddChangedPoint(br_vector3* pPoint);
-
-extern int C2_HOOK_FASTCALL GetHowMuchBloodAndSnotToSmearAbout(void);
-
-extern int C2_HOOK_FASTCALL AreWeGoingToOutrageAnimalLoversAroundTheGlobe(void);
-
-extern int C2_HOOK_FASTCALL IsItOkayToFireHorribleBallsOfNastyNapalmDeathAtPerfectlyInnocentPassersByAndByInnocentIDoMeanInTheBiblicalSense(void);
-
-extern int C2_HOOK_FASTCALL IsItReallyOKThatWeDontMakeAnyEffortToProtectAnySadFuckersOutThereThatDontWishToSeeInnocentPeopleBlownToBitsByHighExplosiveMinesAndShells(void);
-
-extern void C2_HOOK_FASTCALL SetAnimalsOn(int pNewAnimalsOn);
-
-extern void C2_HOOK_FASTCALL SetFlameThrowerOn(int pNewFlameThrowerOn);
-
-extern void C2_HOOK_FASTCALL SetExplosivesOn(int pExplosives_on);
-
-extern void C2_HOOK_FASTCALL SetGoreLevel(int pNewLevel);
-
-// ClearOutMorphs
-
-// InitBoner
+extern void C2_HOOK_FASTCALL InitBoner(tPedForms_vtable* pTable);
 
 // DRVector3SafeCross
 
@@ -454,9 +121,9 @@ extern void C2_HOOK_FASTCALL ScaleModelXYZ(br_model* pModel, br_scalar pScale_x,
 
 extern void C2_HOOK_FASTCALL ScaleModel(br_model* pModel, float pScale);
 
-// DisposeMove
+extern void C2_HOOK_FASTCALL DisposeMove(tPed_move* pMove);
 
-// DisposeAllLoadedMoves
+extern void C2_HOOK_FASTCALL DisposeAllLoadedMoves(void);
 
 // ReadRemap
 
@@ -482,7 +149,7 @@ extern tPed_form* C2_HOOK_FASTCALL SetUpCharacterForm(const char* pName);
 
 extern void C2_HOOK_FASTCALL DisposeCharacterForm(tPed_form* pForm);
 
-// DisposeAllLoadedForms
+extern void C2_HOOK_FASTCALL DisposeAllLoadedForms(void);
 
 extern void C2_HOOK_FASTCALL DisposeCharacterInstance(tPed_character_instance* pCharacter);
 
@@ -498,9 +165,9 @@ extern tPed_form* C2_HOOK_FASTCALL FindOrOpenForm(const char* pName);
 
 extern tPed_personality* C2_HOOK_FASTCALL ReadPersonality(const char* pName);
 
-// DisposePersonality
+extern void C2_HOOK_FASTCALL DisposePersonality(tPed_personality* pPersonality);
 
-// DisposeAllLoadedPersonalities
+extern void C2_HOOK_FASTCALL DisposeAllLoadedPersonalities(void);
 
 extern tPed_personality* C2_HOOK_FASTCALL FindOrOpenPersonality(const char* pName);
 
@@ -518,15 +185,15 @@ extern int C2_HOOK_FASTCALL MakeCharacterRenderable2(tPed_character_instance* pC
 
 extern int C2_HOOK_FASTCALL MakeCharacterRenderable(tPed_character_instance* pCharacter);
 
-// CharacterNoLongerRenderable
+extern int C2_HOOK_FASTCALL CharacterNoLongerRenderable(tPed_character_instance* pCharacter);
 
 extern void C2_HOOK_FASTCALL CalcCollisionObjectThings(tPhysics_object* pObject, br_bounds3* pFrame, int pNull, br_vector3* pBoneVec, br_vector3* pBonePtr);
 
-// SetCollisionObject
+extern int C2_HOOK_FASTCALL SetCollisionObject(tPed_character_instance* pCharacter, tPhysics_object* pObject, br_actor* pActor, br_bounds3* pBounds, int pArg5, int pArg6, int pArg7, int pArg8, int pArg9, int pArg10, int pArg11);
 
-// FindAndSetSeveredPhysicsSet
+extern int C2_HOOK_FASTCALL FindAndSetSeveredPhysicsSet(tPed_character_instance* pCharacter);
 
-// SetSeveredLimbObject
+extern tPhysics_object* C2_HOOK_FASTCALL SetSeveredLimbObject(tPed_character_instance* pCharacter, int pBone_index, int pArg3, int pArg4);
 
 extern int C2_HOOK_FASTCALL MakeCharacterCollideworthy2(tPed_character_instance* pCharacter, int pArg2, int pArg3, int pArg4);
 
@@ -534,17 +201,17 @@ extern int C2_HOOK_FASTCALL MakeCharacterCollideworthy(tPed_character_instance* 
 
 extern tPhysics_object* C2_HOOK_FASTCALL GetRootObject(tPed_character_instance* pPed);
 
-// CharacterNoLongerCollideworthy
+extern int C2_HOOK_FASTCALL CharacterNoLongerCollideworthy(tPed_character_instance* pCharacter);
 
 extern void C2_HOOK_FASTCALL SetObjectV(tPhysics_object* pObject, const br_vector3* pV);
 
-// SetObjectOmega
+extern void C2_HOOK_FASTCALL SetObjectOmega(tPhysics_object* pObject, const br_vector3* pOmega);
 
-// MakePartPhysicallyActive
+extern void C2_HOOK_FASTCALL MakePartPhysicallyActive(tPhysics_object* pObject, const br_vector3* pV, const br_vector3* pOmega, int pArg4);
 
-// TurnPhysicsOn
+extern tPhysics_object* C2_HOOK_FASTCALL TurnPhysicsOn(tPed_character_instance* pCharacter);
 
-// MakeCharacterPhysicworthy
+extern int C2_HOOK_FASTCALL MakeCharacterPhysicworthy(tPed_character_instance* pCharacter);
 
 extern void C2_HOOK_FASTCALL RecalculateOrientationOfRoot(tPed_character_instance* pCharacter);
 
@@ -552,7 +219,7 @@ extern int C2_HOOK_FASTCALL BonerActiveHalted2(tPed_character_instance* pCharact
 
 extern int C2_HOOK_FASTCALL CharacterNoLongerPhysicworthy(tPed_character_instance* pCharacter);
 
-extern void C2_HOOK_CDECL SetCharacterPhysicsLevel(tPed_character_instance* pCharacter, tU32 pLevel, ...);
+extern int C2_HOOK_CDECL SetCharacterPhysicsLevel(tPed_character_instance* pCharacter, tU32 pLevel, ...);
 
 extern void C2_HOOK_FASTCALL StopCharacterMorphing(tPed_character_instance* pCharacter);
 
@@ -576,7 +243,7 @@ extern void C2_HOOK_FASTCALL SetCharacterDirection(tPed_character_instance* pPed
 
 extern void C2_HOOK_FASTCALL SetCharacterPosition(tPed_character_instance* pCharacter, br_vector3* pPos, int pArg3);
 
-// DisposeClonedMaterials
+extern void C2_HOOK_FASTCALL DisposeClonedMaterials(void);
 
 extern void C2_HOOK_FASTCALL DisposeAllBonerData(void);
 
@@ -608,7 +275,7 @@ extern float C2_HOOK_FASTCALL GetClearanceFromCharacterInstance(tPed_character_i
 
 // ScaleFormBone
 
-// ScaleBone
+extern void C2_HOOK_FASTCALL ScaleBone(int pBone_index, br_vector3* pScale, int pArg3);
 
 extern void C2_HOOK_FASTCALL MungeAllCharacterMaterials(material_cbfn* pCallback);
 
