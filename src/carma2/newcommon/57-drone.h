@@ -14,6 +14,7 @@
 
 extern br_vector3 gRender_bounds_centre;
 extern int gINT_00681fb0;
+extern const char* gDrone_type_names[4];
 extern int gFrame;
 extern int gCurrent_selected_drone;
 extern int gCount_drones;
@@ -39,7 +40,7 @@ extern void C2_HOOK_CDECL DoNotDprintf_drone(const char* pMessage, ...);
 
 extern FILE* C2_HOOK_FASTCALL OpenDroneFile(char* pDrone_name);
 
-// LoadDroneTypeInfo
+extern void C2_HOOK_FASTCALL LoadDroneTypeInfo(char* pDrone_name);
 
 extern void C2_HOOK_FASTCALL ReallyRemoveDroneFromPHIL(tDrone_spec* pDrone);
 
@@ -51,7 +52,7 @@ extern int C2_HOOK_FASTCALL ReallyAddDroneToPHIL(tDrone_spec* pDrone);
 
 // AddDroneToPHIL
 
-// PreprocessDronePaths
+extern void C2_HOOK_FASTCALL PreprocessDronePaths(void);
 
 extern int C2_HOOK_CDECL LinkyCallback(br_actor* pActor, void* pData);
 
@@ -151,7 +152,7 @@ extern void C2_HOOK_FASTCALL PipeDroneMatrix(tDrone_spec* pDrone);
 
 // DroneStateFuncStationaryPassive
 
-// GetNewCrushyModelForDrone
+extern int C2_HOOK_FASTCALL GetNewCrushyModelForDrone(tDrone_spec* pDrone);
 
 extern void C2_HOOK_FASTCALL SetTrafficOn(int pTraffic_on);
 
@@ -159,13 +160,13 @@ extern int C2_HOOK_FASTCALL OtherPerambulatoryInstasificationIsEnablificated(voi
 
 extern void C2_HOOK_FASTCALL LoadPanGameDroneInfo(void);
 
-// InitDrones
+extern void C2_HOOK_FASTCALL InitDrones(tRace_info* pRace_info);
 
 extern void C2_HOOK_FASTCALL DisposeDronesRaceStuff(void);
 
 extern void C2_HOOK_FASTCALL LoadPerRaceDroneStuff(void);
 
-// GetDroneCrushData
+extern tDrone_crush_data* C2_HOOK_FASTCALL GetDroneCrushData(tPhysics_object* pObject);
 
 // AllocateAndInitDrones
 
@@ -173,7 +174,7 @@ extern void C2_HOOK_FASTCALL LoadInDronePaths(FILE* pF);
 
 extern void C2_HOOK_FASTCALL DronePreCollisionStuff(void);
 
-// DoDronePerGameFrameStuff
+extern void C2_HOOK_FASTCALL DoDronePerGameFrameStuff(void);
 
 extern void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone);
 

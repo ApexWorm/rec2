@@ -212,13 +212,53 @@ tU32 gLast_time_earn_time;
 // GLOBAL: CARMA2_CHEAT 0x00687128
 tU32 gLast_time_credit_amount;
 
+// GLOBAL: CARMA2_HW 0x0079eaa4
+// GLOBAL: CARMA2_SW 0x00795004
+// GLOBAL: CARMA2_CHEAT 0x007a6144
+int gNet_ped_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaa8
+// GLOBAL: CARMA2_SW 0x00795008
+// GLOBAL: CARMA2_CHEAT 0x007a6148
+int gCredits_won_headup;
+
 // GLOBAL: CARMA2_HW 0x0079eac0
 // GLOBAL: CARMA2_SW 0x00795020
 // GLOBAL: CARMA2_CHEAT 0x007a6160
 int gOld_times[10];
 
+// GLOBAL: CARMA2_HW 0x0079eae8
+// GLOBAL: CARMA2_SW 0x00795048
+// GLOBAL: CARMA2_CHEAT 0x007a6188
+int gNet_cash_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaec
+// GLOBAL: CARMA2_SW 0x0079504c
+// GLOBAL: CARMA2_CHEAT 0x007a618c
+int gTimer_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf0
+// GLOBAL: CARMA2_SW 0x00795050
+// GLOBAL: CARMA2_CHEAT 0x007a6190
+int gLaps_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf4
+// GLOBAL: CARMA2_SW 0x00795054
+// GLOBAL: CARMA2_CHEAT 0x007a6194
+int gPed_kill_count_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf8
+// GLOBAL: CARMA2_SW 0x00795058
+// GLOBAL: CARMA2_CHEAT 0x007a6198
+int gCar_kill_count_headup;
+
 // GLOBAL: CARMA2_HW 0x0079eb00
 char gHeadup_oppo_ped_text[64];
+
+// GLOBAL: CARMA2_HW 0x0079eb40
+// GLOBAL: CARMA2_SW 0x007950a0
+// GLOBAL: CARMA2_CHEAT 0x007a61e0
+int gTime_awarded_headup;
 
 // GLOBAL: CARMA2_HW 0x0067f888
 // GLOBAL: CARMA2_SW 0x00679ff4
@@ -701,17 +741,76 @@ int C2_HOOK_FASTCALL FindAHeadupHoleWoofBarkSoundsABitRude(int pSlot_index) {
     return empty_one;
 }
 
-// IsHeadupTextClever
+inline int C2_HOOK_FASTCALL IsHeadupTextClever(char* pText) {
+
+    while (*pText != '\0') {
+        if (*(signed char*)pText++ < 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0044a220
-// STUB: CARMA2_SW 0x0044a3b0
-// STUB: CARMA2_CHEAT 0x0044a740
+// FUNCTION: CARMA2_HW 0x0044a220
+// FUNCTION: CARMA2_SW 0x0044a3b0
+// FUNCTION: CARMA2_CHEAT 0x0044a740
 int C2_HOOK_FASTCALL MungeHeadupWidth(tHeadup* pHeadup) {
-    NOT_IMPLEMENTED();
+    int width;
+
+    width = 0;
+    if (pHeadup->type == eHeadup_box_text) {
+        return 0;
+    }
+    if (pHeadup->type == eHeadup_coloured_text) {
+        pHeadup->clever = IsHeadupTextClever(pHeadup->data.text_info.text);
+        switch (pHeadup->justification) {
+        case eJust_left:
+            pHeadup->x = pHeadup->original_x;
+            break;
+        case eJust_right:
+            if (pHeadup->clever) {
+                width = DRTextCleverWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width;
+            } else {
+                width = DRTextWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width;
+            }
+            break;
+        case eJust_centre:
+            if (pHeadup->clever) {
+                width = DRTextCleverWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width / 2;
+            } else {
+                width = DRTextWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width / 2;
+            }
+            break;
+        }
+#ifdef REC2_HW
+    } else if (pHeadup->type == eHeadup_fancy) {
+        return 0;
+#endif
+    } else {
+        pHeadup->clever = 0;
+        switch (pHeadup->justification) {
+        case eJust_left:
+            pHeadup->x = pHeadup->original_x;
+            break;
+        case eJust_right:
+            width = BrPixelmapTextWidth(gBack_screen, pHeadup->data.text_info.font, pHeadup->data.text_info.text);
+            pHeadup->x = pHeadup->original_x - width;
+            break;
+        case eJust_centre:
+            width = BrPixelmapTextWidth(gBack_screen, pHeadup->data.text_info.font, pHeadup->data.text_info.text);
+            pHeadup->x = pHeadup->original_x - width / 2;
+            break;
+        }
+    }
+    return width;
 }
 
 #ifdef REC2_MATCHING
@@ -1233,6 +1332,7 @@ void C2_HOOK_FASTCALL EarnCredits(int pAmount) {
 
 // FUNCTION: CARMA2_HW 0x0044b450
 // FUNCTION: CARMA2_SW 0x0044b5e0
+// FUNCTION: CARMA2_CHEAT 0x0044b9a0
 void C2_HOOK_FASTCALL EarnCredits100(int pAmount) {
     EarnCredits(pAmount - (pAmount + 50) % 100 + 50);
 }
@@ -1436,7 +1536,7 @@ void C2_HOOK_FASTCALL DrawThisCarIconNow(int pCar_index, int pX, int pY) {
     gCar_icons_model_actor->model = gCar_icons[pCar_index].model;
     BrMatrix34Translate(&gCar_icons_model_actor->t.t.mat, (br_scalar)pX, (br_scalar)-pY, 0.0f);
     BrActorAdd(g2d_camera, gCar_icons_model_actor);
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     BrActorRemove(gCar_icons_model_actor);
 #endif
 #ifdef REC2_SW
