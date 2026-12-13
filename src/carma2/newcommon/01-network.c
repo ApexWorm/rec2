@@ -733,9 +733,6 @@ tNet_game_details* C2_HOOK_FASTCALL NetHostGame(tNet_game_type pGame_type, tNet_
     NOT_IMPLEMENTED();
 }
 
-/* FIXME: belongs in platform.h, but a new declaration there moves declaration-count-sensitive functions */
-extern int C2_HOOK_FASTCALL PDNetInitClient(void);
-
 // FUNCTION: CARMA2_HW 0x0049e960
 // FUNCTION: CARMA2_SW 0x0049aae0
 // FUNCTION: CARMA2_CHEAT 0x0049eea0
