@@ -81,7 +81,7 @@ br_error C2_HOOK_CDECL BrDevBegin(br_pixelmap** ppm, const char* setup_string) {
 // FUNCTION: CARMA2_CHEAT 0x0052ea00
 br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string, br_token_value* setup_tv) {
     char str[512];
-    char* args;
+    char* args = NULL;
     char* devname;
     char* devargs;
     char devices_str[512];
@@ -89,7 +89,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     char* device_args;
     char* next_device;
     br_token_value args_tv[64];
-    br_token_value* tv;
+    br_token_value* tv = NULL;
     br_output_facility* output_facility;
     br_device* device;
     br_pixelmap* screen;
@@ -97,7 +97,6 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     int n;
     br_error r;
 
-    tv = NULL;
     if (setup_string == NULL) {
         BrSystemConfigQueryString(BRT_DEFAULT_DEVICE_STR, str, BR_ASIZE(str));
     } else {
@@ -110,13 +109,16 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
         *args = '\0';
         args++;
     }
-    for (devname = str; BrIsSpace(*devname); devname++) {
+    devname = str;
+    while (BrIsSpace(*devname)) {
+        devname++;
     }
     n = BrStrLen(devname);
-    /* Fix to avoid writing to negative indices */
-    while (n != 0 && BrIsSpace(devname[n - 1])) {
-        devname[n - 1] = '\0';
-        n--;
+    if (n != 0) {
+        while (BrIsSpace(devname[n - 1])) {
+            devname[n - 1] = '\0';
+            n--;
+        }
     }
     if (n == 0 || (n == 1 && devname[0] == '*')) {
         if (*args != '\0' && BrStringToTokenValue(args_tv, sizeof(args_tv), args) == 0) {
@@ -133,7 +135,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         }
                     }
                     if (args_tv[i].t == BR_NULL_TOKEN) {
-                        if (i == BR_ASIZE(args_tv) - 1) {
+                        if (i + 1 == BR_ASIZE(args_tv)) {
                             BrFailure("Too many token value pairs");
                         }
                         args_tv[i + 1].t = BR_NULL_TOKEN;
@@ -169,10 +171,11 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         device_name++;
                     }
                     n = BrStrLen(device_name);
-                    /* Fix to avoid writing to negative indices */
-                    while (n != 0 && BrIsSpace(device_name[n - 1])) {
-                        device_name[n - 1] = '\0';
-                        n--;
+                    if (n != 0) {
+                        while (BrIsSpace(device_name[n - 1])) {
+                            device_name[n - 1] = '\0';
+                            n--;
+                        }
                     }
                     if (BrStrICmp(devname, device_name) == 0) {
                         devargs = device_args;
@@ -200,7 +203,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
                         }
                     }
                     if (args_tv[i].t == BR_NULL_TOKEN) {
-                        if (i == BR_ASIZE(args_tv) - 1) {
+                        if (i + 1 == BR_ASIZE(args_tv)) {
                             BrFailure("Too many token value pairs");
                         }
                         args_tv[i+1].t = BR_NULL_TOKEN;
@@ -224,6 +227,7 @@ br_error C2_HOOK_CDECL BrDevBeginTV(br_pixelmap** ppm, const char* setup_string,
     *ppm = screen;
     return 0;
 }
+
 
 // FUNCTION: CARMA2_HW 0x00529270
 // FUNCTION: CARMA2_SW 0x00527fd0

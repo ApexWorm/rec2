@@ -253,21 +253,21 @@ void C2_HOOK_FASTCALL UsePathFileToDetermineIfFullInstallation(void) {
 
     if (PDCheckDriveExists(path_file)) {
         fp = PFfopen(path_file, "rt");
-        if (fp == NULL) {
-            return;
+        if (fp != NULL) {
+            line1[0] = '\0';
+            line2[0] = '\0';
+            line3[0] = '\0';
+            GetALineWithNoPossibleService(fp, line1);
+            GetALineWithNoPossibleService(fp, line2);
+            GetALineWithNoPossibleService(fp, line3);
+            PFfclose(fp);
+            if (strcmp(line3, "Full") == 0) {
+                gCD_fully_installed = 1;
+            }
         }
-        line1[0] = '\0';
-        line2[0] = '\0';
-        line3[0] = '\0';
-        GetALineWithNoPossibleService(fp, line1);
-        GetALineWithNoPossibleService(fp, line2);
-        GetALineWithNoPossibleService(fp, line3);
-        PFfclose(fp);
-        if (strcmp(line3, "Full") != 0) {
-            return;
-        }
+    } else {
+        gCD_fully_installed = 1;
     }
-    gCD_fully_installed = 1;
 }
 
 // FUNCTION: CARMA2_HW 0x00455080
@@ -324,7 +324,7 @@ void C2_HOOK_FASTCALL InitSound(void) {
         gMusic_available = gMusic_outlet != NULL;
         DRS3SetOutletVolume(gMusic_outlet, gProgram_state.music_volume);
     }
-    if (gSound_detail_level != gOld_sound_detail_level) {
+    if (gOld_sound_detail_level != gSound_detail_level) {
         if (gCar_outlet != NULL) {
             S3ReleaseOutlet(gCar_outlet);
             gCar_outlet = NULL;
@@ -799,7 +799,9 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
         return;
     }
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
-    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    gCamera_left.v[0] = gCamera_to_world.m[0][0] * -1.0f;
+    gCamera_left.v[1] = gCamera_to_world.m[0][1] * -1.0f;
+    gCamera_left.v[2] = gCamera_to_world.m[0][2] * -1.0f;
     dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
     dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
     dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];

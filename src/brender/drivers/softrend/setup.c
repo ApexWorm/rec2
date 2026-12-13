@@ -34,10 +34,11 @@ static void eyeInModel(br_soft_renderer* self) {
                 self->state.matrix.model_to_view.m[3][0], self->state.matrix.model_to_view.m[0][0],
                 self->state.matrix.model_to_view.m[3][1], self->state.matrix.model_to_view.m[0][1],
                 self->state.matrix.model_to_view.m[3][2], self->state.matrix.model_to_view.m[0][2]);
-            scache.eye_m.v[1] = -BR_MAC3(
-                self->state.matrix.model_to_view.m[3][0], self->state.matrix.model_to_view.m[1][0],
-                self->state.matrix.model_to_view.m[3][1], self->state.matrix.model_to_view.m[1][1],
-                self->state.matrix.model_to_view.m[3][2], self->state.matrix.model_to_view.m[1][2]);
+            scache.eye_m.v[1] = -BR_ADD(
+                BR_MUL(self->state.matrix.model_to_view.m[3][0], self->state.matrix.model_to_view.m[1][0]),
+                BR_MAC2(
+                    self->state.matrix.model_to_view.m[3][1], self->state.matrix.model_to_view.m[1][1],
+                    self->state.matrix.model_to_view.m[3][2], self->state.matrix.model_to_view.m[1][2]));
             scache.eye_m.v[2] = -BR_MAC3(
                 self->state.matrix.model_to_view.m[3][0], self->state.matrix.model_to_view.m[2][0],
                 self->state.matrix.model_to_view.m[3][1], self->state.matrix.model_to_view.m[2][1],
@@ -46,7 +47,9 @@ static void eyeInModel(br_soft_renderer* self) {
             return;
         }
         if (self->state.matrix.view_to_screen_hint == BRT_PARALLEL) {
-            BrVector3Copy(&scache.eye_m, (br_vector3*)scache.view_to_model.m[2]);
+            scache.eye_m.v[0] = self->state.matrix.model_to_view.m[0][2];
+            scache.eye_m.v[1] = self->state.matrix.model_to_view.m[1][2];
+            scache.eye_m.v[2] = self->state.matrix.model_to_view.m[2][2];
             scache.eye_m.v[3] = 0.f;
             return;
         }
@@ -73,6 +76,8 @@ static void eyeInModel(br_soft_renderer* self) {
 }
 
 // FUNCTION: CARMA2_HW 0x00543ec0
+// FUNCTION: CARMA2_SW 0x0053f560
+// FUNCTION: CARMA2_CHEAT 0x00549ab0
 void C2_HOOK_STDCALL ViewToModelUpdate(br_soft_renderer* self) {
 
     BrMatrix34Inverse(&scache.view_to_model, &self->state.matrix.model_to_view);
@@ -233,6 +238,7 @@ void C2_HOOK_STDCALL ActiveLightsFind(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00544060
 // FUNCTION: CARMA2_SW 0x0053f700
+// FUNCTION: CARMA2_CHEAT 0x00549c50
 void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
     active_light* alp;
     int l;
@@ -251,7 +257,7 @@ void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
         case BRT_SPOT:
             BrMatrix34TApplyV(&alp->direction, &alp->s->direction, &self->state.matrix.model_to_view);
             BrVector3Normalise(&alp->direction, &alp->direction);
-            break;
+            /* FALLTHROUGH */
         case BRT_POINT:
         case BRT_POINT_LOCAL_1:
         case BRT_POINT_LOCAL_2:
@@ -265,8 +271,8 @@ void C2_HOOK_STDCALL ActiveLightsUpdate(br_soft_renderer* self) {
     for (l = 0; l < scache.nlights_view; l++, alp++) {
         switch (alp->type) {
         case BRT_DIRECT:
-            BrVector3Copy(&alp->half, &alp->s->direction);
-            alp->half.v[2] += 1.f;
+            alp->half = alp->s->direction;
+            alp->half.v[2] += 1.0f;
             BrVector3Normalise(&alp->half, &alp->half);
             break;
         default:

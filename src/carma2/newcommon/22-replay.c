@@ -133,6 +133,7 @@ int gAR_camera_type = 2;
 
 // GLOBAL: CARMA2_HW 0x0058f6a4
 // GLOBAL: CARMA2_SW 0x0058a6a4
+// GLOBAL: CARMA2_CHEAT 0x00594734
 int gCar_car_collisions = 1;
 
 // GLOBAL: CARMA2_HW 0x0058f6b0
@@ -207,6 +208,13 @@ void C2_HOOK_FASTCALL DoActionReplayHeadups(void) {
 // MoveToStartOfReplay
 
 // PollActionReplayControls
+
+// STUB: CARMA2_HW 0x004e72e0
+// STUB: CARMA2_SW 0x004e3120
+// STUB: CARMA2_CHEAT 0x004ecf80
+void C2_HOOK_FASTCALL ToggleReplay(tU32* pFrame_period, tU32* pFrame_period_2) {
+    NOT_IMPLEMENTED();
+}
 
 // CheckReplayTurnOn
 
