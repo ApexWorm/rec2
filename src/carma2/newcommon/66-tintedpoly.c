@@ -98,6 +98,7 @@ int gFire_poly_delayed_iteration;
 
 // GLOBAL: CARMA2_HW 0x0065e874
 // GLOBAL: CARMA2_SW 0x006591c4
+// GLOBAL: CARMA2_CHEAT 0x00665fdc
 int gDefaultOpacity_TintedPoly = 0x80;
 
 #ifdef REC2_SW
@@ -261,14 +262,19 @@ int C2_HOOK_FASTCALL CreateTintedPoly(int x0, int y0, int width, int height, int
             GetRangeOfValuesFromPixelmap(map, &darkest_colour, &brightest_colour);
 
             // Map `coolmapx` colors to [0, arg1]
-            colour_scale = (br_scalar)((double)(br_uint_32)arg1 / (brightest_colour - darkest_colour));
+            colour_scale = (br_scalar)(br_uint_32)arg1 / (brightest_colour - darkest_colour);
             for (y = 0; y < 64; y++) {
                 for (x = 0; x < 32; x++) {
                     int v;
                     colour = BrPixelmapPixelGet(map, x, y);
-                    /* Preserve x87 multiplication and __ftol's low 32 bits. */
-                    v = (int)(br_int_64)(((int)REC2_RGB555_B(colour) - darkest_colour) * (double)colour_scale);
-                    gTintedPolys[tintedIndex].tints1[y][x] = v < 0 ? 0 : (br_uint_32)v > (br_uint_32)arg1 ? (br_uint_32)arg1 : (br_uint_32)v;
+                    v = (int)(((int)REC2_RGB555_B(colour) - darkest_colour) * colour_scale);
+                    if (v < 0) {
+                        gTintedPolys[tintedIndex].tints1[x][y] = 0;
+                    } else if ((br_uint_32)v > (br_uint_32)arg1) {
+                        gTintedPolys[tintedIndex].tints1[x][y] = arg1;
+                    } else {
+                        gTintedPolys[tintedIndex].tints1[x][y] = v;
+                    }
                 }
             }
             memset(gTintedPolys[tintedIndex].tints2, 0, sizeof(gTintedPolys[tintedIndex].tints2));

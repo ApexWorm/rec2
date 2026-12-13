@@ -248,9 +248,56 @@ void C2_HOOK_FASTCALL SetCharacterMoveAR(tPed_character_instance* pCharacter, in
 
 // SetPedStartRun
 
-// PedApplyPedMove
+// FUNCTION: CARMA2_HW 0x004ca500
+// FUNCTION: CARMA2_SW 0x004c6c30
+// FUNCTION: CARMA2_CHEAT 0x004d0040
+void C2_HOOK_FASTCALL PedApplyPedMove(tPedestrian* pPed, int pMove_action, float pSpeed, int pArg5, int pArg4, int pFrame, br_vector3* pPos, int pAction, br_matrix34* pMat) {
+    int old_move;
 
-// PedUndoPedMove
+    if (!gBOOL_00744804) {
+        if (pMove_action != -1) {
+            old_move = pPed->character->personality->form->moves[pPed->character->field_0x7].id;
+            BrMatrix34Copy(&pPed->character->field_0x8c, pMat);
+            SetCharacterMove(pPed->character, pMove_action, pSpeed, pArg4, pArg5, GetTotalTime());
+            if (!(pPed->character->field_0x14 & 0x4)) {
+                SetCharacterPosition(pPed->character, pPos, -1);
+            }
+            if (old_move != pMove_action) {
+                pPed->character->field_0x1c = pFrame;
+                SetCharacterBonePositions(pPed->character, 0, 0);
+            }
+        }
+        if (pAction != -1) {
+            pPed->action = pAction;
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004ca5a0
+// FUNCTION: CARMA2_SW 0x004c6cd0
+// FUNCTION: CARMA2_CHEAT 0x004d00e0
+void C2_HOOK_FASTCALL PedUndoPedMove(tPedestrian* pPed, int pMove_action, float pSpeed, int pArg5, int pArg4, int pFrame, br_vector3* pPos, int pAction, br_matrix34* pMat) {
+    int old_move;
+
+    if (!gBOOL_00744804) {
+        if (pMove_action != -1) {
+            old_move = pPed->character->personality->form->moves[pPed->character->field_0x7].id;
+            BrMatrix34Copy(&pPed->character->field_0x8c, pMat);
+            SetCharacterMove(pPed->character, pMove_action, pSpeed, pArg4, pArg5, GetTotalTime());
+            if (!(pPed->character->field_0x14 & 0x4)) {
+                SetCharacterPosition(pPed->character, pPos, -1);
+            }
+            if (old_move != pMove_action) {
+                pPed->character->field_0x1c = pFrame;
+                SetCharacterBonePositions(pPed->character, 0, 0);
+                pPed->character->field_0x24 = GetTotalTime();
+            }
+        }
+        if (pAction != -1) {
+            pPed->action = pAction;
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004ca650
 // FUNCTION: CARMA2_SW 0x004c6d80
@@ -262,9 +309,61 @@ void C2_HOOK_FASTCALL PedApplyPedFPChange(tPedestrian* pPed, float pSpeed) {
     }
 }
 
-// PedApplyStatus
+// FUNCTION: CARMA2_HW 0x004ca680
+// FUNCTION: CARMA2_SW 0x004c6db0
+// FUNCTION: CARMA2_CHEAT 0x004d01c0
+void C2_HOOK_FASTCALL PedApplyStatus(tPedestrian* pPed, tS8 pArg2, tS8 pArg3, tS8 pArg4, tS8 pArg5, tS8 pArg6, tS8 pArg7, br_vector3* pArg8, br_vector3* pArg9, br_matrix34* pArg10) {
 
-// PedUndoStatus
+    if (pArg3 != -1) {
+        if (pArg3 != 0) {
+            pPed->flags |= 0x1;
+            MakeCharacterRenderable2(pPed->character, pArg6);
+        } else {
+            pPed->flags &= ~0x1;
+            CharacterNoLongerRenderable(pPed->character);
+        }
+    }
+    if (pArg5 != -1) {
+        pPed->character->field_0x14 = pArg5;
+        pPed->character->field_0x5 = pArg7;
+        if ((pArg4 & 0x4) && !(pArg5 & 0x4)) {
+            RecalculateOrientationOfRoot(pPed->character);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004ca6e0
+// FUNCTION: CARMA2_SW 0x004c6e10
+// FUNCTION: CARMA2_CHEAT 0x004d0220
+void C2_HOOK_FASTCALL PedUndoStatus(tPedestrian* pPed, tS8 pArg2, tS8 pArg3, tS8 pArg4, tS8 pArg5, tS8 pArg6, tS8 pArg7, br_vector3* pArg8, br_vector3* pArg9, br_matrix34* pArg10) {
+
+    if (pArg2 != -1) {
+        if (pArg2 != 0) {
+            pPed->flags |= 0x1;
+            MakeCharacterRenderable2(pPed->character, pArg6);
+        } else {
+            pPed->flags &= ~0x1;
+            CharacterNoLongerRenderable(pPed->character);
+        }
+    }
+    if (pArg4 != -1) {
+        if (!(pArg4 & 0x4) && (pArg5 & 0x4)) {
+            pPed->character->field_0x14 = pArg4;
+            pPed->character->field_0x5 = pArg7;
+            SetCharacterDirection(pPed->character, pArg8, pArg9);
+            BrMatrix34Copy(&pPed->character->field_0x8c, pArg10);
+            SetCharacterBonePositions(pPed->character, 0, 0);
+        } else if (!(pArg5 & 0x4) && (pArg4 & 0x4)) {
+            BrMatrix34Copy(&pPed->character->field_0x8c, pArg10);
+            SetCharacterBonePositions(pPed->character, 0, 0);
+            pPed->character->field_0x14 = pArg4;
+            pPed->character->field_0x5 = pArg7;
+        } else {
+            pPed->character->field_0x14 = pArg4;
+            pPed->character->field_0x5 = pArg7;
+        }
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -302,7 +401,18 @@ void C2_HOOK_CDECL SetCharacterPhysicsLevelAR(tPed_character_instance* pCharacte
 #pragma auto_inline(on)
 #endif
 
-// PedApplyPedPhysics
+// FUNCTION: CARMA2_HW 0x004ca7d0
+// FUNCTION: CARMA2_SW 0x004c6f00
+// FUNCTION: CARMA2_CHEAT 0x004d0310
+void C2_HOOK_FASTCALL PedApplyPedPhysics(int pId, br_matrix34* pMat) {
+    tPedestrian* ped;
+
+    ped = &gPedestrian_array[(tU16)pId];
+    BrMatrix34Copy(GetCharacterMatrixPtr(ped->character), pMat);
+    BrVector3Copy(&ped->pos, (br_vector3*)pMat->m[3]);
+    RecalculateOrientationOfRoot(ped->character);
+    SetCharacterBonePositions(ped->character, 3, 0);
+}
 
 // FUNCTION: CARMA2_HW 0x004ca830
 // FUNCTION: CARMA2_SW 0x004c6f60
@@ -353,9 +463,29 @@ inline void C2_HOOK_FASTCALL SetCharacterBoneModelAR(tPed_character_instance* pC
     }
 }
 
-// PedApplyPedModelChangeP
+// FUNCTION: CARMA2_HW 0x004ca8a0
+// FUNCTION: CARMA2_SW 0x004c6fd0
+// FUNCTION: CARMA2_CHEAT 0x004d03e0
+void C2_HOOK_FASTCALL PedApplyPedModelChangeP(tPedestrian* pPed, int pBone_index, br_model* pModel, int pModel_set) {
 
-// PedApplyPedModelChange
+    if (pBone_index < 0) {
+        SetCharacterAllBonesModel(pPed->character, -1, pModel_set);
+    } else {
+        SetCharacterBoneModelP(pPed->character, pBone_index, pModel, pModel_set);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004ca8d0
+// FUNCTION: CARMA2_SW 0x004c7000
+// FUNCTION: CARMA2_CHEAT 0x004d0410
+void C2_HOOK_FASTCALL PedApplyPedModelChange(tPedestrian* pPed, int pBone_index, int pModel_index, int pModel_set) {
+
+    if (pBone_index < 0) {
+        SetCharacterAllBonesModel(pPed->character, pModel_index, pModel_set);
+    } else {
+        SetCharacterBoneModel(pPed->character, pBone_index, pModel_index, pModel_set);
+    }
+}
 
 inline int C2_HOOK_FASTCALL DismemberCharacterAR(tPed_character_instance* pCharacter, int pBone_index, br_vector3* pVelocity, br_vector3* pAngular_velocity) {
     tPed_form_actor_set* actor_set;
@@ -1722,20 +1852,50 @@ int C2_HOOK_FASTCALL DamagePedestrian(tPedestrian* pPed, int pDamage, int pArg3,
     }
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-
-// STUB: CARMA2_HW 0x004cdeb0
-// STUB: CARMA2_SW 0x004ca5b0
-// STUB: CARMA2_CHEAT 0x004d3a40
+// FUNCTION: CARMA2_HW 0x004cdeb0
+// FUNCTION: CARMA2_SW 0x004ca5b0
+// FUNCTION: CARMA2_CHEAT 0x004d3a40
 void C2_HOOK_FASTCALL SetLastHitter(tPedestrian* pPed, tPhysics_object* pObject) {
-    NOT_IMPLEMENTED();
-}
+    tCar_spec* car;
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
+    if (pObject == NULL || pPed->field_0x0c == NULL) {
+        return;
+    }
+    if (pObject->owner != NULL && pObject->flags_0x238 >= 2 && pObject->flags_0x238 <= 4 && pPed->field_0x0c->field_0xc0 == NULL
+            && ((tPed_character_instance*)pObject->owner)->ped != NULL && ((tPed_character_instance*)pObject->owner)->ped->field_0x0c != NULL) {
+        pPed->field_0x0c->field_0xc0 = ((tPed_character_instance*)pObject->owner)->ped->field_0x0c->field_0xc0;
+    }
+    if ((pObject->owner != NULL && pObject->flags_0x238 == 1)
+            || (pObject->flags_0x238 == 0x20 && (gMutant_tail_state == 2 || GetTotalTime() - gMutant_tail_cut_off_time < 7500))
+            || pObject->flags_0x238 == 0x40
+            || pObject->flags_0x238 == 0x10) {
+        if (pObject->flags_0x238 == 0x40) {
+            car = ((tNon_car_spec*)pObject->owner)->field_0x30;
+        } else if (pObject->flags_0x238 == 0x10) {
+            car = ((tDrone_spec*)pObject->owner)->field_0x5d4;
+        } else {
+            car = pObject->owner;
+        }
+        if ((car != NULL && car->driver > 5) || pObject->parent != NULL) {
+            pPed->field_0x0c->field_0xc0 = car;
+            if (pObject->owner != NULL && pObject->flags_0x238 == 0x20) {
+                pPed->field_0x0c->field_0x2e |= 0x8;
+            }
+            if (pObject->owner != NULL && pObject->flags_0x238 == 0x20 && gMutant_tail_state == 1) {
+                pPed->field_0x0c->field_0x2e |= 0x10;
+            }
+            if (pObject->flags_0x238 == 0x40) {
+                pPed->field_0x0c->field_0x2e = 0x40;
+            }
+            if (pObject->flags_0x238 == 0x10) {
+                pPed->field_0x0c->field_0x2e = 0x1;
+            }
+        } else if (car != NULL && pPed->field_0x0c->field_0xc0 == NULL) {
+            pPed->field_0x0c->field_0xc0 = car->field_0xc8;
+            pPed->field_0x0c->field_0x2e |= 0x1;
+        }
+    }
+}
 
 // MakePedVanish
 
@@ -1746,13 +1906,85 @@ int C2_HOOK_FASTCALL CBPassiveCollision(tPed_character_instance* pCharacter, tPh
     NOT_IMPLEMENTED();
 }
 
-// BastardIt
+// FUNCTION: CARMA2_HW 0x004ce050
+// FUNCTION: CARMA2_SW 0x004ca750
+// FUNCTION: CARMA2_CHEAT 0x004d3be0
+int C2_HOOK_FASTCALL BastardIt(tPedestrian* pPed, tCar_spec* pCar, float pDistance_squared, tU32 pTime, void* pContext) {
+    int i;
+
+    pPed->field_0x0c->field_0xc0 = pCar;
+    if (pCar != NULL && pCar->driver == eDriver_local_human) {
+        PipeSinglePedIncident(pPed, pCar->collision_info->actor);
+    }
+    if (!gImmortal_peds) {
+        KillPedestrian(pPed, pCar->collision_info);
+        SetPedMove(pPed, 113, -1, 0, 1, pTime, ePed_action_dead);
+    }
+    for (i = 0; i < (int)REC2_ASIZE(gProximity_rays); i++) {
+        if (gProximity_rays[i].start_time == 0) {
+            gProximity_rays[i].start_time = GetTotalTime();
+            gProximity_rays[i].car = pCar;
+            gProximity_rays[i].ped = pPed;
+            if (pCar != NULL && pCar->driver == eDriver_local_human) {
+                DRS3StartSound(gCar_outlet, eSOundId_ZapZap);
+            } else {
+                DRS3StartSound3D(gCar_outlet, eSOundId_ZapZap, &pCar->pos, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
+            }
+            return 0;
+        }
+    }
+    return 0;
+}
 
 // MungeProxRay
 
-// DoToPeds
+// FUNCTION: CARMA2_HW 0x004ce140
+// FUNCTION: CARMA2_SW 0x004ca840
+// FUNCTION: CARMA2_CHEAT 0x004d3cd0
+int C2_HOOK_FASTCALL DoToPeds(tCar_spec* pCar, int pOnly_alive, float pRange_squared, int pCheck_visible, void* pContext, int (C2_HOOK_FASTCALL* pCallback)(tPedestrian* pPed, tCar_spec* pCar, float pDistance_squared, tU32 pTime, void* pContext)) {
+    int result;
+    float distance_squared;
+    br_scalar t;
+    br_material* material;
+    tU32 time;
+    br_vector3 normal;
+    br_vector3 dir;
+    tPedestrian* ped;
+    br_vector3* pos;
 
-// DoPedAnnihilator
+    result = 0;
+    if (gGhost_pedestrians) {
+        return 0;
+    }
+    pos = &pCar->pos;
+    time = GetTotalTime();
+    for (ped = gPedestrians_in_sight; ped != NULL; ped = ped->next) {
+        distance_squared = (pos->v[0] - ped->pos.v[0]) * (pos->v[0] - ped->pos.v[0]) + (pos->v[1] - ped->pos.v[1]) * (pos->v[1] - ped->pos.v[1]) + (pos->v[2] - ped->pos.v[2]) * (pos->v[2] - ped->pos.v[2]);
+        if (!pOnly_alive || ped->hit_points > 0) {
+            if (pRange_squared == 0.0f || distance_squared < pRange_squared) {
+                if (pCheck_visible) {
+                    BrVector3Sub(&dir, &ped->pos, pos);
+                    FindFace(pos, &dir, &normal, &t, &material);
+                } else {
+                    t = 100.0f;
+                }
+                if (t >= 1.0) {
+                    pCallback(ped, pCar, distance_squared, time, pContext);
+                    result = 1;
+                }
+            }
+        }
+    }
+    return result;
+}
+
+// FUNCTION: CARMA2_HW 0x004ce030
+// FUNCTION: CARMA2_SW 0x004ca730
+// FUNCTION: CARMA2_CHEAT 0x004d3bc0
+int C2_HOOK_FASTCALL DoPedAnnihilator(tCar_spec* pCar, float pRange_squared) {
+
+    return DoToPeds(pCar, 1, pRange_squared, 1, NULL, BastardIt);
+}
 
 // RepulseIt
 
@@ -1800,7 +2032,7 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
     C2_HOOK_BUG_ON(REC2_ASIZE(positions) != REC2_ASIZE(gNapalm_bolts[0].actors));
 
     the_time = GetTotalTime();
-    ARStartPipingSession(ePipe_chunk_burning_ped);
+    ARStartPipingSession(ePipe_chunk_napalm_bolt);
     for (i = 0; i < (int)REC2_ASIZE(gNapalm_bolts); i++) {
         bolt = &gNapalm_bolts[i];
         if (bolt->ped == NULL) {
@@ -2055,7 +2287,7 @@ void C2_HOOK_FASTCALL PedProcessForces(tPhysics_object* pObject, tPhysics_object
             }
         }
         if ((ped->flags & 0x4) && (ped->flags & 0x2) && !(ped->flags & 0x8)) {
-            SetPedMove(ped, 0x60, -1, 0, 1, GetTotalTime(), ePed_action_impacting);
+            SetPedMove(ped, 96, -1, 0, 1, GetTotalTime(), ePed_action_impacting);
             ped->flags |= 0x8;
             if (gPed_recent_points != 0 && gPTR_00694120 == ped && ped->hit_points <= 0 && GetTotalTime() - ped->field_0x30 < 750) {
                 DoFancyHeadup(1);
