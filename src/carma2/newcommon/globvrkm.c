@@ -61,6 +61,7 @@ br_angle gCamera_yaw;
 
 // GLOBAL: CARMA2_HW 0x0074c9f0
 // GLOBAL: CARMA2_SW 0x007430b0
+// GLOBAL: CARMA2_CHEAT 0x00754090
 br_scalar gCamera_height;
 
 // GLOBAL: CARMA2_HW 0x00655f48

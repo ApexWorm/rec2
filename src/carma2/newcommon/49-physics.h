@@ -26,7 +26,6 @@ extern void* gPhysics_buffer3_ptr;
 extern int gPHIL_mechanics_time_sync;
 extern int gPHIL_munging_objects;
 extern int gPhysics_other_buffer_capacity;
-extern tProximity_ray gProximity_rays[20];
 extern tPed_giblet_size_spec* gGiblet_sizes;
 extern br_model* gPed_spurt_model;
 extern int gPed_spurty_lumps_count;
@@ -438,8 +437,8 @@ extern void C2_HOOK_FASTCALL InitPhysics(void);
 
 // CalcCollObjID
 
-// GetCarSpecFromCollObjID
+// GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
-// GetCollObjFromID
+// GetCollObjFromID (moved to 51-smash for inlining purposes)
 
 #endif // GUARD_49_PHYSICS_H
