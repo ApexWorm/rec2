@@ -17,6 +17,7 @@ extern int gAuto_increase_credits_dt[3];
 extern tU32 gNet_auto_increase_credits_dt[8];
 
 extern tU32 gOld_camera_time;
+extern int gInfo_mode;
 extern tU32 gActual_last_tick_count;
 extern tU32 gAverage_frame_period;
 extern tU32 gLast_tick_count;
