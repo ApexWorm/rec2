@@ -438,53 +438,47 @@ void C2_HOOK_FASTCALL InitDepthEffects(void) {
 
 // DoHorizon
 
-// DoDepthCue
-
-// DoFog
-
 #ifdef REC2_SW
+inline void C2_HOOK_FASTCALL DoDepthCue(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
+
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gDepth_shade_table,
+        gDepth_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
+
+inline void C2_HOOK_FASTCALL DoFog(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
+
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gFog_shade_table,
+        gFog_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
+
 // FUNCTION: CARMA2_SW 0x00445a30
 void C2_HOOK_FASTCALL DepthEffect(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world) {
 
     if (gProgram_state.current_depth_effect.type == eDepth_effect_darkness) {
-        DoDepthByShadeTable(
-            pRender_buffer,
-            pDepth_buffer,
-            gDepth_shade_table,
-            gDepth_shade_table_power,
-            gProgram_state.current_depth_effect.start,
-            gProgram_state.current_depth_effect.end);
+        DoDepthCue(pRender_buffer, pDepth_buffer);
     }
     if (gProgram_state.current_depth_effect.sky_texture != NULL
-        && (gLast_camera_special_volume == NULL || gLast_camera_special_volume->sky_col < 0)
-        && gProgram_state.current_depth_effect.type == eDepth_effect_fog) {
-        DoDepthByShadeTable(
-            pRender_buffer,
-            pDepth_buffer,
-            gFog_shade_table,
-            gFog_shade_table_power,
-            gProgram_state.current_depth_effect.start,
-            gProgram_state.current_depth_effect.end);
+            && (gLast_camera_special_volume == NULL || gLast_camera_special_volume->sky_col < 0)
+            && gProgram_state.current_depth_effect.type == eDepth_effect_fog) {
+        DoFog(pRender_buffer, pDepth_buffer);
     }
     if (gProgram_state.current_depth_effect.type == eDepth_effect_colour) {
         if (gProgram_state.current_depth_effect.colour.red
-            + gProgram_state.current_depth_effect.colour.green
-            + gProgram_state.current_depth_effect.colour.blue < 384) {
-            DoDepthByShadeTable(
-                pRender_buffer,
-                pDepth_buffer,
-                gDepth_shade_table,
-                gDepth_shade_table_power,
-                gProgram_state.current_depth_effect.start,
-                gProgram_state.current_depth_effect.end);
+                + gProgram_state.current_depth_effect.colour.green
+                + gProgram_state.current_depth_effect.colour.blue < 384) {
+            DoDepthCue(pRender_buffer, pDepth_buffer);
         } else {
-            DoDepthByShadeTable(
-                pRender_buffer,
-                pDepth_buffer,
-                gFog_shade_table,
-                gFog_shade_table_power,
-                gProgram_state.current_depth_effect.start,
-                gProgram_state.current_depth_effect.end);
+            DoFog(pRender_buffer, pDepth_buffer);
         }
     }
 }
