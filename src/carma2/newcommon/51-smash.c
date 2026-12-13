@@ -654,7 +654,6 @@ inline void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vec
 // FUNCTION: CARMA2_SW 0x004e7370
 // FUNCTION: CARMA2_CHEAT 0x004f1340
 void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix) {
-    br_vector3 tv;
 
     BrVector3Set((br_vector3*)pMatrix->m[3], 0.0f, 0.0f, 0.0f);
     pMatrix->m[1][0] = FRandomPosNeg(1.0f);
@@ -664,8 +663,7 @@ void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix) {
     pMatrix->m[2][1] = FRandomPosNeg(1.0f);
     pMatrix->m[2][2] = FRandomPosNeg(1.0f);
     BrVector3Normalise((br_vector3*)pMatrix->m[2], (br_vector3*)pMatrix->m[2]);
-    BrVector3Cross(&tv, (br_vector3*)pMatrix->m[1], (br_vector3*)pMatrix->m[2]);
-    BrVector3Copy((br_vector3*)pMatrix->m[0], &tv);
+    BrVector3Cross((br_vector3*)pMatrix->m[0], (br_vector3*)pMatrix->m[1], (br_vector3*)pMatrix->m[2]);
     BrVector3Normalise((br_vector3*)pMatrix->m[0], (br_vector3*)pMatrix->m[0]);
     BrVector3Cross((br_vector3*)pMatrix->m[1], (br_vector3*)pMatrix->m[2], (br_vector3*)pMatrix->m[0]);
     if (BrVector3LengthSquared((br_vector3*)pMatrix->m[1]) < 0.9) {
