@@ -505,7 +505,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
                     bytes);
         }
     } else {
-        if ((self->pm_row_bytes & 0x7) == 0) {
+        if ((dest->pm_row_bytes & 0x7) == 0) {
 #ifdef BRENDER_FIX_BUGS
             /* Start at the map's base like the linear path does, or a sub-pixelmap writes into its parent's origin. */
             pm_mem_copy_colour_rowbyrow(
@@ -545,7 +545,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
             }
         }
     }
-            return 0;
+    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x00539f90

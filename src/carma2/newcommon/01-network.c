@@ -9,18 +9,25 @@
 #include "01-network.h"
 
 #include "04-netgame.h"
+#include "08-loading1.h"
 #include "15-displays.h"
 #include "18-graphics2.h"
 #include "18b-graphics2.h"
 #include "19-font.h"
+#include "22-replay.h"
+#include "23-piping.h"
+#include "28-world3.h"
 #include "32-spark.h"
 #include "41-utility.h"
 #include "52-errors.h"
 #include "53-controls.h"
+#include "60-phil.h"
 #include "68-timer.h"
 #include "platform.h"
 #include "globvars.h"
 #include "globvrpb.h"
+#include "04-netgame.h"
+#include "41-utility.h"
 
 #include "rec2_macros.h"
 
@@ -41,6 +48,16 @@
 // GLOBAL: CARMA2_CHEAT 0x006951fc
 int gJoin_poll_index;
 
+// GLOBAL: CARMA2_HW 0x0068d964
+// GLOBAL: CARMA2_SW 0x006879bc
+// GLOBAL: CARMA2_CHEAT 0x00695204
+int gReceiving_batch_number;
+
+// GLOBAL: CARMA2_HW 0x0068d974
+// GLOBAL: CARMA2_SW 0x006879cc
+// GLOBAL: CARMA2_CHEAT 0x00695214
+tU32 gLast_player_list_received;
+
 // GLOBAL: CARMA2_HW 0x0068d978
 // GLOBAL: CARMA2_SW 0x006879d0
 // GLOBAL: CARMA2_CHEAT 0x00695218
@@ -51,12 +68,18 @@ int gBastard_has_answered;
 // GLOBAL: CARMA2_CHEAT 0x00695224
 tU32 gAsk_time;
 
+// GLOBAL: CARMA2_HW 0x0068d988
+// GLOBAL: CARMA2_SW 0x006879e0
+// GLOBAL: CARMA2_CHEAT 0x00695228
+int gJoin_request_denied;
+
 // GLOBAL: CARMA2_HW 0x0068d98c
 // GLOBAL: CARMA2_SW 0x006879e4
 // GLOBAL: CARMA2_CHEAT 0x0069522c
 int gMessage_header_size;
 
 // GLOBAL: CARMA2_HW 0x00690c80
+// GLOBAL: CARMA2_SW 0x0068acd8
 // GLOBAL: CARMA2_CHEAT 0x00698520
 tU32 gLast_status_broadcast;
 
@@ -64,6 +87,21 @@ tU32 gLast_status_broadcast;
 // GLOBAL: CARMA2_SW 0x0068a290
 // GLOBAL: CARMA2_CHEAT 0x00697ad8
 int gTime_for_next_one;
+
+// GLOBAL: CARMA2_HW 0x00690234
+// GLOBAL: CARMA2_SW 0x0068a28c
+// GLOBAL: CARMA2_CHEAT 0x00697ad4
+int gCar_was_taken;
+
+// GLOBAL: CARMA2_HW 0x00690240
+// GLOBAL: CARMA2_SW 0x0068a298
+// GLOBAL: CARMA2_CHEAT 0x00697ae0
+tNet_game_player_info gNew_net_players[12];
+
+// GLOBAL: CARMA2_HW 0x00690c30
+// GLOBAL: CARMA2_SW 0x0068ac88
+// GLOBAL: CARMA2_CHEAT 0x006984d0
+int gReceiving_new_players;
 
 // GLOBAL: CARMA2_HW 0x00690c34
 // GLOBAL: CARMA2_SW 0x0068ac8c
@@ -80,6 +118,11 @@ int gNet_service_disable;
 // GLOBAL: CARMA2_CHEAT 0x006984dc
 int gIn_net_service;
 
+// GLOBAL: CARMA2_HW 0x00690c40
+// GLOBAL: CARMA2_SW 0x0068ac98
+// GLOBAL: CARMA2_CHEAT 0x006984e0
+int gPlayer_list_batch_number;
+
 // GLOBAL: CARMA2_HW 0x00690c48
 // GLOBAL: CARMA2_SW 0x0068aca0
 // GLOBAL: CARMA2_CHEAT 0x006984e8
@@ -94,6 +137,16 @@ tU32 gLast_flush_message;
 // GLOBAL: CARMA2_SW 0x0068acac
 // GLOBAL: CARMA2_CHEAT 0x006984f4
 int gJoin_list_mode;
+
+// GLOBAL: CARMA2_HW 0x00690c58
+// GLOBAL: CARMA2_SW 0x0068acb0
+// GLOBAL: CARMA2_CHEAT 0x006984f8
+float gReceive_packet_count;
+
+// GLOBAL: CARMA2_HW 0x00690c5c
+// GLOBAL: CARMA2_SW 0x0068acb4
+// GLOBAL: CARMA2_CHEAT 0x006984fc
+float gSend_packet_count;
 
 // GLOBAL: CARMA2_HW 0x0074b7dc
 // GLOBAL: CARMA2_SW 0x00741e9c
@@ -130,10 +183,20 @@ int gNet_initialised;
 // GLOBAL: CARMA2_CHEAT 0x00695200
 int gDont_allow_joiners;
 
+// GLOBAL: CARMA2_HW 0x0068d968
+// GLOBAL: CARMA2_SW 0x006879c0
+// GLOBAL: CARMA2_CHEAT 0x00695208
+int gHost_died;
+
 // GLOBAL: CARMA2_HW 0x0074a690
 // GLOBAL: CARMA2_SW 0x00741150
 // GLOBAL: CARMA2_CHEAT 0x00751d30
 tU32 gUINT_0074a690;
+
+// GLOBAL: CARMA2_HW 0x0074a694
+// GLOBAL: CARMA2_SW 0x00741154
+// GLOBAL: CARMA2_CHEAT 0x00751d34
+int gReceived_game_scores;
 
 // GLOBAL: CARMA2_HW 0x0074a718
 // GLOBAL: CARMA2_SW 0x007411d8
@@ -182,6 +245,26 @@ tU16 gGuarantee_number = 1;
 // GLOBAL: CARMA2_CHEAT 0x00660654
 int INT_00659d34 = -1;
 
+// GLOBAL: CARMA2_HW 0x0065a138
+// GLOBAL: CARMA2_SW 0x00654a50
+// GLOBAL: CARMA2_CHEAT 0x00660a58
+float gReceive_packet_rate = 10.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a13c
+// GLOBAL: CARMA2_SW 0x00654a54
+// GLOBAL: CARMA2_CHEAT 0x00660a5c
+float gSend_packet_rate = 10.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a140
+// GLOBAL: CARMA2_SW 0x00654a58
+// GLOBAL: CARMA2_CHEAT 0x00660a60
+float gReceive_period = 1.0f;
+
+// GLOBAL: CARMA2_HW 0x0065a144
+// GLOBAL: CARMA2_SW 0x00654a5c
+// GLOBAL: CARMA2_CHEAT 0x00660a64
+float gSend_period = 1.0f;
+
 // GLOBAL: CARMA2_HW 0x0068d958
 // GLOBAL: CARMA2_SW 0x006879b0
 // GLOBAL: CARMA2_CHEAT 0x006951f8
@@ -189,6 +272,7 @@ int gNext_guarantee;
 
 // GLOBAL: CARMA2_HW 0x0068d990
 // GLOBAL: CARMA2_SW 0x006879e8
+// GLOBAL: CARMA2_CHEAT 0x00695230
 tGuaranteed_message gGuarantee_list[200] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00690230
@@ -309,11 +393,19 @@ void C2_HOOK_FASTCALL HaltNetServiceReentrancy(void) {
     gIn_net_service = 1;
 }
 
-// STUB: CARMA2_HW 0x0049d430
-// STUB: CARMA2_SW 0x004995b0
-// STUB: CARMA2_CHEAT 0x0049d7e0
+// FUNCTION: CARMA2_HW 0x0049d430
+// FUNCTION: CARMA2_SW 0x004995b0
+// FUNCTION: CARMA2_CHEAT 0x0049d7e0
 void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(char* pMessage) {
-    NOT_IMPLEMENTED();
+    tNet_message_chunk* the_contents;
+
+    if (gNet_mode != eNet_mode_none) {
+        the_contents = NetStartBroadcastContents(eNet_message_chunk_type_headup, 0);
+        if (the_contents != NULL) {
+            strcpy(the_contents->headup.text, pMessage);
+            NetBroadcastContents(the_contents);
+        }
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x0049d780
@@ -352,12 +444,19 @@ void C2_HOOK_FASTCALL NetSendHeadupToPlayer(char* pMessage, tPlayer_ID pPlayer) 
     }
 }
 
-// InitialisePlayerStati
+inline void C2_HOOK_FASTCALL InitialisePlayerStati(void) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gNet_players); i++) {
+        gNet_players[i].last_heard_from_him = PDGetTotalTime();
+        gNet_players[i].player_status = ePlayer_status_loading;
+    }
+}
 
 void C2_HOOK_FASTCALL LeaveTempGame(void) {
 
     if (gCurrent_join_poll_game != NULL) {
-        NetLeaveGameLowLevel();
+        NetLeaveGameLowLevel(gCurrent_join_poll_game);
     }
     gTime_for_next_one = 1;
     gCurrent_join_poll_game = NULL;
@@ -465,20 +564,75 @@ tNet_game_details* C2_HOOK_FASTCALL NetAllocatePIDGameDetails(void) {
     return BrMemAllocate(sizeof(tNet_game_details), kMem_net_pid_details);
 }
 
-void C2_HOOK_FASTCALL NetLeaveGameLowLevel(void) {
+void C2_HOOK_FASTCALL NetLeaveGameLowLevel(tNet_game_details* pDetails) {
 
     if (gNet_mode == eNet_mode_host) {
         PDNetHostFinishGame(gCurrent_net_game);
     } else {
-        PDNetLeaveGame(gCurrent_join_poll_game);
+        PDNetLeaveGame(pDetails);
     }
 }
 
-// STUB: CARMA2_HW 0x0049dc90
-// STUB: CARMA2_SW 0x00499e10
-// STUB: CARMA2_CHEAT 0x0049e1d0
+// FUNCTION: CARMA2_HW 0x0049dc90
+// FUNCTION: CARMA2_SW 0x00499e10
+// FUNCTION: CARMA2_CHEAT 0x0049e1d0
 void C2_HOOK_FASTCALL NetLeaveGame(tNet_game_details* pNet_game) {
-    NOT_IMPLEMENTED();
+    tNet_message* the_message;
+    char s[256];
+    const char* s2;
+    int i;
+    int must_revert_reentrancy;
+
+    dr_dprintf("NetLeaveGame() START");
+    if (gNet_mode != eNet_mode_none) {
+        gOnly_receive_guarantee_replies = 1;
+        if (gNet_mode == eNet_mode_host) {
+            dr_dprintf("NetLeaveGame() Point 1");
+            gDont_allow_joiners = 1;
+            NetSendMessageStacks();
+            dr_dprintf("NetLeaveGame() Point 2");
+            the_message = NetBuildGuaranteedMessage(eNet_message_chunk_type_hosticide, 0);
+            dr_dprintf("NetLeaveGame() Point 3");
+            must_revert_reentrancy = PermitNetServiceReentrancy();
+            dr_dprintf("NetLeaveGame() Point 4");
+            NetGuaranteedSendMessageToAllPlayers(pNet_game, the_message, NULL);
+            dr_dprintf("NetLeaveGame() Point 5");
+            if (must_revert_reentrancy) {
+                HaltNetServiceReentrancy();
+            }
+            dr_dprintf("NetLeaveGame() Point 6");
+        } else if (!gHost_died) {
+            the_message = NetBuildGuaranteedMessage(eNet_message_chunk_type_leave, 0);
+            NetGuaranteedSendMessageToHost(pNet_game, the_message, NULL);
+            strcpy(s, gProgram_state.player_name);
+            s2 = GetMiscString(eMiscString_has_left_the_game);
+            strcat(s, " ");
+            strcat(s, s2);
+            NetSendHeadupToAllPlayers(s);
+        }
+        dr_dprintf("NetLeaveGame() Point 7");
+        for (i = 0; i < gNumber_of_net_players; i++) {
+            DisposeCarN(i);
+        }
+        dr_dprintf("NetLeaveGame() Point 8");
+        ClearOutStorageSpace(&gOur_car_storage_space);
+        dr_dprintf("NetLeaveGame() Point 9");
+        ClearOutStorageSpace(&gNet_cars_storage_space);
+        dr_dprintf("NetLeaveGame() Point 10");
+        must_revert_reentrancy = PermitNetServiceReentrancy();
+        NetSendMessageStacks();
+        NetWaitForGuaranteeReplies();
+        NetLeaveGameLowLevel(gCurrent_net_game);
+        if (must_revert_reentrancy) {
+            HaltNetServiceReentrancy();
+        }
+        gCurrent_net_game = NULL;
+        gNet_mode = eNet_mode_none;
+        gNumber_of_net_players = 0;
+        gProgram_state.prog_status = eProg_idling;
+        gOnly_receive_guarantee_replies = 0;
+        dr_dprintf("NetLeaveGame() Point 11");
+    }
 }
 
 // NetSetPlayerSystemInfo
@@ -521,22 +675,120 @@ void C2_HOOK_FASTCALL FillInThisPlayer(tNet_game_details* pGame, tNet_game_playe
 
 // LoadCarN
 
-// DisposeCarN
+// FUNCTION: CARMA2_HW 0x0049e100
+// FUNCTION: CARMA2_SW 0x0049a280
+// FUNCTION: CARMA2_CHEAT 0x0049e640
+void C2_HOOK_FASTCALL DisposeCarN(int pIndex) {
+    int i;
+    int j;
+
+    if (gNet_players[pIndex].car != NULL) {
+        for (i = 0; i < gCurrent_race.number_of_racers; i++) {
+            if (gCurrent_race.opponent_list[i].car_spec == gNet_players[pIndex].car) {
+                gCurrent_race.number_of_racers--;
+                for (j = i; j < gCurrent_race.number_of_racers; j++) {
+                    gCurrent_race.opponent_list[j] = gCurrent_race.opponent_list[j + 1];
+                }
+            }
+        }
+        PHILRemoveObject(gNet_players[pIndex].car->collision_info);
+        if (gProgram_state.racing) {
+            DisposeKevStuffCar(gNet_players[pIndex].car);
+        }
+        DisposeCar(gNet_players[pIndex].car, gNet_players[pIndex].car_index);
+        if (pIndex != gThis_net_player_index) {
+            BrMemFree(gNet_players[pIndex].car);
+            gNet_players[pIndex].car = NULL;
+        }
+        if (gAction_replay_mode) {
+            ToggleReplay(NULL, NULL);
+        }
+        ARResetPiping();
+    }
+}
 
 // PlayerHasLeft
 
 // RemoveReferencesToCar
 
-// NetPlayersChanged
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// NetHostGame
+// STUB: CARMA2_HW 0x0049e450
+// STUB: CARMA2_SW 0x0049a5d0
+// STUB: CARMA2_CHEAT 0x0049e990
+void C2_HOOK_FASTCALL NetPlayersChanged(int pNew_count, tNet_game_player_info* pNew_players) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// STUB: CARMA2_HW 0x0049e210
+// STUB: CARMA2_SW 0x0049a390
+// STUB: CARMA2_CHEAT 0x0049e750
+tNet_game_details* C2_HOOK_FASTCALL NetHostGame(tNet_game_type pGame_type, tNet_game_options* pOptions, int pStart_race, char* pHost_name, int pCar_index) {
+    NOT_IMPLEMENTED();
+}
 
 int C2_HOOK_FASTCALL NetJoinGameLowLevel(tNet_game_details* pGame_details, const char* pName) {
 
     return PDNetJoinGame(pGame_details, pName);
 }
 
-// NetJoinGame
+// FUNCTION: CARMA2_HW 0x0049e970
+// FUNCTION: CARMA2_SW 0x0049aaf0
+// FUNCTION: CARMA2_CHEAT 0x0049eeb0
+int C2_HOOK_FASTCALL NetJoinGame(tNet_game_details* pDetails, char* pPlayer_name, int pCar_index) {
+    int result;
+    tNet_message* the_message;
+    tU32 start_time;
+
+    result = NetJoinGameLowLevel(pDetails, pPlayer_name);
+    if (result == 0) {
+        DisableNetService();
+        gReceiving_new_players = 0;
+        gNet_mode = eNet_mode_client;
+        gCurrent_net_game = pDetails;
+        gLocal_net_ID = NetExtractPlayerID(pDetails);
+        gNumber_of_net_players = 0;
+        gLast_player_list_received = 0;
+        gJoin_request_denied = 0;
+        gCar_was_taken = 0;
+        gHost_died = 0;
+        the_message = NetBuildGuaranteedMessage(eNet_message_chunk_join, 0);
+        FillInThisPlayer(pDetails, &the_message->contents.join.player_info, pCar_index, 0);
+        ReenableNetService();
+        NetGuaranteedSendMessageToAddress(pDetails, the_message, pDetails, NULL);
+        start_time = PDGetTotalTime();
+        do {
+            NetService(0);
+        } while (gNumber_of_net_players == 0
+            && PDGetTotalTime() - start_time < 30000
+            && !gJoin_request_denied
+            && !gHost_died);
+        DisableNetService();
+        InitialisePlayerStati();
+        if (gNumber_of_net_players == 0) {
+            ReenableNetService();
+            if (gJoin_request_denied && gCar_was_taken) {
+                result = -4;
+            } else {
+                gNet_mode = eNet_mode_none;
+                NetDisposeGameDetails(gCurrent_net_game);
+                gCurrent_net_game = NULL;
+                if (gJoin_request_denied) {
+                    result = -2;
+                } else {
+                    result = -1;
+                }
+            }
+        }
+    }
+    return result;
+}
 
 // FUNCTION: CARMA2_HW 0x0049ee20
 // FUNCTION: CARMA2_SW 0x0049afa0
@@ -561,6 +813,7 @@ inline tPlayer_ID C2_HOOK_FASTCALL NetExtractPlayerID(tNet_game_details* pDetail
 }
 
 // FUNCTION: CARMA2_HW 0x0049ee50
+// FUNCTION: CARMA2_SW 0x0049afd0
 // FUNCTION: CARMA2_CHEAT 0x0049f3f0
 int C2_HOOK_FASTCALL NetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress) {
 
@@ -589,6 +842,10 @@ int C2_HOOK_FASTCALL NetReallySendMessageToPlayer(tNet_game_details* pNet_game, 
     pMessage->header.field_0x10 = PDGetTotalTime();
     for (i = 0; i < gNumber_of_net_players; i++) {
         if (gNet_players[i].ID == pPlayer_id) {
+#ifdef REC2_V101A
+            pMessage->header.checksum_v101a = 0;
+            pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
             return PDNetSendMessageToAddress(pNet_game, pMessage, &gNet_players[i].pd_net_info);
         }
     }
@@ -623,12 +880,17 @@ int C2_HOOK_FASTCALL NetSendMessageToPlayer(tNet_game_details* pDetails, tNet_me
 }
 
 // FUNCTION: CARMA2_HW 0x0049f0d0
+// FUNCTION: CARMA2_SW 0x0049b250
 // FUNCTION: CARMA2_CHEAT 0x0049f7d0
-int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_message* pMessage) {
+inline int C2_HOOK_FASTCALL NetSendMessageToHost(tNet_game_details* pDetails, tNet_message* pMessage) {
 
     if (gNet_mode != eNet_mode_none) {
         pMessage->header.field_0x8 = gLocal_net_ID;
         pMessage->header.field_0x10 = PDGetTotalTime();
+#ifdef REC2_V101A
+        pMessage->header.checksum_v101a = 0;
+        pMessage->header.checksum_v101a = GetCheckSum(pMessage);
+#endif
         return PDNetSendMessageToAddress(pDetails, pMessage, &pDetails->pd_net_info);
     } else {
         return -3;
@@ -680,20 +942,26 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_oil_spill) != 0x14);
     C2_HOOK_BUG_ON(sizeof(tNet_message_car_crush) != 0x30);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_semi_detach_bit) != 0x30);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_detach_bit) != 0x1c);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_bit) != 0x10);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_reattach_all_bits) != 0xc);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_toggle_doors) != 0x8);
     C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_view_car) != 0x8);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_game_scores) != 0x94);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_status_report) != 0x4);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_player_list) != 0xe4);
+    C2_HOOK_BUG_ON(sizeof(tNet_message_chunk_join) != 0xd8);
+    C2_HOOK_BUG_ON(REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) != 0xc);
 
     switch (pType) {
     case 0x01:
         size = 0x7c;
         break;
-    case 0x02:
-        size = 0xd8;
+    case eNet_message_chunk_join:
+        size = sizeof(tNet_message_chunk_join);
         break;
-    case 0x03:
-        size = 0xe4;
+    case eNet_message_chunk_player_list:
+        size = sizeof(tNet_message_chunk_player_list);
         break;
     case eNet_message_chunk_type_start_race:
         size = sizeof(tNet_message_chunk_start_race);
@@ -728,8 +996,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
         break;
     case 0x00:
     case 0x06:
-    case 0x08:
-    case 0x09:
+    case eNet_message_chunk_type_leave:
+    case eNet_message_chunk_type_hosticide:
         size = 0x2;
         break;
     case eNet_message_chunk_type_netsynch:
@@ -738,8 +1006,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x07:
         size = 0xf8;
         break;
-    case 0x1e:
-        size = 0x94;
+    case eNet_message_chunk_type_game_scores:
+        size = sizeof(tNet_message_chunk_game_scores);
         break;
     case eNet_message_chunk_type_player_scores:
         size = sizeof(tNet_message_chunk_scores);
@@ -750,8 +1018,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x22:
         size = 0x64;
         break;
-    case 0x33:
-        size = 0x1c;
+    case eNet_message_chunk_type_detach_bit:
+        size = sizeof(tNet_message_chunk_detach_bit);
         break;
     case eNet_message_chunk_type_car_crush:
         size = sizeof(tNet_message_car_crush);
@@ -788,8 +1056,8 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
     case 0x2d:
         size = 0x14;
         break;
-    case 0x2e:
-        size = pSize_decider + 12;
+    case eNet_message_chunk_type_group_status:
+        size = REC2_ALIGN(offsetof(tNet_message_chunk_group_status, player_status), 4) + pSize_decider;
         break;
     case 0x0a:
     case 0x12:
@@ -816,6 +1084,9 @@ tU32 C2_HOOK_FASTCALL NetGetContentsSize(tU8 pType, tU32 pSize_decider) {
         break;
     case 0x32:
         size = 0x20;
+        break;
+    case eNet_message_chunk_type_status_report:
+        size = sizeof(tNet_message_chunk_status_report);
         break;
     default:
         size = 4;
@@ -1047,6 +1318,9 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
         }
     }
     if (pointer == NULL) {
+#ifdef REC2_CHEAT
+        NewTextHeadupSlot(4, 0, 500, -1, "ALLOCATING MEMORY !!!");
+#endif
         pointer = new_message = BrMemAllocate(pSize + offsetof(tNet_message_memory, message) + gMessage_header_size, kMem_dynamic_message);
         if (new_message != NULL) {
             new_message->next = NULL;
@@ -1064,12 +1338,20 @@ tNet_message* C2_HOOK_FASTCALL NetAllocateMessage(int pSize) {
         message = (tNet_message*)((tU8*)pointer + gMessage_header_size);
         message->header.field_0xc = 1;
         message->header.field_0x4 = NET_MESSAGE_MAGIC;
+#ifdef REC2_CHEAT
+        for (i = 0; i < gNext_guarantee; i++) {
+            if (gGuarantee_list[i].message == message && !gGuarantee_list[i].recieved) {
+                PDFatalError("Temp debug stuff");
+            }
+        }
+#endif
         return message;
     } else {
         return NULL;
     }
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a0a00
 void C2_HOOK_FASTCALL NetFreeExcessMemory(void) {
 
     while (gDynamic_messages != NULL && *(&gDynamic_messages->message.contents.raw.header.type + gMessage_header_size) == eNetMsg_none) {
@@ -1093,10 +1375,22 @@ void C2_HOOK_FASTCALL DisposeExcessMemory(void) {
 // FUNCTION: CARMA2_SW 0x0049c0d0
 // FUNCTION: CARMA2_CHEAT 0x004a0a40
 int C2_HOOK_FASTCALL NetDisposeMessage(tNet_game_details* pDetails, tNet_message* pMessage) {
+#ifdef REC2_CHEAT
+    int i;
+#endif
 
     if (pMessage->header.field_0x14 == 0xff) {
         return -1;
     }
+#ifdef REC2_CHEAT
+    if (pMessage->header.field_0x14 != 0) {
+        for (i = 0; i < gNext_guarantee; i++) {
+            if (gGuarantee_list[i].message == pMessage && !gGuarantee_list[i].recieved) {
+                PDFatalError("Temp debug stuff");
+            }
+        }
+    }
+#endif
     pMessage->contents.raw.header.type = eNetMsg_none;
     return 0;
 }
@@ -1130,11 +1424,66 @@ tNet_message* C2_HOOK_FASTCALL NetGetNextMessage(tNet_game_details* pDetails, vo
 
 // ReceivedDetails
 
-// SendOutPlayerList
+inline void C2_HOOK_FASTCALL SendOutPlayerList(void) {
+    tNet_message* message;
+    int i;
+
+    gCurrent_net_game->num_players = gNumber_of_net_players;
+    for (i = 0; i < gNumber_of_net_players; i++) {
+        message = NetBuildGuaranteedMessage(eNet_message_chunk_player_list, 1);
+        message->contents.player_list.number_of_players = gNumber_of_net_players;
+        message->contents.player_list.this_index = i;
+        message->contents.player_list.batch_number = gPlayer_list_batch_number;
+        memcpy(&message->contents.player_list.player, &gNet_players[i], sizeof(gNet_players[i]));
+        message->contents.player_list.player.field_0xcc = NULL;
+        NetGuaranteedSendMessageToAllPlayers(gCurrent_net_game, message, NULL);
+    }
+    gPlayer_list_batch_number++;
+    if (gInitialised_grid) {
+        SetUpNetCarPositions();
+        if (gINT_0074b780) {
+            gSynch_race_start = 1;
+            for (i = 1; i < gNumber_of_net_players; i++) {
+                gNet_players[i].awaiting_confirmation = 1;
+            }
+        }
+    }
+}
 
 // ReceivedJoin
 
-// KickPlayerOut
+// FUNCTION: CARMA2_HW 0x004a4660
+// FUNCTION: CARMA2_SW 0x004a07e0
+// FUNCTION: CARMA2_CHEAT 0x004a5350
+void C2_HOOK_FASTCALL KickPlayerOut(tPlayer_ID pID) {
+    int i;
+    int j;
+    int new_player_count;
+    tNet_game_player_info* new_players;
+
+    new_player_count = gNumber_of_net_players;
+    new_players = BrMemAllocate(new_player_count * sizeof(tNet_game_player_info), kMem_player_list_leave);
+    memcpy(new_players, gNet_players, new_player_count * sizeof(tNet_game_player_info));
+    for (i = 0; i < new_player_count; i++) {
+        if (pID == new_players[i].ID) {
+            if (new_players[i].car_index >= 0) {
+                gCar_details[new_players[i].car_index].ownership = eCar_owner_none;
+            }
+            if (new_players[i].next_car_index >= 0
+                    && (gCurrent_net_game->options.car_choice == eNet_car_all || gCurrent_net_game->options.car_choice == eNet_car_novelty)) {
+                gCar_details[new_players[i].next_car_index].ownership = eCar_owner_none;
+            }
+            for (j = i; j < new_player_count - 1; j++) {
+                memcpy(&new_players[j], &new_players[j + 1], sizeof(tNet_game_player_info));
+            }
+            new_player_count--;
+            break;
+        }
+    }
+    NetPlayersChanged(new_player_count, new_players);
+    BrMemFree(new_players);
+    SendOutPlayerList();
+}
 
 // ReceivedLeave
 
@@ -1198,7 +1547,64 @@ void C2_HOOK_FASTCALL NetFullScreenMessage(int pStr_index, int pLeave_it_up_ther
 
 // ReceivedHosticide
 
-// ReceivedNewPlayerList
+// FUNCTION: CARMA2_HW 0x004a48d0
+// FUNCTION: CARMA2_SW 0x004a0a50
+// FUNCTION: CARMA2_CHEAT 0x004a55c0
+void C2_HOOK_FASTCALL ReceivedNewPlayerList(tNet_message_chunk* pContents, tNet_message* pM) {
+    int i;
+
+    if (gCurrent_net_game == NULL) {
+        return;
+    }
+    if (pContents->player_list.number_of_players <= 0) {
+        gJoin_request_denied = 1;
+        if (pContents->player_list.number_of_players < 0) {
+            gCar_was_taken = 1;
+        }
+        return;
+    }
+    if (gReceiving_batch_number > pContents->player_list.batch_number) {
+        return;
+    }
+    if (!gReceiving_new_players) {
+        gLast_player_list_received = pM->header.field_0x10;
+        for (i = 0; i < (int)REC2_ASIZE(gNew_net_players); i++) {
+            gNew_net_players[i].car_index = -1;
+        }
+        gReceiving_new_players = 1;
+        gReceiving_batch_number = pContents->player_list.batch_number;
+    }
+    if (gReceiving_batch_number < pContents->player_list.batch_number) {
+        gReceiving_new_players = 0;
+        ReceivedNewPlayerList(pContents, pM);
+        return;
+    }
+    memcpy(&gNew_net_players[pContents->player_list.this_index], &pContents->player_list.player, sizeof(tNet_game_player_info));
+    for (i = 0; i < pContents->player_list.number_of_players; i++) {
+        if (gNew_net_players[i].car_index < 0) {
+            return;
+        }
+    }
+    gReceiving_new_players = 0;
+    NetPlayersChanged(pContents->player_list.number_of_players, gNew_net_players);
+    gThis_net_player_index = -1;
+    for (i = 0; i < gNumber_of_net_players; i++) {
+        if (gNet_players[i].ID == gLocal_net_ID) {
+            gThis_net_player_index = i;
+            break;
+        }
+    }
+    if (gThis_net_player_index < 0) {
+        FatalError(kFatalError_ReceivedNewPlayerListWithoutUs);
+    }
+    gNet_players[0].last_heard_from_him = PDGetTotalTime();
+    gCurrent_race.number_of_racers = gNumber_of_net_players;
+    if (gStart_race_sent) {
+        for (i = 0; i < gNumber_of_net_players; i++) {
+            gCurrent_race.opponent_list[gNet_players[i].opponent_list_index].net_player_index = i;
+        }
+    }
+}
 
 // ReceivedRaceOver
 
@@ -1250,6 +1656,7 @@ void C2_HOOK_FASTCALL NetFullScreenMessage(int pStr_index, int pLeave_it_up_ther
 
 // STUB: CARMA2_HW 0x004a0260
 // STUB: CARMA2_SW 0x0049c3e0
+// STUB: CARMA2_CHEAT 0x004a0d90
 void C2_HOOK_FASTCALL ReceivedMessage(tNet_message* pMessage, void* pSender_address, tU32 pReceive_time) {
     NOT_IMPLEMENTED();
 }
@@ -1288,15 +1695,49 @@ void C2_HOOK_FASTCALL NetReceiveAndProcessMessages(void) {
     }
 }
 
-// STUB: CARMA2_HW 0x004a4ac0
-void C2_HOOK_FASTCALL BroadcastStatus(void) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x004a4ac0
+// FUNCTION: CARMA2_SW 0x004a0c40
+// FUNCTION: CARMA2_CHEAT 0x004a5890
+inline void C2_HOOK_FASTCALL BroadcastStatus(void) {
+    tNet_message* message;
+    int i;
+
+    switch (gNet_mode) {
+    case eNet_mode_client:
+        message = NetBuildMessage(eNet_message_chunk_type_status_report, 0);
+        message->contents.status_report.status = gNet_players[gThis_net_player_index].player_status;
+        NetSendMessageToHost(gCurrent_net_game, message);
+        break;
+    case eNet_mode_host:
+        message = NetBuildMessage(eNet_message_chunk_type_group_status, gNumber_of_net_players);
+        message->contents.group_status.player_id_sum = 0;
+        message->contents.group_status.number_of_players = gNumber_of_net_players;
+        for (i = 0; i < gNumber_of_net_players; i++) {
+            message->contents.group_status.player_id_sum += gNet_players[i].ID;
+            message->contents.group_status.player_status[i] = gNet_players[i].player_status;
+        }
+        NetSendMessageToAllPlayers(gCurrent_net_game, message);
+        break;
+    default:
+        break;
+    }
+    NetSendMessageStacks();
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // STUB: CARMA2_HW 0x004a4da0
+// STUB: CARMA2_SW 0x004a0f20
+// STUB: CARMA2_CHEAT 0x004a5c10
 void C2_HOOK_FASTCALL CheckForDisappearees(void) {
     NOT_IMPLEMENTED();
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004a5240
 // FUNCTION: CARMA2_SW 0x004a13c0
@@ -1316,9 +1757,9 @@ void C2_HOOK_FASTCALL CheckForPendingStartRace(void) {
     }
 }
 
-// STUB: CARMA2_HW 0x004a5280
-// STUB: CARMA2_SW 0x004a1400
-// STUB: CARMA2_CHEAT 0x004a6150
+// FUNCTION: CARMA2_HW 0x004a5280
+// FUNCTION: CARMA2_SW 0x004a1400
+// FUNCTION: CARMA2_CHEAT 0x004a6150
 void C2_HOOK_FASTCALL NetService(int pIn_race) {
     tU32 time;
 
@@ -1371,11 +1812,20 @@ void C2_HOOK_FASTCALL NetFinishRace(tNet_game_details* pDetails, tRace_over_reas
     NetGuaranteedSendMessageToAllPlayers(gCurrent_net_game, the_message, NULL);
 }
 
-// STUB: CARMA2_HW 0x004a57e0
-// STUB: CARMA2_SW 0x004a1960
-// STUB: CARMA2_CHEAT 0x004a66e0
+// FUNCTION: CARMA2_HW 0x004a57e0
+// FUNCTION: CARMA2_SW 0x004a1960
+// FUNCTION: CARMA2_CHEAT 0x004a66e0
 void C2_HOOK_FASTCALL NetPlayerStatusChanged(tPlayer_status pNew_status) {
-    NOT_IMPLEMENTED();
+
+    if (gNet_mode != eNet_mode_none && gNet_players[gThis_net_player_index].player_status != pNew_status) {
+        gNet_players[gThis_net_player_index].player_status = pNew_status;
+        BroadcastStatus();
+        if (gProgram_state.current_car.disabled && pNew_status >= ePlayer_status_racing && pNew_status != ePlayer_status_recovering) {
+            EnableCar(&gProgram_state.current_car);
+        } else if (!gProgram_state.current_car.disabled && pNew_status < ePlayer_status_racing) {
+            DisableCar(&gProgram_state.current_car);
+        }
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x004a5b30
@@ -1432,6 +1882,9 @@ void C2_HOOK_FASTCALL NetGuaranteedSendMessageToHost(tNet_game_details* pDetails
 // FUNCTION: CARMA2_CHEAT 0x004a6c10
 void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress, tPlayer_ID pPlayer, void* pNotifyFail) {
     int i;
+#ifdef REC2_CHEAT
+    char s[256];
+#endif
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gGuarantee_list) != 200);
     C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
@@ -1450,6 +1903,10 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         }
         memmove(gGuarantee_list, &gGuarantee_list[i], (REC2_ASIZE(gGuarantee_list) - i) * sizeof(gGuarantee_list[0]));
         gNext_guarantee -= i;
+#ifdef REC2_CHEAT
+        sprintf(s, "Guarantee list full %d", pMessage->contents.raw.header.type);
+        NewTextHeadupSlot(4, 0, 500, -1, s);
+#endif
     }
     if (gNext_guarantee < (int)REC2_ASIZE(gGuarantee_list)) {
         *(tU16*)&pMessage->contents.raw.data[pMessage->contents.raw.header.size] = gGuarantee_number;
@@ -1473,6 +1930,11 @@ void C2_HOOK_FASTCALL AddToGuaranteeList(tNet_message* pMessage, void* pAddress,
         gGuarantee_list[gNext_guarantee].recieved = 0;
         gNext_guarantee++;
     }
+#ifdef REC2_CHEAT
+    else {
+        PDFatalError("Guarantees messed up");
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004a5e20
@@ -1536,12 +1998,99 @@ int C2_HOOK_FASTCALL NetGuaranteedSendMessageToAddress(tNet_game_details* pDetai
     }
 }
 
-// STUB: CARMA2_HW 0x004a6080
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004a6080
+// FUNCTION: CARMA2_SW 0x004a2200
+// FUNCTION: CARMA2_CHEAT 0x004a7150
 void C2_HOOK_FASTCALL ResendGuaranteedMessages(void) {
-    NOT_IMPLEMENTED();
+    int i;
+    int j;
+    int k;
+    int size;
+    tU32 time;
+    tNet_message_chunk* chunk;
+    tNet_message_chunk* contents;
+    tNet_game_player_info* player;
+
+    C2_HOOK_BUG_ON(sizeof(tGuaranteed_message) != 0x34);
+
+    i = 0;
+    time = PDGetTotalTime();
+    for (j = 0; j < gNext_guarantee; j++) {
+        if (j != i) {
+            gGuarantee_list[i] = gGuarantee_list[j];
+        }
+        if (!gGuarantee_list[i].recieved) {
+            if (gGuarantee_list[i].message->header.field_0x14 != 0xff) {
+                PDFatalError("Dodgy message in guarantee list");
+            }
+            if (gGuarantee_list[i].NotifyFail != NULL) {
+                gGuarantee_list[i].recieved |= gGuarantee_list[i].NotifyFail(time - gGuarantee_list[i].send_time, gGuarantee_list[i].message);
+            } else if (time - gGuarantee_list[i].send_time > 10000) {
+                gGuarantee_list[i].recieved = 1;
+            }
+        }
+        if (!gGuarantee_list[i].recieved) {
+            if (time > gGuarantee_list[i].next_resend_time) {
+                *(tU16*)&gGuarantee_list[i].message->contents.raw.data[gGuarantee_list[i].message->contents.raw.header.size] = gGuarantee_list[i].field_0x2c;
+                if (gGuarantee_list[i].field_0x30 == 1) {
+                    GetCheckSum(gGuarantee_list[i].message);
+                    PDNetSendMessageToAddress(gCurrent_net_game, gGuarantee_list[i].message, &gGuarantee_list[i].pd_address);
+                } else if (gGuarantee_list[i].field_0x30 == 0) {
+                    player = gNet_players;
+                    for (k = 0; k < gNumber_of_net_players; k++, player++) {
+                        if (player->ID == gGuarantee_list[i].local_id) {
+                            break;
+                        }
+                    }
+                    if (k == gNumber_of_net_players) {
+                        gGuarantee_list[i].recieved = 1;
+                        i++;
+                        continue;
+                    }
+                    size = 0;
+                    chunk = &gGuarantee_list[i].message->contents;
+                    for (k = 0; k < 2; k++) {
+                        size += chunk->raw.header.size;
+                        chunk = (tNet_message_chunk*)((tU8*)chunk + chunk->raw.header.size);
+                    }
+                    contents = NetGetToPlayerContentsSize(player, size);
+                    player->field_0xcc->header.field_0x14++;
+                    memcpy(contents, &gGuarantee_list[i].message->contents, size);
+                } else {
+                    PDFatalError("oops - guaranteed messages");
+                }
+                gGuarantee_list[i].resend_period = (tU32)(gGuarantee_list[i].resend_period * 1.2);
+                gGuarantee_list[i].next_resend_time += gGuarantee_list[i].resend_period;
+            }
+            i++;
+        } else if ((i < 1 || gGuarantee_list[i].message != gGuarantee_list[i - 1].message)
+                   && (j + 1 >= gNext_guarantee || gGuarantee_list[i].message != gGuarantee_list[j + 1].message)) {
+            gGuarantee_list[i].message->header.field_0x14 = 0;
+            NetDisposeMessage(gCurrent_net_game, gGuarantee_list[i].message);
+        }
+    }
+    gNext_guarantee = i;
 }
 
-// NetWaitForGuaranteeReplies
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004a64c0
+// FUNCTION: CARMA2_SW 0x004a2640
+// FUNCTION: CARMA2_CHEAT 0x004a7690
+void C2_HOOK_FASTCALL NetWaitForGuaranteeReplies(void) {
+    tU32 start_time;
+
+    start_time = PDGetTotalTime();
+    while (gNext_guarantee != 0 && PDGetTotalTime() - start_time < 5000) {
+        NetService(0);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004a6920
 // FUNCTION: CARMA2_SW 0x004a2aa0
@@ -1631,8 +2180,28 @@ void C2_HOOK_FASTCALL CheckCheckSum(tNet_message* pMessage) {
 #endif
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a7c20
 void C2_HOOK_FASTCALL StatReceivePacket(void) {
+#ifdef REC2_V101A
+    tU32 time;
+
+    time = PDGetTotalTime();
+    gReceive_packet_count = ((gReceive_packet_count * 29.0f) / 30.0f) + 1.0f;
+    gReceive_period = ((gReceive_period * 29.0f) / 30.0f) + (time - gUINT_0074a690);
+    gUINT_0074a690 = time;
+    gReceive_packet_rate = gReceive_packet_count * 1000.0f / gReceive_period;
+#endif
 }
 
+// FUNCTION: CARMA2_CHEAT 0x004a7ca0
 void C2_HOOK_FASTCALL StatSendPacket(void) {
+#ifdef REC2_V101A
+    tU32 time;
+
+    time = PDGetTotalTime();
+    gSend_packet_count = ((gSend_packet_count * 29.0f) / 30.0f) + 1.0f;
+    gSend_period = ((gSend_period * 29.0f) / 30.0f) + (time - gUINT_0074a718);
+    gUINT_0074a718 = time;
+    gSend_packet_rate = gSend_packet_count * 1000.0f / gSend_period;
+#endif
 }

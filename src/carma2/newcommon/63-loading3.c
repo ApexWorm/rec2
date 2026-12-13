@@ -87,6 +87,7 @@ br_pixelmap* C2_HOOK_FASTCALL DRLdImg(const char* texturePathDir, const char* te
 
 // FUNCTION: CARMA2_HW 0x0048ec20
 // FUNCTION: CARMA2_SW 0x0048bec0
+// FUNCTION: CARMA2_CHEAT 0x0048efe0
 br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     const char* ext;
     tPath_name path;
@@ -118,9 +119,9 @@ br_pixelmap* C2_HOOK_FASTCALL RealLoadPixelmap(const char* pPath_name) {
     return pm;
 }
 
+#ifdef REC2_V102A
 // FUNCTION: CARMA2_HW 0x0048ec00
 // FUNCTION: CARMA2_SW 0x0048bea0
-// FUNCTION: CARMA2_CHEAT 0x0048efe0
 br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap(const char* pPath_name) {
     br_pixelmap *pm;
 
@@ -138,6 +139,7 @@ br_pixelmap* C2_HOOK_FASTCALL LoadPixelmap2(const char* pPath_name) {
     EnsurePixelmapAllowed(pm, 1);
     return pm;
 }
+#endif
 
 // FUNCTION: CARMA2_HW 0x0048ee20
 // FUNCTION: CARMA2_SW 0x0048c0c0
@@ -383,6 +385,9 @@ void C2_HOOK_FASTCALL LoadInFiles(const char* pThe_path, const char* pArchive_na
 // FUNCTION: CARMA2_SW 0x0048c620
 // FUNCTION: CARMA2_CHEAT 0x0048f740
 int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
+#ifdef REC2_CHEAT
+    return 1;
+#else
     struct {
         tPath_name path_txt;
         tPath_name cd_data;
@@ -431,10 +436,12 @@ int C2_HOOK_FASTCALL TestForOriginalCarmaCDinDrive(void) {
         }
     }
     return 0;
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x0048f6a0
 // FUNCTION: CARMA2_SW 0x0048c910
+// FUNCTION: CARMA2_CHEAT 0x0048f750
 int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
     return gCD_is_in_drive;
@@ -442,6 +449,7 @@ int C2_HOOK_FASTCALL OriginalCarmaCDinDrive(void) {
 
 // FUNCTION: CARMA2_HW 0x0048f6b0
 // FUNCTION: CARMA2_SW 0x0048c920
+// FUNCTION: CARMA2_CHEAT 0x0048f760
 int C2_HOOK_FASTCALL CarmaCDinDriveOrFullGameInstalled(void) {
 
     if (gCD_fully_installed) {
@@ -508,6 +516,7 @@ void C2_HOOK_FASTCALL ConfigureBloodPedTexturePath(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0048f810
+// FUNCTION: CARMA2_SW 0x0048ca80
 // FUNCTION: CARMA2_CHEAT 0x0048f8c0
 void C2_HOOK_FASTCALL ConfigureZombiePedTexturePath(void) {
     gPedTexturePath = "ZOMPIXELMAP";

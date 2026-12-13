@@ -166,7 +166,7 @@ int C2_HOOK_CDECL Log2(int pNumber) {
 
 br_scalar C2_HOOK_FASTCALL DepthCueingShiftToDistance(int pDistance) {
 
-    return gCamera_yon * (br_scalar)pow(10.0, 0.1 * (double)pDistance);
+    return (br_scalar)(gCamera_yon * pow(10.0, 0.1 * (double)pDistance));
 }
 
 // FUNCTION: CARMA2_HW 0x004451a0
@@ -178,11 +178,11 @@ void C2_HOOK_FASTCALL FogAccordingToGPSCDE(br_material* pMaterial) {
     int green;
     int blue;
 
+    start = gProgram_state.current_depth_effect.start;
+    end = gProgram_state.current_depth_effect.end;
     red = gProgram_state.current_depth_effect.colour.red;
     green = gProgram_state.current_depth_effect.colour.green;
     blue = gProgram_state.current_depth_effect.colour.blue;
-    start = gProgram_state.current_depth_effect.start;
-    end = gProgram_state.current_depth_effect.end;
 
     switch (gProgram_state.current_depth_effect.type) {
     case eDepth_effect_none:
@@ -262,18 +262,18 @@ void C2_HOOK_FASTCALL FrobFog(void) {
 // FUNCTION: CARMA2_SW 0x00445330
 // FUNCTION: CARMA2_CHEAT 0x00445a20
 void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
-    int i;
+    tU8 i;
+    int j;
     float tex_y;
     float f_height;
     int height;
-    int vertex_idx;
 
     if (pMaterial->colour_map == NULL) {
         return;
     }
     if (pMaterial->flags & BR_MATF_MAP_INTERPOLATION) {
         height = pMaterial->colour_map->height - 2;
-        tex_y = 1.0f / (float)pMaterial->colour_map->height;
+        tex_y = (float)(1.0 / pMaterial->colour_map->height);
     } else {
         height = pMaterial->colour_map->height;
         tex_y = 0.0f;
@@ -285,23 +285,20 @@ void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
         pModel->vertices[i].map.v[1] = tex_y;
     }
     f_height = (float)height;
-    vertex_idx = 12;
-    for (i = 0; i < 17; vertex_idx+=4, i++) {
-        int j;
-
-        pModel->vertices[vertex_idx].map.v[1] = tex_y + (float)(17 - i) * f_height / 18.0f / pMaterial->colour_map->height;
+    for (i = 12; i < 80; i += 4) {
+        pModel->vertices[i].map.v[1] = tex_y + (float)(17 - (i - 12) / 4) * f_height / 18.0f / pMaterial->colour_map->height;
         for (j = 1; j < 4; j++) {
-            pModel->vertices[vertex_idx + j].map.v[1] = pModel->vertices[vertex_idx].map.v[1];
+            pModel->vertices[i + j].map.v[1] = pModel->vertices[i].map.v[1];
         }
     }
 }
 
-#ifdef REC2_HW
-#ifdef REC2_MATCHING
+#if defined(REC2_HW) && defined(REC2_MATCHING)
 #pragma auto_inline(off)
 #endif
 
 // FUNCTION: CARMA2_HW 0x00445340
+// FUNCTION: CARMA2_SW 0x00445280
 // FUNCTION: CARMA2_CHEAT 0x00445860
 void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8) {
 
@@ -311,41 +308,6 @@ void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* 
     }
     gProgram_state.current_depth_effect.sky_texture = pSky_texture;
 
-    gHorizon_material->colour_map = pSky_texture;
-    BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
-    MungeSkyVs(gForward_sky_model, gHorizon_material);
-
-    gProgram_state.current_depth_effect.colour.red = pRed;
-    gProgram_state.current_depth_effect.colour.green = pGreen;
-    gProgram_state.current_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.default_depth_effect.colour.red = pRed;
-    gProgram_state.default_depth_effect.colour.green = pGreen;
-    gProgram_state.default_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.current_depth_effect.type = pType;
-    gProgram_state.current_depth_effect.start = pStart;
-    gProgram_state.current_depth_effect.end = pEnd;
-
-    gProgram_state.default_depth_effect.type = pType;
-    gProgram_state.default_depth_effect.start = pStart;
-    gProgram_state.default_depth_effect.end = pEnd;
-    if (gNo_fog && pParam_8) {
-        FrobFog();
-    }
-}
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-#else
-inline void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8) {
-
-    if (pType == eDepth_effect_none) {
-        pStart = 3;
-        pEnd = 3;
-    }
-    /* FIXME: pSky_texture and pParam_8 are unused on SW */
     gHorizon_material->colour_map = gProgram_state.current_depth_effect.sky_texture;
     BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
     MungeSkyVs(gForward_sky_model, gHorizon_material);
@@ -363,7 +325,15 @@ inline void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pix
     gProgram_state.default_depth_effect.colour.red = pRed;
     gProgram_state.default_depth_effect.colour.green = pGreen;
     gProgram_state.default_depth_effect.colour.blue = pBlue;
+#ifdef REC2_HW
+    if (gNo_fog && pParam_8) {
+        FrobFog();
+    }
+#endif
 }
+
+#if defined(REC2_HW) && defined(REC2_MATCHING)
+#pragma auto_inline(on)
 #endif
 
 // Tan
