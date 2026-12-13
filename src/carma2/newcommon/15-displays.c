@@ -187,6 +187,21 @@ int gLast_credit_amount;
 // GLOBAL: CARMA2_CHEAT 0x00597d34
 int gLast_time_credit_headup = -1;
 
+// GLOBAL: CARMA2_HW 0x005913e0
+// GLOBAL: CARMA2_SW 0x0058c3c0
+// GLOBAL: CARMA2_CHEAT 0x00597d38
+int gPS_apo_level_changed[3] = { 1, 1, 1 };
+
+// GLOBAL: CARMA2_HW 0x005913ec
+// GLOBAL: CARMA2_SW 0x0058c3cc
+// GLOBAL: CARMA2_CHEAT 0x00597d44
+int gPrev_ps_apo_levels[3] = { -1, -1, -1 };
+
+// GLOBAL: CARMA2_HW 0x005913f8
+// GLOBAL: CARMA2_SW 0x0058c3d8
+// GLOBAL: CARMA2_CHEAT 0x00597d50
+int gPrev_ps_drawn_levels[3] = { -1, -1, -1 };
+
 // GLOBAL: CARMA2_HW 0x0067fcc4
 // GLOBAL: CARMA2_SW 0x0067a42c
 // GLOBAL: CARMA2_CHEAT 0x0068756c
@@ -197,18 +212,63 @@ tU32 gLast_time_earn_time;
 // GLOBAL: CARMA2_CHEAT 0x00687128
 tU32 gLast_time_credit_amount;
 
+// GLOBAL: CARMA2_HW 0x0079eaa4
+// GLOBAL: CARMA2_SW 0x00795004
+// GLOBAL: CARMA2_CHEAT 0x007a6144
+int gNet_ped_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaa8
+// GLOBAL: CARMA2_SW 0x00795008
+// GLOBAL: CARMA2_CHEAT 0x007a6148
+int gCredits_won_headup;
+
 // GLOBAL: CARMA2_HW 0x0079eac0
 // GLOBAL: CARMA2_SW 0x00795020
 // GLOBAL: CARMA2_CHEAT 0x007a6160
 int gOld_times[10];
 
+// GLOBAL: CARMA2_HW 0x0079eae8
+// GLOBAL: CARMA2_SW 0x00795048
+// GLOBAL: CARMA2_CHEAT 0x007a6188
+int gNet_cash_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaec
+// GLOBAL: CARMA2_SW 0x0079504c
+// GLOBAL: CARMA2_CHEAT 0x007a618c
+int gTimer_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf0
+// GLOBAL: CARMA2_SW 0x00795050
+// GLOBAL: CARMA2_CHEAT 0x007a6190
+int gLaps_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf4
+// GLOBAL: CARMA2_SW 0x00795054
+// GLOBAL: CARMA2_CHEAT 0x007a6194
+int gPed_kill_count_headup;
+
+// GLOBAL: CARMA2_HW 0x0079eaf8
+// GLOBAL: CARMA2_SW 0x00795058
+// GLOBAL: CARMA2_CHEAT 0x007a6198
+int gCar_kill_count_headup;
+
 // GLOBAL: CARMA2_HW 0x0079eb00
 char gHeadup_oppo_ped_text[64];
+
+// GLOBAL: CARMA2_HW 0x0079eb40
+// GLOBAL: CARMA2_SW 0x007950a0
+// GLOBAL: CARMA2_CHEAT 0x007a61e0
+int gTime_awarded_headup;
 
 // GLOBAL: CARMA2_HW 0x0067f888
 // GLOBAL: CARMA2_SW 0x00679ff4
 // GLOBAL: CARMA2_CHEAT 0x00687130
 int gQueued_headup_count;
+
+// GLOBAL: CARMA2_HW 0x0067f890
+// GLOBAL: CARMA2_SW 0x00679ff8
+// GLOBAL: CARMA2_CHEAT 0x00687138
+tQueued_headup gQueued_headups[4];
 
 
 static void C2_HOOK_FASTCALL LoadHeadupMessageFile(void) {
@@ -455,17 +515,195 @@ void C2_HOOK_FASTCALL DimAFewBits(void) {
 #undef DIM_INDEX
 }
 
-// KillOldestQueuedHeadup
+inline void C2_HOOK_FASTCALL KillOldestQueuedHeadup(void) {
+
+    gQueued_headup_count -= 1;
+    memcpy(&gQueued_headups[0], &gQueued_headups[1], gQueued_headup_count * sizeof(tQueued_headup));
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00449830
-// STUB: CARMA2_SW 0x00449980
-// STUB: CARMA2_CHEAT 0x00449d40
+// FUNCTION: CARMA2_HW 0x00449830
+// FUNCTION: CARMA2_SW 0x00449980
+// FUNCTION: CARMA2_CHEAT 0x00449d40
 void C2_HOOK_FASTCALL DoTestPowerHeadup(int pLevel, const char* pAPO_str) {
-    NOT_IMPLEMENTED();
+#if defined(REC2_SW)
+    br_pixelmap* icon;
+    int count_slots;
+    int x;
+    int y;
+    int i;
+    int j;
+    int level;
+
+    if (gHeadup_detail_level != 2 && gHeadup_detail_level != 5) {
+        return;
+    }
+    switch (pAPO_str[0]) {
+    case 'A':
+        icon = gIcon_armour;
+        if (gNet_mode != eNet_mode_none) {
+            y = 1;
+            x = 85;
+            count_slots = gProgram_state.current_car.power_up_slots[0];
+        } else {
+            y = 25;
+            x = 65;
+            count_slots = gProgram_state.current_car.power_up_slots[0];
+        }
+        break;
+    case 'P':
+        icon = gIcon_power;
+        if (gNet_mode != eNet_mode_none) {
+            y = 14;
+            x = 85;
+            count_slots = gProgram_state.current_car.power_up_slots[1];
+        } else {
+            y = 25;
+            x = 140;
+            count_slots = gProgram_state.current_car.power_up_slots[1];
+        }
+        break;
+    case 'O':
+        icon = gIcon_offense;
+        if (gNet_mode != eNet_mode_none) {
+            y = 27;
+            x = 85;
+            count_slots = gProgram_state.current_car.power_up_slots[2];
+        } else {
+            y = 25;
+            x = 215;
+            count_slots = gProgram_state.current_car.power_up_slots[2];
+        }
+        break;
+    }
+    DRPixelmapRectangleMaskedCopy(gBack_screen, x, y, icon, 0, 0, icon->width, icon->height);
+    count_slots -= pLevel;
+    level = pLevel;
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 10; j++) {
+            if (level > 0) {
+                DRPixelmapRectangleMaskedCopy(gBack_screen,
+                    j * gIcon_litBloc1->width + icon->width + x + 2, y,
+                    gIcon_litBloc1, 0, 0, gIcon_litBloc1->width, gIcon_litBloc1->height);
+                level--;
+            } else if (count_slots > 0) {
+                DRPixelmapRectangleMaskedCopy(gBack_screen,
+                    j * gIcon_grnBlock1->width + icon->width + x + 2, y,
+                    gIcon_grnBlock1, 0, 0, gIcon_grnBlock1->width, gIcon_grnBlock1->height);
+                count_slots--;
+            } else {
+                DRPixelmapRectangleMaskedCopy(gBack_screen,
+                    j * gIcon_greyBloc1->width + icon->width + x + 2, y,
+                    gIcon_greyBloc1, 0, 0, gIcon_greyBloc1->width, gIcon_greyBloc1->height);
+            }
+        }
+        x--;
+        y += 3;
+    }
+#else
+    int changed;
+    br_pixelmap* dest_pm;
+    br_pixelmap* icon;
+    int count_slots;
+    int x;
+    int y;
+    int j;
+    int level;
+
+    switch (pAPO_str[0]) {
+    case 'A':
+        dest_pm = gArmour_colour_map;
+        icon = gIcon_armour;
+        x = 2;
+        count_slots = gProgram_state.current_car.power_up_slots[0];
+        if (pLevel == gPrev_ps_apo_levels[0] && count_slots == gPrev_ps_drawn_levels[0]) {
+            changed = 0;
+        } else {
+            changed = 1;
+        }
+        gPS_apo_level_changed[0] = changed;
+        gPrev_ps_apo_levels[0] = pLevel;
+        gPrev_ps_drawn_levels[0] = count_slots;
+        break;
+    case 'P':
+        dest_pm = gPower_colour_map;
+        icon = gIcon_power;
+        x = 2;
+        count_slots = gProgram_state.current_car.power_up_slots[1];
+        if (pLevel == gPrev_ps_apo_levels[1] && count_slots == gPrev_ps_drawn_levels[1]) {
+            changed = 0;
+        } else {
+            changed = 1;
+        }
+        gPS_apo_level_changed[1] = changed;
+        gPrev_ps_apo_levels[1] = pLevel;
+        gPrev_ps_drawn_levels[1] = count_slots;
+        break;
+    case 'O':
+        icon = gIcon_offense;
+        x = 2;
+        count_slots = gProgram_state.current_car.power_up_slots[2];
+        dest_pm = gOffensive_colour_map;
+        if (pLevel == gPrev_ps_apo_levels[2] && count_slots == gPrev_ps_drawn_levels[1]) {
+            changed = 0;
+        } else {
+            changed = 1;
+        }
+        gPS_apo_level_changed[2] = changed;
+        gPrev_ps_drawn_levels[2] = count_slots;
+        gPrev_ps_apo_levels[2] = pLevel;
+        break;
+    }
+    if (changed) {
+        DRPixelmapCopy(dest_pm, gPowerbar);
+        DRPixelmapRectangleMaskedCopy(dest_pm, x, 0, icon, 0, 0, icon->width, icon->height);
+        count_slots -= pLevel;
+        level = pLevel;
+        for (y = 0; y < 15; y += 5) {
+            for (j = 0; j < 10; j++) {
+                if (level > 0) {
+                    DRPixelmapRectangleMaskedCopy(dest_pm,
+                        j * gIcon_litBloc1->width + x + icon->width + 2, y,
+                        gIcon_litBloc1, 0, 0, gIcon_litBloc1->width, gIcon_litBloc1->height);
+                    level--;
+                } else if (count_slots > 0) {
+                    DRPixelmapRectangleMaskedCopy(dest_pm,
+                        j * gIcon_grnBlock1->width + x + icon->width + 2, y,
+                        gIcon_grnBlock1, 0, 0, gIcon_grnBlock1->width, gIcon_grnBlock1->height);
+                    count_slots--;
+                } else {
+                    DRPixelmapRectangleMaskedCopy(dest_pm,
+                        j * gIcon_greyBloc1->width + x + icon->width + 2, y,
+                        gIcon_greyBloc1, 0, 0, gIcon_greyBloc1->width, gIcon_greyBloc1->height);
+                }
+            }
+            x -= 2;
+        }
+        switch (pAPO_str[0]) {
+        case 'A':
+            BrMapUpdate(gArmour_colour_map, BR_MAPU_ALL);
+            gArmour_material->colour_map = gArmour_colour_map;
+            BrMaterialUpdate(gArmour_material, BR_MATU_COLOURMAP);
+            break;
+        case 'P':
+            BrMapUpdate(gPower_colour_map, BR_MAPU_ALL);
+            gPower_material->colour_map = gPower_colour_map;
+            BrMaterialUpdate(gPower_material, BR_MATU_COLOURMAP);
+            break;
+        case 'O':
+            BrMapUpdate(gOffensive_colour_map, BR_MAPU_ALL);
+            gOffence_material->colour_map = gOffensive_colour_map;
+            BrMaterialUpdate(gOffence_material, BR_MATU_COLOURMAP);
+            break;
+        }
+    }
+    gArmour_actor->render_style = BR_RSTYLE_FACES;
+    gPower_actor->render_style = BR_RSTYLE_FACES;
+    gOffense_actor->render_style = BR_RSTYLE_FACES;
+#endif
 }
 
 #ifdef REC2_MATCHING
@@ -503,17 +741,76 @@ int C2_HOOK_FASTCALL FindAHeadupHoleWoofBarkSoundsABitRude(int pSlot_index) {
     return empty_one;
 }
 
-// IsHeadupTextClever
+inline int C2_HOOK_FASTCALL IsHeadupTextClever(char* pText) {
+
+    while (*pText != '\0') {
+        if (*(signed char*)pText++ < 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0044a220
-// STUB: CARMA2_SW 0x0044a3b0
-// STUB: CARMA2_CHEAT 0x0044a740
+// FUNCTION: CARMA2_HW 0x0044a220
+// FUNCTION: CARMA2_SW 0x0044a3b0
+// FUNCTION: CARMA2_CHEAT 0x0044a740
 int C2_HOOK_FASTCALL MungeHeadupWidth(tHeadup* pHeadup) {
-    NOT_IMPLEMENTED();
+    int width;
+
+    width = 0;
+    if (pHeadup->type == eHeadup_box_text) {
+        return 0;
+    }
+    if (pHeadup->type == eHeadup_coloured_text) {
+        pHeadup->clever = IsHeadupTextClever(pHeadup->data.text_info.text);
+        switch (pHeadup->justification) {
+        case eJust_left:
+            pHeadup->x = pHeadup->original_x;
+            break;
+        case eJust_right:
+            if (pHeadup->clever) {
+                width = DRTextCleverWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width;
+            } else {
+                width = DRTextWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width;
+            }
+            break;
+        case eJust_centre:
+            if (pHeadup->clever) {
+                width = DRTextCleverWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width / 2;
+            } else {
+                width = DRTextWidth(pHeadup->data.coloured_text_info.coloured_font, pHeadup->data.text_info.text);
+                pHeadup->x = pHeadup->original_x - width / 2;
+            }
+            break;
+        }
+#ifdef REC2_HW
+    } else if (pHeadup->type == eHeadup_fancy) {
+        return 0;
+#endif
+    } else {
+        pHeadup->clever = 0;
+        switch (pHeadup->justification) {
+        case eJust_left:
+            pHeadup->x = pHeadup->original_x;
+            break;
+        case eJust_right:
+            width = BrPixelmapTextWidth(gBack_screen, pHeadup->data.text_info.font, pHeadup->data.text_info.text);
+            pHeadup->x = pHeadup->original_x - width;
+            break;
+        case eJust_centre:
+            width = BrPixelmapTextWidth(gBack_screen, pHeadup->data.text_info.font, pHeadup->data.text_info.text);
+            pHeadup->x = pHeadup->original_x - width / 2;
+            break;
+        }
+    }
+    return width;
 }
 
 #ifdef REC2_MATCHING
@@ -524,11 +821,73 @@ int C2_HOOK_FASTCALL MungeHeadupWidth(tHeadup* pHeadup) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00449fd0
-// STUB: CARMA2_SW 0x0044a160
-// STUB: CARMA2_CHEAT 0x0044a4f0
+// FUNCTION: CARMA2_HW 0x00449fd0
+// FUNCTION: CARMA2_SW 0x0044a160
+// FUNCTION: CARMA2_CHEAT 0x0044a4f0
 int C2_HOOK_FASTCALL NewTextHeadupSlot2(int pSlot_index, int pFlash_rate, int pLifetime, int pFont_index, const char* pText, int pQueue_it) {
-    NOT_IMPLEMENTED();
+    int index;
+    tHeadup* the_headup;
+    tHeadup_slot* headup_slot;
+    tU32 time;
+
+    time = PDGetTotalTime();
+    if (pQueue_it && pSlot_index == 4 && time - gLast_centre_headup < 1000) {
+        if (gQueued_headup_count == 4) {
+            KillOldestQueuedHeadup();
+        }
+        gQueued_headups[gQueued_headup_count].flash_rate = pFlash_rate;
+        gQueued_headups[gQueued_headup_count].lifetime = pLifetime;
+        gQueued_headups[gQueued_headup_count].font_index = pFont_index;
+        strcpy(gQueued_headups[gQueued_headup_count].text, pText);
+        gQueued_headup_count++;
+        index = -1;
+    } else {
+        index = FindAHeadupHoleWoofBarkSoundsABitRude(pSlot_index);
+        if (index >= 0) {
+            if (pSlot_index == 4) {
+                gLast_centre_headup = time;
+            }
+            headup_slot = &gProgram_state.current_car.headup_slots[gProgram_state.cockpit_on][pSlot_index];
+            the_headup = &gHeadups[index];
+            the_headup->data.coloured_text_info.coloured_font = &gFonts[-pFont_index];
+            if (pSlot_index == 4) {
+                the_headup->type = eHeadup_box_text;
+            } else {
+                the_headup->type = eHeadup_coloured_text;
+            }
+            strcpy(the_headup->data.coloured_text_info.text, pText);
+
+            the_headup->slot_index = pSlot_index;
+            the_headup->justification = headup_slot->justification;
+            if (pSlot_index >= 0) {
+                the_headup->cockpit_anchored = headup_slot->cockpit_anchored;
+            } else {
+                the_headup->cockpit_anchored = 0;
+            }
+            the_headup->field_0x3c = headup_slot->field_0x28;
+            the_headup->dimmed_background = headup_slot->dimmed_background;
+            the_headup->dim_left = headup_slot->dim_left;
+            the_headup->dim_top = headup_slot->dim_top;
+            the_headup->dim_right = headup_slot->dim_right;
+            the_headup->dim_bottom = headup_slot->dim_bottom;
+            the_headup->original_x = headup_slot->x;
+            the_headup->right_edge = MungeHeadupWidth(the_headup) + the_headup->x;
+            the_headup->y = headup_slot->y;
+            if (pFlash_rate) {
+                the_headup->flash_period = 1000 / pFlash_rate;
+            } else {
+                the_headup->flash_period = 0;
+            }
+            the_headup->last_flash = 0;
+            the_headup->flash_state = 0;
+            if (pLifetime) {
+                the_headup->end_time = GetTotalTime() + pLifetime;
+            } else {
+                the_headup->end_time = 0;
+            }
+        }
+    }
+    return index;
 }
 
 #ifdef REC2_MATCHING
@@ -973,6 +1332,7 @@ void C2_HOOK_FASTCALL EarnCredits(int pAmount) {
 
 // FUNCTION: CARMA2_HW 0x0044b450
 // FUNCTION: CARMA2_SW 0x0044b5e0
+// FUNCTION: CARMA2_CHEAT 0x0044b9a0
 void C2_HOOK_FASTCALL EarnCredits100(int pAmount) {
     EarnCredits(pAmount - (pAmount + 50) % 100 + 50);
 }
@@ -1176,7 +1536,7 @@ void C2_HOOK_FASTCALL DrawThisCarIconNow(int pCar_index, int pX, int pY) {
     gCar_icons_model_actor->model = gCar_icons[pCar_index].model;
     BrMatrix34Translate(&gCar_icons_model_actor->t.t.mat, (br_scalar)pX, (br_scalar)-pY, 0.0f);
     BrActorAdd(g2d_camera, gCar_icons_model_actor);
-    BrZbsSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
+    BrZsbSceneRender(g2d_camera, g2d_camera, gBack_screen, gDepth_buffer);
     BrActorRemove(gCar_icons_model_actor);
 #endif
 #ifdef REC2_SW
