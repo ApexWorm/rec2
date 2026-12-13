@@ -10,6 +10,7 @@
 
 // GLOBAL: CARMA2_HW 0x0067942c
 // GLOBAL: CARMA2_SW 0x00673b9c
+// GLOBAL: CARMA2_CHEAT 0x00680cdc
 tCollision_shape_polyhedron_data* gPolyhedron_to_sort;
 
 // GLOBAL: CARMA2_HW 0x00679420
@@ -25,14 +26,15 @@ tPhysicsError C2_HOOK_FASTCALL ConvexHull2D(tCollision_shape_polyhedron_data* pP
 }
 
 // FUNCTION: CARMA2_HW 0x00420d60
+// FUNCTION: CARMA2_SW 0x00420de0
 // FUNCTION: CARMA2_CHEAT 0x00420fc0
 br_scalar C2_HOOK_FASTCALL SignedTwiceAreaOf3DTriangle(const br_vector3* pV1, const br_vector3* pV2) {
     br_scalar x;
     br_scalar y;
     br_scalar z;
 
-    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     x = pV1->v[1] * pV2->v[2] - pV1->v[2] * pV2->v[1];
+    y = pV1->v[2] * pV2->v[0] - pV1->v[0] * pV2->v[2];
     z = pV1->v[0] * pV2->v[1] - pV1->v[1] * pV2->v[0];
     return x * gPhysics_reference_normal_comparison.v[0] + y * gPhysics_reference_normal_comparison.v[1] + z * gPhysics_reference_normal_comparison.v[2];
 }
