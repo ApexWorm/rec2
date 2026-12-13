@@ -28,6 +28,7 @@ void C2_HOOK_FASTCALL LoadTrackModels(tBrender_storage* pStorage, const char* pP
 }
 
 // FUNCTION: CARMA2_HW 0x004f6540
+// FUNCTION: CARMA2_SW 0x004f21a0
 // FUNCTION: CARMA2_CHEAT 0x004fc1e0
 void C2_HOOK_FASTCALL SmoothlyLoadIfItsAModel(const char* pPath) {
     char s[256];
@@ -39,6 +40,7 @@ void C2_HOOK_FASTCALL SmoothlyLoadIfItsAModel(const char* pPath) {
 }
 
 // FUNCTION: CARMA2_HW 0x004f6580
+// FUNCTION: CARMA2_SW 0x004f21e0
 // FUNCTION: CARMA2_CHEAT 0x004fc220
 int C2_HOOK_FASTCALL AddSmoothModels(tBrender_storage* pStorage, const char* pPath) {
     br_model* temp_array[2000];
@@ -48,7 +50,9 @@ int C2_HOOK_FASTCALL AddSmoothModels(tBrender_storage* pStorage, const char* pPa
 
     new_ones = 0;
     count = BrModelLoadMany(pPath, temp_array, REC2_ASIZE(temp_array));
+#ifdef REC2_HW
     WhitenVertexRGB(temp_array, count);
+#endif
     if (count == 0) {
         FatalError(kFatalError_CannotLoadModelFileOrItIsEmpty_S, pPath);
     }
@@ -149,7 +153,6 @@ void C2_HOOK_FASTCALL SmoothlySetCarMaterialFlags(tBrender_storage* pStorage, tC
 // FUNCTION: CARMA2_HW 0x004f6820
 // FUNCTION: CARMA2_SW 0x004f23d0
 // FUNCTION: CARMA2_CHEAT 0x004fc4c0
-// STUB: CARMA2_SW 0x004f23d0
 void C2_HOOK_FASTCALL SmoothlySetWorldMaterialFlags(tBrender_storage* pStorage) {
 #ifdef REC2_HW
     int i;
@@ -160,7 +163,40 @@ void C2_HOOK_FASTCALL SmoothlySetWorldMaterialFlags(tBrender_storage* pStorage) 
     }
 #endif
 #ifdef REC2_SW
-    NOT_IMPLEMENTED();
+    int i;
+    int need_update;
+    br_material* material;
+
+    for (i = 0; i < pStorage->materials_count; i++) {
+        material = pStorage->materials[i];
+        PossibleService();
+        need_update = 0;
+        if (material->flags & (BR_MATF_LIGHT | BR_MATF_PRELIT | BR_MATF_SMOOTH)) {
+            material->flags &= ~(BR_MATF_LIGHT | BR_MATF_PRELIT | BR_MATF_SMOOTH);
+            material->flags |= BR_MATF_PERSPECTIVE;
+            need_update = 1;
+        }
+        if (material != NULL && material->identifier != NULL) {
+            if (material->identifier[1] == '\\') {
+                switch (material->identifier[2]) {
+                case '2':
+                    BlendifyMaterial(material, 25);
+                    break;
+                case '7':
+                    BlendifyMaterial(material, 75);
+                    break;
+                default:
+                    BlendifyMaterial(material, 50);
+                    break;
+                }
+                material->flags |= BR_MATF_TWO_SIDED;
+                need_update = 1;
+            }
+        }
+        if (need_update) {
+            BrMaterialUpdate(material, BR_MATU_ALL);
+        }
+    }
 #endif
 }
 
