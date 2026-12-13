@@ -26,7 +26,6 @@ extern void* gPhysics_buffer3_ptr;
 extern int gPHIL_mechanics_time_sync;
 extern int gPHIL_munging_objects;
 extern int gPhysics_other_buffer_capacity;
-extern tProximity_ray gProximity_rays[20];
 extern tPed_giblet_size_spec* gGiblet_sizes;
 extern br_model* gPed_spurt_model;
 extern int gPed_spurty_lumps_count;
@@ -36,6 +35,8 @@ extern tShrapnel_time_info gPed_spurt_min_max_time;
 extern void* gPhysics_other_buffer;
 extern void* gPhysics_scratch_ptr;
 extern int gFace_count;
+extern int gTesting_sensible_place;
+extern tPhysics_object* gObject_blocking_sensible_place;
 extern tWorld_callbacks gWorld_callbacks;
 
 // count
@@ -86,7 +87,7 @@ extern tFace_ref* C2_HOOK_FASTCALL RayCastThruFaceList2(br_vector3* pPosition, b
 
 // SetUpWorkspace
 
-// GetObjectWallForceInfo
+extern int C2_HOOK_FASTCALL GetObjectWallForceInfo(tPhysics_object* pObject, tPhysics_joint_force* pForces, int pCount);
 
 // GetObjectCornerToObjectFacePoints
 
@@ -114,9 +115,9 @@ extern int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPh
 
 extern int C2_HOOK_FASTCALL TestShapeEdgeIntersection(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, tPhysics_shape* pCollision_shape_1, tPhysics_shape* pCollision_shape_2);
 
-// TestObjectOverlapIgnoreCloseRelatives
+extern int C2_HOOK_FASTCALL TestObjectOverlapIgnoreCloseRelatives(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
 
-// TestObjectOverlapRecurse
+extern int C2_HOOK_FASTCALL TestObjectOverlapRecurse(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2);
 
 extern int C2_HOOK_FASTCALL TestForObjectInSensiblePlace(tPhysics_object* pCollision_info_1, tPhysics_object* pCollision_info_2, br_vector3* pVec3, tWorld_callbacks* pCar_callbacks);
 
@@ -436,8 +437,8 @@ extern void C2_HOOK_FASTCALL InitPhysics(void);
 
 // CalcCollObjID
 
-// GetCarSpecFromCollObjID
+// GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
-// GetCollObjFromID
+// GetCollObjFromID (moved to 51-smash for inlining purposes)
 
 #endif // GUARD_49_PHYSICS_H
