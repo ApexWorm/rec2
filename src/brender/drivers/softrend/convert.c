@@ -15,6 +15,8 @@
 #define ICONV       (br_int_32)
 
 // FUNCTION: CARMA2_HW 0x005460e0
+// FUNCTION: CARMA2_SW 0x00541780
+// FUNCTION: CARMA2_CHEAT 0x0054bcd0
 void C2_HOOK_STDCALL ConvertVertex(brp_vertex* dest, brp_vertex* src) {
     int c;
     br_uint_32 m;
@@ -215,6 +217,8 @@ void C2_HOOK_CDECL RenderConvert3(brp_block* block, brp_vertex* v0, brp_vertex* 
 }
 
 // FUNCTION: CARMA2_HW 0x005465e0
+// FUNCTION: CARMA2_SW 0x00541c80
+// FUNCTION: CARMA2_CHEAT 0x0054c1d0
 void C2_HOOK_CDECL RenderConvert4(brp_block* block, brp_vertex* v0, brp_vertex* v1, brp_vertex* v2, brp_vertex* v3) {
     int c;
     br_uint_32 m;
