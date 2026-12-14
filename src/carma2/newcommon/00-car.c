@@ -22,6 +22,7 @@
 #include "27-powerup.h"
 #include "29-raycast.h"
 #include "30-opponent.h"
+#include "32-spark.h"
 #include "34-finteray.h"
 #include "37-brucetrk.h"
 #include "41-utility.h"
@@ -98,6 +99,7 @@ br_vector3 gZero_v__car;  // FIXME: make const?
 
 // GLOBAL: CARMA2_HW 0x006793a0
 // GLOBAL: CARMA2_SW 0x00673b10
+// GLOBAL: CARMA2_CHEAT 0x00680c50
 int gFreeze_mechanics;
 
 // GLOBAL: CARMA2_HW 0x006793dc
@@ -141,13 +143,16 @@ int gDouble_pling_water;
 
 // GLOBAL: CARMA2_HW 0x0079ed88
 // GLOBAL: CARMA2_SW 0x00795328
+// GLOBAL: CARMA2_CHEAT 0x007a6428
 int gDrivable_on_count;
 
 // GLOBAL: CARMA2_HW 0x0079ecc0
 // GLOBAL: CARMA2_SW 0x00795260
+// GLOBAL: CARMA2_CHEAT 0x007a6360
 tPhysics_object* gDrivable_on_list[50];
 
 // GLOBAL: CARMA2_HW 0x00679390
+// GLOBAL: CARMA2_CHEAT 0x00680c40
 br_vector3 gCar_to_view_original_v;
 
 // FUNCTION: CARMA2_HW 0x00413cc0
@@ -717,10 +722,83 @@ void C2_HOOK_FASTCALL CalcGraphicalWheelStuff(tCar_spec* pCar) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00415c40
-// STUB: CARMA2_SW 0x00415c70
+// FUNCTION: CARMA2_HW 0x00415c40
+// FUNCTION: CARMA2_SW 0x00415c70
+// FUNCTION: CARMA2_CHEAT 0x00415ea0
 void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar) {
-    NOT_IMPLEMENTED();
+    int i;
+    br_scalar amount;
+
+    if (gNet_mode == eNet_mode_host && pCar->collision_info->field_0x49c > pCar->collision_info->field_0x274) {
+        pCar->collision_info->field_0x261 = 0;
+        pCar->dt = -1.0f;
+        return;
+    }
+    switch (pCar->collision_info->field_0xf0) {
+    case 0:
+        WriteHierarchyNetworkStuff(pCar->collision_info->field_0x294, pCar->collision_info, 2);
+        break;
+    case 1:
+        WriteHierarchyNetworkStuff(pCar->collision_info->field_0x294, pCar->collision_info, 1);
+        break;
+    case 2:
+        WriteHierarchyNetworkStuff(pCar->collision_info->field_0x294, pCar->collision_info, 1);
+        break;
+    }
+    if (pCar != NULL && pCar->driver > eDriver_5) {
+        for (i = 0; i < 4; i++) {
+            pCar->oldd[i] = (float)pCar->collision_info->field_0x26c[i] * pCar->susp_height[i >> 1] / 255.0f;
+        }
+        if (pCar != NULL && pCar->driver == eDriver_net_human) {
+            pCar->revs = (float)pCar->collision_info->field_0x27a;
+        }
+        if (pCar != NULL && pCar->driver >= eDriver_net_human && pCar->collision_info->field_0x27c > pCar->repair_time) {
+            if (pCar->collision_info->field_0x27c - pCar->repair_time >= 100000) {
+                TotallyRepairACar(pCar);
+                pCar->repair_time = pCar->collision_info->field_0x27c;
+            } else {
+                RepairCar2(pCar, pCar->collision_info->field_0x27c - pCar->repair_time, &amount);
+            }
+            for (i = 0; i < 12; i++) {
+                pCar->damage_units[i].damage_level = pCar->collision_info->field_0x280[i];
+            }
+            SetSmokeLastDamageLevel(pCar);
+            StopCarSmoking(pCar);
+        } else {
+            for (i = 0; i < 12; i++) {
+                pCar->damage_units[i].damage_level = pCar->collision_info->field_0x280[i];
+            }
+            SortOutSmoke(pCar);
+        }
+        if (pCar->collision_info->disable_move_rotate && BrVector3LengthSquared(&pCar->collision_info->v) != 0.0f) {
+            pCar->collision_info->disable_move_rotate = 0;
+        }
+        if (pCar != NULL && pCar->driver >= eDriver_net_human
+                && (pCar->collision_info->field_0x292 & 0x1)
+                && (pCar->collision_info->field_0x290 != pCar->car_crush_spec->field_0x24 || (pCar != NULL && pCar->driver == eDriver_local_human))) {
+            if (pCar->collision_info->field_0x292 & 0x2) {
+                CopyBendInMessage(pCar);
+            } else if (pCar->car_crush_spec->field_0x144) {
+                CompletelyUnBendCar(pCar);
+            }
+            if (pCar->collision_info->field_0x292 & 0x4) {
+                CopySplitInMessage(pCar);
+            } else if (pCar->car_crush_spec->field_0x4b8) {
+                WeldCar(pCar);
+            }
+            DecodeNetShapeData(pCar, pCar->collision_info->field_0x2fc);
+        }
+        if (pCar == NULL || pCar->driver != eDriver_local_human) {
+            for (i = 0; i < 4; i++) {
+                pCar->wheel_dam_offset[i] = pCar->collision_info->field_0x48c[i];
+            }
+        }
+        GetFacesNearObject(pCar->collision_info, &gWorld_callbacks);
+    }
+    pCar->collision_info->field_0x261 = 0;
+    if (gNet_mode == eNet_mode_client) {
+        pCar->collision_info->field_0x49c = pCar->collision_info->field_0x274;
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -735,9 +813,11 @@ void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, br_scalar pFactor) {
 
 // FUNCTION: CARMA2_HW 0x00415ef0
 // FUNCTION: CARMA2_SW 0x00415f20
+// FUNCTION: CARMA2_CHEAT 0x00416150
 void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, br_scalar pDelta_time) {
     br_scalar drag;
     br_scalar k;
+    br_scalar m;
     br_vector3 v;
 
     drag = pDelta_time * 0.0005f;
@@ -750,7 +830,8 @@ void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, b
         drag *= pObject->water_depth_factor;
     }
 
-    k = (br_scalar)(BrVector3Length(&pObject->v) * drag * WORLD_SCALE_D / pObject->M);
+    m = pObject->M;
+    k = (br_scalar)(BrVector3Length(&pObject->v) * drag * WORLD_SCALE_D) / m;
     BrVector3Scale(&v, &pObject->v, k);
     DRVector3Diminish(&pObject->v, &v);
 
@@ -761,6 +842,7 @@ void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, b
 
 // FUNCTION: CARMA2_HW 0x00416030
 // FUNCTION: CARMA2_SW 0x00416060
+// FUNCTION: CARMA2_CHEAT 0x00416290
 void C2_HOOK_FASTCALL DragChildren(tCar_spec* pCar, tPhysics_object* pObject) {
 
     for (; pObject != NULL; pObject = pObject->next) {
@@ -858,6 +940,7 @@ void C2_HOOK_FASTCALL GetDrivableOnList(tPhysics_object *pObjects) {
 
 // FUNCTION: CARMA2_HW 0x00415890
 // FUNCTION: CARMA2_SW 0x004158c0
+// FUNCTION: CARMA2_CHEAT 0x00415af0
 void C2_HOOK_FASTCALL APTCPreCollision(void) {
     int i;
 
@@ -888,6 +971,7 @@ void C2_HOOK_FASTCALL APTCPreCollision(void) {
 
 // FUNCTION: CARMA2_HW 0x004161a0
 // FUNCTION: CARMA2_SW 0x004161d0
+// FUNCTION: CARMA2_CHEAT 0x00416400
 void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject) {
     tPhysics_object* child;
     tCar_spec* car;
@@ -930,6 +1014,7 @@ void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject) {
 
 // STUB: CARMA2_HW 0x004168c0
 // STUB: CARMA2_SW 0x004168f0
+// STUB: CARMA2_CHEAT 0x00416b20
 void C2_HOOK_FASTCALL MoveAndCollideCar(tCar_spec* pCar, br_scalar pDt) {
     NOT_IMPLEMENTED();
 }
@@ -940,6 +1025,7 @@ void C2_HOOK_FASTCALL MoveAndCollideCar(tCar_spec* pCar, br_scalar pDt) {
 
 // FUNCTION: CARMA2_HW 0x00417030
 // FUNCTION: CARMA2_SW 0x00417060
+// FUNCTION: CARMA2_CHEAT 0x00417290
 void C2_HOOK_FASTCALL MoveAndCollideNonCar(tNon_car_spec* pNon_car, br_scalar pDt) {
 
     if (pNon_car->collision_info->water_d != 10000.0f) {
@@ -1078,14 +1164,16 @@ void C2_HOOK_FASTCALL ControlCar4(tCar_spec* pCar, br_scalar pDt) {
     }
     if (!pCar->keys.left && !pCar->keys.right) {
         pCar->turn_speed = 0.0f;
-    } else if (fabs(pCar->turn_speed) < fabs(2.0f * pDt * pCar->curvature) && pCar->curvature * pCar->turn_speed < 0.0f) {
+    } else if ((float)fabs(pCar->turn_speed) < (float)fabs(2.0f * pDt * pCar->curvature) && pCar->curvature * pCar->turn_speed < 0.0f) {
         pCar->turn_speed = -(2.0f * pDt * pCar->curvature);
     }
     pCar->curvature += pCar->turn_speed;
     if (pCar->joystick.left > 0) {
-        pCar->curvature = (float)pCar->joystick.left * (float)pCar->joystick.left / (float)UINT_MAX * pCar->maxcurve;
+        float c = (float)pCar->joystick.left * (float)pCar->joystick.left / (float)UINT_MAX;
+        pCar->curvature = c * pCar->maxcurve;
     } else if (pCar->joystick.right >= 0) {
-        pCar->curvature = -((float)pCar->joystick.right * (float)pCar->joystick.right / (float)UINT_MAX) * pCar->maxcurve;
+        float c = -((float)pCar->joystick.right * (float)pCar->joystick.right / (float)UINT_MAX);
+        pCar->curvature = c * pCar->maxcurve;
     }
     if (pCar->curvature > pCar->maxcurve) {
         pCar->curvature = pCar->maxcurve;
@@ -1222,6 +1310,7 @@ void C2_HOOK_FASTCALL MakeLiftGoUp(tNon_car_spec* pNon_car) {
 
 // STUB: CARMA2_HW 0x00418250
 // STUB: CARMA2_SW 0x00418280
+// STUB: CARMA2_CHEAT 0x004184b0
 void C2_HOOK_FASTCALL NonCarCalcForce(tNon_car_spec* pNon_car, br_scalar pDt) {
     NOT_IMPLEMENTED();
 }
@@ -1485,6 +1574,7 @@ void C2_HOOK_FASTCALL ResetCarScreens(void) {
 
 // FUNCTION: CARMA2_HW 0x0041f360
 // FUNCTION: CARMA2_SW 0x0041f3e0
+// FUNCTION: CARMA2_CHEAT 0x0041f5c0
 void C2_HOOK_FASTCALL ToggleCarToCarCollisions(void) {
 
     gCar_car_collisions = !gCar_car_collisions;
@@ -1497,22 +1587,24 @@ void C2_HOOK_FASTCALL ToggleCarToCarCollisions(void) {
 
 // FUNCTION: CARMA2_HW 0x0041f3b0
 // FUNCTION: CARMA2_SW 0x0041f430
+// FUNCTION: CARMA2_CHEAT 0x0041f610
 void C2_HOOK_FASTCALL SwapCar(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0041f3c0
 // FUNCTION: CARMA2_SW 0x0041f440
+// FUNCTION: CARMA2_CHEAT 0x0041f620
 void C2_HOOK_FASTCALL AdjustDownForce(void) {
     char s[100];
     tCar_spec* c;
 
     c = gCar_to_view;
-    c->downforce_to_weight += 50.f;
-    if (c->downforce_to_weight > 2000.f) {
-        c->downforce_to_weight = 50.f;
+    c->downforce_to_weight += 50.0f;
+    if (c->downforce_to_weight > 2000.0f) {
+        c->downforce_to_weight = 50.0f;
     }
-    if (c->downforce_to_weight > 300.f) {
-        c->downforce_to_weight = 2000.f;
+    if (c->downforce_to_weight > 300.0f) {
+        c->downforce_to_weight = 2000.0f;
     }
     sprintf(s, "DownForceSpeed %f", c->downforce_to_weight);
     NewTextHeadupSlot(4, 0, 1500, -4, s);
@@ -1520,6 +1612,7 @@ void C2_HOOK_FASTCALL AdjustDownForce(void) {
 
 // FUNCTION: CARMA2_HW 0x0041f450
 // FUNCTION: CARMA2_SW 0x0041f4d0
+// FUNCTION: CARMA2_CHEAT 0x0041f6b0
 void C2_HOOK_FASTCALL FreezeMechanics(void) {
 
     gFreeze_mechanics = !gFreeze_mechanics;
@@ -1564,11 +1657,36 @@ float C2_HOOK_FASTCALL GetCarOverallBoundsMinY(const tCar_spec* pCar_spec) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0041fc60
-// STUB: CARMA2_SW 0x0041fce0
-// STUB: CARMA2_CHEAT 0x0041fec0
+// FUNCTION: CARMA2_HW 0x0041fc60
+// FUNCTION: CARMA2_SW 0x0041fce0
+// FUNCTION: CARMA2_CHEAT 0x0041fec0
 void C2_HOOK_FASTCALL SetCarSuspGiveAndHeight(tCar_spec* pCar, float pFront_give_factor, float pRear_give_factor, float pDamping_factor, float pExtra_front_height, float pExtra_rear_height) {
-    NOT_IMPLEMENTED();
+    float ratio;
+    float temp;
+    float damping;
+
+    pFront_give_factor = pCar->susp_give * pFront_give_factor * WORLD_SCALE;
+    pRear_give_factor = pCar->steerable_suspension_give * pRear_give_factor * WORLD_SCALE;
+    damping = pCar->damping * pDamping_factor;
+    ratio = (float)fabs((pCar->wpos[0].v[2] - pCar->centre_of_mass_world_scale.v[2]) / (pCar->wpos[2].v[2] - pCar->centre_of_mass_world_scale.v[2]));
+    temp = (float)(ratio + 1.0);
+    pCar->sk[0] = (pCar->collision_info->M / temp) * 5.0f / pRear_give_factor;
+    pCar->sb[0] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pRear_give_factor);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
+    temp = 1.0 + 1.0 / ratio;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+    pCar->sk[1] = (pCar->collision_info->M / temp) * 5.0f / pFront_give_factor;
+    pCar->sb[1] = (pCar->collision_info->M / temp) * (br_scalar)sqrt(5.0) / (br_scalar)sqrt(pFront_give_factor);
+    pCar->sb[0] *= damping;
+    pCar->sb[1] *= damping;
+    pCar->susp_height[0] = pExtra_rear_height + (pCar->ride_height + pRear_give_factor);
+    pCar->susp_height[1] = pExtra_front_height + (pCar->ride_height + pFront_give_factor);
+    pCar->collision_info->bb2.min.v[1] = GetCarOverallBoundsMinY(pCar);
 }
 
 #ifdef REC2_MATCHING
@@ -1595,6 +1713,7 @@ int C2_HOOK_FASTCALL TestForCarInSensiblePlace(tCar_spec* pCar_spec, br_vector3*
 
 // FUNCTION: CARMA2_HW 0x0041ff00
 // FUNCTION: CARMA2_SW 0x0041ff80
+// FUNCTION: CARMA2_CHEAT 0x00420160
 tNon_car_spec* C2_HOOK_FASTCALL PullActorFromWorld(br_actor* pActor) {
     if (!gPHIL_doing_physics && !gTesting_car_for_sensible_place) {
         return NULL;
@@ -1609,6 +1728,7 @@ tNon_car_spec* C2_HOOK_FASTCALL PullActorFromWorld(br_actor* pActor) {
 
 // STUB: CARMA2_HW 0x0041ff20
 // STUB: CARMA2_SW 0x0041ffa0
+// STUB: CARMA2_CHEAT 0x00420180
 tNon_car_spec* C2_HOOK_FASTCALL DoPullActorFromWorld(br_actor* pActor) {
     NOT_IMPLEMENTED();
     return NULL;

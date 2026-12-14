@@ -128,8 +128,7 @@ void C2_HOOK_STDCALL BrResInternalFree(resource_header* res, br_boolean callback
     }
 
     while (res->children.head != NULL) {
-        r = BrSimpleRemove(res->children.head);
-        BrResInternalFree((resource_header*)r, 1);
+        BrResInternalFree((resource_header*)BrSimpleRemove(res->children.head), 1);
     }
     if (res->node.prev != NULL) {
         BrSimpleRemove(&res->node);
@@ -229,7 +228,12 @@ br_uint_32 C2_HOOK_CDECL BrResSize(void* vres) {
 // FUNCTION: CARMA2_CHEAT 0x0052d6c0
 br_uint_32 C2_HOOK_CDECL ResSizeTotal(void* vres, br_uint_32* ptotal) {
 
+#ifdef BRENDER_FIX_BUGS
     *ptotal += BrResSize(vres);
+#else
+    // The original adds the size to the pointer instead of the value it points to
+    ptotal += BrResSize(vres);
+#endif
     BrResChildEnum(vres, (br_resenum_cbfn*)ResSizeTotal, ptotal);
     return 0;
 }

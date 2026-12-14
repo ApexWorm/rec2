@@ -37,6 +37,7 @@ int gTimers_frame_count;
 
 // GLOBAL: CARMA2_HW 0x006aaa50
 // GLOBAL: CARMA2_SW 0x006a44a0
+// GLOBAL: CARMA2_CHEAT 0x006b25c8
 tU32 gTimers_frame_end_time;
 
 // GLOBAL: CARMA2_HW 0x006aaa54
@@ -46,10 +47,12 @@ int gTimers_draw_y;
 
 // GLOBAL: CARMA2_HW 0x006aaa58
 // GLOBAL: CARMA2_SW 0x006a44a8
+// GLOBAL: CARMA2_CHEAT 0x006b25d0
 tU32 gTimers_frame_start_time;
 
 // GLOBAL: CARMA2_HW 0x006aaa5c
 // GLOBAL: CARMA2_SW 0x006a44ac
+// GLOBAL: CARMA2_CHEAT 0x006b25d4
 tU32 gTimers_tolerance;
 
 #ifdef REC2_MATCHING
@@ -72,12 +75,12 @@ int gTimers_stack[8] = { 0 };
 // GLOBAL: CARMA2_HW 0x006b7600
 // GLOBAL: CARMA2_SW 0x006ae2e0
 // GLOBAL: CARMA2_CHEAT 0x006beca0
-tTimer gTimers[19];
+tTimer gTimers[19] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x006b7814
 // GLOBAL: CARMA2_SW 0x006ae4f4
 // GLOBAL: CARMA2_CHEAT 0x006beeb4
-int gTimers_max_index;
+int gTimers_max_index = 0;
 
 // GLOBAL: CARMA2_HW 0x006b7818
 // GLOBAL: CARMA2_SW 0x006ae4f8
@@ -187,8 +190,8 @@ void C2_HOOK_FASTCALL Timers_EndFrame(void) {
         for (j = 0; j < (int)REC2_ASIZE(gTimers[i].durations); j++) {
             gTimers[i].total_duration += gTimers[i].durations[j];
         }
-        gTimers[i].index = 0;
         total_duration += gTimers[i].total_duration;
+        gTimers[i].index = 0;
         if (gTimers_enough_samples && gTimers[i].total_duration > gTimers[i].longest_duration) {
             gTimers[i].longest_duration = gTimers[i].total_duration;
         }
@@ -264,14 +267,22 @@ void C2_HOOK_FASTCALL Timers_Draw(br_pixelmap* pScreen) {
             gTimers_draw_y + longest_duration_timer * gTimers_draw_y_stride - 2,
             (int)(gTimers[longest_duration_timer].total_duration * draw_factor + 5.0f),
             6,
+#ifdef REC2_HW
             RGB565_TO_BACKSCREEN_COLOUR(0x1f, 0x3e, 0x1f));
+#else
+            0xff);
+#endif
     }
     BrPixelmapLine(pScreen,
         (int)(gTimers_draw_x + (draw_factor * 10000.0)),
         gTimers_draw_y - 1,
         (int)(gTimers_draw_x + (draw_factor * 10000.0)),
         gTimers_draw_y + (REC2_ASIZE(gTimers) - 1) * gTimers_draw_y_stride + 3,
+#ifdef REC2_HW
         RGB565_TO_BACKSCREEN_COLOUR(0x1f, 0x00, 0x00));
+#else
+        0x04);
+#endif
     sprintf(tolerance_str, "8.38ms, tollerance = %i", gTimers_tolerance);
     DRPixelmapText(pScreen,
         (int)(((double)gTimers_draw_x + (draw_factor * 10000.0)) - 13.0),

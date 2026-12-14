@@ -8,7 +8,9 @@
 
 #include "21-mainloop.h"
 
+#include "16-graphics1.h"
 #include "41-utility.h"
+#include "42-input.h"
 #include "69-sound.h"
 #include "globvars.h"
 #include "globvrpb.h"
@@ -20,6 +22,9 @@
 // GLOBAL: CARMA2_SW 0x00686868
 // GLOBAL: CARMA2_CHEAT 0x006940b4
 tU32 gOld_camera_time;
+
+// GLOBAL: CARMA2_CHEAT 0x006940bc
+int gInfo_mode;
 
 // GLOBAL: CARMA2_HW 0x0068c820
 // GLOBAL: CARMA2_SW 0x00686874
@@ -71,12 +76,17 @@ int gQueued_wasted_messages_count;
 tU32 gLast_wasted_message_start;
 
 #ifdef REC2_CHEAT
-// STUB: CARMA2_CHEAT 0x00492560
+// FUNCTION: CARMA2_CHEAT 0x00492560
 void C2_HOOK_FASTCALL ToggleInfo(void) {
 
-#ifdef REC2_CHEAT
-    NOT_IMPLEMENTED();
-#endif
+    if (KeyIsDown(7)) {
+        gAR_fudge_headups = !gAR_fudge_headups;
+    } else {
+        gInfo_on = !gInfo_on;
+        if (gInfo_on) {
+            gInfo_mode = PDKeyDown(0);
+        }
+    }
 }
 
 // FUNCTION: CARMA2_CHEAT 0x004925b0

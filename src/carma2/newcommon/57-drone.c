@@ -72,6 +72,7 @@ int gTraffic_disabled;
 
 // GLOBAL: CARMA2_HW 0x00681fb0
 // GLOBAL: CARMA2_SW 0x0067c6f0
+// GLOBAL: CARMA2_CHEAT 0x00689858
 int gINT_00681fb0;
 
 // GLOBAL: CARMA2_HW 0x00594770
@@ -92,6 +93,11 @@ const char* gGroove_funk_type_names[3] = {
     "steeringGroove",
     "spinnyFunk",
 };
+
+// GLOBAL: CARMA2_HW 0x006820d8
+// GLOBAL: CARMA2_SW 0x0067c818
+// GLOBAL: CARMA2_CHEAT 0x00689980
+tDrone_crush_data gDrone_crush_data;
 
 // GLOBAL: CARMA2_HW 0x00684514
 // GLOBAL: CARMA2_SW 0x0067ec54
@@ -522,7 +528,19 @@ void C2_HOOK_FASTCALL PipeDroneMatrix(tDrone_spec* pDrone) {
 
 // DroneStateFuncStationaryPassive
 
-// GetNewCrushyModelForDrone
+inline int C2_HOOK_FASTCALL GetNewCrushyModelForDrone(tDrone_spec* pDrone) {
+    int i;
+
+    for (i = 0; i < pDrone->form->count_models; i++) {
+        if (!pDrone->form->field_0x80[i]) {
+            pDrone->form->field_0x80[i] = 1;
+            pDrone->field_0xf4 = i;
+            pDrone->model_actor->model = pDrone->form->models[i];
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0044ecf0
 // FUNCTION: CARMA2_SW 0x0044ea90
@@ -577,7 +595,13 @@ void C2_HOOK_FASTCALL LoadPanGameDroneInfo(void) {
     PFfclose(f);
 }
 
-// InitDrones
+// STUB: CARMA2_HW 0x0044f700
+// STUB: CARMA2_SW 0x0044f4a0
+// STUB: CARMA2_CHEAT 0x0044fc50
+void C2_HOOK_FASTCALL InitDrones(tRace_info* pRace_info) {
+    /* FIXME: InitialiseAIWorldForRace passes pRace_info in ecx; the Mac version has no parameter */
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x0044fc10
 // FUNCTION: CARMA2_SW 0x0044f9b0
@@ -642,7 +666,24 @@ void C2_HOOK_FASTCALL LoadPerRaceDroneStuff(void) {
     NOT_IMPLEMENTED();
 }
 
-// GetDroneCrushData
+// FUNCTION: CARMA2_HW 0x00450b50
+// FUNCTION: CARMA2_SW 0x004508e0
+// FUNCTION: CARMA2_CHEAT 0x004510a0
+tDrone_crush_data* C2_HOOK_FASTCALL GetDroneCrushData(tPhysics_object* pObject) {
+    tDrone_spec* drone;
+
+    drone = pObject->owner;
+    if (drone->form->crushability == 0.0f) {
+        return NULL;
+    }
+    if (drone->field_0xf4 < 0 && !GetNewCrushyModelForDrone(drone)) {
+        return NULL;
+    }
+    gDrone_crush_data.model = drone->model_actor->model;
+    gDrone_crush_data.crushability = drone->form->crushability;
+    gDrone_crush_data.bounds = drone->form->field_0x54;
+    return &gDrone_crush_data;
+}
 
 // AllocateAndInitDrones
 
@@ -655,22 +696,111 @@ void C2_HOOK_FASTCALL LoadInDronePaths(FILE* pF) {
 
 // FUNCTION: CARMA2_HW 0x004512d0
 // FUNCTION: CARMA2_SW 0x00451060
+// FUNCTION: CARMA2_CHEAT 0x00451820
 void C2_HOOK_FASTCALL DronePreCollisionStuff(void) {
     gINT_00681fb0 = 0;
     gFrame++;
 }
 
-// DoDronePerGameFrameStuff
+// STUB: CARMA2_HW 0x004512f0
+// STUB: CARMA2_SW 0x00451080
+// STUB: CARMA2_CHEAT 0x00451840
+void C2_HOOK_FASTCALL DoDronePerGameFrameStuff(void) {
+    NOT_IMPLEMENTED();
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00451e70
-// STUB: CARMA2_SW 0x00451c00
-// STUB: CARMA2_CHEAT 0x004523c0
+// FUNCTION: CARMA2_HW 0x00451e70
+// FUNCTION: CARMA2_SW 0x00451c00
+// FUNCTION: CARMA2_CHEAT 0x004523c0
 void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone) {
-    NOT_IMPLEMENTED();
+    tFunk_groove* groove;
+    float position;
+    float speed;
+    float f;
+    int left_turn;
+    int i;
+    float delta_time;
+    float angle;
+
+    delta_time = (float)(gAction_replay_mode ? gFrame_period / 1000.0 : gDrone_delta_time);
+    position = gAction_replay_mode ? pDrone->field_0xe0 : pDrone->field_0x74;
+    speed = gAction_replay_mode ? pDrone->field_0xe4 : pDrone->field_0x48;
+    if (gAction_replay_mode) {
+        if (speed < 0.0f) {
+            speed = -speed;
+            left_turn = 0;
+        } else {
+            left_turn = 1;
+        }
+    } else {
+        left_turn = pDrone->left_turn;
+    }
+    if (pDrone->funk_grooves == NULL) {
+        return;
+    }
+    if (!gAction_replay_mode && (pDrone->current_state == 3 || pDrone->current_state == 4)) {
+        return;
+    }
+    for (i = 0; i < pDrone->funk_grooves->count; i++) {
+        groove = &pDrone->funk_grooves->items[i];
+
+        switch (groove->type) {
+        case eFunk_groove_type_spinny_groove:
+            if (groove->spinny.speed_control) {
+                angle = speed * delta_time / groove->spinny.omega;
+            } else {
+                angle = 0.0f;
+            }
+            if (!groove->spinny.reverse) {
+                angle = -angle;
+            }
+            switch (groove->spinny.axis) {
+            case tFunk_groove_axis_x:
+                BrMatrix34PreRotateX(&groove->actor->t.t.mat, (br_angle)(angle * 65536.0f));
+                break;
+            case tFunk_groove_axis_y:
+                BrMatrix34PreRotateY(&groove->actor->t.t.mat, (br_angle)(angle * 65536.0f));
+                break;
+            case tFunk_groove_axis_z:
+                BrMatrix34PreRotateZ(&groove->actor->t.t.mat, (br_angle)(angle * 65536.0f));
+                break;
+            }
+            break;
+        case eFunk_groove_type_steering_groove:
+            if (gAction_replay_mode) {
+                f = (10.0f - MIN(10.0f, MAX(0.0f, pDrone->field_0xe8))) / 70.0f;
+            } else if (pDrone->field_0xdc == 2) {
+                f = (10.0f - MIN(10.0f, MAX(0.0f, pDrone->h_radius))) / 70.0f;
+            } else {
+                f = 0.0f;
+            }
+            if (position < 0.5) {
+                angle = position;
+            } else {
+                angle = 1.0f - position;
+            }
+            angle = angle * f * 2.0f;
+            if (groove->steering.reverse) {
+                angle = -angle;
+            }
+            if (left_turn) {
+                angle = -angle;
+            }
+            BrVector3Set((br_vector3*)groove->actor->t.t.mat.m[0], 1.0f, 0.0f, 0.0f);
+            BrVector3Set((br_vector3*)groove->actor->t.t.mat.m[1], 0.0f, 1.0f, 0.0f);
+            BrVector3Set((br_vector3*)groove->actor->t.t.mat.m[2], 0.0f, 0.0f, 1.0f);
+            BrMatrix34PreRotateY(&groove->actor->t.t.mat, (br_angle)(angle * 65536.0f));
+            if (pDrone->field_0xdc == 2) {
+                DoNotDprintf_drone("STEERING GROOVE: rot %f, h_radius %f, reverse %d, left_turn %d",
+                    angle, pDrone->h_radius, groove->steering.reverse, pDrone->left_turn);
+            }
+            break;
+        }
+    }
 }
 
 #ifdef REC2_MATCHING
