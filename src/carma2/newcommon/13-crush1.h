@@ -40,6 +40,11 @@ extern tToggled_door gToggled_doors[16];
 extern tCrush_detach_list_item gCrush_detach_list[16];
 extern tU32 gUINT_0067be84;
 
+typedef struct {
+    tCar_spec* car;
+    float density;
+} tInitPhysCrushDataCB_context;
+
 extern void C2_HOOK_FASTCALL ReadCrushSettings(FILE* pF);
 
 extern void C2_HOOK_FASTCALL ClearCrushLists(void);

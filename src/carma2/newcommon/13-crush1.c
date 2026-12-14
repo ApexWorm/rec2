@@ -1011,8 +1011,8 @@ void C2_HOOK_FASTCALL InitPhysMasterCrushData(tCar_spec* pCar_spec) {
         return;
     }
     for (i = 0; i < 3; i++) {
-        car_crush->limits.limits[i][0].values[car_crush->count_limits.counts[i][0]] = collision_info->bb1.min.v[i] - 0.028985508f;
-        car_crush->limits.limits[i][1].values[car_crush->count_limits.counts[i][1]] = collision_info->bb1.max.v[i] + 0.028985508f;
+        car_crush->limits.limits[i][0].values[car_crush->count_limits.counts[i][0]] = collision_info->bb1.min.v[i] - 1.0f / (5.0f * WORLD_SCALE);
+        car_crush->limits.limits[i][1].values[car_crush->count_limits.counts[i][1]] = collision_info->bb1.max.v[i] + 1.0f / (5.0f * WORLD_SCALE);
         car_crush->count_limits.counts[i][0] += 1;
         car_crush->count_limits.counts[i][1] += 1;
     }
@@ -1053,11 +1053,6 @@ void C2_HOOK_FASTCALL InitPhysMasterCrushData(tCar_spec* pCar_spec) {
 
 // SetUpSemiDetachJointStuff
 
-typedef struct {
-    tCar_spec* car;
-    float density;
-} tInitPhysCrushDataCB_Context;
-
 // STUB: CARMA2_HW 0x0042b7f0
 // STUB: CARMA2_SW 0x0042b880
 // STUB: CARMA2_CHEAT 0x0042b980
@@ -1067,7 +1062,7 @@ intptr_t C2_HOOK_CDECL InitPhysCrushDataCB(br_actor* pActor, void* pContext) {
 
 inline void C2_HOOK_FASTCALL InitPhysCrushData(tCar_spec* pCar_spec) {
     tPhysics_object* collision_info;
-    tInitPhysCrushDataCB_Context context;
+    tInitPhysCrushDataCB_context context;
     br_vector3 size;
 
     collision_info = pCar_spec->collision_info;
