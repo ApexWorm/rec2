@@ -44,6 +44,13 @@
 
 #include <stdarg.h>
 
+// GLOBAL: CARMA2_HW 0x0058f288
+// GLOBAL: CARMA2_SW 0x0058a288
+// GLOBAL: CARMA2_CHEAT 0x00594288
+const char* gPed_personality_grounding_type_names[1] = {
+    "GROUND",
+};
+
 // GLOBAL: CARMA2_HW 0x006a0420
 // GLOBAL: CARMA2_SW 0x0069a478
 // GLOBAL: CARMA2_CHEAT 0x006a7f98
@@ -64,10 +71,80 @@ tSmashable_initial_position_spec gGiblet_initial_position;
 // GLOBAL: CARMA2_CHEAT 0x0069bc94
 float gGiblet_scrape_start;
 
+// GLOBAL: CARMA2_HW 0x00694118
+// GLOBAL: CARMA2_SW 0x0068e170
+// GLOBAL: CARMA2_CHEAT 0x0069bc90
+float gPed_process_distance;
+
+// GLOBAL: CARMA2_HW 0x00694140
+// GLOBAL: CARMA2_SW 0x0068e198
+// GLOBAL: CARMA2_CHEAT 0x0069bcb8
+tProximity_ray gProximity_rays[20] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x0069bc1c
+// GLOBAL: CARMA2_SW 0x00695c74
+// GLOBAL: CARMA2_CHEAT 0x006a3794
+float gPed_process_distance_inner;
+
+// GLOBAL: CARMA2_HW 0x006944bc
+// GLOBAL: CARMA2_SW 0x0068e514
+// GLOBAL: CARMA2_CHEAT 0x0069c034
+float gPed_popup_distance;
+
+// GLOBAL: CARMA2_HW 0x00694128
+// GLOBAL: CARMA2_SW 0x0068e180
+// GLOBAL: CARMA2_CHEAT 0x0069bca0
+float gPed_popup_distance_inner;
+
+// GLOBAL: CARMA2_HW 0x00694464
+// GLOBAL: CARMA2_SW 0x0068e4bc
+// GLOBAL: CARMA2_CHEAT 0x0069bfdc
+float gPed_cos_max_slope;
+
+// GLOBAL: CARMA2_HW 0x0069413c
+// GLOBAL: CARMA2_SW 0x0068e194
+// GLOBAL: CARMA2_CHEAT 0x0069bcb4
+float gPed_reach_squared;
+
+// GLOBAL: CARMA2_HW 0x00694300
+// GLOBAL: CARMA2_SW 0x0068e358
+// GLOBAL: CARMA2_CHEAT 0x0069be78
+float gPed_min_dist_avoid_collisions_squared;
+
+// GLOBAL: CARMA2_HW 0x007447fc
+// GLOBAL: CARMA2_SW 0x0073b2bc
+// GLOBAL: CARMA2_CHEAT 0x0074be9c
+float gPed_buoyancy_factor;
+
+// GLOBAL: CARMA2_HW 0x0069bc20
+// GLOBAL: CARMA2_SW 0x00695c78
+// GLOBAL: CARMA2_CHEAT 0x006a3798
+float gPed_damage_per_force;
+
+// GLOBAL: CARMA2_HW 0x0069bc28
+// GLOBAL: CARMA2_SW 0x00695c80
+// GLOBAL: CARMA2_CHEAT 0x006a37a0
+tExplosion_animation gNapalmed_ped_animation;
+
+// GLOBAL: CARMA2_HW 0x0069fdb8
+// GLOBAL: CARMA2_SW 0x00699e10
+// GLOBAL: CARMA2_CHEAT 0x006a7930
+char gPed_animal_names[50][32];
+
+// GLOBAL: CARMA2_HW 0x00694230
+// GLOBAL: CARMA2_SW 0x0068e288
+// GLOBAL: CARMA2_CHEAT 0x0069bda8
+int gPed_animal_count = 0;
+
+// GLOBAL: CARMA2_HW 0x00694234
+// GLOBAL: CARMA2_SW 0x0068e28c
+// GLOBAL: CARMA2_CHEAT 0x0069bdac
+int gPed_severing_damage = 0;
+
 // GLOBAL: CARMA2_HW 0x00694238
 // GLOBAL: CARMA2_SW 0x0068e290
 // GLOBAL: CARMA2_CHEAT 0x0069bdb0
-tSlick_spec gPed_slick;
+tSlick_spec gPed_slick = { 0 };
 
 // GLOBAL: CARMA2_HW 0x0069445c
 // GLOBAL: CARMA2_SW 0x0068e4b4
@@ -108,6 +185,21 @@ tShrapnel_time_info gGiblet_min_max_time;
 // GLOBAL: CARMA2_SW 0x00695c70
 // GLOBAL: CARMA2_CHEAT 0x006a3790
 int gGiblet_size_count;
+
+// GLOBAL: CARMA2_HW 0x0058f2a8
+// GLOBAL: CARMA2_SW 0x0058a2a8
+// GLOBAL: CARMA2_CHEAT 0x005942a8
+const br_vector3 gPed_x_unit_vector = { { 1.0f, 0.0f, 0.0f } };
+
+// GLOBAL: CARMA2_HW 0x0058f2b8
+// GLOBAL: CARMA2_SW 0x0058a2b8
+// GLOBAL: CARMA2_CHEAT 0x005942b8
+const br_vector3 gPed_y_unit_vector = { { 0.0f, 1.0f, 0.0f } };
+
+// GLOBAL: CARMA2_HW 0x0058f2c8
+// GLOBAL: CARMA2_SW 0x0058a2c8
+// GLOBAL: CARMA2_CHEAT 0x005942c8
+const br_vector3 gPed_z_unit_vector = { { 0.0f, 0.0f, 1.0f } };
 
 // GLOBAL: CARMA2_HW 0x0065d7f0
 // GLOBAL: CARMA2_SW 0x00658128
@@ -233,25 +325,62 @@ int gPed_move_fsm[118][7] = {
     {   2,   2,   3,   4,   4,  10,  11 },
 };
 
+// GLOBAL: CARMA2_HW 0x0058f290
+// GLOBAL: CARMA2_SW 0x0058a290
+// GLOBAL: CARMA2_CHEAT 0x00594290
+const char* gPed_remap_axis_choices[6] = {
+    "+X",
+    "+Y",
+    "+Z",
+    "-X",
+    "-Y",
+    "-Z",
+};
+
 // GLOBAL: CARMA2_HW 0x0067697c
 // GLOBAL: CARMA2_SW 0x006710ec
 // GLOBAL: CARMA2_CHEAT 0x0067e22c
 tPedForms_vtable* gPed_vtable = NULL;
+
+// GLOBAL: CARMA2_HW 0x00676e30
+// GLOBAL: CARMA2_SW 0x006715a0
+// GLOBAL: CARMA2_CHEAT 0x0067e6e0
+float gPed_cos_table[256] = { 0 };
+
+// GLOBAL: CARMA2_HW 0x00677230
+// GLOBAL: CARMA2_SW 0x006719a0
+// GLOBAL: CARMA2_CHEAT 0x0067eae0
+float gFLOAT_00677230 = 0.0f;
 
 // GLOBAL: CARMA2_HW 0x00677234
 // GLOBAL: CARMA2_SW 0x006719a4
 // GLOBAL: CARMA2_CHEAT 0x0067eae4
 int gPed_retain_root_mode = 0;
 
+// GLOBAL: CARMA2_HW 0x00676980
+// GLOBAL: CARMA2_SW 0x006710f0
+// GLOBAL: CARMA2_CHEAT 0x0067e230
+tPed_move* gPed_moves[250] = { 0 };
+
 // GLOBAL: CARMA2_HW 0x00676d68
 // GLOBAL: CARMA2_SW 0x006714d8
 // GLOBAL: CARMA2_CHEAT 0x0067e618
-br_material* gPedestrian_character_cloned_materials[50];
+br_material* gPedestrian_character_cloned_materials[50] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x0067772c
 // GLOBAL: CARMA2_SW 0x00671e9c
 // GLOBAL: CARMA2_CHEAT 0x0067efdc
 int gCount_pedestrian_personality_cloned_materials;
+
+// GLOBAL: CARMA2_HW 0x00677728
+// GLOBAL: CARMA2_SW 0x00671e98
+// GLOBAL: CARMA2_CHEAT 0x0067efd8
+float gFLOAT_00677728;
+
+// GLOBAL: CARMA2_HW 0x00677730
+// GLOBAL: CARMA2_SW 0x00671ea0
+// GLOBAL: CARMA2_CHEAT 0x0067efe0
+tPed_morph gPed_morphs[20];
 
 // GLOBAL: CARMA2_HW 0x00677238
 // GLOBAL: CARMA2_SW 0x006719a8
@@ -297,6 +426,11 @@ int gPeds_suicidal;
 // GLOBAL: CARMA2_SW 0x0073b270
 // GLOBAL: CARMA2_CHEAT 0x0074be50
 int gExploding_pedestrians;
+
+// GLOBAL: CARMA2_HW 0x007447b4
+// GLOBAL: CARMA2_SW 0x0073b274
+// GLOBAL: CARMA2_CHEAT 0x0074be54
+tPedestrian* gPedestrians_in_sight;
 
 // GLOBAL: CARMA2_HW 0x007447c0
 // GLOBAL: CARMA2_SW 0x0073b280
@@ -384,10 +518,20 @@ br_vector3 gChanged_points[10];
 // GLOBAL: CARMA2_CHEAT 0x0069bfcc
 int gPed_dismember_spurting_member_count;
 
+// GLOBAL: CARMA2_HW 0x00694458
+// GLOBAL: CARMA2_SW 0x0068e4b0
+// GLOBAL: CARMA2_CHEAT 0x0069bfd0
+br_pixelmap* gProx_ray_shade_table;
+
 // GLOBAL: CARMA2_HW 0x00694490
 // GLOBAL: CARMA2_SW 0x0068e4e8
 // GLOBAL: CARMA2_CHEAT 0x0069c008
 int gPed_nearness;
+
+// GLOBAL: CARMA2_HW 0x00694494
+// GLOBAL: CARMA2_SW 0x0068e4ec
+// GLOBAL: CARMA2_CHEAT 0x0069c00c
+float gPed_max_survivable_impact;
 
 // GLOBAL: CARMA2_HW 0x00694498
 // GLOBAL: CARMA2_SW 0x0068e4f0
@@ -444,6 +588,26 @@ int gDrunk_pedestrians;
 // GLOBAL: CARMA2_CHEAT 0x006a3858
 int gPeds_already_munged;
 
+// GLOBAL: CARMA2_HW 0x0065d778
+// GLOBAL: CARMA2_SW 0x006580b0
+// GLOBAL: CARMA2_CHEAT 0x00664e30
+tPedForms_vtable gPed_forms_vtable = {
+    CBPassiveCollision,
+    CBActiveHalted,
+    CBMovedByPhysics,
+    CBMoveCompleted,
+    CBFillInObject,
+    CBLoadForm,
+    CBDisposeForm,
+    CBLoadPersonality,
+    CBDisposePersonality,
+};
+
+// GLOBAL: CARMA2_HW 0x0065d7a8
+// GLOBAL: CARMA2_SW 0x006580e0
+// GLOBAL: CARMA2_CHEAT 0x00664e60
+int gPed_cache_sizes_2[4] = { 5, 10, 40, 75 };
+
 // GLOBAL: CARMA2_HW 0x0065d7b8
 // GLOBAL: CARMA2_SW 0x006580f0
 // GLOBAL: CARMA2_CHEAT 0x00664e70
@@ -453,6 +617,11 @@ int gPed_cache_sizes_1[4] = { 40, 25, 15, 5 };
 // GLOBAL: CARMA2_SW 0x0068e178
 // GLOBAL: CARMA2_CHEAT 0x0069bc98
 tPedestrian* gPTR_00694120;
+
+// GLOBAL: CARMA2_HW 0x0069bc54
+// GLOBAL: CARMA2_SW 0x00695cac
+// GLOBAL: CARMA2_CHEAT 0x006a37cc
+tFace_ref* gPed_face_cache;
 
 // GLOBAL: CARMA2_HW 0x0069bc58
 // GLOBAL: CARMA2_SW 0x00695cb0
@@ -495,11 +664,57 @@ int gPed_movements_count;
 tPed_movement_spec* gPed_movements;
 
 
-// ClearOutMorphs
+inline void C2_HOOK_FASTCALL ClearOutMorphs(void) {
+    int i;
 
-// InitBoner
+    for (i = 0; i < (int)REC2_ASIZE(gPed_morphs); i++) {
+        gPed_morphs[i].field_0x4 = 0.0f;
+    }
+}
 
-// DRVector3SafeCross
+// FUNCTION: CARMA2_HW 0x00403ed0
+// FUNCTION: CARMA2_SW 0x00403ed0
+// FUNCTION: CARMA2_CHEAT 0x00403ed0
+void C2_HOOK_FASTCALL InitBoner(tPedForms_vtable* pTable) {
+    int i;
+    float s;
+    float c;
+
+    gPed_vtable = pTable;
+    memset(gPed_forms, 0, sizeof(gPed_forms));
+    memset(gPed_personalities, 0, sizeof(gPed_personalities));
+    memset(gPed_moves, 0, sizeof(gPed_moves));
+    memset(gPed_remaps, 0, sizeof(gPed_remaps));
+    ClearOutMorphs();
+    for (i = 0; i < 256; i++) {
+        s = (float)sin((i << 8) * (2 * REC2_PI / 65536.0));
+        c = (float)cos((i << 8) * (2 * REC2_PI / 65536.0));
+        gPed_sin_table[i] = s;
+        gPed_cos_table[i] = c;
+    }
+    gFLOAT_00677728 = 0.0f;
+    gFLOAT_00677230 = 1.0f;
+    gCount_pedestrian_personality_cloned_materials = 0;
+    gPed_overall_movement_disabled = 0;
+    gPed_retain_root_mode = 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00403f90
+// FUNCTION: CARMA2_SW 0x00403f90
+// FUNCTION: CARMA2_CHEAT 0x00403f90
+void C2_HOOK_FASTCALL DRVector3SafeCross(br_vector3* pDest, const br_vector3* pA, const br_vector3* pB) {
+
+    BrVector3Cross(pDest, pA, pB);
+    if ((br_scalar)fabs(pDest->v[0]) < BR_SCALAR_EPSILON * 20 && (br_scalar)fabs(pDest->v[1]) < BR_SCALAR_EPSILON * 20 && (br_scalar)fabs(pDest->v[2]) < BR_SCALAR_EPSILON * 20) {
+        if ((br_scalar)fabs(pA->v[0]) <= (br_scalar)fabs(pA->v[1]) && (br_scalar)fabs(pA->v[0]) <= (br_scalar)fabs(pA->v[2])) {
+            BrVector3Cross(pDest, pA, &gPed_x_unit_vector);
+        } else if ((br_scalar)fabs(pA->v[1]) <= (br_scalar)fabs(pA->v[0]) && (br_scalar)fabs(pA->v[1]) <= (br_scalar)fabs(pA->v[2])) {
+            BrVector3Cross(pDest, pA, &gPed_y_unit_vector);
+        } else {
+            BrVector3Cross(pDest, pA, &gPed_z_unit_vector);
+        }
+    }
+}
 
 // DRVector3SafeCrossXZ
 
@@ -519,6 +734,10 @@ void C2_HOOK_FASTCALL ScaleModelXYZ(br_model* pModel, br_scalar pScale_x, br_sca
     BrModelUpdate(pModel, BR_MODU_VERTEX_POSITIONS);
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004042f0
 // FUNCTION: CARMA2_SW 0x004042f0
 // FUNCTION: CARMA2_CHEAT 0x004042f0
@@ -527,11 +746,91 @@ void C2_HOOK_FASTCALL ScaleModel(br_model* pModel, float pScale) {
     ScaleModelXYZ(pModel, pScale, pScale, pScale);
 }
 
-// DisposeMove
+inline void C2_HOOK_FASTCALL DisposeMove(tPed_move* pMove) {
+    int i;
 
-// DisposeAllLoadedMoves
+    for (i = 0; i < pMove->count_frames; i++) {
+        if (pMove->frames[i].axis != NULL) {
+            BrMemFree(pMove->frames[i].axis);
+        }
+    }
+    if (pMove->frames != NULL) {
+        BrMemFree(pMove->frames);
+    }
+    if (pMove != NULL) {
+        BrMemFree(pMove);
+    }
+}
 
-// ReadRemap
+inline void C2_HOOK_FASTCALL DisposeAllLoadedMoves(void) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPed_moves); i++) {
+        if (gPed_moves[i] != NULL) {
+            DisposeMove(gPed_moves[i]);
+            gPed_moves[i] = NULL;
+        }
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00404410
+// FUNCTION: CARMA2_SW 0x00404410
+// FUNCTION: CARMA2_CHEAT 0x00404410
+tPed_remap* C2_HOOK_FASTCALL ReadRemap(const char* pFile_name) {
+    FILE* f;
+    int i;
+    char s[256];
+    tPed_remap* remap;
+    int j;
+
+    if (strcmp(pFile_name, "NONE") == 0) {
+        return NULL;
+    }
+    f = BonerOpenRemaps(pFile_name);
+    if (f == NULL) {
+        FatalError(kFatalError_BonerError_UnableToOpenFile_S, pFile_name);
+    }
+    remap = BrMemAllocate(sizeof(tPed_remap), kBoner_mem_type_remap);
+    if (remap == NULL) {
+        FatalError(kFatalError_BonerError_UnableToAllocateMemory, 0);
+    }
+    remap->count_bones = 0;
+    GetALineAndDontArgue(f, s);
+    if (strcmp("START OF BONES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF BONES");
+    }
+    while (!PFfeof(f)) {
+        GetALineAndDontArgue(f, s);
+        if ((remap->count_bones == 0 && strcmp("END OF BONES", s) != 0) || strcmp("NEXT BONE", s) == 0) {
+            remap->count_bones++;
+        }
+    }
+    remap->bones = BrMemAllocate(remap->count_bones * sizeof(tPed_remap_bone), kBoner_mem_type_remap);
+    PFrewind(f);
+    GetALineAndDontArgue(f, s);
+    for (i = 0; i < remap->count_bones; i++) {
+        GetALineAndDontArgue(f, remap->bones[i].name);
+        for (j = 0; j < 3; j++) {
+            remap->bones[i].general_remap[j] = GetALineAndInterpretCommand(f, gPed_remap_axis_choices, REC2_ASIZE(gPed_remap_axis_choices));
+        }
+        for (j = 0; j < 3; j++) {
+            remap->bones[i].powerup_axis[j] = GetALineAndInterpretCommand(f, gPed_remap_axis_choices, REC2_ASIZE(gPed_remap_axis_choices));
+        }
+        GetALineAndDontArgue(f, s);
+    }
+    strcpy(remap->name, pFile_name);
+    for (i = 0; i < (int)REC2_ASIZE(gPed_remaps); i++) {
+        if (gPed_remaps[i] == NULL) {
+            gPed_remaps[i] = remap;
+            return remap;
+        }
+    }
+    FatalError(kFatalError_BonerError_TooManyRemapsLoaded, 0);
+}
 
 // FUNCTION: CARMA2_HW 0x004046d0
 // FUNCTION: CARMA2_SW 0x004046d0
@@ -560,7 +859,19 @@ void C2_HOOK_FASTCALL DisposeAllLoadedRemaps(void) {
     }
 }
 
-// FindOrOpenRemap
+// FUNCTION: CARMA2_HW 0x00404740
+// FUNCTION: CARMA2_SW 0x00404740
+// FUNCTION: CARMA2_CHEAT 0x00404740
+inline tPed_remap* C2_HOOK_FASTCALL FindOrOpenRemap(const char* pName) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPed_remaps); i++) {
+        if (gPed_remaps[i] != NULL && strcmp(pName, gPed_remaps[i]->name) == 0) {
+            return gPed_remaps[i];
+        }
+    }
+    return ReadRemap(pName);
+}
 
 // Flip3DStoBRaxes
 
@@ -568,11 +879,36 @@ void C2_HOOK_FASTCALL DisposeAllLoadedRemaps(void) {
 
 // FindOrOpenMove
 
-// RemapVector
+inline void C2_HOOK_FASTCALL RemapVector(br_vector3* pV, const tPed_remap_bone* pRemap) {
+    int i;
+    br_vector3 original;
+
+    if (pRemap == NULL) {
+        return;
+    }
+    original = *pV;
+    for (i = 0; i < 3; i++) {
+        pV->v[i] = original.v[pRemap->general_remap[i] % 3];
+        if (pRemap->general_remap[i] >= 3) {
+            pV->v[i] = -pV->v[i];
+        }
+    }
+}
 
 // RemapPowerupVector
 
-// RemapModelAxis
+inline void C2_HOOK_FASTCALL RemapModelAxis(br_model* pModel, const tPed_remap_bone* pRemap) {
+    int i;
+    br_vertex* vertices;
+
+    if (pRemap != NULL) {
+        vertices = pModel->vertices;
+        for (i = 0; i < pModel->nvertices; i++) {
+            RemapVector(&vertices[i].p, pRemap);
+        }
+    }
+    BrModelUpdate(pModel, BR_MODU_ALL);
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -580,6 +916,7 @@ void C2_HOOK_FASTCALL DisposeAllLoadedRemaps(void) {
 
 // STUB: CARMA2_HW 0x00404f60
 // STUB: CARMA2_SW 0x00404f60
+// STUB: CARMA2_CHEAT 0x00404f60
 tPed_form* C2_HOOK_FASTCALL SetUpCharacterForm(const char* pName) {
     NOT_IMPLEMENTED();
 }
@@ -594,6 +931,7 @@ tPed_form* C2_HOOK_FASTCALL SetUpCharacterForm(const char* pName) {
 
 // FUNCTION: CARMA2_HW 0x004067e0
 // FUNCTION: CARMA2_SW 0x004067e0
+// FUNCTION: CARMA2_CHEAT 0x004067e0
 void C2_HOOK_FASTCALL DisposeCharacterForm(tPed_form* pForm) {
     int i;
     int j;
@@ -674,7 +1012,16 @@ void C2_HOOK_FASTCALL DisposeCharacterForm(tPed_form* pForm) {
 #pragma inline_depth()
 #endif
 
-// DisposeAllLoadedForms
+inline void C2_HOOK_FASTCALL DisposeAllLoadedForms(void) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPed_forms); i++) {
+        if (gPed_forms[i] != NULL) {
+            DisposeCharacterForm(gPed_forms[i]);
+            gPed_forms[i] = NULL;
+        }
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -696,6 +1043,7 @@ void C2_HOOK_FASTCALL DisposeCharacterInstance(tPed_character_instance* pCharact
 
 // FUNCTION: CARMA2_HW 0x00406a40
 // FUNCTION: CARMA2_SW 0x00406a40
+// FUNCTION: CARMA2_CHEAT 0x00406a40
 tPed_form* C2_HOOK_FASTCALL FindOrOpenForm(const char* pName) {
     int i;
 
@@ -710,32 +1058,402 @@ tPed_form* C2_HOOK_FASTCALL FindOrOpenForm(const char* pName) {
     return SetUpCharacterForm(pName);
 }
 
-// MakeRotationMatrix
-
-// SetBoner
-
-// CalcBoundsRadius
-
-// BonerCloneModel
-
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00406ab0
-// STUB: CARMA2_SW 0x00406ab0
-// STUB: CARMA2_CHEAT 0x00406ab0
-tPed_personality* C2_HOOK_FASTCALL ReadPersonality(const char* pName) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x004080d0
+// FUNCTION: CARMA2_SW 0x004080d0
+// FUNCTION: CARMA2_CHEAT 0x004080d0
+void C2_HOOK_FASTCALL MakeRotationMatrix(br_matrix34* pMat, tU8 pAngle_x, tU8 pAngle_y, tU8 pAngle_z) {
+    br_scalar sin_x;
+    br_scalar cos_x;
+    br_scalar sin_y;
+    br_scalar cos_y;
+    br_scalar sin_z;
+    br_scalar cos_z;
+
+    cos_x = gPed_cos_table[pAngle_x];
+    cos_y = gPed_cos_table[pAngle_y];
+    sin_z = gPed_sin_table[pAngle_z];
+    cos_z = gPed_cos_table[pAngle_z];
+    sin_x = gPed_sin_table[pAngle_x];
+    sin_y = gPed_sin_table[pAngle_y];
+    pMat->m[3][2] = pMat->m[3][1] = pMat->m[3][0] = 0.0f;
+    pMat->m[0][0] = cos_y * cos_z;
+    pMat->m[1][0] = sin_y * sin_x * cos_z - cos_x * sin_z;
+    pMat->m[2][0] = sin_y * cos_x * cos_z + sin_x * sin_z;
+    pMat->m[0][1] = cos_y * sin_z;
+    pMat->m[1][1] = sin_y * sin_x * sin_z + cos_x * cos_z;
+    pMat->m[2][1] = sin_y * cos_x * sin_z - sin_x * cos_z;
+    pMat->m[0][2] = -sin_y;
+    pMat->m[1][2] = cos_y * sin_x;
+    pMat->m[2][2] = cos_y * cos_x;
 }
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
 #endif
 
-// DisposePersonality
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// DisposeAllLoadedPersonalities
+// FUNCTION: CARMA2_HW 0x00407e70
+// FUNCTION: CARMA2_SW 0x00407e60
+// FUNCTION: CARMA2_CHEAT 0x00407e60
+void C2_HOOK_FASTCALL SetBoner(tPed_character_instance* pPed, br_matrix34* pMat, br_matrix34* pParent_mat, br_matrix34* pArg4, tU8 pAngle_x, tU8 pAngle_y, tU8 pAngle_z, br_vector3* pArg8, br_vector3* pArg9) {
+    if (gMutant_speed != 0.0f) {
+        MutatePed(pPed, pMat, &pAngle_x, &pAngle_y, &pAngle_z);
+    }
+    MakeRotationMatrix(pMat, pAngle_x, pAngle_y, pAngle_z);
+    if (pArg4 != NULL) {
+        pMat->m[3][0] = -pArg8->v[0] * pMat->m[0][0] + -pArg8->v[1] * pMat->m[1][0] + -pArg8->v[2] * pMat->m[2][0];
+        pMat->m[3][1] = -pArg8->v[0] * pMat->m[0][1] + -pArg8->v[1] * pMat->m[1][1] + -pArg8->v[2] * pMat->m[2][1];
+        pMat->m[3][2] = -pArg8->v[0] * pMat->m[0][2] + -pArg8->v[1] * pMat->m[1][2] + -pArg8->v[2] * pMat->m[2][2];
+        BrMatrix34Post(pMat, pArg4);
+        pMat->m[3][0] += pParent_mat->m[3][0]
+            + pArg9->v[0] * pParent_mat->m[0][0] + pArg9->v[1] * pParent_mat->m[1][0] + pArg9->v[2] * pParent_mat->m[2][0];
+        pMat->m[3][1] += pParent_mat->m[3][1]
+            + pArg9->v[0] * pParent_mat->m[0][1] + pArg9->v[1] * pParent_mat->m[1][1] + pArg9->v[2] * pParent_mat->m[2][1];
+        pMat->m[3][2] += pParent_mat->m[3][2]
+            + pArg9->v[0] * pParent_mat->m[0][2] + pArg9->v[1] * pParent_mat->m[1][2] + pArg9->v[2] * pParent_mat->m[2][2];
+    } else {
+        pMat->m[3][0] = pParent_mat->m[3][0]
+            + -pArg8->v[0] * pMat->m[0][0] + -pArg8->v[1] * pMat->m[1][0] + -pArg8->v[2] * pMat->m[2][0]
+            + pArg9->v[0] * pParent_mat->m[0][0] + pArg9->v[1] * pParent_mat->m[1][0] + pArg9->v[2] * pParent_mat->m[2][0];
+        pMat->m[3][1] = pParent_mat->m[3][1]
+            + -pArg8->v[0] * pMat->m[0][1] + -pArg8->v[1] * pMat->m[1][1] + -pArg8->v[2] * pMat->m[2][1]
+            + pArg9->v[0] * pParent_mat->m[0][1] + pArg9->v[1] * pParent_mat->m[1][1] + pArg9->v[2] * pParent_mat->m[2][1];
+        pMat->m[3][2] = pParent_mat->m[3][2]
+            + -pArg8->v[0] * pMat->m[0][2] + -pArg8->v[1] * pMat->m[1][2] + -pArg8->v[2] * pMat->m[2][2]
+            + pArg9->v[0] * pParent_mat->m[0][2] + pArg9->v[1] * pParent_mat->m[1][2] + pArg9->v[2] * pParent_mat->m[2][2];
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline float C2_HOOK_FASTCALL CalcBoundsRadius(const br_bounds3* pBounds) {
+    float r;
+    float v;
+
+    r = 0.0f;
+    v = (float)fabs(pBounds->min.v[0]);
+    if (v > r) {
+        r = v;
+    }
+    v = (float)fabs(pBounds->min.v[1]);
+    if (v > r) {
+        r = v;
+    }
+    v = (float)fabs(pBounds->min.v[2]);
+    if (v > r) {
+        r = v;
+    }
+    v = (float)fabs(pBounds->max.v[0]);
+    if (v > r) {
+        r = v;
+    }
+    v = (float)fabs(pBounds->max.v[1]);
+    if (v > r) {
+        r = v;
+    }
+    v = (float)fabs(pBounds->max.v[2]);
+    if (v > r) {
+        r = v;
+    }
+    return r;
+}
+
+inline br_model* C2_HOOK_FASTCALL BonerCloneModel(br_model* pModel, int pIndex, int pUpdateable) {
+    char identifier[40];
+    char* str;
+    br_model* clone;
+    br_material* original_material;
+    br_material* material;
+    int i;
+
+    strcpy(identifier, pModel->identifier);
+    str = strtok(identifier, ".");
+    sprintf(str + strlen(str), "%d.DAT", pIndex);
+    clone = BrModelAllocate(str, pModel->nvertices, pModel->nfaces);
+    memcpy(clone->vertices, pModel->vertices, pModel->nvertices * sizeof(br_vertex));
+    memcpy(clone->faces, pModel->faces, pModel->nfaces * sizeof(br_face));
+    strcpy(identifier, pModel->faces[0].material->identifier);
+    str = strtok(identifier, ".");
+    sprintf(str + strlen(str), "%d.MAT", pIndex);
+    original_material = pModel->faces[0].material;
+    material = BrMaterialFind(str);
+    if (material == NULL && gCount_pedestrian_personality_cloned_materials < (int)REC2_ASIZE(gPedestrian_character_cloned_materials)) {
+        material = DRMaterialClone(original_material, 0);
+        material->identifier = BrResStrDup(material, str);
+        BrMaterialUpdate(material, BR_MATU_ALL);
+        gPedestrian_character_cloned_materials[gCount_pedestrian_personality_cloned_materials] = material;
+        gCount_pedestrian_personality_cloned_materials++;
+    }
+    for (i = 0; i < clone->nfaces; i++) {
+        if (pModel->faces[i].material == original_material) {
+            clone->faces[i].material = material;
+        } else {
+            clone->faces[i].material = pModel->faces[i].material;
+        }
+    }
+    if (pUpdateable) {
+        clone->flags |= BR_MODF_UPDATEABLE;
+    } else {
+        clone->flags &= ~BR_MODF_UPDATEABLE;
+    }
+    BrModelAdd(clone);
+    return clone;
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00406ab0
+// FUNCTION: CARMA2_SW 0x00406ab0
+// FUNCTION: CARMA2_CHEAT 0x00406ab0
+tPed_personality* C2_HOOK_FASTCALL ReadPersonality(const char* pName) {
+    FILE* f;
+    FILE* g;
+    tPed_personality* personality;
+    int i;
+    int j;
+    int k;
+    int bone_index;
+    int model_i;
+    int move_id;
+    int done;
+    char* str;
+    char* next_str;
+    tPhysics_joint* hinge;
+    char s[256];
+    char default_moves_file[40];
+    char bone_name[40];
+
+    f = BonerOpenPersonality(pName);
+    if (f == NULL) {
+        FatalError(kFatalError_BonerError_UnableToOpenFile_S, pName);
+    }
+    personality = BrMemAllocate(sizeof(tPed_personality), kBoner_mem_type_person);
+    if (personality == NULL) {
+        FatalError(kFatalError_BonerError_UnableToAllocateMemory, 0);
+    }
+    GetALineAndDontArgue(f, s);
+    personality->form = FindOrOpenForm(s);
+    if (personality->form == NULL) {
+        FatalError(kFatalError_BonerError_UnableToLinkForm_to_personality_S, s);
+    }
+    GetALineAndDontArgue(f, default_moves_file);
+    BonerReadPersonalityModels(pName);
+    GetALineAndDontArgue(f, s);
+    if (strcmp("START OF BONES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF BONES");
+    }
+    personality->bones = BrMemAllocate(personality->form->count_bones * sizeof(tPed_personality_bone), kBoner_mem_type_person_parts);
+    for (i = 0; i < personality->form->count_bones; i++) {
+        GetALineAndDontArgue(f, bone_name);
+        for (bone_index = 0; bone_index < personality->form->count_bones; bone_index++) {
+            if (strcmp(bone_name, personality->form->bones[bone_index].name) == 0) {
+                break;
+            }
+        }
+        GetALineAndDontArgue(f, s);
+        if (DRStricmp(s, "NULL") != 0 && bone_index >= personality->form->count_bones) {
+            FatalError(kFatalError_BonerError_UnableToFindBone_S, bone_name);
+        }
+        str = s;
+        model_i = 0;
+        do {
+            next_str = strchr(str, ',');
+            if (next_str != NULL) {
+                *next_str = '\0';
+                next_str++;
+            } else {
+                next_str = NULL;
+            }
+            if (DRStricmp(str, "NULL") != 0) {
+                personality->bones[bone_index].models[model_i].models[0] = BrModelFind(str);
+                if (personality->bones[bone_index].models[model_i].models[0] == NULL) {
+                    FatalError(kFatalError_BonerError_UnableToFindModel_S, str);
+                }
+                model_i++;
+                RemapModelAxis(personality->bones[bone_index].models[model_i - 1].models[0], personality->form->bones[bone_index].remapped_bone);
+            }
+            str = next_str;
+        } while (str != NULL);
+        for (j = 0; j < 4; j++) {
+            if (personality->bones[bone_index].models[j].models[0] == NULL) {
+                break;
+            }
+            for (k = 1; k < 2; k++) {
+                personality->bones[bone_index].models[j].models[k] = BonerCloneModel(personality->bones[bone_index].models[j].models[0], k, 1);
+            }
+            personality->bones[bone_index].models[j].models[0]->flags |= BR_MODF_UPDATEABLE;
+            BrModelUpdate(personality->bones[bone_index].models[j].models[0], BR_MODU_ALL);
+        }
+        if (personality->form->bones[bone_index].indices[0] >= 0) {
+            GetAVector3(f, &personality->bones[bone_index].field_0x20);
+            RemapVector(&personality->bones[bone_index].field_0x20, personality->form->bones[bone_index].remapped_bone);
+            GetAVector3(f, &personality->bones[bone_index].field_0x2c);
+            RemapVector(&personality->bones[bone_index].field_0x2c, personality->form->bones[personality->form->bones[bone_index].indices[0]].remapped_bone);
+            if (personality->form->bones[bone_index].hinge != NULL) {
+                hinge = ClonePhysicsJoint(personality->form->bones[bone_index].hinge, kMem_physics_joint);
+                BrVector3Copy(&hinge->field_0x08, &personality->bones[bone_index].field_0x20);
+                BrVector3Copy(&hinge->field_0x14, &personality->bones[bone_index].field_0x2c);
+                personality->bones[bone_index].hinge = hinge;
+            }
+        }
+    }
+    personality->M = personality->form->simple_physicing[0].collision_info->M;
+    GetALineAndDontArgue(f, s);
+    if (strcmp("END OF BONES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "END OF BONES");
+    }
+    GetALineAndDontArgue(f, s);
+    if (strcmp("START OF MOVES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF MOVES");
+    }
+    personality->moves = BrMemAllocate(personality->form->count_moves * sizeof(tPed_personality_move), kBoner_mem_type_person_moves);
+    for (i = 0; i < personality->form->count_moves; i++) {
+        personality->moves[i].scale_factor = 1.0f;
+        personality->moves[i].grounding_mode = ePed_personality_floating;
+    }
+    g = BonerOpenDefaultMoves(default_moves_file);
+    if (g == NULL) {
+        FatalError(kFatalError_BonerError_UnableToOpenFile_S, default_moves_file);
+    }
+    GetALineAndDontArgue(g, s);
+    if (strcmp("START OF MOVES", s) != 0) {
+        FatalError(kFatalError_BonerError_SyntaxErrorInFormFileExpected_S, "START OF MOVES");
+    }
+    do {
+        do {
+            GetALineAndDontArgue(g, s);
+            done = strcmp(s, "END OF MOVES") == 0;
+            if (!done) {
+                sscanf(strtok(s, "\t ,/"), "%d", &move_id);
+                for (i = 0; i < personality->form->count_moves; i++) {
+                    if (personality->form->moves[i].id == move_id) {
+                        personality->moves[i].scale_factor = GetAScalar(g);
+                        personality->moves[i].grounding_mode = GetALineAndInterpretCommand(g, gPed_personality_grounding_type_names, REC2_ASIZE(gPed_personality_grounding_type_names));
+                        personality->moves[i].grounding_offset = GetAScalar(g);
+                        break;
+                    }
+                }
+                if (i == personality->form->count_moves) {
+                    sprintf(s, "%s/%d", personality->name, move_id);
+                    FatalError(kFatalError_BonerError_IllegalMoveID_S, s);
+                }
+            }
+        } while (!PFfeof(g) && !done);
+        if (g != f) {
+            PFfclose(g);
+            g = f;
+        } else {
+            g = NULL;
+        }
+    } while (g != NULL);
+    GetAVector3(f, &personality->bb.min);
+    GetAVector3(f, &personality->bb.max);
+    RemapVector(&personality->bb.min, personality->form->bones[0].remapped_bone);
+    RemapVector(&personality->bb.max, personality->form->bones[0].remapped_bone);
+    if (personality->bb.min.v[0] > personality->bb.max.v[0]) {
+        float tmp = personality->bb.min.v[0];
+        personality->bb.min.v[0] = personality->bb.max.v[0];
+        personality->bb.max.v[0] = tmp;
+    }
+    if (personality->bb.min.v[1] > personality->bb.max.v[1]) {
+        float tmp = personality->bb.min.v[1];
+        personality->bb.min.v[1] = personality->bb.max.v[1];
+        personality->bb.max.v[1] = tmp;
+    }
+    if (personality->bb.min.v[2] > personality->bb.max.v[2]) {
+        float tmp = personality->bb.min.v[2];
+        personality->bb.min.v[2] = personality->bb.max.v[2];
+        personality->bb.max.v[2] = tmp;
+    }
+    GetAVector3(f, &personality->centre_of_mass);
+    RemapVector(&personality->centre_of_mass, personality->form->bones[0].remapped_bone);
+    personality->radius = CalcBoundsRadius(&personality->bb);
+    if (gPed_vtable->load_personality != NULL) {
+        gPed_vtable->load_personality(personality, f);
+    }
+    PFfclose(f);
+    strcpy(personality->name, pName);
+    for (i = 0; i < (int)REC2_ASIZE(gPed_personalities); i++) {
+        if (gPed_personalities[i] == NULL) {
+            gPed_personalities[i] = personality;
+            return personality;
+        }
+    }
+    FatalError(kFatalError_BonerError_TooManyPersonalitiesLoaded, 0);
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x004077f0
+// FUNCTION: CARMA2_SW 0x004077f0
+// FUNCTION: CARMA2_CHEAT 0x004077f0
+void C2_HOOK_FASTCALL DisposePersonality(tPed_personality* pPersonality) {
+    int i;
+    int j;
+    int k;
+
+    if (gPed_vtable->dispose_personality != NULL) {
+        gPed_vtable->dispose_personality(pPersonality);
+    }
+    if (pPersonality->moves != NULL) {
+        BrMemFree(pPersonality->moves);
+    }
+    for (i = 0; i < pPersonality->form->count_bones; i++) {
+        for (j = 0; j < 4; j++) {
+            if (pPersonality->bones[i].models[j].models[0] == NULL) {
+                break;
+            }
+            for (k = 1; k < 2; k++) {
+                BrModelRemove(pPersonality->bones[i].models[j].models[k]);
+                BrModelFree(pPersonality->bones[i].models[j].models[k]);
+            }
+        }
+        if (pPersonality->bones[i].hinge != NULL) {
+            FreePhysicsJoint(pPersonality->bones[i].hinge);
+        }
+    }
+    if (pPersonality->bones != NULL) {
+        BrMemFree(pPersonality->bones);
+    }
+    if (pPersonality != NULL) {
+        BrMemFree(pPersonality);
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00407900
+// FUNCTION: CARMA2_SW 0x004078f0
+// FUNCTION: CARMA2_CHEAT 0x004078f0
+inline void C2_HOOK_FASTCALL DisposeAllLoadedPersonalities(void) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPed_personalities); i++) {
+        if (gPed_personalities[i] != NULL) {
+            DisposePersonality(gPed_personalities[i]);
+            gPed_personalities[i] = NULL;
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00407930
 // FUNCTION: CARMA2_SW 0x00407920
@@ -847,11 +1565,79 @@ br_actor* C2_HOOK_FASTCALL GetCharacterActorPtr(const tPed_character_instance* p
 // #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00407b30
-// STUB: CARMA2_SW 0x00407b20
-// STUB: CARMA2_CHEAT 0x00407b20
+// FUNCTION: CARMA2_HW 0x00407b30
+// FUNCTION: CARMA2_SW 0x00407b20
+// FUNCTION: CARMA2_CHEAT 0x00407b20
 void C2_HOOK_FASTCALL SetCharacterBonePositions(tPed_character_instance* pPed, int pArg2, int pArg3) {
-    NOT_IMPLEMENTED();
+    tPed_personality* personality;
+    tPed_form* form;
+    tPed_form_actor_set* actor_set;
+    tPed_move_frame* frame;
+    int i;
+    int parent_index;
+    br_matrix34* mat;
+    br_matrix34* parent_mat;
+    br_vector3 original_pos;
+    br_vector3 move;
+    br_vector3 delta;
+
+    if (pPed->field_0x7 < 0) {
+        return;
+    }
+    if ((pPed->field_0x14 & 0x4) && (pPed->field_0x14 & 0x2) && pPed->field_0xe8 == NULL) {
+        return;
+    }
+    pPed->field_0x9 &= ~0x1;
+    if (pPed->field_0xbc != NULL) {
+        MorphCharacterBonePositions(pPed, 0);
+        return;
+    }
+    personality = pPed->personality;
+    form = personality->form;
+    if (pPed->field_0x4 >= 0) {
+        actor_set = &form->actor_sets[pPed->field_0x4];
+    } else {
+        actor_set = NULL;
+    }
+    frame = &form->moves[pPed->field_0x7].move->frames[pPed->field_0x1c];
+    for (i = 0; i < form->count_bones; i++) {
+        parent_index = form->bones[i].indices[0];
+        if (parent_index >= 0) {
+            if (!(gPow2_array[i] & pPed->field_0xc) && !(gPow2_array[parent_index] & pPed->field_0xc)
+                && pArg2 != 1 && pArg2 != 2 && actor_set != NULL) {
+                if (pPed->field_0xe8 != NULL) {
+                    parent_mat = &pPed->field_0xe8[parent_index];
+                } else {
+                    parent_mat = &actor_set->actors[parent_index]->t.t.mat;
+                }
+                if (pPed->field_0xe8 != NULL) {
+                    mat = &pPed->field_0xe8[i];
+                } else {
+                    mat = &actor_set->actors[i]->t.t.mat;
+                }
+                SetBoner(pPed, mat, parent_mat, &pPed->field_0x8c,
+                    frame->axis[i].euler1, frame->axis[i].euler2, frame->axis[i].euler3,
+                    &personality->bones[i].field_0x20, &personality->bones[i].field_0x2c);
+            }
+        } else if (pArg2 != 3 && !(pPed->field_0x14 & 0x4)) {
+            mat = GetCharacterMatrixPtr(pPed);
+            BrVector3Copy(&original_pos, (br_vector3*)mat->m[3]);
+            if (pArg2 != 2) {
+                BrMatrix34Mul(mat, &frame->mat, &pPed->field_0x8c);
+            }
+            if (pArg3 != 0 && !gPed_overall_movement_disabled) {
+                BrVector3Scale(&move, (br_vector3*)frame->mat.m[3], personality->moves[pPed->field_0x7].scale_factor);
+                BrMatrix34ApplyV(&delta, &move, &pPed->field_0x5c);
+                if (gAction_replay_mode && ARGetReplayRate() < 0.0f) {
+                    BrVector3Sub((br_vector3*)mat->m[3], &original_pos, &delta);
+                } else {
+                    BrVector3Add((br_vector3*)mat->m[3], &delta, &original_pos);
+                }
+            } else {
+                BrVector3Copy((br_vector3*)mat->m[3], &original_pos);
+            }
+        }
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -945,7 +1731,50 @@ int C2_HOOK_FASTCALL MakeCharacterRenderable(tPed_character_instance* pCharacter
     return MakeCharacterRenderable2(pCharacter, i);
 }
 
-// CharacterNoLongerRenderable
+// FUNCTION: CARMA2_HW 0x00408400
+// FUNCTION: CARMA2_SW 0x00408400
+// FUNCTION: CARMA2_CHEAT 0x00408400
+int C2_HOOK_FASTCALL CharacterNoLongerRenderable(tPed_character_instance* pCharacter) {
+    int i;
+    tPed_form* form;
+    tPed_form_actor_set* actor_set;
+
+    if (pCharacter->field_0x4 < 0) {
+        return 0xb;
+    }
+    if (!gAction_replay_mode) {
+        CharacterNoLongerCollideworthy(pCharacter);
+    }
+    form = pCharacter->personality->form;
+    actor_set = &form->actor_sets[pCharacter->field_0x4];
+    if (!gAction_replay_mode) {
+        actor_set->field_0x0 = 0;
+    }
+    BrMatrix34Copy(&pCharacter->field_0x2c, GetCharacterMatrixPtr(pCharacter));
+    if (pCharacter->field_0xc != 0) {
+        for (i = 0; i < form->max_stored_dismembered_characters; i++) {
+            if (form->stored_dismembered_characters[i]->bone_matrices[0].m[0][0] == 0.0f) {
+                break;
+            }
+        }
+        if (i == form->max_stored_dismembered_characters) {
+            pCharacter->field_0x28 = NULL;
+        } else {
+            form->stored_dismembered_characters[i]->bone_matrices[0].m[0][0] = 1.0f;
+            pCharacter->field_0x28 = form->stored_dismembered_characters[i]->bone_matrices;
+            for (i = 1; i < form->count_bones; i++) {
+                if (pCharacter->field_0xc & gPow2_array[i]) {
+                    BrMatrix34Copy(&pCharacter->field_0x28[i], GetBoneMatrixPtr(pCharacter, i));
+                }
+            }
+        }
+    }
+    for (i = 0; i < form->count_bones; i++) {
+        StopActorBeingRenderable(actor_set->actors[i]);
+    }
+    pCharacter->field_0x4 = -1;
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x004087b0
 // FUNCTION: CARMA2_SW 0x004087b0
@@ -1311,6 +2140,7 @@ int C2_HOOK_FASTCALL BonerActiveHalted2(tPed_character_instance* pCharacter, und
 
 // FUNCTION: CARMA2_HW 0x004093e0
 // FUNCTION: CARMA2_SW 0x004093e0
+// FUNCTION: CARMA2_CHEAT 0x00409430
 int C2_HOOK_FASTCALL CharacterNoLongerPhysicworthy(tPed_character_instance* pCharacter) {
 
     if ((pCharacter->field_0x14 & 4) == 0) {
@@ -1376,7 +2206,20 @@ void C2_HOOK_FASTCALL StopCharacterMorphing(tPed_character_instance* pCharacter)
     }
 }
 
-// MorphCharacterBonePositions
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x004097b0
+// STUB: CARMA2_SW 0x004097b0
+// STUB: CARMA2_CHEAT 0x00409820
+int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance* pPed, tU32 pArg2) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // StopCharacterMove
 
@@ -1444,22 +2287,33 @@ void C2_HOOK_FASTCALL SetCharacterPosition(tPed_character_instance* pCharacter, 
 #pragma auto_inline(on)
 #endif
 
-// DisposeClonedMaterials
+inline void C2_HOOK_FASTCALL DisposeClonedMaterials(void) {
+    int i;
+
+    for (i = 0; i < gCount_pedestrian_personality_cloned_materials; i++) {
+        BrMaterialRemove(gPedestrian_character_cloned_materials[i]);
+        BrMaterialFree(gPedestrian_character_cloned_materials[i]);
+    }
+    gCount_pedestrian_personality_cloned_materials = 0;
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x0040b2e0
-// STUB: CARMA2_SW 0x0040b2d0
-// STUB: CARMA2_CHEAT 0x0040b350
+// FUNCTION: CARMA2_HW 0x0040b2e0
+// FUNCTION: CARMA2_SW 0x0040b2d0
+// FUNCTION: CARMA2_CHEAT 0x0040b350
 void C2_HOOK_FASTCALL DisposeAllBonerData(void) {
-    NOT_IMPLEMENTED();
-}
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
+    DisposeAllLoadedRemaps();
+    DisposeAllLoadedPersonalities();
+    DisposeAllLoadedMoves();
+    DisposeAllLoadedForms();
+    ClearOutMorphs();
+    DisposeClonedMaterials();
+    gPed_overall_movement_disabled = 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0040b420
 // FUNCTION: CARMA2_SW 0x0040b410
@@ -1506,6 +2360,7 @@ int C2_HOOK_FASTCALL SetCharacterBoneModel(tPed_character_instance* pCharacter, 
 
 // FUNCTION: CARMA2_HW 0x0040b500
 // FUNCTION: CARMA2_SW 0x0040b4f0
+// FUNCTION: CARMA2_CHEAT 0x0040b570
 void C2_HOOK_FASTCALL SetCharacterBoneModelP(tPed_character_instance* pCharacter, int pBone_index, br_model* pModel, int pArg4) {
     if (pCharacter->field_0x4 >= 0) {
         pCharacter->field_0xa = (tS8)pArg4;
@@ -1540,6 +2395,10 @@ int C2_HOOK_FASTCALL GetCharacterModelSet(tPed_character_instance* pCharacter) {
 
     return pCharacter->field_0xa;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // BonerPassiveCollision
 
@@ -1669,8 +2528,8 @@ void C2_HOOK_FASTCALL MungeAllCharacterObjects(void (C2_HOOK_FASTCALL *pCallback
     int j;
     int k;
 
-    for (i = 0, form = gPed_forms; i < (int)REC2_ASIZE(gPed_forms); i++, form++) {
-
+    for (i = 0; i < (int)REC2_ASIZE(gPed_forms); i++) {
+        form = &gPed_forms[i];
         if (*form != NULL) {
             for (j = 0; j < (*form)->max_boned_physicing_at_once; j++) {
                 for (k = 0; k < (*form)->count_bones; k++) {
@@ -1737,6 +2596,10 @@ void C2_HOOK_FASTCALL EnableOverallMovement(void) {
     gPed_overall_movement_disabled = 0;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x0040c620
 // FUNCTION: CARMA2_SW 0x0040c610
 // FUNCTION: CARMA2_CHEAT 0x0040c6c0
@@ -1750,3 +2613,7 @@ void C2_HOOK_FASTCALL EnableRetainRootMode(void) {
 void C2_HOOK_FASTCALL DisableRetainRootMode(void) {
     gPed_retain_root_mode = 0;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
