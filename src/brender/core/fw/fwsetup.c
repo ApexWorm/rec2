@@ -648,6 +648,7 @@ br_uint_16 nameOrdinals_BRCORE1[185] = {
 
 // GLOBAL: CARMA2_HW 0x00665e58
 // GLOBAL: CARMA2_SW 0x006605f0
+// GLOBAL: CARMA2_CHEAT 0x0066d710
 br_image Image_BRCORE1 = {
     { 0 },
     "BRCORE1",
