@@ -236,6 +236,7 @@ tHeadup_info gHeadup_image_info[45] = {
 #ifdef REC2_MATCHING
 // GLOBAL: CARMA2_HW 0x00657488
 // GLOBAL: CARMA2_SW 0x00651e38
+// GLOBAL: CARMA2_CHEAT 0x0065dd18
 const char* gDev_car_pix_names[2][6] = {
     { "CARFRANK.PIX", "CARANNIE.PIX", "CARFR2.PIX", "CARFR3.PIX", "CARFR4.PIX", "CARFR5.PIX" },
     { "CARFRANK.PIX", "CARANNIE.PIX", "CARAN2.PIX", "CARAN3.PIX", "CARAN4.PIX", "CARAN5.PIX" },
@@ -243,6 +244,7 @@ const char* gDev_car_pix_names[2][6] = {
 
 // GLOBAL: CARMA2_HW 0x006574b8
 // GLOBAL: CARMA2_SW 0x00651e68
+// GLOBAL: CARMA2_CHEAT 0x0065dd48
 const char* gDev_car_names[6] = {
     "BLKEAGLE.TXT", "ANNIE.TXT", "ED101.TXT", "OFFROAD.TXT", "APC.TXT", "YANK.TXT"
 };
@@ -371,24 +373,23 @@ void C2_HOOK_FASTCALL LoadBunchOFloatParameters(tFloat_bunch_info *pBunch) {
 
 void C2_HOOK_FASTCALL GetHithers(void) {
     char s[256];
-    int result;
     int position;
-    float camera_hither;
-    float cockpit_hither;
+    float hither;
     char whitespace[] = "\t ,";
 
     /* Hithers, general then cockpit mode */
     GetALineAndDontArgue(gTempFile, s);
-    result = sscanf(&s[strspn(s, whitespace)], "%f%n", &camera_hither, &position);
-    if (result == 0) {
+    position = strspn(s, whitespace);
+    if (sscanf(&s[position], "%f%n", &hither, &position) == 0) {
         FatalError(kFatalError_Mysterious_SS, s, "GENERAL.TXT");
     }
-    gCamera_hither = camera_hither;
-    if (sscanf(&s[position + strspn(&s[position], "\t ,")], "%f", &cockpit_hither) == 0) {
-        cockpit_hither = gCamera_hither;
+    gCamera_hither = hither;
+    position += strspn(&s[position], whitespace);
+    if (sscanf(&s[position], "%f", &hither) == 0) {
+        hither = gCamera_hither;
     }
     gCamera_hither *= 2;
-    gCamera_cockpit_hither = 2 * cockpit_hither;
+    gCamera_cockpit_hither = 2 * hither;
 }
 
 // FUNCTION: CARMA2_HW 0x00486ef0
@@ -633,16 +634,15 @@ void C2_HOOK_FASTCALL LoadGeneralParameters(void) {
      * First line is for single-player games, second is for each type of
      * network game. Zero means don't tick up.
      */
-    time = 1000 * GetAnInt(gTempFile);
+    time = GetAnInt(gTempFile);
     for (i = 0; i < (int)REC2_ASIZE(gAuto_increase_credits_dt); i++) {
-        gAuto_increase_credits_dt[i] = (int)((float)time / (0.02f * (float)gRecovery_cost.initial[i]));
+        gAuto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial[i]));
     }
     GetALineAndDontArgue(gTempFile, s);
     str = strtok(s, "\t ,/");
     for (i = 0; i < (int)REC2_ASIZE(gNet_score_targets); i++) {
-        int t;
-        sscanf(str, "%d", &t);
-        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * t) / (.02f * (float)gRecovery_cost.initial_network[i]));
+        sscanf(str, "%d", &time);
+        gNet_auto_increase_credits_dt[i] = (int)((float)(1000 * time) / (0.02f * (float)gRecovery_cost.initial_network[i]));
         str = strtok(NULL, "\t ,/");
     }
 
@@ -1108,6 +1108,7 @@ void C2_HOOK_FASTCALL ReadMechanicsShapes(tPhysics_shape** pShapes, FILE* pF) {
     char s[256];
     br_vector3 points[64];
 
+    /* Number of 'Bounding shapes' entries. */
     count = GetAnInt(pF);
     for (i = 0; i < count; i++) {
         GetAString(pF, s);
@@ -1118,6 +1119,7 @@ void C2_HOOK_FASTCALL ReadMechanicsShapes(tPhysics_shape** pShapes, FILE* pF) {
             GetThreeFloats(pF, &max_x, &max_y, &max_z);
             BrVector3Set(&shape->box.common.bb.max, max_x, max_y, max_z);
         } else if (DRStricmp(s, "polyhedron") == 0) {
+            /* number of points */
             count_points = GetAnInt(pF);
             if (count_points > 32) {
                 sprintf(s, "Ow! Physics shape is mad (having %d points is silly)", count_points);
@@ -1383,6 +1385,7 @@ intptr_t C2_HOOK_CDECL LinkCarActorsToGroovidelicsCB(br_actor* pActor, void* pDa
 
 // STUB: CARMA2_HW 0x00488f70
 // STUB: CARMA2_SW 0x00486190
+// STUB: CARMA2_CHEAT 0x00489350
 void C2_HOOK_FASTCALL LoadCar(const char* pCar_name, tDriver pDriver, tCar_spec* pCar_spec, int pOwner, const char* pDriver_name, tBrender_storage* pStorage_space) {
     NOT_IMPLEMENTED();
 }
@@ -1459,11 +1462,17 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
     f = OpenRaceFile();
     GetAnInt(f);
     gDev_initial_race = 0;
+    /* Default number of opponents in first race */
     opponent_count_first_race = GetAScalar(f);
+    /* Default number of opponents in last race */
     opponent_count_last_race = GetAScalar(f);
+    /* Softness,hardest rank of opponents in first race */
     GetPairOfFloats(f, &opponent_softness_first_race, &opponent_hardness_first_race);
+    /* Softness,hardest rank of opponents in last race */
     GetPairOfFloats(f, &opponent_softness_last_race, &opponent_hardness_last_race);
+    /* Opponent nastiness influencer for first race */
     opponent_nastiness_first_race = GetAScalar(f);
+    /* Opponent nastiness influencer for last race */
     opponent_nastiness_last_race = GetAScalar(f);
     gCountRaceGroups = 0;
     i = 0;
@@ -1472,73 +1481,100 @@ void C2_HOOK_FASTCALL LoadRaces(tRace_list_spec* pRace_list, int* pCount, int pR
         if (strcmp(pRace_list[i].name, "END") == 0) {
             last_race = 1;
         } else {
+            /* Text file name */
             GetAString(f, pRace_list[i].file_name);
+            /* Name of interface element */
             GetAString(f, pRace_list[i].interface_name);
+            /* Number of opponents (-1 = use default) */
             pRace_list[i].count_opponents = GetAnInt(f);
+            /* Number of explicit opponents */
             pRace_list[i].count_explicit_opponents = GetAnInt(f);
             for (j = 0; j < pRace_list[i].count_explicit_opponents; j++) {
                 pRace_list[i].explicit_opponents[j] = GetAnInt(f);
             }
+            /* Opponent nastiness level (-1 = use default) */
             pRace_list[i].opponent_nastiness_level = GetAScalar(f);
+            /* Powerup exclusions */
             GetALineAndDontArgue(f, s);
             str = strtok(s, "\t ,/");
-            for (j = 0; str != NULL; j++) {
+            for (j = 0; str != NULL; ) {
                 sscanf(str, "%d", &powerup_exclusions[j]);
                 if (powerup_exclusions[j] < 0) {
                     break;
                 }
+                j++;
                 str = strtok(NULL, "\t ,/");
             }
             pRace_list[i].count_powerup_exclusions = j;
-            if (pRace_list[i].count_powerup_exclusions != 0) {
-                pRace_list[i].powerup_exclusions = BrMemAllocate(pRace_list[i].count_powerup_exclusions * sizeof(int), kMem_misc);
-                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, pRace_list[i].count_powerup_exclusions * sizeof(int));
+            if (j != 0) {
+                pRace_list[i].powerup_exclusions = BrMemAllocate(j * sizeof(int), kMem_misc);
+                memcpy(pRace_list[i].powerup_exclusions, powerup_exclusions, j * sizeof(int));
             }
+            /* Disable time awards */
             pRace_list[i].no_time_awards = GetAnInt(f);
+            /* Boundary race (mission) */
             pRace_list[i].is_boundary = GetAnInt(f);
             if (pRace_list[i].is_boundary) {
                 gCountRaceGroups++;
             }
+            /* Race type (0 = Carma1, 1 = Cars, 2 = Peds, 3 = Checkpoints, 4 = Smash, 5 = smash'n'ped) */
             pRace_list[i].race_type = GetAnInt(f);
+            /* Initial timer count for each skill level */
             GetThreeInts(f, &pRace_list[i].initial_timer[0], &pRace_list[i].initial_timer[1], &pRace_list[i].initial_timer[2]);
             switch (pRace_list[i].race_type) {
             case kRaceType_Carma1:
-            case kRaceType_Checkpoints:
+                /* # laps */
                 pRace_list[i].count_laps = GetAnInt(f);
                 break;
             case kRaceType_Cars:
+                /* Number of opponents that must be killed (-1 means all) */
                 pRace_list[i].options.cars.count_opponents = GetAnInt(f);
                 for (j = 0; j < pRace_list[i].options.cars.count_opponents; j++) {
                     pRace_list[i].options.cars.opponents[j] = GetAnInt(f);
                 }
                 break;
             case kRaceType_Peds:
+                /* Number of ped groups (-1 means all) */
                 pRace_list[i].options.peds.count_ped_groups = GetAnInt(f);
                 for (j = 0; j < pRace_list[i].options.peds.count_ped_groups; j++) {
                     pRace_list[i].options.peds.ped_groups[j] = GetAnInt(f);
                 }
                 break;
+            case kRaceType_Checkpoints:
+                /* # laps */
+                pRace_list[i].count_laps = GetAnInt(f);
+                break;
             case kRaceType_Smash:
+                /* Smash variable number */
                 pRace_list[i].options.smash.var_smash_number = GetAnInt(f);
+                /* Smash variable target */
                 pRace_list[i].options.smash.var_smash_target = GetAnInt(f);
                 break;
             case kRaceType_SmashNPed:
+                /* Smash variable number */
                 pRace_list[i].options.smash_and_peds.var_smash_number = GetAnInt(f);
+                /* Smash variable target */
                 pRace_list[i].options.smash_and_peds.var_smash_target = GetAnInt(f);
+                /* Ped group index for required extra kills */
                 pRace_list[i].options.smash_and_peds.ped_group_index = GetAnInt(f);
                 break;
             default:
                 break;
             }
+            /* Race completed bonus for each skill level (all laps raced or target met) */
             GetThreeInts(f, &pRace_list[i].completion_bonus[0], &pRace_list[i].completion_bonus[1], &pRace_list[i].completion_bonus[2]);
             if (pRace_list[i].race_type == kRaceType_Carma1) {
+                /* Race completed bonus (all peds killed) for each skill level */
                 GetThreeInts(f, &pRace_list[i].completion_bonus_peds[0], &pRace_list[i].completion_bonus_peds[1], &pRace_list[i].completion_bonus_peds[2]);
+                /* Race completed bonus (all oppos wasted) for each skill level */
                 GetThreeInts(f, &pRace_list[i].completion_bonus_opponents[0], &pRace_list[i].completion_bonus_opponents[1], &pRace_list[i].completion_bonus_opponents[2]);
             }
+            /* Race description */
             GetALineAndDontArgue(f, pRace_list[i].description);
             if (DRStricmp(pRace_list[i].description, "none") == 0) {
                 pRace_list[i].description[0] = '\0';
             }
+            /* Expansion */
             pRace_list[i].expansion = GetAnInt(f) & 0x1;
             if (pRace_type_index < 0 || pRace_list[i].race_type == kRaceType_Carma1) {
                 i++;
@@ -1730,6 +1766,7 @@ void C2_HOOK_FASTCALL AboutToLoadFirstCar(void) {
 
 // FUNCTION: CARMA2_HW 0x0048cda0
 // FUNCTION: CARMA2_SW 0x00489fe0
+// FUNCTION: CARMA2_CHEAT 0x0048d180
 void C2_HOOK_FASTCALL LoadOpponentsCars(tRace_info* pRace_info) {
     int i;
     int j;
@@ -1873,11 +1910,78 @@ int C2_HOOK_FASTCALL PrintNetOptions(FILE* pF, int pIndex) {
     return 0;
 }
 
-// STUB: CARMA2_HW 0x0048d190
-// STUB: CARMA2_SW 0x0048a3d0
-// STUB: CARMA2_CHEAT 0x0048d570
+// FUNCTION: CARMA2_HW 0x0048d190
+// FUNCTION: CARMA2_SW 0x0048a3d0
+// FUNCTION: CARMA2_CHEAT 0x0048d570
 int C2_HOOK_FASTCALL SaveOptions(void) {
-    NOT_IMPLEMENTED();
+    tPath_name the_path;
+    FILE* f;
+
+    PathCat(the_path, gApplication_path, "OPTIONS.TXT");
+    PDFileUnlock(the_path);
+    f = DRfopen(the_path, "wt");
+    if (f == NULL) {
+        return 0;
+    }
+    if (fprintf(f, "YonFactor %f\n", GetYonFactor()) < 0
+        || fprintf(f, "SkyTextureOn %d\n", GetSkyTextureOn()) < 0
+        || fprintf(f, "CarTexturingLevel %d\n", GetCarTexturingLevel()) < 0
+        || fprintf(f, "RoadTexturingLevel %d\n", GetRoadTexturingLevel()) < 0
+        || fprintf(f, "WallTexturingLevel %d\n", GetWallTexturingLevel()) < 0
+        || fprintf(f, "ShadowLevel %d\n", GetShadowLevel()) < 0
+        || fprintf(f, "DepthCueingOn %d\n", GetDepthCueingOn()) < 0
+        || fprintf(f, "Yon %f\n", GetYon()) < 0
+        || fprintf(f, "CarSimplificationLevel %d\n", GetCarSimplificationLevel()) < 0
+        || fprintf(f, "AccessoryRendering %d\n", GetAccessoryRendering()) < 0
+        || fprintf(f, "SmokeOn %d\n", GetSmokeOn()) < 0
+        || fprintf(f, "SoundDetailLevel %d\n", GetSoundDetailLevel()) < 0
+        || fprintf(f, "ScreenSize %d\n", GetScreenSize()) < 0
+        || fprintf(f, "MapRenderX %f\n", gMap_render_x) < 0
+        || fprintf(f, "MapRenderY %f\n", gMap_render_y) < 0
+        || fprintf(f, "MapRenderWidth %f\n", gMap_render_width) < 0
+        || fprintf(f, "MapRenderHeight %f\n", gMap_render_height) < 0
+        || fprintf(f, "MapMode %d\n", 1) < 0
+        || fprintf(f, "PlayerName 0\n%s\n", gProgram_state.player_name[0] != '\0' ? gProgram_state.player_name : "MAX DAMAGE") < 0
+        || fprintf(f, "EVolume %d\n", gProgram_state.effects_volume) < 0
+        || fprintf(f, "MVolume %d\n", gProgram_state.music_volume) < 0
+        || fprintf(f, "KeyMapIndex %d\n", gKey_map_index) < 0
+        || fprintf(f, "MapTrans %d\n", gMap_trans) < 0
+        || fprintf(f, "HeadupMapX %d\n", gHeadup_map_x) < 0
+        || fprintf(f, "HeadupMapY %d\n", gHeadup_map_y) < 0
+        || fprintf(f, "HeadupMapW %d\n", gHeadup_map_w) < 0
+        || fprintf(f, "HeadupMapH %d\n", gHeadup_map_h) < 0
+        || fprintf(f, "CameraType %d\n", gCamera_type) < 0
+        || fprintf(f, "ARCameraType %d\n", gAR_camera_type) < 0
+        || fprintf(f, "GoreLevel %d\n", GetHowMuchBloodAndSnotToSmearAbout()) < 0
+        || fprintf(f, "AnimalsOn %d\n", AreWeGoingToOutrageAnimalLoversAroundTheGlobe()) < 0
+        || fprintf(f, "FlameThrowerOn %d\n", IsItOkayToFireHorribleBallsOfNastyNapalmDeathAtPerfectlyInnocentPassersByAndByInnocentIDoMeanInTheBiblicalSense()) < 0
+        || fprintf(f, "MinesOn %d\n", IsItReallyOKThatWeDontMakeAnyEffortToProtectAnySadFuckersOutThereThatDontWishToSeeInnocentPeopleBlownToBitsByHighExplosiveMinesAndShells()) < 0
+        || fprintf(f, "DronesOn %d\n", OtherPerambulatoryInstasificationIsEnablificated()) < 0
+        || fprintf(f, "MiniMapVisible %i\n", gMini_map_visible) < 0
+        || fprintf(f, "SkillLevel %d\n", gProgram_state.skill_level) < 0
+        || fprintf(f, "AmbientSound %i\n", gAmbient_sound) < 0
+        || fprintf(f, "AutoLoad %d\n", gAuto_load) < 0
+        || fprintf(f, "RussellsFannies %d\n", gRussels_fannies) < 0
+        || fprintf(f, "QuickTimeQuality 0\n%s\n", gQuick_time_quality) < 0
+        || fprintf(f, "QuickTimeCompressor 0\n%s\n", gQuick_time_compressor) < 0
+        || fprintf(f, "QuickTimeBanner %d\n%s\n", gQuick_time_banner_number, gQuick_time_banner_texture_name) < 0
+        || fprintf(f, "QuickTimeTempPath 0\n%s\n", gQuick_time_temp_path) < 0
+        || fprintf(f, "QuickTimeMoviePathStub 0\n%s\n", gQuick_time_movie_path_stub) < 0
+        || fprintf(f, "NETGAMETYPE %d\n", gNet_last_game_type) < 0
+        || PrintNetOptions(f, 0) < 0
+        || PrintNetOptions(f, 1) < 0
+        || PrintNetOptions(f, 2) < 0
+        || PrintNetOptions(f, 3) < 0
+        || PrintNetOptions(f, 4) < 0
+        || PrintNetOptions(f, 5) < 0
+        || PrintNetOptions(f, 6) < 0
+        || PrintNetOptions(f, 7) < 0
+        || PrintNetOptions(f, 8) < 0
+        || fprintf(f, "HeadupDetailLevel %d\n", gHeadup_detail_level) < 0
+        || PFfclose(f) != 0) {
+        return 0;
+    }
+    return 1;
 }
 
 // FUNCTION: CARMA2_HW 0x0048d8f0

@@ -18,6 +18,7 @@ extern tSmashable_item_spec gUnknown_smashable_006a3660;
 extern tSmashable_item_spec gPowerup_pickup_smashable;
 extern int gMaterials_to_adapt_count;
 extern int gShrapnel_child_count;
+extern br_vector3 gVector3_006b78a0[4];
 
 extern tSmashable_item_spec* gTrack_smashable_environment_specs;
 extern tSmashable_item_spec* gSmashable_track_indexable_triggers[100];
@@ -112,7 +113,7 @@ extern void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vec
 
 // MungeSmokeFire
 
-// Random34Matrix
+extern void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix);
 
 extern br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, br_vector3* pPosition, br_vector3* pAlternate_position, br_actor* pReference_actor, br_bounds3* pBounds, br_matrix34* pMatrix);
 
@@ -220,7 +221,7 @@ extern void C2_HOOK_FASTCALL ReadSmashableData(FILE* pF, tCar_crush_buffer_entry
 
 extern void C2_HOOK_FASTCALL ActuallyRepairSmash(tCar_spec* pCar_spec, tCar_crush_smashable_part* pSmashable, int pLevel);
 
-// KillFragment
+extern void C2_HOOK_FASTCALL KillFragment(tSmash_vertex* pFragment);
 
 extern void C2_HOOK_FASTCALL AddRepairAnimationToQueue(tCar_spec* pCar_spec, tCar_crush_smashable_part* pSmashable);
 
@@ -296,7 +297,7 @@ extern int C2_HOOK_FASTCALL InsertQuad(tSmash_quad_mapping* pMapping, br_actor* 
 
 // DistanceFromFaceND
 
-extern int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2);
+extern int C2_HOOK_FASTCALL PointInFace(const br_vector3* pPoint, const br_vector3* pNormal, br_scalar pD, const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2);
 
 // FindFaceWithPoint
 

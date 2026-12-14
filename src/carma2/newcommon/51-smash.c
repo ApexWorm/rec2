@@ -53,6 +53,11 @@ int gAllow_material_adapt;
 // GLOBAL: CARMA2_CHEAT 0x006aaeb8
 br_material* gMaterials_to_adapt[200];
 
+// GLOBAL: CARMA2_HW 0x006a3660
+// GLOBAL: CARMA2_SW 0x0069d6c0
+// GLOBAL: CARMA2_CHEAT 0x006ab1d8
+tSmashable_item_spec gUnknown_smashable_006a3660;
+
 // GLOBAL: CARMA2_HW 0x006a3940
 // GLOBAL: CARMA2_SW 0x0069d9a0
 // GLOBAL: CARMA2_CHEAT 0x006ab4b8
@@ -62,11 +67,6 @@ tQueued_net_smash gQueued_net_smashes[50] = { 0 };
 // GLOBAL: CARMA2_SW 0x0069e490
 // GLOBAL: CARMA2_CHEAT 0x006abfa8
 tPowerup_queue_item gPowerup_queue[50] = { 0 };
-
-// GLOBAL: CARMA2_HW 0x006a3660
-// GLOBAL: CARMA2_SW 0x0069d6c0
-// GLOBAL: CARMA2_CHEAT 0x006ab1d8
-tSmashable_item_spec gUnknown_smashable_006a3660;
 
 // GLOBAL: CARMA2_HW 0x006a3330
 // GLOBAL: CARMA2_SW 0x0069d390
@@ -204,15 +204,15 @@ int gCount_queued_smashes = 0;
 // GLOBAL: CARMA2_CHEAT 0x006afe0c
 int gDoing_net_smash = 0;
 
-// GLOBAL: CARMA2_HW 0x006a829c
-// GLOBAL: CARMA2_SW 0x006a22fc
-// GLOBAL: CARMA2_CHEAT 0x006afe14
-int gShrapnel_counter = 0;
-
 // GLOBAL: CARMA2_HW 0x006a4698
 // GLOBAL: CARMA2_SW 0x0069e6f8
 // GLOBAL: CARMA2_CHEAT 0x006ac210
 tQueued_smash gQueued_smashes[20];
+
+// GLOBAL: CARMA2_HW 0x006a829c
+// GLOBAL: CARMA2_SW 0x006a22fc
+// GLOBAL: CARMA2_CHEAT 0x006afe14
+int gShrapnel_counter = 0;
 
 // GLOBAL: CARMA2_HW 0x006abee8
 // GLOBAL: CARMA2_SW 0x006a5438
@@ -650,13 +650,81 @@ inline void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vec
 
 // MungeSmokeFire
 
-// Random34Matrix
+// FUNCTION: CARMA2_HW 0x004eb6a0
+// FUNCTION: CARMA2_SW 0x004e7370
+// FUNCTION: CARMA2_CHEAT 0x004f1340
+void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix) {
 
-// STUB: CARMA2_HW 0x004eb4a0
-// STUB: CARMA2_SW 0x004e7170
-// STUB: CARMA2_CHEAT 0x004f1140
+    BrVector3Set((br_vector3*)pMatrix->m[3], 0.0f, 0.0f, 0.0f);
+    pMatrix->m[1][0] = FRandomPosNeg(1.0f);
+    pMatrix->m[1][1] = FRandomPosNeg(1.0f);
+    pMatrix->m[1][2] = FRandomPosNeg(1.0f);
+    pMatrix->m[2][0] = FRandomPosNeg(1.0f);
+    pMatrix->m[2][1] = FRandomPosNeg(1.0f);
+    pMatrix->m[2][2] = FRandomPosNeg(1.0f);
+    BrVector3Normalise((br_vector3*)pMatrix->m[2], (br_vector3*)pMatrix->m[2]);
+    BrVector3Cross((br_vector3*)pMatrix->m[0], (br_vector3*)pMatrix->m[1], (br_vector3*)pMatrix->m[2]);
+    BrVector3Normalise((br_vector3*)pMatrix->m[0], (br_vector3*)pMatrix->m[0]);
+    BrVector3Cross((br_vector3*)pMatrix->m[1], (br_vector3*)pMatrix->m[2], (br_vector3*)pMatrix->m[0]);
+    if (BrVector3LengthSquared((br_vector3*)pMatrix->m[1]) < 0.9) {
+        BrMatrix34Identity(pMatrix);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004eb4a0
+// FUNCTION: CARMA2_SW 0x004e7170
+// FUNCTION: CARMA2_CHEAT 0x004f1140
 br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, br_vector3* pPosition, br_vector3* pAlternate_position, br_actor* pReference_actor, br_bounds3* pBounds, br_matrix34* pMatrix) {
-    NOT_IMPLEMENTED();
+    int i;
+    br_scalar scale;
+    br_scalar distance;
+    br_vector3 tv;
+    br_vector3 tv2;
+    br_vector3* pos;
+    br_scalar x;
+    br_scalar y;
+    br_scalar z;
+    br_scalar len;
+
+    scale = 1.0f;
+    switch (pInitial_position->type) {
+    case kInitialSmashablePosition_ActorBased:
+        if (pMatrix != NULL) {
+            pActor->t.t.mat = pSource_actor->t.t.mat;
+            BrMatrix34Post(&pActor->t.t.mat, pMatrix);
+        } else {
+            pActor->t.t.mat = pSource_actor->t.t.mat;
+            BrMatrix34Post(&pActor->t.t.mat, &pReference_actor->t.t.mat);
+        }
+        break;
+    case kInitialSmashablePosition_BoxClumped:
+        Random34Matrix(&pActor->t.t.mat);
+        for (i = 0; i < 3; i++) {
+            tv.v[i] = pInitial_position->position.box.v[i] * (pBounds != NULL ? FRandomBetween(pBounds->min.v[i], pBounds->max.v[i]) : 0.0f);
+        }
+        BrMatrix34ApplyV(&tv2, &tv, &pReference_actor->t.t.mat);
+        BrVector3Add(&pActor->t.t.translate.t, pPosition, &tv2);
+        break;
+    case kInitialSmashablePosition_SphereClumped:
+        Random34Matrix(&pActor->t.t.mat);
+        if (!pInitial_position->position.sphere.where) {
+            pos = pAlternate_position;
+        } else {
+            pos = pPosition;
+        }
+        pActor->t.t.translate.t = *pos;
+        x = FRandomPosNeg(1.0f);
+        y = FRandomPosNeg(1.0f);
+        z = FRandomPosNeg(1.0f);
+        distance = FRandomBetween(0.0f, pInitial_position->position.sphere.radius);
+        scale = distance / pInitial_position->position.sphere.radius;
+        len = distance / BR_LENGTH3(x, y, z);
+        pActor->t.t.translate.t.v[0] = x * len + pos->v[0];
+        pActor->t.t.translate.t.v[1] = y * len + pos->v[1];
+        pActor->t.t.translate.t.v[2] = z * len + pos->v[2];
+        break;
+    }
+    return scale;
 }
 
 // DoGhostPartShrapnel
@@ -983,20 +1051,19 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                 && face->material->identifier != NULL
                 && strlen(face->material->identifier) == 11
                 && face->material->identifier[5] == '|') {
-                if (side_effect->field_0x28 != 0
-                    && side_effect->field_0x28 != 1
-                    && (side_effect->field_0x28 != 4 || strcmp(face->material->identifier, side_effect->field_0x8) != 0)) {
-                    continue;
+                if (side_effect->field_0x28 == 0
+                        || side_effect->field_0x28 == 1
+                        || (side_effect->field_0x28 == 4 && strcmp(face->material->identifier, side_effect->field_0x8) == 0)) {
+                    position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
+                    position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
+                    position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
+                    type = 0;
+                    spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
                 }
-                position.v[0] = (face->v[0].v[0] + face->v[1].v[0] + face->v[2].v[0]) / 3.0f;
-                position.v[1] = (face->v[0].v[1] + face->v[1].v[1] + face->v[2].v[1]) / 3.0f;
-                position.v[2] = (face->v[0].v[2] + face->v[1].v[2] + face->v[2].v[2]) / 3.0f;
-                type = 0;
-                spec = &gTrack_smashable_environment_specs[(tU8)face->material->identifier[6] - 1];
             } else if (face->a != NULL) {
                 identifier = face->a->identifier;
                 if ((identifier != NULL && ((strlen(identifier) == 11 && identifier[5] == '|') || identifier[1] == (char)0xa3))
-                    || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
+                        || (identifier != NULL && identifier[0] == '&' && gSmashable_track_indexable_triggers[(identifier[1] - '0') * 10 + (identifier[2] - '0')] != NULL)) {
                     if (identifier[0] == '&' && identifier[1] >= '0' && identifier[1] <= '9') {
                         if (identifier[3] == '!') {
                             continue;
@@ -1007,8 +1074,8 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(int pArg1, tPhysics_object* pObje
                             continue;
                         }
                     } else if (side_effect->field_0x28 != 0
-                        && side_effect->field_0x28 != 2
-                        && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
+                            && side_effect->field_0x28 != 2
+                            && (side_effect->field_0x28 != 5 || strcmp(identifier, side_effect->field_0x8) != 0)) {
                         continue;
                     }
                     type = 1;
@@ -1972,7 +2039,11 @@ void C2_HOOK_FASTCALL ActuallyRepairSmash(tCar_spec* pCar_spec, tCar_crush_smash
 #pragma auto_inline(on)
 #endif
 
-// KillFragment
+inline void C2_HOOK_FASTCALL KillFragment(tSmash_vertex* pFragment) {
+
+    BrActorRemove(pFragment->actor);
+    pFragment->end_time = 0;
+}
 
 void C2_HOOK_FASTCALL AddRepairAnimationToQueue(tCar_spec* pCar_spec, tCar_crush_smashable_part* pSmashable) {
     int free_index;
@@ -2149,12 +2220,12 @@ void C2_HOOK_FASTCALL DoFragMovement(tSmash_vertex* pFragment, tU32 pTime, float
 #pragma warning(push)
 #pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
 #endif
-        move.v[1] = pFragment->v.v[1] * f_dt - 4.9 * gGravity_multiplier * f_dt * f_dt;
+        move.v[1] = pFragment->v.v[1] * f_dt - GRAVITY_D / 2 * gGravity_multiplier * f_dt * f_dt;
         move.v[2] = pFragment->v.v[2] * f_dt;
         pFragment->actor->t.t.translate.t.v[0] += move.v[0] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[1] += move.v[1] / WORLD_SCALE_D;
         pFragment->actor->t.t.translate.t.v[2] += move.v[2] / WORLD_SCALE_D;
-        pFragment->v.v[1] -= f_dt * gGravity_multiplier * 9.8;
+        pFragment->v.v[1] -= f_dt * gGravity_multiplier * GRAVITY_D;
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
@@ -2171,11 +2242,55 @@ void C2_HOOK_FASTCALL DoFragMovement(tSmash_vertex* pFragment, tU32 pTime, float
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004f0150
-// STUB: CARMA2_SW 0x004ebdb0
-// STUB: CARMA2_CHEAT 0x004f5df0
+// FUNCTION: CARMA2_HW 0x004f0150
+// FUNCTION: CARMA2_SW 0x004ebdb0
+// FUNCTION: CARMA2_CHEAT 0x004f5df0
 void C2_HOOK_FASTCALL MungeGlassFragments2(int pEnd_race) {
-    NOT_IMPLEMENTED();
+    // GLOBAL: CARMA2_HW 0x006a7fc0
+    // GLOBAL: CARMA2_SW 0x006a2020
+    // GLOBAL: CARMA2_CHEAT 0x006afb38
+    static int prev_glass_munge;
+    int i;
+    int j;
+    tU32 the_time;
+    float delta;
+    tU32 id;
+    tSmash_vertex* fragment;
+    tSmash_vertex* other;
+
+    the_time = GetTotalTime();
+    if (prev_glass_munge != 0) {
+        delta = (float)the_time - (float)prev_glass_munge;
+        for (i = 0, fragment = gSmash_glass_fragments; i < (int)REC2_ASIZE(gSmash_glass_fragments); i++, fragment++) {
+            if (fragment->end_time == 0) {
+                continue;
+            }
+            if (!pEnd_race && (the_time < fragment->end_time || (gAction_replay_mode && ARGetReplayRate() <= 0.0f)) && the_time >= fragment->field_0xc) {
+                DoFragMovement(fragment, the_time, delta);
+                if (fragment->field_0x34) {
+                    fragment->field_0x34 = 0;
+                }
+                fragment->time_last_move = the_time;
+            } else {
+                id = fragment->field_0x18;
+                if (the_time >= fragment->end_time) {
+                    if ((int)id >= 0) {
+                        PipeSingleShrapnelShower(id, fragment->time_last_move, 0, 0, NULL, NULL, 0.0f, NULL, NULL, 0, NULL, 0, NULL, NULL, NULL);
+                    } else if (id & 0x40000000) {
+                        PipeSingleGibShower(id, fragment->time_last_move, 0, 0.0f, 0, NULL, NULL, NULL);
+                    } else {
+                        PipeSingleBloodSpurt(id, fragment->time_last_move, 0, NULL, NULL, NULL);
+                    }
+                }
+                for (j = 0, other = gSmash_glass_fragments; j < (int)REC2_ASIZE(gSmash_glass_fragments); j++, other++) {
+                    if (other->end_time != 0 && other->field_0x18 == id) {
+                        KillFragment(other);
+                    }
+                }
+            }
+        }
+    }
+    prev_glass_munge = the_time;
 }
 
 #ifdef REC2_MATCHING
@@ -2544,7 +2659,7 @@ void C2_HOOK_FASTCALL MungeSmashMaterialNames(void) {
 // FUNCTION: CARMA2_HW 0x004f0d50
 // FUNCTION: CARMA2_SW 0x004ec9b0
 // FUNCTION: CARMA2_CHEAT 0x004f69f0
-int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2) {
+int C2_HOOK_FASTCALL PointInFace(const br_vector3* pPoint, const br_vector3* pNormal, br_scalar pD, const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2) {
     br_scalar u2;
     int axis;
     int i1;
@@ -2565,13 +2680,13 @@ int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_sca
     }
     t = -t;
     p.v[0] = (pNormal->v[0] * t) + pPoint->v[0];
-    p.v[1] = pNormal->v[1] * t + pPoint->v[1];
+    p.v[1] = (pNormal->v[1] * t) + pPoint->v[1];
     p.v[2] = (pNormal->v[2] * t) + pPoint->v[2];
     axis = 0;
-    if (fabs(pNormal->v[0]) < fabs(pNormal->v[1])) {
+    if (fabs(pNormal->v[1]) > fabs(pNormal->v[0])) {
         axis = 1;
     }
-    if (fabs(pNormal->v[axis]) < fabs(pNormal->v[2])) {
+    if (fabs(pNormal->v[2]) > fabs(pNormal->v[axis])) {
         axis = 2;
     }
     switch (axis) {
@@ -2594,12 +2709,12 @@ int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_sca
     v2 = pV2->v[i1] - pV0->v[i1];
     u1 = pV1->v[i0] - pV0->v[i0];
     u0 = p.v[i0] - pV0->v[i0];
-    if (fabs(u1) <= 2.384185791015625e-07) {
+    if (fabs(u1) <= 2 * BR_SCALAR_EPSILON) {
         beta = u0 / u2;
         alpha = (t - beta * v2) / v1;
     } else {
         det = (v2 * u1) - u2 * v1;
-        if (0.0 == det) {
+        if (det == 0.0f) {
             return 0;
         }
         beta = ((t * u1) - u0 * v1) / det;
@@ -2629,11 +2744,18 @@ void C2_HOOK_FASTCALL ExtrapolateGeometryCoordinates(tSmash_quad_mapping* pMappi
     }
 }
 
-// STUB: CARMA2_HW 0x004f3740
-// STUB: CARMA2_SW 0x004ef3a0
-// STUB: CARMA2_CHEAT 0x004f93e0
+// FUNCTION: CARMA2_HW 0x004f3740
+// FUNCTION: CARMA2_SW 0x004ef3a0
+// FUNCTION: CARMA2_CHEAT 0x004f93e0
 void C2_HOOK_FASTCALL ExtrapolateGeometryCoordinates2(tSmash_quad_mapping* pMapping, tSmash_triangle_mapping* pTriangle, br_vector2* pMap, br_vertex* pVertex) {
-    NOT_IMPLEMENTED();
+
+    pVertex->p.v[pMapping->axis_0] = (pTriangle->map_from_geometry[1][1] * ((pTriangle->map_from_geometry[0][0] * pTriangle->origin.v[pMapping->axis_0]) + (pMap->v[0] - pTriangle->map_origin.v[0]))
+        - pTriangle->map_from_geometry[0][1] * ((pMap->v[1] - pTriangle->map_origin.v[1]) + (pTriangle->map_from_geometry[1][0] * pTriangle->origin.v[pMapping->axis_0])))
+        / (pTriangle->map_from_geometry[1][1] * pTriangle->map_from_geometry[0][0] - pTriangle->map_from_geometry[0][1] * pTriangle->map_from_geometry[1][0]);
+    pVertex->p.v[pMapping->axis_1] = (((pMap->v[0] - pTriangle->map_origin.v[0]) + (pTriangle->map_from_geometry[0][1] * pTriangle->origin.v[pMapping->axis_1])) * pTriangle->map_from_geometry[1][0]
+        - pTriangle->map_from_geometry[0][0] * ((pMap->v[1] - pTriangle->map_origin.v[1]) + (pTriangle->origin.v[pMapping->axis_1] * pTriangle->map_from_geometry[1][1])))
+        / (pTriangle->map_from_geometry[0][1] * pTriangle->map_from_geometry[1][0] - pTriangle->map_from_geometry[1][1] * pTriangle->map_from_geometry[0][0]);
+    pVertex->p.v[pMapping->axis_2] = (pMapping->d - (pMapping->normal.v[pMapping->axis_0] * pVertex->p.v[pMapping->axis_0]) - pVertex->p.v[pMapping->axis_1] * pMapping->normal.v[pMapping->axis_1]) / pMapping->normal.v[pMapping->axis_2];
 }
 
 #ifdef REC2_MATCHING
