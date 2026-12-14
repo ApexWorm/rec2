@@ -1630,7 +1630,7 @@ void C2_HOOK_FASTCALL MungeCarGraphics(tU32 pFrame_period) {
             }
             for (i = 0; i < REC2_ASIZE(the_car->rf_sus_ref); i++) {
                 ControlBoundFunkGroove(the_car->rf_sus_ref[i], the_car->rf_sus_position);
-                if ((i & 1) != 0) {
+                if (i & 0x1) {
                     ControlBoundFunkGroove(the_car->lf_sus_ref[i], -the_car->lf_sus_position);
                 } else {
                     ControlBoundFunkGroove(the_car->lf_sus_ref[i], the_car->lf_sus_position);
@@ -1638,7 +1638,7 @@ void C2_HOOK_FASTCALL MungeCarGraphics(tU32 pFrame_period) {
             }
             for (i = 0; i < REC2_ASIZE(the_car->rr_sus_ref); i++) {
                 ControlBoundFunkGroove(the_car->rr_sus_ref[i], the_car->rr_sus_position);
-                if ((i & 1) != 0) {
+                if (i & 0x1) {
                     ControlBoundFunkGroove(the_car->lr_sus_ref[i], -the_car->lr_sus_position);
                 } else {
                     ControlBoundFunkGroove(the_car->lr_sus_ref[i], the_car->lr_sus_position);
@@ -1684,9 +1684,9 @@ void C2_HOOK_FASTCALL MungeCarGraphics(tU32 pFrame_period) {
                     br_scalar abs_omega_z;
                     int spinning_wildly;
 
-                    abs_omega_x = (br_scalar)(fabs(the_car->collision_info->omega.v[0]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[0] + 3.30) / 2.));
-                    abs_omega_y = (br_scalar)(fabs(the_car->collision_info->omega.v[1]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[1] + 3.57) / 2.));
-                    abs_omega_z = (br_scalar)(fabs(the_car->collision_info->omega.v[2]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[2] + 0.44) / 2.));
+                    abs_omega_x = (br_scalar)(fabs(the_car->collision_info->omega.v[0]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[0] + 3.30) / 2.0));
+                    abs_omega_y = (br_scalar)(fabs(the_car->collision_info->omega.v[1]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[1] + 3.57) / 2.0));
+                    abs_omega_z = (br_scalar)(fabs(the_car->collision_info->omega.v[2]) * ((WORLD_SCALE * WORLD_SCALE * the_car->collision_info->I.v[2] + 0.44) / 2.0));
                     spinning_wildly = abs_omega_x > 26.4f || abs_omega_y > 49.98f || abs_omega_z > 3.52f;
                     if (spinning_wildly && the_time - gLast_cunning_stunt > 10000) {
                         if (gWild_start == 0
