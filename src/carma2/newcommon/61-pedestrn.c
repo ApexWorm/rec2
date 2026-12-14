@@ -50,6 +50,7 @@
 const char* gPed_personality_grounding_type_names[1] = {
     "GROUND",
 };
+
 // GLOBAL: CARMA2_HW 0x006a0420
 // GLOBAL: CARMA2_SW 0x0069a478
 // GLOBAL: CARMA2_CHEAT 0x006a7f98
