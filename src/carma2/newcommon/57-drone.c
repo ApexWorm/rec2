@@ -792,11 +792,12 @@ void C2_HOOK_FASTCALL LoadInDronePaths(FILE* pF) {
                     node->sections[j].node2 = (tS16)float_buffer[1];
                     node->sections[j].field_0x21 = (tU8)float_buffer[2];
                     node->sections[j].type = (tU8)float_buffer[3];
-                    if (node->sections[j].type > 7) {
+                    if (node->sections[j].type > 7) { // FIXME: introduce enum for drone section type
                         PDEnterDebugger("Weird type for drone section");
                     }
                 }
                 if (node->type >= 0) {
+                    // FIXME: add constant for maximum drone count
                     if (gCount_drones < 200) {
                         gCount_drones++;
                     } else {
