@@ -22,7 +22,6 @@ address,type,name
 0x00576080,library,_memmove
 0x00576490,library,_qsort
 0x005766d0,library,_strncpy
-0x0057d2d8,library,__checkTOS_withFB
 0x005767d0,library,_strstr
 0x00576860,library,_tolower
 0x00576960,library,_srand
@@ -124,6 +123,7 @@ address,type,name
 0x0057d265,library,__load_CW
 0x0057d27c,library,__convertTOStoQNaN
 0x0057d295,library,__fload_withFB
+0x0057d2d8,library,__checkTOS_withFB
 0x0057d2fb,library,__math_exit
 0x0057d630,library,___crtLCMapStringA
 0x0057df45,library,__ctrandisp1
