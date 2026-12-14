@@ -13,6 +13,7 @@
 
 // GLOBAL: CARMA2_HW 0x005964c0
 // GLOBAL: CARMA2_SW 0x00591404
+// GLOBAL: CARMA2_CHEAT 0x0059cd40
 int gPling_materials = 1;
 
 // GLOBAL: CARMA2_HW 0x00686190
@@ -361,6 +362,7 @@ void C2_HOOK_FASTCALL FillInBounds(tBounds* pBounds) {
 }
 
 // STUB: CARMA2_HW 0x0045f8c0
+// STUB: CARMA2_SW 0x0045f330
 // STUB: CARMA2_CHEAT 0x0045fd30
 int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* model, br_material* material, tFace_ref* face_list, int max_face, br_matrix34* pMat, tWorld_callbacks* pWorld_callbacks) {
     NOT_IMPLEMENTED();
