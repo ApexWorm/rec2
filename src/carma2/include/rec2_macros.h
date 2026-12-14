@@ -15,6 +15,8 @@
 
 #define REC2_ASIZE(ARR)  ((sizeof(ARR))/sizeof(*(ARR)))
 
+#define REC2_ALIGN(VALUE, N) (((VALUE) + (N) - 1) & ~((N) - 1))
+
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define REC2_SQR(A) ((A) * (A))
@@ -36,6 +38,7 @@
 #define REC2_PI 3.141592653589793
 #define REC2_PI_F 3.141592653589793f
 #define REC2_TAU (2 * REC2_PI)
+#define REC2_TAU_F (2 * REC2_PI_F)
 #define REC2_PI_OVER_2   1.57079632679489661923
 #define REC2_3PI_OVER_2  4.71238898038468985769
 
@@ -72,6 +75,7 @@
 #define TEXT_TO_NUMBER_4(S) (10 * TEXT_TO_NUMBER_3(S) + TEXT_TO_NUMBER_1((S)+3))
 
 #define VEHICLE_TYPE_FROM_ID(id) ((tVehicle_type)(id >> 8))
+#define VEHICLE_INDEX_FROM_ID(id) (id & 0xff)
 
 #define RGB565_TO_BACKSCREEN_COLOUR(R5, G6, B5) (gBack_screen->type == BR_PMT_RGB_565 ? (((R5) << 11) | ((G6) << 5) | (B5)) : (((R5) << 10) | (((G6) >> 1) << 5) | (B5)))
 
