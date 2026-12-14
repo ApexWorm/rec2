@@ -483,20 +483,25 @@ tNet_game_details* gCurrent_net_game;
 int gPratcam_on = 1;
 
 // GLOBAL: CARMA2_HW 0x006aaa30
+// GLOBAL: CARMA2_SW 0x006a4480
 // GLOBAL: CARMA2_CHEAT 0x006b25a8
 int gCockpit_on;
 
 
 // GLOBAL: CARMA2_HW 0x006aaf44
+// GLOBAL: CARMA2_SW 0x006a4994
 int gTree_surgery_pass1_count;
 
 // GLOBAL: CARMA2_HW 0x006aaf10
+// GLOBAL: CARMA2_SW 0x006a4960
 int gTree_surgery_pass2_count;
 
 // GLOBAL: CARMA2_HW 0x006aaf18
+// GLOBAL: CARMA2_SW 0x006a4968
 tTree_surgery_pass1 gTree_surgery_pass1[5];
 
 // GLOBAL: CARMA2_HW 0x006aaa60
+// GLOBAL: CARMA2_SW 0x006a44b0
 tTree_surgery_pass2 gTree_surgery_pass2[25];
 
 
@@ -529,7 +534,10 @@ int gArrow_mode;
 // GLOBAL: CARMA2_CHEAT 0x007546e0
 int gRace_head_ups[22];
 
-//int gInfo_on;
+// GLOBAL: CARMA2_HW 0x0068b860
+// GLOBAL: CARMA2_SW 0x00685dc0
+// GLOBAL: CARMA2_CHEAT 0x00693108
+int gInfo_on;
 
 // GLOBAL: CARMA2_HW 0x0068b86c
 // GLOBAL: CARMA2_SW 0x00685dcc
@@ -542,6 +550,8 @@ int gHost_abandon_game;
 int gRecover_car;
 
 // GLOBAL: CARMA2_HW 0x0068b874
+// GLOBAL: CARMA2_SW 0x00685dd4
+// GLOBAL: CARMA2_CHEAT 0x0069311c
 int gDisallow_abandon_race;
 //int gPipe_reg_snap_before_new_game;
 //int gPipe_reg_snap_before_our_car;
@@ -593,10 +603,14 @@ br_scalar gYon_multiplier = 1.f;
 //VFILE* gDiagnostic_file;
 //br_vector3 gDisabled_vector;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x0065c680
+tU32 gI_am_cheating = 0x564e78b9;
+#else
 // GLOBAL: CARMA2_HW 0x0068b8e0
 // GLOBAL: CARMA2_SW 0x00685e40
-// GLOBAL: CARMA2_CHEAT 0x0065c680
 tU32 gI_am_cheating;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0068b8e4
 // GLOBAL: CARMA2_SW 0x00685e44
@@ -724,6 +738,7 @@ br_pixelmap* gRender_screen;
 
 // GLOBAL: CARMA2_HW 0x00762130
 // GLOBAL: CARMA2_SW 0x00758690
+// GLOBAL: CARMA2_CHEAT 0x007697d0
 int gInitial_powerup_slots[3];
 
 // GLOBAL: CARMA2_HW 0x0075b940
@@ -784,6 +799,11 @@ int gJump_start_fine[3];
 //int gTyping_slot;
 //int gCunning_stunt_bonus[3];
 
+// GLOBAL: CARMA2_HW 0x007634ec
+// GLOBAL: CARMA2_SW 0x00759a4c
+// GLOBAL: CARMA2_CHEAT 0x0076ab8c
+int gCountRaceGroups;
+
 // GLOBAL: CARMA2_HW 0x007634f0
 // GLOBAL: CARMA2_SW 0x00759a50
 // GLOBAL: CARMA2_CHEAT 0x0076ab90
@@ -810,6 +830,7 @@ int gLap;
 
 // GLOBAL: CARMA2_HW 0x00763510
 // GLOBAL: CARMA2_SW 0x00759a70
+// GLOBAL: CARMA2_CHEAT 0x0076abb0
 int gShow_opponents;
 
 // GLOBAL: CARMA2_HW 0x0075ba50
