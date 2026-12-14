@@ -15,6 +15,7 @@
 extern int INT_00659d34;
 
 extern int gIt_or_fox;
+extern tPlayer_ID gLocal_net_ID;
 extern int INT_00659d34;
 extern int rr_min;
 extern int rr_mid;
@@ -43,7 +44,7 @@ extern int C2_HOOK_FASTCALL PermitNetServiceReentrancy(void);
 
 extern void C2_HOOK_FASTCALL HaltNetServiceReentrancy(void);
 
-extern void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(char* pMessage);
+extern void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(const char* pMessage);
 
 extern void C2_HOOK_FASTCALL NetSendHeadupToEverybody(const char* pMessage);
 

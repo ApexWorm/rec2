@@ -39,7 +39,7 @@
 
 // GLOBAL: CARMA2_HW 0x0075b8f8
 // GLOBAL: CARMA2_SW 0x00751e58
-// GLOBAL: CARMA2_cHEAT 0x00762f98
+// GLOBAL: CARMA2_CHEAT 0x00762f98
 br_pixelmap* gDigits_pix;
 
 // GLOBAL: CARMA2_HW 0x0068d920
@@ -67,7 +67,7 @@ int gGame_scores[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20 };
 
 // GLOBAL: CARMA2_HW 0x0068d92c
 // GLOBAL: CARMA2_SW 0x00687984
-// GLOBAL: CARMA2_cHEAT 0x006951cc
+// GLOBAL: CARMA2_CHEAT 0x006951cc
 tU32 gTime_for_punishment;
 
 // SendShapeNumbers
@@ -494,7 +494,7 @@ void C2_HOOK_FASTCALL DeclareWinner(int pWinner_index) {
     if (gCurrent_net_game->type == eNet_game_type_4 || gCurrent_net_game->type == eNet_game_type_fight_to_death) {
         gNet_players[pWinner_index].score += gGame_scores[11];
     }
-    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(189));
+    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(eMiscString_is_the_winner));
     for (i = 0; i < gNumber_of_net_players; i++) {
         if (gCurrent_net_game->type != eNet_game_type_4 && gCurrent_net_game->type != eNet_game_type_fight_to_death) {
             best_score_index = gNet_players[i].last_score_index;
@@ -568,7 +568,7 @@ void C2_HOOK_FASTCALL PlayerIsInfected(tNet_game_player_info* pPlayer) {
             pPlayer->car->power_up_levels[i] = pPlayer->car->power_up_slots[i];
         }
         if (gNet_mode == eNet_mode_host) {
-            sprintf(s, "%s", GetMiscString(186));
+            sprintf(s, "%s", GetMiscString(eMiscString_you_are_undead));
             NetSendHeadupToPlayer(s, pPlayer->ID);
             for (i = 0; i < gNumber_of_net_players; i++) {
                 if (&gNet_players[i] != pPlayer) {
@@ -722,7 +722,12 @@ void C2_HOOK_FASTCALL InitialisePlayerScore(tNet_game_player_info* pPlayer) {
     pPlayer->reposition_time = 0;
 }
 
-// InitPlayers
+// STUB: CARMA2_HW 0x0049b720
+// STUB: CARMA2_SW 0x004978a0
+// STUB: CARMA2_CHEAT 0x0049bad0
+void C2_HOOK_FASTCALL InitPlayers(void) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x0049b7e0
 // FUNCTION: CARMA2_SW 0x00497960
