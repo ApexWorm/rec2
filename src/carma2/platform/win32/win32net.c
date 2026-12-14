@@ -35,6 +35,7 @@ char gPathNetworkIni[240];
 int gPathNetworkIniValid;
 
 // GLOBAL: CARMA2_HW 0x006ac12c
+// GLOBAL: CARMA2_SW 0x006a567c
 // GLOBAL: CARMA2_CHEAT 0x006b37bc
 tU16 gIpx_sock_addr;
 
@@ -44,6 +45,8 @@ tU16 gIpx_sock_addr;
 struct sockaddr gLocal_address;
 
 // GLOBAL: CARMA2_HW 0x006abf08
+// GLOBAL: CARMA2_SW 0x006a5458
+// GLOBAL: CARMA2_CHEAT 0x006b3598
 struct sockaddr gLocal_address_2;
 
 // GLOBAL: CARMA2_HW 0x006ac358
@@ -52,23 +55,31 @@ struct sockaddr gLocal_address_2;
 struct sockaddr* gPtr_local_address; /* FIXME: rename to gLocal_addr_ipx? */
 
 // GLOBAL: CARMA2_HW 0x006ac118
+// GLOBAL: CARMA2_SW 0x006a5668
+// GLOBAL: CARMA2_CHEAT 0x006b37a8
 struct sockaddr gListen_address;
 
 // GLOBAL: CARMA2_HW 0x006ac340
+// GLOBAL: CARMA2_SW 0x006a5890
 // GLOBAL: CARMA2_CHEAT 0x006b39d0
 struct sockaddr* gPtr_listen_address;  /* FIXME: rename to gRemote_addr_ipx? */
 
 // GLOBAL: CARMA2_HW 0x006ac300
+// GLOBAL: CARMA2_SW 0x006a5850
+// GLOBAL: CARMA2_CHEAT 0x006b3990
 struct sockaddr gBroadcast_address;
 
 // GLOBAL: CARMA2_HW 0x006ac348
 struct sockaddr gLast_received_addr;
 
 // GLOBAL: CARMA2_HW 0x006abf00
+// GLOBAL: CARMA2_SW 0x006a5450
 // GLOBAL: CARMA2_CHEAT 0x006b3590
 struct sockaddr* gPtr_broadcast_address;
 
 // GLOBAL: CARMA2_HW 0x006ac170
+// GLOBAL: CARMA2_SW 0x006a56c0
+// GLOBAL: CARMA2_CHEAT 0x006b3800
 WSADATA gWSA_data;
 
 // GLOBAL: CARMA2_HW 0x006619b0
@@ -77,23 +88,29 @@ WSADATA gWSA_data;
 SOCKET gSocket = SOCKET_ERROR;
 
 // GLOBAL: CARMA2_HW 0x006ac320
+// GLOBAL: CARMA2_SW 0x006a5870
+// GLOBAL: CARMA2_CHEAT 0x006b39b0
 char gLocal_address_text[32];
 
 // GLOBAL: CARMA2_HW 0x006ac128
+// GLOBAL: CARMA2_SW 0x006a5678
 // GLOBAL: CARMA2_CHEAT 0x006b37b8
 int gNumber_of_networks;
 
 // GLOBAL: CARMA2_HW 0x006abf04
+// GLOBAL: CARMA2_SW 0x006a5454
 // GLOBAL: CARMA2_CHEAT 0x006b3594
 int gMsg_header_strlen;
 
 // GLOBAL: CARMA2_HW 0x006ac578
+// GLOBAL: CARMA2_SW 0x006a5ac8
 // GLOBAL: CARMA2_CHEAT 0x006b3c08
 int gSpecial_server;
 
 // GLOBAL: CARMA2_HW 0x006ac130
+// GLOBAL: CARMA2_SW 0x006a5680
 // GLOBAL: CARMA2_CHEAT 0x006b37c0
-char gIpx_network_numbers [16][4];
+char gIpx_network_numbers[16][4];
 
 // GLOBAL: CARMA2_HW 0x006ac360
 char gSend_buffer[512];
@@ -162,48 +179,51 @@ void C2_HOOK_FASTCALL NetNowIPXLocalTarget2String(char* pString, struct sockaddr
 int C2_HOOK_FASTCALL PDNetInitialise(void) {
     char default_null;
     char s[32];
+    // GLOBAL: CARMA2_HW 0x006619b4
+    // GLOBAL: CARMA2_SW 0x0065c2a4
+    // GLOBAL: CARMA2_CHEAT 0x00669218
     static u_long broadcast = 1;
-    LINGER linger;
-    int namelen;
+    int linger[2];
+    int namelen = sizeof(SOCKADDR_IPX);
+    int ipx_address;
+    tU32 netnum;
 
     default_null = '\0';
     dr_dprintf("PDNetInitialise()");
     gIpx_sock_addr = 0xfe2f;
     if (gPathNetworkIniValid && GetPrivateProfileStringA("Network", "IPXSocket", &default_null, s, sizeof(s), gPathNetworkIni) != 0) {
-        int ipx_address;
         int count;
 
         count = sscanf(s, "%x", &ipx_address);
         if (count != 0 && count != -1) {
-            dr_dprintf("New IPX socket %4.4x", socket);
+            dr_dprintf("New IPX socket %4.4x", ipx_address);
             /* byte swap */
-            gIpx_sock_addr = (ipx_address << 8) | ((ipx_address >> 8) & 0xff);
+            gIpx_sock_addr = ((ipx_address & 0xff) << 8) + ((ipx_address >> 8) & 0xff);
         }
     }
 
-    memset(gLocal_address.sa_data, 0, sizeof(gLocal_address.sa_data));
-    gLocal_address.sa_family = AF_IPX;
-    gLocal_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gLocal_address.sa_data[11] = gIpx_sock_addr >> 8;
+    memset(&gLocal_address, 0, sizeof(gLocal_address));
+    memset(&gListen_address, 0, sizeof(gListen_address));
+    memset(&gBroadcast_address, 0, sizeof(gBroadcast_address));
+
     gPtr_local_address = &gLocal_address;
-
-    memset(gListen_address.sa_data, 0, sizeof(gListen_address.sa_data));
-    gListen_address.sa_family = AF_IPX;
-    gListen_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gListen_address.sa_data[11] = gIpx_sock_addr >> 8;
     gPtr_listen_address = &gListen_address;
+    gPtr_broadcast_address = &gBroadcast_address;
 
-    memset(gBroadcast_address.sa_data, 0, sizeof(gListen_address.sa_data));
+    gLocal_address.sa_family = AF_IPX;
+    gListen_address.sa_family = AF_IPX;
     gBroadcast_address.sa_family = AF_IPX;
+
+    ((SOCKADDR_IPX*)&gLocal_address)->sa_socket = gIpx_sock_addr;
+    ((SOCKADDR_IPX*)&gListen_address)->sa_socket = gIpx_sock_addr;
+    ((SOCKADDR_IPX*)&gBroadcast_address)->sa_socket = gIpx_sock_addr;
+
     gBroadcast_address.sa_data[4] = 0xffu;
     gBroadcast_address.sa_data[5] = 0xffu;
     gBroadcast_address.sa_data[6] = 0xffu;
     gBroadcast_address.sa_data[7] = 0xffu;
     gBroadcast_address.sa_data[8] = 0xffu;
     gBroadcast_address.sa_data[9] = 0xffu;
-    gBroadcast_address.sa_data[10] = gIpx_sock_addr & 0xff;
-    gBroadcast_address.sa_data[11] = gIpx_sock_addr >> 8;
-    gPtr_broadcast_address = &gBroadcast_address;
 
     if (WSAStartup(MAKEWORD(1, 1), &gWSA_data) == -1) {
         /* FIXME WSAStartup returns error code */
@@ -219,9 +239,9 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
     }
     setsockopt(gSocket, SOL_SOCKET, SO_BROADCAST, (const char*)&broadcast, sizeof(broadcast));
 
-    linger.l_onoff = 1;
-    linger.l_linger = 0;
-    setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)&linger, sizeof(linger));
+    linger[0] = 1;
+    linger[1] = 0;
+    setsockopt(gSocket, SOL_SOCKET, SO_LINGER, (const char*)linger, sizeof(linger));
 
     if (ioctlsocket(gSocket, FIONBIO, &broadcast) == SOCKET_ERROR) {
         dr_dprintf("Error on ioctlsocket() - WSAGetLastError=%d", WSAGetLastError());
@@ -239,7 +259,6 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
         return -1;
     }
 
-    namelen = sizeof(SOCKADDR_IPX);
     getsockname(gSocket, &gLocal_address, &namelen);
     NetNowIPXLocalTarget2String(gLocal_address_text, gPtr_local_address);
 
@@ -249,11 +268,10 @@ int C2_HOOK_FASTCALL PDNetInitialise(void) {
         char key[32];
         int i;
 
-        for (i = 0; i < 16; i++) {
+        for (i = 1; i <= 15; i++) {
             sprintf(key, "%s%d", "Network", i);
             if (GetPrivateProfileStringA("Network", key, &default_null, s, sizeof(s), gPathNetworkIni) != 0) {
                 int count;
-                tU32 netnum;
 
                 count = sscanf(s, "%x", &netnum);
                 if (count != 0 && count != -1) {
