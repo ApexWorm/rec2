@@ -140,40 +140,39 @@ br_error C2_HOOK_CDECL _M_br_object_container_findMany(br_object_container* self
     object_list* hl;
     object_list_entry* he;
     void* tvarg;
-    int n;
+    int n = 0;
 
     hl = self->dispatch->_listQuery(self);
     if (hl == NULL) {
         return 0x1002;
     }
+#ifdef BRENDER_FIX_BUGS
     tvarg = NULL;
+#endif
     if (tv != NULL) {
         tvarg = self->dispatch->_tokensMatchBegin(self, type, tv);
     }
-    n = 0;
     for (he = (object_list_entry*)hl->l.head; he != NULL; he = (object_list_entry*)he->n.next) {
-        if (type != BR_NULL_TOKEN && he->h->dispatch->_type(he->h) != type) {
-            continue;
+        if ((type == BR_NULL_TOKEN || type == he->h->dispatch->_type(he->h))
+                && BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
+            if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
+                continue;
+            }
+            if (n < max_objects) {
+                *objects++ = he->h;
+            }
+            n++;
         }
-        if (!BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
-            continue;
-        }
-        if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
-            continue;
-        }
-        if (n < max_objects) {
-            objects[n] = he->h;
-        }
-        n++;
     }
     if (tv != NULL) {
         self->dispatch->_tokensMatchEnd(self, tvarg);
     }
     *num_objects = n;
-    if (n > max_objects) {
+    if (n <= max_objects) {
+        return 0;
+    } else {
         return 0x1004;
     }
-    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x0052d490
@@ -183,28 +182,27 @@ br_error C2_HOOK_CDECL _M_br_object_container_count(br_object_container* self, b
     object_list* hl;
     object_list_entry* he;
     void* tvarg;
-    int n;
+    int n = 0;
 
     hl = self->dispatch->_listQuery(self);
     if (hl == NULL) {
         return 0x1002;
     }
+#ifdef BRENDER_FIX_BUGS
     tvarg = NULL;
+#endif
     if (tv != NULL) {
         tvarg = self->dispatch->_tokensMatchBegin(self, type, tv);
     }
     n = 0;
     for (he = (object_list_entry*)hl->l.head; he != NULL; he = (object_list_entry*)he->n.next) {
-        if (type != BR_NULL_TOKEN && he->h->dispatch->_type(he->h) != type) {
-            continue;
+        if ((type == BR_NULL_TOKEN || type == he->h->dispatch->_type(he->h))
+                && BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
+            if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
+                continue;
+            }
+            n++;
         }
-        if (!BrNamePatternMatch(pattern, he->h->dispatch->_identifier(he->h))) {
-            continue;
-        }
-        if (tv != NULL && !self->dispatch->_tokensMatch(self, he->h, tvarg)) {
-            continue;
-        }
-        n++;
     }
     if (tv != NULL) {
         self->dispatch->_tokensMatchEnd(self, tvarg);
