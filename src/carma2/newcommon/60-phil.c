@@ -816,7 +816,7 @@ void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject) {
 inline void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity) {
 
     pV->v[0] = 0.0f;
-    pV->v[1] = (br_scalar)(pGravity * gGravity_multiplier * (-9.8 / 6.9 * 0.04));
+    pV->v[1] = (br_scalar)(pGravity * gGravity_multiplier * (-GRAVITY_D / WORLD_SCALE_D * 0.04));
     pV->v[2] = 0.0f;
 }
 
@@ -836,7 +836,7 @@ void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics
             SetStandardGravity(&gravity, volume->gravity_multiplier * pObject->water_depth_factor * pGravity);
         } else {
             gravity.v[0] = 0.0f;
-            gravity.v[1] = (br_scalar)(0.04 * (-9.8 / 6.9 * gGravity_multiplier * pGravity + pObject->water_depth_factor * pObject_info->field_0x14 * (1.0f - volume->gravity_multiplier)));
+            gravity.v[1] = (br_scalar)(0.04 * (-GRAVITY_D / WORLD_SCALE_D * gGravity_multiplier * pGravity + pObject->water_depth_factor * pObject_info->field_0x14 * (1.0f - volume->gravity_multiplier)));
             gravity.v[2] = 0.0f;
         }
     } else {
