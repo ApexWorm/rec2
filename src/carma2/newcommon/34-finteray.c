@@ -526,15 +526,13 @@ int C2_HOOK_FASTCALL LineBoxCollWithSphere(const br_vector3* pStart, const br_ve
 // FUNCTION: CARMA2_HW 0x00460f60
 // FUNCTION: CARMA2_SW 0x004609e0
 // FUNCTION: CARMA2_CHEAT 0x004613d0
-int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT) {
+int C2_HOOK_FASTCALL LineSphereColl(const br_vector3* pStart, const br_vector3* pEnd, const tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT) {
     br_scalar dist_squared;
     br_vector3 dir;
     br_vector3 to_center;
-    double s;
     br_scalar dir_length_squared;
     br_scalar t;
     br_scalar d;
-    br_scalar len;
 
     BrVector3Sub(&to_center, &pSphere->center, pStart);
     dist_squared = BrVector3Dot(&to_center, &to_center);
@@ -560,16 +558,7 @@ int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tColli
     BrVector3Add(pPoint, pStart, &dir);
     if (pNormal != NULL) {
         BrVector3Sub(pNormal, &pSphere->center, pPoint);
-        len = BrVector3Length(pNormal);
-        if (len > 2 * BR_SCALAR_EPSILON) {
-            s = 1.0 / len;
-            // FIXME: BrVector3Scale(pNormal, pNormal, s) (s is a double here)
-            pNormal->v[0] = (br_scalar)(pNormal->v[0] * s);
-            pNormal->v[1] = (br_scalar)(pNormal->v[1] * s);
-            pNormal->v[2] = (br_scalar)(pNormal->v[2] * s);
-        } else {
-            BrVector3Set(pNormal, 1.0f, 0.0f, 0.0f);
-        }
+        BrVector3Normalise(pNormal, pNormal);
     }
     return 1;
 }
@@ -660,7 +649,7 @@ int C2_HOOK_FASTCALL ShapeRayCast(br_vector3* pStart, br_vector3* pEnd, tPhysics
         result = LineBoxColl(pStart, pEnd, &pShape->common.bb, pPoint, pT);
         if (pNormal != NULL && result > 0) {
             axis = (result - 1) & 0x3;
-            BrVector3Set(pNormal, 0.f, 0.f, 0.f);
+            BrVector3Set(pNormal, 0.0f, 0.0f, 0.0f);
             pNormal->v[axis] = (result & 0x4) ? 1.0f : -1.0f;
         }
         return result;
@@ -710,9 +699,9 @@ tFace_ref* C2_HOOK_FASTCALL CastRayDownThruFaces(br_vector3* pPosition, tFace_re
     br_scalar t;
     tFace_ref* face;
 
-    BrVector3Set(&direction, 0.f, -1.f, 0.f);
+    BrVector3Set(&direction, 0.0f, -1.0f, 0.0f);
     face = RayCastThruFaceList(pPosition, &direction, &normal, &t, pCollision_position, pFaces, pCount);
-    if (face == NULL && pOffset != 0.f) {
+    if (face == NULL && pOffset != 0.0f) {
         BrVector3Set(&position, pPosition->v[0], pPosition->v[1] + pOffset, pPosition->v[2]);
         face = RayCastThruFaceList(&position, &direction, &normal, &t, pCollision_position, pFaces, pCount);
     }
