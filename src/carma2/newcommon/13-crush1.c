@@ -754,9 +754,6 @@ inline void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCar
     int i;
     int j;
     int k;
-    float x;
-    float y;
-    float z;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 2; j++) {
@@ -782,8 +779,13 @@ inline void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCar
     pCarCrush_spec->field_0x4b8 = 0;
     pCarCrush_spec->snappability_factor = GetAScalar(pF);
     pCarCrush_spec->split_y_pos = GetAScalar(pF);
-    GetThreeFloats(pF, &x, &y, &z);
-    BrVector3Set(&pCarCrush_spec->driver_position, x, y, z);
+    {
+        float x;
+        float y;
+        float z;
+        GetThreeFloats(pF, &x, &y, &z);
+        BrVector3Set(&pCarCrush_spec->driver_position, x, y, z);
+    }
     pCarCrush_spec->model_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
     pCarCrush_spec->actor = BrActorAllocate(BR_ACTOR_NONE, NULL);
     BrActorAdd(pCarCrush_spec->actor, pCarCrush_spec->model_actor);
@@ -794,12 +796,11 @@ inline void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCar
 // FUNCTION: CARMA2_SW 0x0042a310
 // FUNCTION: CARMA2_CHEAT 0x0042a410
 int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, const char* pPath, tBrender_storage* pBrender_storage, tCar_crush_spec** pCar_crush_spec) {
-    int i;
     FILE* f;
     char s[256];
-    int count;
     int version;
     int version_le_100;
+    int i;
 
     *pCar_crush_spec = NULL;
     pCar_crush_buffer->count_entries = 0;
@@ -823,9 +824,7 @@ int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, con
     *pCar_crush_spec = BrMemAllocate(sizeof(tCar_crush_spec), kMem_crush_data);
     ReadMasterCrushData(f, *pCar_crush_spec);
     (*pCar_crush_spec)->version_le_100 = version_le_100;
-    count = GetAnInt(f);
-    pCar_crush_buffer->count_entries = count;
-    (*pCar_crush_spec)->nb_entries = count;
+    (*pCar_crush_spec)->nb_entries = pCar_crush_buffer->count_entries = GetAnInt(f);
     if (pCar_crush_buffer->count_entries != 0) {
         if (pCar_crush_buffer->count_entries > kMax_crush_datas) {
             FatalError(kFatalError_TooManyCrushDatas);
