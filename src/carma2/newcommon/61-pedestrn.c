@@ -2859,7 +2859,7 @@ inline int C2_HOOK_FASTCALL StopCharacterMove(tPed_character_instance* pCharacte
     pCharacter->field_0x1c = pCharacter->personality->form->moves[pCharacter->field_0x7].move->count_frames - 1;
     if (pCharacter->field_0x9 & 0x2) {
         pCharacter->field_0x9 &= ~0x2;
-        result = gPed_vtable->move_completed((undefined4*)pCharacter);
+        result = gPed_vtable->move_completed(pCharacter);
     }
     if (pCharacter->field_0x8 >= 0) {
         SetCharacterMove(pCharacter, pCharacter->field_0x8, (float)pCharacter->field_0x20, 0, (pCharacter->field_0x9 & 0x4) >> 2, pTime);
