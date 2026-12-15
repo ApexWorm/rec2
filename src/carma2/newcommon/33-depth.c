@@ -70,6 +70,18 @@ int gSwap_depth_effect_start;
 // GLOBAL: CARMA2_CHEAT 0x007a62e8
 int gSwap_depth_effect_end;
 
+// GLOBAL: CARMA2_HW 0x0074caa8
+// GLOBAL: CARMA2_CHEAT 0x00754148
+int gTrack_depth_colour_red;
+
+// GLOBAL: CARMA2_HW 0x0074cf2c
+// GLOBAL: CARMA2_CHEAT 0x007545cc
+int gTrack_depth_colour_green;
+
+// GLOBAL: CARMA2_HW 0x0074cad0
+// GLOBAL: CARMA2_CHEAT 0x00754170
+int gTrack_depth_colour_blue;
+
 // GLOBAL: CARMA2_HW 0x0079ec34
 // GLOBAL: CARMA2_SW 0x00795194
 // GLOBAL: CARMA2_CHEAT 0x007a62d4
@@ -166,7 +178,7 @@ int C2_HOOK_CDECL Log2(int pNumber) {
 
 br_scalar C2_HOOK_FASTCALL DepthCueingShiftToDistance(int pDistance) {
 
-    return gCamera_yon * (br_scalar)pow(10.0, 0.1 * (double)pDistance);
+    return (br_scalar)(gCamera_yon * pow(10.0, 0.1 * (double)pDistance));
 }
 
 // FUNCTION: CARMA2_HW 0x004451a0
@@ -178,11 +190,11 @@ void C2_HOOK_FASTCALL FogAccordingToGPSCDE(br_material* pMaterial) {
     int green;
     int blue;
 
+    start = gProgram_state.current_depth_effect.start;
+    end = gProgram_state.current_depth_effect.end;
     red = gProgram_state.current_depth_effect.colour.red;
     green = gProgram_state.current_depth_effect.colour.green;
     blue = gProgram_state.current_depth_effect.colour.blue;
-    start = gProgram_state.current_depth_effect.start;
-    end = gProgram_state.current_depth_effect.end;
 
     switch (gProgram_state.current_depth_effect.type) {
     case eDepth_effect_none:
@@ -262,18 +274,18 @@ void C2_HOOK_FASTCALL FrobFog(void) {
 // FUNCTION: CARMA2_SW 0x00445330
 // FUNCTION: CARMA2_CHEAT 0x00445a20
 void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
-    int i;
+    tU8 i;
+    int j;
     float tex_y;
     float f_height;
     int height;
-    int vertex_idx;
 
     if (pMaterial->colour_map == NULL) {
         return;
     }
     if (pMaterial->flags & BR_MATF_MAP_INTERPOLATION) {
         height = pMaterial->colour_map->height - 2;
-        tex_y = 1.0f / (float)pMaterial->colour_map->height;
+        tex_y = (float)(1.0 / pMaterial->colour_map->height);
     } else {
         height = pMaterial->colour_map->height;
         tex_y = 0.0f;
@@ -285,23 +297,20 @@ void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial) {
         pModel->vertices[i].map.v[1] = tex_y;
     }
     f_height = (float)height;
-    vertex_idx = 12;
-    for (i = 0; i < 17; vertex_idx+=4, i++) {
-        int j;
-
-        pModel->vertices[vertex_idx].map.v[1] = tex_y + (float)(17 - i) * f_height / 18.0f / pMaterial->colour_map->height;
+    for (i = 12; i < 80; i += 4) {
+        pModel->vertices[i].map.v[1] = tex_y + (float)(17 - (i - 12) / 4) * f_height / 18.0f / pMaterial->colour_map->height;
         for (j = 1; j < 4; j++) {
-            pModel->vertices[vertex_idx + j].map.v[1] = pModel->vertices[vertex_idx].map.v[1];
+            pModel->vertices[i + j].map.v[1] = pModel->vertices[i].map.v[1];
         }
     }
 }
 
-#ifdef REC2_HW
-#ifdef REC2_MATCHING
+#if defined(REC2_HW) && defined(REC2_MATCHING)
 #pragma auto_inline(off)
 #endif
 
 // FUNCTION: CARMA2_HW 0x00445340
+// FUNCTION: CARMA2_SW 0x00445280
 // FUNCTION: CARMA2_CHEAT 0x00445860
 void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8) {
 
@@ -311,41 +320,6 @@ void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* 
     }
     gProgram_state.current_depth_effect.sky_texture = pSky_texture;
 
-    gHorizon_material->colour_map = pSky_texture;
-    BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
-    MungeSkyVs(gForward_sky_model, gHorizon_material);
-
-    gProgram_state.current_depth_effect.colour.red = pRed;
-    gProgram_state.current_depth_effect.colour.green = pGreen;
-    gProgram_state.current_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.default_depth_effect.colour.red = pRed;
-    gProgram_state.default_depth_effect.colour.green = pGreen;
-    gProgram_state.default_depth_effect.colour.blue = pBlue;
-
-    gProgram_state.current_depth_effect.type = pType;
-    gProgram_state.current_depth_effect.start = pStart;
-    gProgram_state.current_depth_effect.end = pEnd;
-
-    gProgram_state.default_depth_effect.type = pType;
-    gProgram_state.default_depth_effect.start = pStart;
-    gProgram_state.default_depth_effect.end = pEnd;
-    if (gNo_fog && pParam_8) {
-        FrobFog();
-    }
-}
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-#else
-inline void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8) {
-
-    if (pType == eDepth_effect_none) {
-        pStart = 3;
-        pEnd = 3;
-    }
-    /* FIXME: pSky_texture and pParam_8 are unused on SW */
     gHorizon_material->colour_map = gProgram_state.current_depth_effect.sky_texture;
     BrMaterialUpdate(gHorizon_material, BR_MATU_ALL);
     MungeSkyVs(gForward_sky_model, gHorizon_material);
@@ -363,7 +337,15 @@ inline void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pix
     gProgram_state.default_depth_effect.colour.red = pRed;
     gProgram_state.default_depth_effect.colour.green = pGreen;
     gProgram_state.default_depth_effect.colour.blue = pBlue;
+#ifdef REC2_HW
+    if (gNo_fog && pParam_8) {
+        FrobFog();
+    }
+#endif
 }
+
+#if defined(REC2_HW) && defined(REC2_MATCHING)
+#pragma auto_inline(on)
 #endif
 
 // Tan
@@ -468,11 +450,117 @@ void C2_HOOK_FASTCALL InitDepthEffects(void) {
 
 // DoHorizon
 
-// DoDepthCue
+#ifdef REC2_SW
+inline void C2_HOOK_FASTCALL DoDepthCue(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
 
-// DoFog
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gDepth_shade_table,
+        gDepth_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
 
-// DepthEffect
+inline void C2_HOOK_FASTCALL DoFog(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer) {
+
+    DoDepthByShadeTable(
+        pRender_buffer,
+        pDepth_buffer,
+        gFog_shade_table,
+        gFog_shade_table_power,
+        gProgram_state.current_depth_effect.start,
+        gProgram_state.current_depth_effect.end);
+}
+
+// FUNCTION: CARMA2_SW 0x00445a30
+void C2_HOOK_FASTCALL DepthEffect(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world) {
+
+    if (gProgram_state.current_depth_effect.type == eDepth_effect_darkness) {
+        DoDepthCue(pRender_buffer, pDepth_buffer);
+    }
+    if (gProgram_state.current_depth_effect.sky_texture != NULL
+            && (gLast_camera_special_volume == NULL || gLast_camera_special_volume->sky_col < 0)
+            && gProgram_state.current_depth_effect.type == eDepth_effect_fog) {
+        DoFog(pRender_buffer, pDepth_buffer);
+    }
+    if (gProgram_state.current_depth_effect.type == eDepth_effect_colour) {
+        if (gProgram_state.current_depth_effect.colour.red
+                + gProgram_state.current_depth_effect.colour.green
+                + gProgram_state.current_depth_effect.colour.blue < 384) {
+            DoDepthCue(pRender_buffer, pDepth_buffer);
+        } else {
+            DoFog(pRender_buffer, pDepth_buffer);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_SW 0x00445b30
+void C2_HOOK_FASTCALL DoDepthByShadeTable(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_pixelmap* pShade_table, int pShade_table_power, int pStart, int pEnd) {
+    tU8* render_ptr;
+    tU8* shade_table_pixels;
+    tU16* depth_ptr;
+    tU16 depth_value;
+    tU16 too_near;
+    int depth_shift_amount;
+    int depth_start;
+    int y;
+    int x;
+    int depth_line_skip;
+    int render_line_skip;
+
+    depth_start = 0x10000 - (1 << pStart);
+    too_near = 0x10000 - depth_start;
+    shade_table_pixels = pShade_table->pixels;
+    depth_shift_amount = pShade_table_power + 8 - pStart - pEnd;
+    render_ptr = (tU8*)pRender_buffer->pixels + pRender_buffer->base_x + pRender_buffer->base_y * pRender_buffer->row_bytes;
+    depth_ptr = (tU16*)pDepth_buffer->pixels + pRender_buffer->base_x;
+    render_line_skip = pRender_buffer->row_bytes - pRender_buffer->width;
+    depth_line_skip = pDepth_buffer->row_bytes / 2 - pRender_buffer->width;
+
+    if (depth_shift_amount > 0) {
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[*render_ptr + ((depth_value << depth_shift_amount) & 0xff00)];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    } else if (depth_shift_amount < 0) {
+        depth_shift_amount = -depth_shift_amount;
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[*render_ptr + ((depth_value >> depth_shift_amount) & 0xff00)];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    } else {
+        for (y = 0; y < pRender_buffer->height; y++) {
+            for (x = 0; x < pRender_buffer->width; x++, render_ptr++, depth_ptr++) {
+                if (*depth_ptr != 0xffff) {
+                    depth_value = *depth_ptr - depth_start;
+                    if (depth_value < too_near) {
+                        *render_ptr = shade_table_pixels[(depth_value & 0xff00) + *render_ptr];
+                    }
+                }
+            }
+            render_ptr += render_line_skip;
+            depth_ptr += depth_line_skip;
+        }
+    }
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x00445ca0
 // FUNCTION: CARMA2_CHEAT 0x004461c0
@@ -875,6 +963,36 @@ void C2_HOOK_STDCALL DecreaseAngle(void) {
         sprintf(s, "Camera angle decreased to %d", gProgram_state.current_depth_effect.end);
         NewTextHeadupSlot(4, 0, 500, -1, s);
     }
+}
+
+// FUNCTION: CARMA2_HW 0x00446cc0
+// FUNCTION: CARMA2_SW 0x00446d40
+// FUNCTION: CARMA2_CHEAT 0x004471e0
+void C2_HOOK_FASTCALL ToggleDepthMode(void) {
+
+    switch (gProgram_state.current_depth_effect.type) {
+    case eDepth_effect_fog:
+        InstantDepthChange(eDepth_effect_none, gProgram_state.current_depth_effect.sky_texture, 0, 0, 0, 0, 0, gProgram_state.racing);
+#ifdef REC2_HW
+        InstantDepthChange(eDepth_effect_colour, gProgram_state.current_depth_effect.sky_texture, 10, 0, gTrack_depth_colour_red, gTrack_depth_colour_green, gTrack_depth_colour_blue, gProgram_state.racing);
+#endif
+        NewTextHeadupSlot(4, 0, 500, -1, "Colour Fog mode");
+        break;
+    case eDepth_effect_colour:
+        InstantDepthChange(eDepth_effect_none, gProgram_state.current_depth_effect.sky_texture, 0, 0, 0, 0, 0, gProgram_state.racing);
+        NewTextHeadupSlot(4, 0, 500, -1, "Depth effects disabled");
+        break;
+    case eDepth_effect_none:
+        InstantDepthChange(eDepth_effect_darkness, gProgram_state.current_depth_effect.sky_texture, 8, 0, 0, 0, 0, gProgram_state.racing);
+        NewTextHeadupSlot(4, 0, 500, -1, "Darkness mode");
+        break;
+    case eDepth_effect_darkness:
+        InstantDepthChange(eDepth_effect_none, gProgram_state.current_depth_effect.sky_texture, 0, 0, 0, 0, 0, gProgram_state.racing);
+        InstantDepthChange(eDepth_effect_fog, gProgram_state.current_depth_effect.sky_texture, 10, 0, 0xf8, 0xf8, 0xf8, gProgram_state.racing);
+        NewTextHeadupSlot(4, 0, 500, -1, "Fog mode");
+        break;
+    }
+    gProgram_state.default_depth_effect.type = gProgram_state.current_depth_effect.type;
 }
 
 // FUNCTION: CARMA2_HW 0x00446e00
