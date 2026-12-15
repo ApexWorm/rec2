@@ -15,6 +15,7 @@
 #include "15-displays.h"
 #include "17-world2.h"
 #include "20-skidmark.h"
+#include "28-world3.h"
 #include "36-trig.h"
 #include "37-brucetrk.h"
 #include "41-utility.h"
@@ -34,21 +35,6 @@
 // GLOBAL: CARMA2_SW 0x0058c180
 // GLOBAL: CARMA2_CHEAT 0x00597ae0
 int gSky_on = 1;
-
-// GLOBAL: CARMA2_HW 0x0079ec2c
-// GLOBAL: CARMA2_SW 0x0079518c
-// GLOBAL: CARMA2_CHEAT 0x007a62cc
-br_angle gSky_image_height;
-
-// GLOBAL: CARMA2_HW 0x0079ec2e
-// GLOBAL: CARMA2_SW 0x0079518e
-// GLOBAL: CARMA2_CHEAT 0x007a62ce
-br_angle gSky_image_width;
-
-// GLOBAL: CARMA2_HW 0x0079ec30
-// GLOBAL: CARMA2_SW 0x00795190
-// GLOBAL: CARMA2_CHEAT 0x007a62d0
-br_angle gSky_image_underground;
 
 // GLOBAL: CARMA2_HW 0x0067c4b4
 // GLOBAL: CARMA2_SW 0x00676c2c
@@ -1217,7 +1203,7 @@ void C2_HOOK_FASTCALL MungeSkyModel(br_actor* pCamera, br_model* pModel) {
     horizon_half_height = sky_distance * tan_half_fov;
     horizon_half_width = horizon_half_height * camera_data->aspect;
     horizon_half_diag = (br_scalar)sqrt(horizon_half_height * horizon_half_height + horizon_half_width * horizon_half_width);
-    half_diag_fov = BrRadianToAngle(atan2f(horizon_half_diag, sky_distance));
+    half_diag_fov = BR_ATAN2(horizon_half_diag, sky_distance);
     edge_u = EdgeU(gSky_image_width, 2 * half_diag_fov, BR_ANGLE_DEG(10));
     narrow_u = edge_u / 2.0f;
     gSky_height = horizon_half_height * 2.0f;
