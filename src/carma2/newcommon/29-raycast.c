@@ -302,7 +302,7 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
                 this_material = pMaterial;
             }
             d = fp->eqn.v[0] * pRay_dir->v[0] + fp->eqn.v[1] * pRay_dir->v[1] + fp->eqn.v[2] * pRay_dir->v[2];
-            if ((float)fabs(d) < 2.3841858e-7f) {
+            if ((float)fabs(d) < 2 * BR_SCALAR_EPSILON) {
                 continue;
             }
             if ((this_material == NULL || (this_material->flags & (BR_MATF_TWO_SIDED | BR_MATF_ALWAYS_VISIBLE)) == 0) && d > 0.0f) {
@@ -343,7 +343,7 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
             u1 = V11MODEL(pModel)->groups[group].vertices[fp->vertices[1]].p.v[axis_1] - u0;
             v0i2 = p.v[axis_1] - u0;
             u2 = V11MODEL(pModel)->groups[group].vertices[fp->vertices[2]].p.v[axis_1] - u0;
-            if (fabs(v1) > 2.3841858e-7f) {
+            if (fabs(v1) > 2 * BR_SCALAR_EPSILON) {
                 f_d = v0i2 * v1 - u1 * v0i1;
                 f_n = u2 * v1 - u1 * v2;
                 if (f_n == 0.0) {
@@ -366,17 +366,17 @@ int C2_HOOK_FASTCALL DRModelPick2D_raycast(br_model* pModel, br_material* pMater
             v = 0;
             e = 1;
             if (s_alpha > s_beta) {
-                if (1.0 - s_beta * 2.0 > s_alpha) {
+                if (1.0f - s_beta * 2.0f > s_alpha) {
                     e = 2;
                 }
-                if (0.5 - s_beta / 2.0 < s_alpha) {
+                if (0.5f - s_beta / 2.0f < s_alpha) {
                     v = 2;
                 }
             } else {
-                if (0.5 - s_beta / 2.0 > s_alpha) {
+                if (0.5f - s_beta / 2.0f > s_alpha) {
                     e = 0;
                 }
-                if (1.0 - s_beta * 2.0 < s_alpha) {
+                if (1.0f - s_beta * 2.0f < s_alpha) {
                     v = 1;
                 }
             }
