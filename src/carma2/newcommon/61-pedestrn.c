@@ -111,11 +111,6 @@ float gPed_reach_squared;
 // GLOBAL: CARMA2_CHEAT 0x0069be78
 float gPed_min_dist_avoid_collisions_squared;
 
-// GLOBAL: CARMA2_HW 0x007447fc
-// GLOBAL: CARMA2_SW 0x0073b2bc
-// GLOBAL: CARMA2_CHEAT 0x0074be9c
-float gPed_buoyancy_factor;
-
 // GLOBAL: CARMA2_HW 0x0069bc20
 // GLOBAL: CARMA2_SW 0x00695c78
 // GLOBAL: CARMA2_CHEAT 0x006a3798
