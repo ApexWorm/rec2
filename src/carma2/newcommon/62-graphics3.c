@@ -415,6 +415,7 @@ void C2_HOOK_FASTCALL CycleTargetLock(void) {
 
 // FUNCTION: CARMA2_HW 0x00494840
 // FUNCTION: CARMA2_SW 0x00491b40
+// FUNCTION: CARMA2_CHEAT 0x00494a70
 void C2_HOOK_FASTCALL CycleMapOptions(void) {
 
     gCheckpoint_finder_enabled = !gCheckpoint_finder_enabled;
@@ -459,14 +460,32 @@ void C2_HOOK_FASTCALL SetIntegerMapRenders(void) {
 #endif
 }
 
-// OppositeColour
+inline int C2_HOOK_FASTCALL OppositeColour(int pColour) {
+    int brightness;
+
+    if (pColour < 0xe0) {
+        brightness = pColour & 0x7;
+        if (brightness < 4) {
+            pColour = 0xff;
+        } else {
+            pColour = 0;
+        }
+    } else {
+        brightness = pColour & 0xf;
+        if (brightness < 8) {
+            pColour = 0xff;
+        } else {
+            pColour = 0;
+        }
+    }
+    return pColour;
+}
 
 // FUNCTION: CARMA2_HW 0x00495a00
-// STUB: CARMA2_SW 0x00492400
+// FUNCTION: CARMA2_SW 0x00492400
 // FUNCTION: CARMA2_CHEAT 0x00495c70
 void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, const br_vector3* pPos, br_uint_32 pColour) {
     int colours[2];
-    int colour;
     int x;
     int y;
     int temp;
@@ -483,19 +502,7 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
         colours[1] = 0x84;
     } else {
         colours[0] = pColour;
-        if ((int)pColour < 0xe0) {
-            if ((int)(pColour & 0x7) < 4) {
-                colours[1] = 0xff;
-            } else {
-                colours[1] = 0;
-            }
-        } else {
-            if ((int)(pColour & 0xf) < 8) {
-                colours[1] = 0xff;
-            } else {
-                colours[1] = 0;
-            }
-        }
+        colours[1] = OppositeColour(pColour);
     }
 #ifdef REC2_HW
     if (gBack_screen->type != BR_PMT_INDEX_8) {
@@ -510,7 +517,6 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
         arrow_ptr = &gArrows[i][pArrow_index & 0x3][0];
         point_count = *arrow_ptr++;
         for (j = 0; j < point_count; j++) {
-            colour = colours[i];
             if (pArrow_index & 0x8) {
                 x = -*arrow_ptr++;
                 y = -*arrow_ptr++;
@@ -519,11 +525,11 @@ void C2_HOOK_FASTCALL DrawArrow(br_pixelmap* pScreen, br_uint_32 pArrow_index, c
                 y = *arrow_ptr++;
             }
             if (pArrow_index & 0x4) {
-                temp = x;
-                x = -y;
-                y = temp;
+                temp = y;
+                y = x;
+                x = -temp;
             }
-            BrPixelmapPixelSet(pScreen, (int)(pPos->v[0] + x), (int)(pPos->v[1] + y), colour);
+            BrPixelmapPixelSet(pScreen, (int)(pPos->v[0] + x), (int)(pPos->v[1] + y), colours[i]);
         }
     }
 }
@@ -854,14 +860,16 @@ void C2_HOOK_FASTCALL InitMap(void) {
     gINT_0074abec = gHeadup_map_h + 2 * gINT_0074ab88;
     gHeadup_map_half_width = gHeadup_map_w / 2;
     gHeadup_map_half_height = gHeadup_map_h / 2;
-#ifdef REC2_SW
-    if (gMap_overlay != NULL) {
-        BrPixelmapFree(gMap_overlay);
-    }
-#endif
+#ifdef REC2_HW
     if (gMap_overlay == NULL) {
         gMap_overlay = DRPixelmapAllocate(gBack_screen->type, MAX(gINT_0074ab94, gINT_0074abec), MAX(gINT_0074ab94, gINT_0074abec), NULL, 0);
     }
+#else
+    if (gMap_overlay != NULL) {
+        BrPixelmapFree(gMap_overlay);
+    }
+    gMap_overlay = DRPixelmapAllocate(gBack_screen->type, MAX(gINT_0074ab94, gINT_0074abec), MAX(gINT_0074ab94, gINT_0074abec), NULL, 0);
+#endif
     gMini_map_x = gHeadup_map_x + gHeadup_map_w / 16;
     gMini_map_y = gHeadup_map_y + gHeadup_map_h / 16;
     if (gMini_map_x % 2 != 0) {
@@ -1021,7 +1029,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(32) && pKey0) {
-        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + (double)gFrame_period / 20.0);
+        gHeadup_map_y_float = (float)((double)gHeadup_map_y_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_y_float + gHeadup_map_h_float > (float)gBack_screen->height) {
             gHeadup_map_y_float = (float)(gBack_screen->height - gHeadup_map_h);
         }
@@ -1034,7 +1042,7 @@ void C2_HOOK_FASTCALL CheckMapMoveKeys(int pKey0, int pKey1) {
         }
         MapChanged();
     } else if (KeyIsDown(34) && pKey0) {
-        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + (double)gFrame_period / 20.0);
+        gHeadup_map_x_float = (float)((double)gHeadup_map_x_float + ((double)gFrame_period / 20.0));
         if (gHeadup_map_x_float + gHeadup_map_w_float + 8.0f > (float)gBack_screen->width) {
             gHeadup_map_x_float = (float)(gBack_screen->width - gHeadup_map_w - 8);
         }
