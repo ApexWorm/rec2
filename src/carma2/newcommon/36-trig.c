@@ -425,7 +425,7 @@ void C2_HOOK_FASTCALL DRMatrix34RotateZ(br_matrix34* mat, br_angle rz) {
 // FUNCTION: CARMA2_HW 0x005123f0
 // FUNCTION: CARMA2_SW 0x0050d840
 // FUNCTION: CARMA2_CHEAT 0x00517de0
-void C2_HOOK_FASTCALL DRMatrix34Rotate(br_matrix34* mat, br_angle r, br_vector3* a) {
+void C2_HOOK_FASTCALL DRMatrix34Rotate(br_matrix34* mat, br_angle r, const br_vector3* a) {
     br_scalar tyz;
     br_scalar sx;
     br_scalar c;
@@ -500,7 +500,7 @@ void C2_HOOK_FASTCALL DRMatrix34PostRotateZ(br_matrix34* mat, br_angle rz) {
 // FUNCTION: CARMA2_HW 0x00512f80
 // FUNCTION: CARMA2_SW 0x0050e3c0
 // FUNCTION: CARMA2_CHEAT 0x00518970
-void C2_HOOK_FASTCALL DRMatrix34PreRotate(br_matrix34* mat, br_angle r, br_vector3* axis) {
+void C2_HOOK_FASTCALL DRMatrix34PreRotate(br_matrix34* mat, br_angle r, const br_vector3* axis) {
 
     DRMatrix34Rotate(&mattmp2__trig, r, axis);
     BrMatrix34Mul(&mattmp1__trig, &mattmp2__trig, mat);
@@ -510,7 +510,7 @@ void C2_HOOK_FASTCALL DRMatrix34PreRotate(br_matrix34* mat, br_angle r, br_vecto
 // FUNCTION: CARMA2_HW 0x00512fd0
 // FUNCTION: CARMA2_SW 0x0050e410
 // FUNCTION: CARMA2_CHEAT 0x005189c0
-void C2_HOOK_FASTCALL DRMatrix34PostRotate(br_matrix34* mat, br_angle r, br_vector3* axis) {
+void C2_HOOK_FASTCALL DRMatrix34PostRotate(br_matrix34* mat, br_angle r, const br_vector3* axis) {
 
     DRMatrix34Rotate(&mattmp2__trig, r, axis);
     BrMatrix34Mul(&mattmp1__trig, mat, &mattmp2__trig);
