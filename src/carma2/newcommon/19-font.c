@@ -65,9 +65,13 @@ const char* gFont_names[24] = {
 };
 
 // GLOBAL: CARMA2_HW 0x00764f00
+// GLOBAL: CARMA2_SW 0x0075b460
+// GLOBAL: CARMA2_CHEAT 0x0076c5a0
 br_pixelmap* gPixelmap_buffer[1000];
 
 // GLOBAL: CARMA2_HW 0x007663d0
+// GLOBAL: CARMA2_SW 0x0075c930
+// GLOBAL: CARMA2_CHEAT 0x0076da70
 size_t gPixelmap_buffer_size;
 
 // GLOBAL: CARMA2_HW 0x0076d960
@@ -76,22 +80,27 @@ size_t gPixelmap_buffer_size;
 tPolyFont gPoly_fonts[27];
 
 // GLOBAL: CARMA2_HW 0x0068648c
+// GLOBAL: CARMA2_SW 0x00680bcc
 // GLOBAL: CARMA2_CHEAT 0x0068dd34
 int gSize_font_texture_pages;
 
 // GLOBAL: CARMA2_HW 0x00765ec0
 // GLOBAL: CARMA2_SW 0x0075c420
+// GLOBAL: CARMA2_CHEAT 0x0076d560
 tPolyFontBorderColours gPoly_font_border_colours[27];
 
 // GLOBAL: CARMA2_HW 0x00686488
+// GLOBAL: CARMA2_SW 0x00680bc8
 // GLOBAL: CARMA2_CHEAT 0x0068dd30
 int gInterface_fonts_loaded;
 
 // GLOBAL: CARMA2_HW 0x00765ea0
+// GLOBAL: CARMA2_SW 0x0075c400
 // GLOBAL: CARMA2_CHEAT 0x0076d540
 int gInitial_count_font_texture_pages;
 
 // GLOBAL: CARMA2_HW 0x00686494
+// GLOBAL: CARMA2_SW 0x00680bd4
 // GLOBAL: CARMA2_CHEAT 0x0068dd3c
 int gInterface_polyfont_texture_pages;
 
@@ -101,6 +110,8 @@ int gInterface_polyfont_texture_pages;
 tNet_game_options gFrontend_backup_net_options;
 
 // GLOBAL: CARMA2_HW 0x00686340
+// GLOBAL: CARMA2_SW 0x00680a80
+// GLOBAL: CARMA2_CHEAT 0x0068dbe8
 br_material* gPoly_font_materials[80];
 
 // GLOBAL: CARMA2_HW 0x0074cf10
@@ -149,6 +160,7 @@ int gDRFont_to_polyfont_mapping[24] = {
 };
 
 // GLOBAL: CARMA2_HW 0x0059ad28
+// GLOBAL: CARMA2_SW 0x00595c70
 // GLOBAL: CARMA2_CHEAT 0x005a15a8
 int gRender_poly_text = 1;
 
@@ -168,22 +180,37 @@ int C2_HOOK_FASTCALL PolyFontHeight(int pFont_index) {
 
 // FUNCTION: CARMA2_HW 0x00463760
 // FUNCTION: CARMA2_SW 0x004631f0
+// FUNCTION: CARMA2_CHEAT 0x00463bd0
 int C2_HOOK_FASTCALL FindCharacterWidth(br_pixelmap* pMap) {
     int y;
     int x;
+#ifdef REC2_SW
+    tU8* pixel;
+#else
     tU16* pixel;
+#endif
     int height;
 
     height = pMap->height;
     x = pMap->width - 1;
     for (; x >= 0; x--) {
+#ifdef REC2_SW
+        pixel = (tU8*)pMap->pixels + x;
+        for (y = 0; y < height; y++) {
+            if (*pixel != 0) {
+                return x + 1;
+            }
+            pixel += pMap->row_bytes;
+        }
+#else
         pixel = (tU16*)pMap->pixels + x;
         for (y = 0; y < height; y++) {
             if (*(tU16*)pixel != 0) {
                 return x + 1;
             }
-            pixel =pixel + pMap->row_bytes / 2;
+            pixel += pMap->row_bytes / 2;
         }
+#endif
     }
     return 1;
 }
@@ -214,6 +241,7 @@ int C2_HOOK_FASTCALL GetSpacing(int pFont_index) {
 }
 
 // FUNCTION: CARMA2_HW 0x00463850
+// FUNCTION: CARMA2_SW 0x004632c0
 // FUNCTION: CARMA2_CHEAT 0x00463cc0
 void C2_HOOK_FASTCALL SolidPolyFontTextInABox(int pFont, const char* pText, int pX, int pY, int pWidth, int pHeight, tJustification pJustification, undefined4 pParam_8) {
 
@@ -222,6 +250,7 @@ void C2_HOOK_FASTCALL SolidPolyFontTextInABox(int pFont, const char* pText, int 
 }
 
 // FUNCTION: CARMA2_HW 0x004638b0
+// FUNCTION: CARMA2_SW 0x00463320
 // FUNCTION: CARMA2_CHEAT 0x00463d20
 void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft, int pTop, int pRight, int pBottom, tJustification pJust, int pRender) {
     char s[256];
@@ -234,48 +263,50 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
     int text_x;
     int max_width;
 
+    y = pTop;
+    text_x = 0;
     CheckAvailabilityOfThisFont(pFont);
 
-    in_start_put = 0;
-    text_x = 0;
     max_width = pRight - pLeft;
     in_pos = 0;
+    in_start_put = 0;
+    s[0] = '\0';
     s_len = 0;
-    s[s_len] = '\0';
-    y = pTop;
 
     while (pText[in_pos] != '\0') {
-        int chr;
+        char chr;
 
         chr = pText[in_pos];
-        newline = chr == '\r';
+        newline = 0;
         s[s_len] = chr;
-        if (newline) {
+        if (chr == '\r') {
             s[s_len] = ' ';
+            newline = 1;
         }
         s[s_len + 1] = '\0';
         if (!newline) {
             text_x += CharacterWidth(pFont, (tU8)chr);
         }
-        in_end_put = in_pos;
         if (text_x <= max_width && !newline) {
             s_len++;
             in_pos++;
         } else {
             int len_put;
 
+            in_end_put = in_pos;
             /* Avoid breaking words in parts ... */
             while (in_end_put > in_start_put && pText[in_end_put] != ' ') {
-                in_end_put -= 1;
+                in_end_put--;
             }
             /* ... but break when the word is too long */
             if (in_end_put == in_start_put) {
                 in_end_put = in_pos;
             }
             len_put = in_end_put - in_start_put;
+            in_pos = in_end_put;
             s[len_put + 1] = '\0';
             if (pText[in_end_put] == ' ') {
-                in_end_put += 1;
+                in_pos = in_end_put + 1;
             }
             s[len_put] = '\0';
             if (pJust == eJust_centre) {
@@ -283,18 +314,16 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
             } else {
                 PolyFontText(s, pLeft, y, pFont, pJust, gRender_poly_text);
             }
-            while (pText[in_end_put] == '\r' || pText[in_end_put] == ' ') {
-                in_end_put++;
+            while (pText[in_pos] == '\r' || pText[in_pos] == ' ') {
+                in_pos++;
             }
-            y += PolyFontHeight(pFont);
+            y += (2 * PolyFontHeight(pFont)) / 2;
+            in_start_put = in_pos;
             s_len = 0;
             text_x = 0;
-            in_start_put = in_end_put;
-            in_pos = in_end_put;
         }
     }
     if (s_len != 0) {
-
         if (pJust == eJust_centre) {
             PolyFontText(s, (pRight + pLeft) / 2, y, pFont, pJust, gRender_poly_text);
         } else {
@@ -304,7 +333,7 @@ void C2_HOOK_FASTCALL PolyFontTextInABox(int pFont, const char* pText, int pLeft
 }
 
 // FUNCTION: CARMA2_HW 0x00463ad0
-// FUNCTION: CARMA2_SW 0x004632c0
+// FUNCTION: CARMA2_SW 0x00463540
 // FUNCTION: CARMA2_CHEAT 0x00463f40
 void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText, int pLeft, int pTop, int pRight, int pBottom, tJustification pJust, undefined4 pUnknown, double pBlend) {
     char s[256];
@@ -315,47 +344,51 @@ void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText
     int str_i;
     int newline;
     int text_x;
+    int max_width;
 
     in_start_put = 0;
-    text_x = 0;
+    y = pTop;
     if (pText != NULL) {
+        max_width = pRight - pLeft;
         str_i = 0;
         s_len = 0;
-        s[s_len] = '\0';
-        y = pTop;
+        s[0] = '\0';
+        text_x = 0;
 
         while (pText[str_i] != '\0') {
-            int chr;
+            char chr;
 
             chr = pText[str_i];
-            newline = chr == '\r';
+            newline = 0;
             s[s_len] = chr;
-            if (newline) {
+            if (chr == '\r') {
                 s[s_len] = ' ';
+                newline = 1;
             }
             s[s_len + 1] = '\0';
             if (!newline) {
                 text_x += CharacterWidth(pFont, (tU8)chr);
             }
-            in_end_put = str_i;
-            if (text_x <= pRight - pLeft && !newline) {
+            if (text_x <= max_width && !newline) {
                 s_len++;
                 str_i++;
             } else {
                 int len_put;
 
+                in_end_put = str_i;
                 /* Avoid breaking words in parts ... */
                 while (in_end_put > in_start_put && pText[in_end_put] != ' ') {
-                    in_end_put -= 1;
+                    in_end_put--;
                 }
                 /* ... but break when the word is too long */
                 if (in_end_put == in_start_put) {
                     in_end_put = str_i;
                 }
                 len_put = in_end_put - in_start_put;
+                str_i = in_end_put;
                 s[len_put + 1] = '\0';
                 if (pText[in_end_put] == ' ') {
-                    in_end_put += 1;
+                    str_i = in_end_put + 1;
                 }
                 s[len_put] = '\0';
                 if (pJust == eJust_centre) {
@@ -363,14 +396,13 @@ void C2_HOOK_FASTCALL TransparentPolyFontTextInABox(int pFont, const char* pText
                 } else {
                     TransparentPolyFontText(s, pLeft, y, pFont, pJust, gRender_poly_text, pBlend);
                 }
-                while (pText[in_end_put] == '\r' || pText[in_end_put] == ' ') {
-                    in_end_put++;
+                while (pText[str_i] == '\r' || pText[str_i] == ' ') {
+                    str_i++;
                 }
                 y += (2 * PolyFontHeight(pFont)) / 2;
-                text_x = 0;
-                in_start_put = in_end_put;
+                in_start_put = str_i;
                 s_len = 0;
-                str_i = in_start_put;
+                text_x = 0;
             }
         }
         if (s_len != 0) {
@@ -391,7 +423,6 @@ void C2_HOOK_FASTCALL InitPolyFonts(void) {
     int i;
     tPath_name the_path;
     FILE* f;
-    br_actor* actor;
     int red, green, blue;
 
     C2_HOOK_BUG_ON(REC2_ASIZE(gPoly_font_materials) != 80);
@@ -416,18 +447,17 @@ void C2_HOOK_FASTCALL InitPolyFonts(void) {
     C2_HOOK_BUG_ON(REC2_ASIZE(gPolyfont_glyph_actors) != 256);
     for (i = 0; i < (int)REC2_ASIZE(gPolyfont_glyph_actors); i++) {
 
-        actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
-        gPolyfont_glyph_actors[i] = actor;
-        if (actor == NULL) {
+        gPolyfont_glyph_actors[i] = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+        if (gPolyfont_glyph_actors[i] == NULL) {
 #ifdef REC2_FIX_BUGS
             FatalError(kFatalError_OOM_S, "");
 #else
             FatalError(kFatalError_OOM_S);
 #endif
         }
-        actor->t.type = BR_TRANSFORM_TRANSLATION;
-        actor->identifier = "character_actor";
-        BrVector3Set(&actor->t.t.translate.t, 0.0f, 0.0f, 0.0f);
+        gPolyfont_glyph_actors[i]->t.type = BR_TRANSFORM_TRANSLATION;
+        BrVector3Set(&gPolyfont_glyph_actors[i]->t.t.translate.t, 0.0f, 0.0f, 0.0f);
+        gPolyfont_glyph_actors[i]->identifier = "character_actor";
     }
 
     PathCat(the_path, gApplication_path, "FontCol.TXT");
@@ -502,27 +532,28 @@ void C2_HOOK_FASTCALL CreatePolyFont(int pFont, const char* pName, float pFactor
 
     LoadPolyFont(pName, pSize, pFont);
 
-    if (pFont == kPolyfont_ingame_big_timer) {
-        for (i = 0; i < (int)REC2_ASIZE(gPoly_fonts[kPolyfont_ingame_big_timer].glyphs); i++) {
-            gPoly_fonts[kPolyfont_ingame_big_timer].glyphs[i].glyph_width = 27;
-        }
-        gPoly_fonts[kPolyfont_ingame_big_timer].glyphs[58].glyph_width = 11; /* FIXME: What is gyph 58? */
+    if (pFont != kPolyfont_ingame_big_timer) {
+        return;
     }
+    for (i = 0; i < (int)REC2_ASIZE(gPoly_fonts[kPolyfont_ingame_big_timer].glyphs); i++) {
+        gPoly_fonts[kPolyfont_ingame_big_timer].glyphs[i].glyph_width = 27;
+    }
+    gPoly_fonts[kPolyfont_ingame_big_timer].glyphs[58].glyph_width = 11; /* FIXME: What is gyph 58? */
 }
 
-br_model* C2_HOOK_FASTCALL CreateFontCharacterModel(int pIndex, int pAscii, int pWidth, int pHeight, const char* pName) {
+inline br_model* C2_HOOK_FASTCALL CreateFontCharacterModel(int pIndex, int pAscii, int pWidth, int pHeight, const char* pName) {
     br_model* model;
 
     model = gPoly_fonts[pIndex].model;
     while (model != NULL) {
-        if (model->bounds.max.v[0] == pWidth && model->bounds.min.v[1] == -pHeight) {
+        if (model->bounds.max.v[0] == (float)pWidth && (float)-pHeight == model->bounds.min.v[1]) {
             return model;
         }
         model = model->user;
     }
     model = BrModelAllocate("String Model", 4, 2);
-    model->user = gPoly_fonts[pIndex].glyphs[pIndex].model;
-    gPoly_fonts[pIndex].glyphs[pIndex].model = model;
+    model->user = gPoly_fonts[pIndex].model;
+    gPoly_fonts[pIndex].model = model;
     if (model == NULL) {
         FatalError(kFatalError_CouldNotCreateTexturesPages_S, pName);
     }
@@ -547,13 +578,20 @@ br_model* C2_HOOK_FASTCALL CreateFontCharacterModel(int pIndex, int pAscii, int 
 }
 
 // FUNCTION: CARMA2_HW 0x00464a70
+// FUNCTION: CARMA2_SW 0x004645d0
+// FUNCTION: CARMA2_CHEAT 0x00464ee0
 br_pixelmap* C2_HOOK_FASTCALL GetThisFuckingPixelmap(const char* path, const char* glyph_name, int loadFromDisk) {
     tPath_name pathBuffer;
     FILE* f;
     char* str;
     size_t i;
 
+#ifdef REC2_HW
     PathCat(pathBuffer, path, "PIXIES.P16");
+#endif
+#ifdef REC2_SW
+    PathCat(pathBuffer, path, "PIXIES.P08");
+#endif
     f = PFfopen(pathBuffer, "rb");
     if (f != NULL) {
         PFfclose(f);
@@ -590,7 +628,26 @@ void C2_HOOK_FASTCALL KillThePixies(void) {
     gPixelmap_buffer_size = 0;
 }
 
+#ifdef REC2_SW
+inline void C2_HOOK_FASTCALL ColourPixelmap(br_pixelmap* pMap, tU8 pColour) {
+    int x;
+    int y;
+    tU8* ptr;
+
+    for (y = 0; y < pMap->height; y++) {
+        for (x = 0; x < pMap->width; x++) {
+            ptr = (tU8*)pMap->pixels + x + y * pMap->height;
+            if (*ptr != 0) {
+                *ptr = pColour;
+            }
+        }
+    }
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x004640d0
+// FUNCTION: CARMA2_SW 0x00463b30
+// FUNCTION: CARMA2_CHEAT 0x00464540
 void C2_HOOK_FASTCALL CheckAvailabilityOfThisFont(int pFont) {
 
     if (!gPoly_fonts[pFont].available) {
@@ -603,7 +660,7 @@ void C2_HOOK_FASTCALL CheckAvailabilityOfThisFont(int pFont) {
 // FUNCTION: CARMA2_CHEAT 0x00464560
 void C2_HOOK_FASTCALL DisposeInterfaceFonts(void) {
     int i;
-    br_pixelmap* map;
+    int j;
 
     if (gInterface_fonts_loaded) {
 
@@ -622,13 +679,11 @@ void C2_HOOK_FASTCALL DisposeInterfaceFonts(void) {
         RemovePolyFont(kPolyfont_highlighter);
 
         for (i = 0; i < gInterface_polyfont_texture_pages; i++) {
-            map = gTexture_maps[gInterface_polyfont_texture_pages + i];
-
-            if (map != NULL) {
-
-                BrMapRemove(map);
-                BrPixelmapFree(map);
-                gTexture_maps[gInterface_polyfont_texture_pages + i] = NULL;
+            j = gInterface_polyfont_texture_pages + i;
+            if (gTexture_maps[j] != NULL) {
+                BrMapRemove(gTexture_maps[j]);
+                BrPixelmapFree(gTexture_maps[j]);
+                gTexture_maps[j] = NULL;
             }
         }
         gInterface_fonts_loaded = 0;
@@ -636,18 +691,16 @@ void C2_HOOK_FASTCALL DisposeInterfaceFonts(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00464290
+// FUNCTION: CARMA2_SW 0x00463cf0
 // FUNCTION: CARMA2_CHEAT 0x00464700
 void C2_HOOK_FASTCALL RemovePolyFont(int pFont) {
     int i;
 
     for (i = 0; i < (int)REC2_ASIZE(gPoly_fonts[pFont].glyphs); i++) {
-        tPolyFontGlyph* glyph = &gPoly_fonts[pFont].glyphs[i];
-
-        if (glyph->used) {
-
-            glyph->material = NULL;
-            glyph->model = NULL;
-            glyph->used = 0;
+        if (gPoly_fonts[pFont].glyphs[i].used) {
+            gPoly_fonts[pFont].glyphs[i].material = NULL;
+            gPoly_fonts[pFont].glyphs[i].model = NULL;
+            gPoly_fonts[pFont].glyphs[i].used = 0;
         }
     }
     gPoly_fonts[pFont].available = 0;
@@ -660,6 +713,7 @@ void C2_HOOK_FASTCALL LoadInterfaceFonts(void) {
 
     if (!gInterface_fonts_loaded) {
         gSize_font_texture_pages = gInitial_count_font_texture_pages;
+#ifdef REC2_HW
         CreatePolyFont(kPolyfont_hand_green_15pt_unlit, "HAND15U", 1.0f, 16);
         CreatePolyFont(kPolyfont_hand_green_15pt_lit, "HAND15", 1.0f, 16);
         CreatePolyFont(kPolyfont_hand_red_15pt_unlit, "HAND15U", 1.0f, 16);
@@ -673,6 +727,22 @@ void C2_HOOK_FASTCALL LoadInterfaceFonts(void) {
         CreatePolyFont(kPolyfont_serp_green_38pt_unlit, "SERP38U", 1.0f, 64);
         CreatePolyFont(kPolyfont_serp_green_38pt_lit, "SERP38", 1.0f, 64);
         CreatePolyFont(kPolyfont_highlighter, "HAND15lo", 1.0f, 16);
+#endif
+#ifdef REC2_SW
+        CreatePolyFont(kPolyfont_hand_green_15pt_unlit, "HAND15lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_hand_green_15pt_lit, "HAND15lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_hand_red_15pt_unlit, "HAND15lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_hand_red_15pt_lit, "HAND15lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_hand_green_10pt_unlit, "HAND10lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_hand_green_10pt_lit, "HAND10lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_serp_red_15pt_lit, "SERP15lo", 1.0f, 16);
+        CreatePolyFont(kPolyfont_serp_red_30pt_lit, "SERP30lo", 1.0f, 32);
+        CreatePolyFont(kPolyfont_serp_green_30pt_unlit, "SERP30lo", 1.0f, 32);
+        CreatePolyFont(kPolyfont_serp_green_30pt_lit, "SERP30lo", 1.0f, 32);
+        CreatePolyFont(kPolyfont_serp_green_38pt_unlit, "SERP38lo", 1.0f, 64);
+        CreatePolyFont(kPolyfont_serp_green_38pt_lit, "SERP38lo", 1.0f, 64);
+        CreatePolyFont(kPolyfont_highlighter, "HAND15lo", 1.0f, 16);
+#endif
         gInterface_polyfont_texture_pages = gSize_font_texture_pages - gInitial_count_font_texture_pages;
         gInterface_fonts_loaded = 1;
     }
@@ -692,9 +762,14 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
     FILE* f;
     br_pixelmap *blank_map;
     int count_characters;
-    tPolyFontGlyph* glyph;
     int ascii;
     br_pixelmap* map;
+#ifdef REC2_SW
+    int avg_red;
+    int avg_grn;
+    int avg_blu;
+    int bg_color;
+#endif
 
     PathCat(the_path, gApplication_path, gGraf_specs[gGraf_spec_index].data_dir_name);
     PathCat(the_path, the_path, "FONTS");
@@ -726,13 +801,11 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
     gPoly_fonts[pIndex].available = 1;
     C2_HOOK_BUG_ON(REC2_ASIZE(gPoly_fonts[pIndex].glyphs) != 256);
     for (i = 0; i < REC2_ASIZE(gPoly_fonts[pIndex].glyphs); i++) {
-        glyph = &gPoly_fonts[pIndex].glyphs[i];
-
-        glyph->model = NULL;
-        glyph->material = NULL;
-        glyph->used = 0;
-        glyph->index = 0;
-        glyph->glyph_width = pSize;
+        gPoly_fonts[pIndex].glyphs[i].model = NULL;
+        gPoly_fonts[pIndex].glyphs[i].material = NULL;
+        gPoly_fonts[pIndex].glyphs[i].used = 0;
+        gPoly_fonts[pIndex].glyphs[i].index = 0;
+        gPoly_fonts[pIndex].glyphs[i].glyph_width = pSize;
     }
     PFfclose(f);
     strcpy(s, the_path);
@@ -741,6 +814,35 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
     if (blank_map == NULL) {
         FatalError(kFatalError_CannotLoadFontImage_S, "BLANK.PIX");
     }
+#ifdef REC2_SW
+    avg_red = gPoly_font_border_colours[pIndex].tl.r
+        + gPoly_font_border_colours[pIndex].tr.r
+        + gPoly_font_border_colours[pIndex].bl.r
+        + gPoly_font_border_colours[pIndex].br.r;
+
+    avg_blu = gPoly_font_border_colours[pIndex].tl.g
+        + gPoly_font_border_colours[pIndex].tr.g
+        + gPoly_font_border_colours[pIndex].bl.g
+        + gPoly_font_border_colours[pIndex].br.g;
+
+    avg_grn = gPoly_font_border_colours[pIndex].tl.b
+        + gPoly_font_border_colours[pIndex].tr.b
+        + gPoly_font_border_colours[pIndex].bl.b
+        + gPoly_font_border_colours[pIndex].br.b;
+    avg_red = ((avg_red / 4) * 300) / 256;
+    avg_grn = ((avg_grn / 4) * 300) / 256;
+    avg_blu = ((avg_blu / 4) * 300) / 256;
+    if (avg_red > 255) {
+        avg_red = 255;
+    }
+    if (avg_blu > 255) {
+        avg_blu = 255;
+    }
+    if (avg_grn > 255) {
+        avg_grn = 255;
+    }
+    bg_color = FindBestColourMatch(BR_COLOUR_RGB(avg_red, avg_blu, avg_grn));
+#endif
 
     for (i = 0; i < count_characters; i++) {
 
@@ -750,6 +852,9 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
         PathCat(s, s, s2);
         map = GetThisFuckingPixelmap(the_path, s2, 0);
         if (map != NULL) {
+#ifdef REC2_SW
+            ColourPixelmap(map, bg_color);
+#endif
             if (gTexture_maps[gSize_font_texture_pages] == NULL) {
                 gTexture_maps[gSize_font_texture_pages] = BrPixelmapAllocate(blank_map->type, 64, 64, NULL, 0);
                 if (gTexture_maps[gSize_font_texture_pages] == NULL) {
@@ -758,7 +863,7 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
                 BrMapAdd(gTexture_maps[gSize_font_texture_pages]);
             }
             if (map->type != gTexture_maps[gSize_font_texture_pages]->type) {
-                printf("FONT:%s  CHAR:%c (%i)\n", pName, ascii, ascii);
+                printf("FONT:%s  CHAR:%c (%i)\n", pName, gPoly_fonts[pIndex].asciiOffset + i, gPoly_fonts[pIndex].asciiOffset + i);
                 fflush(stdout);
                 BrFailure("BLOODY FONTS :(");
             } else {
@@ -800,13 +905,14 @@ void C2_HOOK_FASTCALL LoadPolyFont(const char* pName, int pSize, int pIndex) {
 }
 
 // FUNCTION: CARMA2_HW 0x00464b80
+// FUNCTION: CARMA2_SW 0x004646e0
+// FUNCTION: CARMA2_CHEAT 0x00464ff0
 br_model* C2_HOOK_FASTCALL CreateCharacterModel(int width, int height, int texture_id_x, int texture_id_y, const char* pageName) {
     br_model* pModel;
     br_scalar f_width;
+    br_scalar f_height;
     br_scalar f_map_x1;
     br_scalar f_map_y1;
-    br_scalar f_map_x2;
-    br_scalar f_map_y2;
 
     pModel = BrModelAllocate("String Model", 4, 2);
     if (pModel == NULL) {
@@ -823,14 +929,14 @@ br_model* C2_HOOK_FASTCALL CreateCharacterModel(int width, int height, int textu
     BrVector3Set(&pModel->vertices[1].p, f_width, 0.0f, -1.2f);
     BrVector3Set(&pModel->vertices[2].p, 0.0f, (float)-height, -1.2f);
     BrVector3Set(&pModel->vertices[3].p, f_width, (float)-height, -1.2f);
+    f_width = f_width / 64.0f;
+    f_height = (br_scalar)height / 64.0f;
     f_map_x1 = (br_scalar)texture_id_x / 64.0f;
     f_map_y1 = (br_scalar)texture_id_y / 64.0f;
-    f_map_x2 = f_map_x1 + f_width / 64.0f;
-    f_map_y2 = f_map_y1 + (br_scalar)height / 64.0f;
     BrVector2Set(&pModel->vertices[0].map, f_map_x1, f_map_y1);
-    BrVector2Set(&pModel->vertices[1].map, f_map_x2, f_map_y1);
-    BrVector2Set(&pModel->vertices[2].map, f_map_x1, f_map_y2);
-    BrVector2Set(&pModel->vertices[3].map, f_map_x2, f_map_y2);
+    BrVector2Set(&pModel->vertices[1].map, f_map_x1 + f_width, f_map_y1);
+    BrVector2Set(&pModel->vertices[2].map, f_map_x1, f_map_y1 + f_height);
+    BrVector2Set(&pModel->vertices[3].map, f_map_x1 + f_width, f_map_y1 + f_height);
     pModel->flags |= BR_MODF_UPDATEABLE;
     BrModelAdd(pModel);
     return pModel;
@@ -852,6 +958,7 @@ br_material* C2_HOOK_FASTCALL CreatePolyMaterial(int pTexture_id) {
 
 // FUNCTION: CARMA2_HW 0x00464d40
 // FUNCTION: CARMA2_SW 0x004648a0
+// FUNCTION: CARMA2_CHEAT 0x004651b0
 void C2_HOOK_FASTCALL ColourVertices(br_model* pModel, int pFont_index) {
 
     if (pModel == NULL) {
@@ -891,16 +998,21 @@ void C2_HOOK_FASTCALL InitPolyFontMaterials(void) {
 
 // FUNCTION: CARMA2_HW 0x00465250
 // FUNCTION: CARMA2_SW 0x00464db0
+// FUNCTION: CARMA2_CHEAT 0x004656c0
 br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
     tU8 uchar;
     br_material* material;
     float f_size;
     tU32 packed_font_character;
 
-    // GLOBAL: CARMA2 0x00686480
+    // GLOBAL: CARMA2_HW 0x00686480
+    // GLOBAL: CARMA2_SW 0x00680bc0
+    // GLOBAL: CARMA2_CHEAT 0x0068dd28
     static int poly_font_material_index;
 
-    // GLOBAL: CARMA2 0x00686498
+    // GLOBAL: CARMA2_HW 0x00686498
+    // GLOBAL: CARMA2_SW 0x00680bd8
+    // GLOBAL: CARMA2_CHEAT 0x0068dd40
     static tU16 poly_font_material_generation;
 
     C2_HOOK_BUG_ON(sizeof(tPolyFont) != 0x1c68);
@@ -920,7 +1032,7 @@ br_material* C2_HOOK_FASTCALL GetPolyFontMaterial(int pFont_index, char pChar) {
         if (poly_font_material_index >= (int)REC2_ASIZE(gPoly_font_materials)) {
             poly_font_material_index = 0;
         }
-    } while ((poly_font_material_generation - POLYFONT_MATERIAL_GET_GENERATION(gPoly_font_materials[poly_font_material_index])) < (int)REC2_ASIZE(gPoly_font_materials));
+    } while ((tU16)(poly_font_material_generation - POLYFONT_MATERIAL_GET_GENERATION(gPoly_font_materials[poly_font_material_index])) < REC2_ASIZE(gPoly_font_materials));
     material = gPoly_font_materials[poly_font_material_index];
     gPoly_fonts[pFont_index].glyphs[uchar].material = material;
     material->colour_map = gTexture_maps[gPoly_fonts[pFont_index].glyphs[uchar].index];
@@ -968,23 +1080,23 @@ void C2_HOOK_FASTCALL PolyFontText(const char *pText, int pX, int pY, int pFont,
             tU8 c = pText[i];
 
             if (c == '\r') {
-                draw_x = (float)pX;;
+                draw_x = (float)pX;
                 draw_y += gPoly_fonts[pFont].fontCharacterHeight;
                 continue;
             }
             if (c >= 'a' && c <= 'z') {
                 c = c - 'a' + 'A';
             }
-            if (!gPoly_fonts[pFont].glyphs[c].used) {
+            if (gPoly_fonts[pFont].glyphs[c].used) {
+                gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->model = gPoly_fonts[pFont].glyphs[c].model;
+                gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material = GetPolyFontMaterial(pFont, c);
+                BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
+                BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, (float)draw_x, (float)-draw_y, -1.1f);
+                gCount_polyfont_glyph_actors += 1;
+                draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
+            } else {
                 draw_x += (float)gPoly_fonts[pFont].widthOfBlank;
-                continue;
             }
-            gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->model = gPoly_fonts[pFont].glyphs[c].model;
-            gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material = GetPolyFontMaterial(pFont, c);
-            BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
-            BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, (float)draw_x, (float)-draw_y, -1.1f);
-            gCount_polyfont_glyph_actors += 1;
-            draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
         }
         if (pRender) {
             int original_origin_x;
@@ -1059,7 +1171,9 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
         draw_x = (float)pX;
         draw_y = pY;
         for (i = 0; i < text_len; i++) {
-            tU8 c = pText[i];
+            tU8 c = *pText;
+
+            pText++;
 
             if (c == '\r') {
                 draw_x = (float)pX;
@@ -1069,18 +1183,18 @@ void C2_HOOK_FASTCALL TransparentPolyFontText(const char *pText, int pX, int pY,
             if (c >= 'a' && c <= 'z') {
                 c = c - 'a' + 'A';
             }
-            if (!gPoly_fonts[pFont].glyphs[c].used) {
+            if (gPoly_fonts[pFont].glyphs[c].used) {
+                gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->model = gPoly_fonts[pFont].glyphs[c].model;
+                gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material = GetPolyFontMaterial(pFont, c);
+                gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material->extra_prim = tvs;
+                BrMaterialUpdate(gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material, BR_MATU_ALL);
+                BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
+                BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, draw_x, (float)-draw_y, -1.1f);
+                gCount_polyfont_glyph_actors += 1;
+                draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
+            } else {
                 draw_x += (float)gPoly_fonts[pFont].widthOfBlank;
-                continue;
             }
-            gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->model = gPoly_fonts[pFont].glyphs[c].model;
-            gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material = GetPolyFontMaterial(pFont, c);
-            gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material->extra_prim = tvs;
-            BrMaterialUpdate(gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->material, BR_MATU_ALL);
-            BrActorAdd(gString_root_actor, gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]);
-            BrVector3Set(&gPolyfont_glyph_actors[gCount_polyfont_glyph_actors]->t.t.translate.t, draw_x, (float)-draw_y, -1.1f);
-            gCount_polyfont_glyph_actors += 1;
-            draw_x += gPoly_fonts[pFont].glyphs[c].glyph_width + gPoly_fonts[pFont].interCharacterSpacing;
         }
         if (pRender) {
             int original_origin_x;
@@ -1144,6 +1258,13 @@ void C2_HOOK_FASTCALL LoadFont(int pFont_ID) {
     PathCat(the_path, the_path, "FONTS");
     PathCat(the_path, the_path, gFont_names[pFont_ID]);
     strcat(the_path, ".PIX");
+#ifdef REC2_SW
+    gFonts[pFont_ID].images = DRImageLoad(the_path);
+    if (gFonts[pFont_ID].images == NULL) {
+        FatalError(kFatalError_CannotLoadFontImage_S, gFont_names[pFont_ID]);
+    }
+    gFonts[pFont_ID].images->row_bytes = (gFonts[pFont_ID].images->row_bytes + 3) & ~0x3;
+#endif
     if (gFonts[pFont_ID].file_read_once) {
         return;
     }
@@ -1254,38 +1375,107 @@ void C2_HOOK_FASTCALL DRPixelmapText(br_pixelmap* pPixelmap, int pX, int pY, con
 // FUNCTION: CARMA2_SW 0x00465770
 // FUNCTION: CARMA2_CHEAT 0x00465f20
 void C2_HOOK_FASTCALL DRPixelmapCleverText(br_pixelmap* pPixelmap, int pX, int pY, tDR_font* pFont, const char* pText, int pRight_edge) {
+#ifdef REC2_HW
     int i;
     char s[512];
     int s_end;
     int x_text;
     int x_cursor;
     int len_text;
+    const char* c;
+    tDR_font* new_font;
+    int ch;
 
     s_end = -1;
     x_text = pX;
     x_cursor = pX;
     len_text = strlen(pText);
-    for (i = 0; i < len_text; i++) {
-
-        if (pText[i] < 0) {
+    for (i = 0, c = pText; i < len_text; i++, c++) {
+        if (*c < 0) {
             if (s_end >= 0) {
                 s[s_end + 1] = '\0';
                 PolyFontText(s, x_text, pY, GetPolyFontIndexToReplaceDRfontWith(pFont), eJust_left, gRender_poly_text);
                 s_end = -1;
                 x_text = x_cursor;
             }
-            pY -= (PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(&gFonts[-pText[i]])) - PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(pFont))) / 2;
-            pFont = &gFonts[-pText[i]];
+            new_font = &gFonts[-*c];
+            pY -= (PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(new_font)) - PolyFontHeight(GetPolyFontIndexToReplaceDRfontWith(pFont))) / 2;
+            pFont = new_font;
         } else {
-            s_end += 1;
-            s[s_end] = pText[i];
-            x_cursor += CharacterWidth(GetPolyFontIndexToReplaceDRfontWith(pFont), pText[i]) + GetSpacing(GetPolyFontIndexToReplaceDRfontWith(pFont));
+            ch = *c;
+            s_end++;
+            s[s_end] = ch;
+            x_cursor += CharacterWidth(GetPolyFontIndexToReplaceDRfontWith(pFont), ch) + GetSpacing(GetPolyFontIndexToReplaceDRfontWith(pFont));
         }
     }
     if (s_end >= 0) {
         s[s_end + 1] = '\0';
         PolyFontText(s, x_text, pY, GetPolyFontIndexToReplaceDRfontWith(pFont), eJust_left, gRender_poly_text);
     }
+#endif
+#ifdef REC2_SW
+    int i;
+    // int x;
+    int len;
+    int chr;
+    int ch_width;
+    tDR_font* new_font;
+
+    // x = pX;
+    len = strlen(pText);
+    if (pRight_edge == 0) {
+        pRight_edge = pX + DRTextCleverWidth(pFont, pText);
+    }
+    if (pX >= 0 && pRight_edge <= pPixelmap->width && pY >= 0 && pY + pFont->height <= pPixelmap->height) {
+        for (i = 0; i < len; i++) {
+            tS8 c;
+
+            c = pText[i];
+            if (c < 0) {
+                new_font = &gFonts[-c];
+                pY -= (new_font->height - pFont->height) / 2;
+                pFont = new_font;
+            } else {
+                chr = c - pFont->offset;
+                ch_width = pFont->width_table[chr];
+                DRPixelmapRectangleOnscreenCopy(
+                    gBack_screen,
+                    pX,
+                    pY,
+                    pFont->images,
+                    0,
+                    chr * pFont->height,
+                    ch_width,
+                    pFont->height);
+                pX += ch_width + pFont->spacing;
+            }
+        }
+    } else {
+        for (i = 0; i < len; i++) {
+            tS8 c;
+
+            c = pText[i];
+            if (c < 0) {
+                new_font = &gFonts[-c];
+                pY -= (new_font->height - pFont->height) / 2;
+                pFont = new_font;
+            } else {
+                chr = c - pFont->offset;
+                ch_width = pFont->width_table[chr];
+                DRPixelmapRectangleMaskedCopy(
+                    gBack_screen,
+                    pX,
+                    pY,
+                    pFont->images,
+                    0,
+                    chr * pFont->height,
+                    ch_width,
+                    pFont->height);
+                pX += ch_width + pFont->spacing;
+            }
+        }
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00465ca0
@@ -1402,12 +1592,86 @@ void C2_HOOK_FASTCALL DRPixelmapCentredText(br_pixelmap* pPixelmap, int pX, int 
 // FUNCTION: CARMA2_SW 0x00465b70
 // FUNCTION: CARMA2_CHEAT 0x00466480
 void C2_HOOK_FASTCALL OoerrIveGotTextInMeBoxMissus(int pFont_index, const char* pText, br_pixelmap* pPixelmap, int pLeft, int pTop, int pRight, int pBottom, int pCentred) {
+#ifdef REC2_HW
 
     if (pCentred) {
         PolyFontTextInABox(GetPolyFontIndexToReplaceDRfontWith(&gFonts[pFont_index]), pText, pLeft, pTop, pRight, pBottom, eJust_centre, gRender_poly_text);
     } else {
         PolyFontTextInABox(GetPolyFontIndexToReplaceDRfontWith(&gFonts[pFont_index]), pText, pLeft, pTop, pRight, pBottom, eJust_left, gRender_poly_text);
     }
+#endif
+#ifdef REC2_SW
+    tDR_font* font;
+    int width;
+    int current_width;
+    int i;
+    int centre;
+    int line_char_index;
+    int input_str_index;
+    int start_line;
+    int current_y;
+    int font_needed_loading;
+    char line[256];
+
+    current_width = 0;
+    current_y = pTop;
+    font = &gFonts[pFont_index];
+    font_needed_loading = font->images == NULL;
+    if (font_needed_loading) {
+        LoadFont(pFont_index);
+    }
+    centre = (pRight + pLeft) / 2;
+    line[0] = '\0';
+    input_str_index = 0;
+    line_char_index = 0;
+    width = pRight - pLeft;
+    start_line = 0;
+
+    while (pText[input_str_index] != '\0') {
+        line[line_char_index] = pText[input_str_index];
+        line[line_char_index + 1] = '\0';
+        current_width += font->spacing + font->width_table[(tU8)pText[input_str_index] - font->offset];
+        if (current_width > width) {
+            for (i = input_str_index; i > start_line; i--) {
+                if (pText[i] == ' ') {
+                    break;
+                }
+            }
+            if (i == start_line) {
+                i = input_str_index;
+            }
+            line_char_index = i - start_line;
+            input_str_index = i;
+            line[line_char_index + 1] = '\0';
+            if (pText[input_str_index] == ' ') {
+                input_str_index++;
+            }
+            line[line_char_index] = '\0';
+            if (pCentred) {
+                DRPixelmapCentredText(pPixelmap, centre, current_y, font, line);
+            } else {
+                DRPixelmapText(pPixelmap, pLeft, current_y, font, line, pRight);
+            }
+            current_y += 2 * font->height / 2;
+            start_line = input_str_index;
+            line_char_index = 0;
+            current_width = 0;
+        } else {
+            line_char_index++;
+            input_str_index++;
+        }
+    }
+    if (line_char_index != 0) {
+        if (pCentred) {
+            DRPixelmapCentredText(pPixelmap, centre, current_y, font, line);
+        } else {
+            DRPixelmapText(pPixelmap, pLeft, current_y, font, line, pRight);
+        }
+    }
+    if (font_needed_loading) {
+        DisposeFont(pFont_index);
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00466050
