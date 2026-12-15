@@ -43,6 +43,9 @@ extern float gDefinite_no_cop_pursuit_speed;
 extern int gFirst_frame;
 extern float gCop_pursuit_speed_percentage_multiplier;
 extern float gHead_on_cos_value;
+#ifdef REC2_CHEAT
+extern char gOppo_path_filename[256];
+#endif
 
 extern void C2_HOOK_CDECL DoNotDprintf(const char* pMessage, ...);
 
@@ -179,7 +182,6 @@ extern int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec
 // ResetPredominantJobbies
 
 #ifdef REC2_CHEAT
-extern char gOppo_path_filename[256];
 
 extern void C2_HOOK_FASTCALL DeleteSection(tS16 pSection_to_delete);
 
