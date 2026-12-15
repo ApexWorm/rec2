@@ -172,6 +172,7 @@ const char* member_type_names[32] = {
 
 // GLOBAL: CARMA2_HW 0x006ad9b0
 // GLOBAL: CARMA2_SW 0x006a7138
+// GLOBAL: CARMA2_CHEAT 0x006b5040
 datafile_stack_t DatafileStack[1024];
 
 #if defined(BRENDER_FIX_BUGS)
@@ -767,18 +768,21 @@ br_uint_32 C2_HOOK_STDCALL StructWriteTextSub(br_datafile* df, br_file_struct* s
     void* mp;
     br_file_struct_member* sm;
 
-    for (m = 0; m < str->nmembers; m++) {
-        sm = &str->members[m];
-        mp = ((unsigned char*)base) + sm->offset;
-        w = 0;
-        add_comment = 1;
+    for (m = 0, sm = str->members; m < str->nmembers; m++, sm++) {
+        mp = (char*)base + sm->offset;
 
         for (i = 0; i < indent; i++) {
             BrFilePutChar(' ', df->h);
         }
 
-        // Modified from "%-10s", to ensure space after long type names
+#ifdef BRENDER_FIX_BUGS
+        /* Leave a space after type names of 10 characters or more */
         BrFilePrintf(df->h, "%-9s ", member_type_names[sm->type]);
+#else
+        BrFilePrintf(df->h, "%-10s", member_type_names[sm->type]);
+#endif
+
+        add_comment = 1;
 
         switch (scalarTypeConvert(df, sm->type)) {
         case DF_TYPE_BR_INT_8:
@@ -823,13 +827,11 @@ br_uint_32 C2_HOOK_STDCALL StructWriteTextSub(br_datafile* df, br_file_struct* s
             w = BrFilePrintf(df->h, "%s", EnumToString(sm->extra, *(br_uint_32*)mp));
             break;
         case DF_TYPE_STRUCT:
-            add_comment = 0;
             w = BrFilePrintf(df->h, "%s", ((br_file_struct*)sm->extra)->name);
+            add_comment = 0;
             if (sm->name != NULL) {
-                if (w < 40) {
-                    for (i = 40 - w; i != 0; i--) {
-                        BrFilePutChar(' ', df->h);
-                    }
+                for (i = w; i < 40; i++) {
+                    BrFilePutChar(' ', df->h);
                 }
                 BrFilePrintf(df->h, " # %s", sm->name);
             }
@@ -837,10 +839,10 @@ br_uint_32 C2_HOOK_STDCALL StructWriteTextSub(br_datafile* df, br_file_struct* s
             StructWriteTextSub(df, sm->extra, mp, indent + 2);
             break;
         case DF_TYPE_ASCIZ:
-            if (*(char**)mp == NULL) {
-                w = BrFilePrintf(df->h, "NULL");
-            } else {
+            if (*(char**)mp != NULL) {
                 w = BrFilePrintf(df->h, "\"%s\"", *(char**)mp);
+            } else {
+                w = BrFilePrintf(df->h, "NULL");
             }
             break;
         case DF_TYPE_BR_COLOUR:
@@ -871,11 +873,9 @@ br_uint_32 C2_HOOK_STDCALL StructWriteTextSub(br_datafile* df, br_file_struct* s
             w = BrFilePrintf(df->h, "%g,%g,%g,%g", ((float*)mp)[0], ((float*)mp)[1], ((float*)mp)[2], ((float*)mp)[3]);
             break;
         }
-        if ((add_comment != 0) && (sm->name != NULL)) {
-            if (w < 40) {
-                for (i = 40 - w; i != 0; i--) {
-                    BrFilePutChar(' ', df->h);
-                }
+        if (add_comment && sm->name != NULL) {
+            for (i = w; i < 40; i++) {
+                BrFilePutChar(' ', df->h);
             }
             BrFilePrintf(df->h, " # %s\n", sm->name);
         }
@@ -1052,8 +1052,7 @@ int C2_HOOK_STDCALL DfStructSizeText(br_datafile* df, br_file_struct* str, void*
     int lines;
 
     lines = 1;
-    for (m = 0; m < str->nmembers; m++) {
-        sm = &str->members[m];
+    for (m = 0, sm = str->members; m < str->nmembers; m++, sm++) {
         if (sm->type == DF_TYPE_STRUCT) {
             lines += DfStructSizeText(df, sm->extra, (br_uint_8*)base + sm->offset);
         } else {
@@ -1237,8 +1236,28 @@ int C2_HOOK_STDCALL DfCountSizeBinary(br_datafile* df) {
 }
 
 br_uint_8* C2_HOOK_STDCALL BlockWriteSetup(void* base, int block_size, int block_stride, int block_count, int size) {
-    abort();
-    return NULL;
+    int b;
+    br_uint_8* block;
+    br_uint_8* sp;
+    br_uint_8* dp;
+
+    if (block_stride == block_size) {
+        block_size *= block_count;
+        block_count = 1;
+    }
+    if (size == 1 && block_count == 1) {
+        return base;
+    }
+    block = BrScratchAllocate(block_count * block_size * size);
+    sp = base;
+    dp = block;
+    for (b = 0; b < block_count; b++) {
+        BrMemCpy(dp, sp, block_size * size);
+        sp += block_stride;
+        dp += block_size * size;
+    }
+    BrSwapBlock(block, block_size * block_count, size);
+    return block;
 }
 
 // FUNCTION: CARMA2_HW 0x0052c250
@@ -1246,34 +1265,25 @@ br_uint_8* C2_HOOK_STDCALL BlockWriteSetup(void* base, int block_size, int block
 // FUNCTION: CARMA2_CHEAT 0x00531e40
 int C2_HOOK_STDCALL DfBlockWriteText(br_datafile* df, void* base, int block_size, int block_stride, int block_count, int size) {
     int i;
+    br_uint_8* cp;
     br_uint_8* block;
     int count;
 
-    if (block_stride == block_size) {
-        block_size = block_count * block_size;
-        block_count = 1;
-    }
-    block = base;
-    if ((size != 1) || (block_count != 1)) {
-        block = BrScratchAllocate(block_count * block_size * size);
-        for (count = 0; count < block_count; count++) {
-            BrMemCpy(block + count * block_size * size, (br_uint_8*)base + count * block_stride * size, block_size * size);
-        }
-        BrSwapBlock(block, block_count * block_size, size);
-    }
-    BrFilePrintf(df->h, "  block %d\n", block_count * block_size);
+    count = block_count * block_size;
+    block = BlockWriteSetup(base, block_size, block_stride, block_count, size);
+    BrFilePrintf(df->h, "  block %d\n", count);
     BrFilePrintf(df->h, "  size %d\n", size);
-    for (i = 0; i < block_count * block_size * size; i++) {
-        if ((i & 0x1f) == 0) {
-            BrFilePrintf(df->h, "    %08x: %02x", i, block[i]);
+    for (i = 0, cp = block; i < size * count; i++, cp++) {
+        if ((i % 32) == 0) {
+            BrFilePrintf(df->h, "    %08x: %02x", i, *cp);
         } else {
-            BrFilePrintf(df->h, "%02x", block[i]);
+            BrFilePrintf(df->h, "%02x", *cp);
         }
-        if ((i & 0x1f) == 0x1f) {
+        if ((i % 32) == 31) {
             BrFilePutChar('\n', df->h);
         }
     }
-    if ((i & 0x1f) != 0x0) {
+    if ((i % 32) != 0) {
         BrFilePutChar('\n', df->h);
     }
     if (block != base) {
@@ -1341,23 +1351,13 @@ int C2_HOOK_STDCALL DfBlockWriteBinary(br_datafile* df, void* base, int block_si
     br_uint_32 s;
     void* block;
 
-    l = BrSwap32(block_count * block_size);
+    count = block_size * block_count;
+    l = BrSwap32(count);
     s = BrSwap32(size);
-    if (block_stride == block_size) {
-        block_size = block_count * block_size;
-        block_count = 1;
-    }
-    block = base;
-    if ((size != 1) || (block_count != 1)) {
-        block = BrScratchAllocate(block_count * block_size * size);
-        for (count = 0; count < block_count; count++) {
-            BrMemCpy((br_uint_8*)block + count * block_size * size, (br_uint_8*)base + count * block_stride * size, block_size * size);
-        }
-        BrSwapBlock(block, block_count * block_size, size);
-    }
+    block = BlockWriteSetup(base, block_size, block_stride, block_count, size);
     BrFileWrite(&l, sizeof(l), 1, df->h);
     BrFileWrite(&s, sizeof(s), 1, df->h);
-    BrFileWrite(block, block_count * block_size, size, df->h);
+    BrFileWrite(block, count, size, df->h);
     if (block != base) {
         BrScratchFree(block);
     }
@@ -1629,19 +1629,13 @@ br_datafile* C2_HOOK_STDCALL DfOpen(const char* name, int write, br_token scalar
 // FUNCTION: CARMA2_SW 0x00527710
 // FUNCTION: CARMA2_CHEAT 0x00532770
 void C2_HOOK_STDCALL DfClose(br_datafile* df) {
-    br_datafile* dfp;
 
-    while (1) {
-        if (DatafileStackTop > 0) {
-            if (DatafileStack[DatafileStackTop - 1].type == BR_MEMORY_FILE) {
-                break;
-            }
-            DfPop(DatafileStack[DatafileStackTop - 1].type, NULL);
-        }
+    while (DfTopType() != BR_MEMORY_FILE) {
+        DfPop(DfTopType(), NULL);
     }
-    dfp = DfPop(BR_MEMORY_FILE, NULL);
-    BrFileClose(dfp->h);
-    BrResFree(dfp);
+    DfPop(BR_MEMORY_FILE, NULL);
+    BrFileClose(df->h);
+    BrResFree(df);
 }
 
 // FUNCTION: CARMA2_HW 0x0052cc50

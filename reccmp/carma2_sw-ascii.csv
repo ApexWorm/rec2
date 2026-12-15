@@ -1283,7 +1283,6 @@ address,type,x-text
 0x005962e8,string,"Stat2 : yyy"
 0x00596338,string,"stat4 : blab"
 0x00597418,string,"Junkyard"
-0x00597758,string,"StartGame"
 0x006505e8,string,"NETDEFLT.TXT"
 0x006505f8,string,"XXX"
 0x006505fc,string,"Error - Menu item number mismatch "

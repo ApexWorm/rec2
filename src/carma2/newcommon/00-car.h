@@ -21,8 +21,10 @@ extern tFloat_bunch_info gCar_softness;
 extern tFloat_bunch_info gCar_car_damage_multiplier;
 extern br_vector3 gZero_v__car;
 extern int gFreeze_mechanics;
+extern tU32 gLast_cunning_stunt;
 extern int gNum_active_non_cars;
 extern tNon_car_spec* gActive_non_car_list[99];
+extern tS8 gNon_car_spec_indices[100];
 extern int gEliminate_faces;
 extern int gIn_the_sea;
 extern int gFace_num__car;
@@ -195,7 +197,7 @@ extern void C2_HOOK_FASTCALL FUN_0041e570(void);
 
 extern void C2_HOOK_FASTCALL CancelPendingCunningStunt(void);
 
-// SetAmbientPratCam
+extern void C2_HOOK_FASTCALL SetAmbientPratCam(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL SetTextureBits(tCar_spec* pCar);
 

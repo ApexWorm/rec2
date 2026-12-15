@@ -26,7 +26,6 @@ extern void* gPhysics_buffer3_ptr;
 extern int gPHIL_mechanics_time_sync;
 extern int gPHIL_munging_objects;
 extern int gPhysics_other_buffer_capacity;
-extern tProximity_ray gProximity_rays[20];
 extern tPed_giblet_size_spec* gGiblet_sizes;
 extern br_model* gPed_spurt_model;
 extern int gPed_spurty_lumps_count;
@@ -198,7 +197,7 @@ extern void C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
-// SetGroupDoingNothingFlag
+extern void C2_HOOK_FASTCALL SetGroupDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
 extern void C2_HOOK_FASTCALL SetHierarchyDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
@@ -422,11 +421,11 @@ extern float C2_HOOK_FASTCALL GetFrictionFromFace(const tFace_ref* pFace);
 
 extern void C2_HOOK_FASTCALL DoPhysicsError(tPhysicsError pError, const char* pMessage);
 
-// ResetMan2
+extern void C2_HOOK_FASTCALL ResetMan2(void);
 
 extern void C2_HOOK_FASTCALL SetUpTestObjects(void);
 
-// ResetObjectList
+extern void C2_HOOK_FASTCALL ResetObjectList_test(tPhysics_object* pObject);
 
 // ResetMan
 
@@ -438,8 +437,8 @@ extern void C2_HOOK_FASTCALL InitPhysics(void);
 
 // CalcCollObjID
 
-// GetCarSpecFromCollObjID
+// GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
-// GetCollObjFromID
+// GetCollObjFromID (moved to 51-smash for inlining purposes)
 
 #endif // GUARD_49_PHYSICS_H
