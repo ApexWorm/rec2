@@ -44,6 +44,7 @@ br_model* C2_HOOK_CDECL BrModelFind(const char* pattern) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051ed60
+// FUNCTION: CARMA2_SW 0x0051a400
 // FUNCTION: CARMA2_CHEAT 0x00524950
 br_model_find_cbfn* C2_HOOK_CDECL BrModelFindHook(br_model_find_cbfn* hook) {
     br_model_find_cbfn* old;
@@ -140,6 +141,7 @@ br_material* C2_HOOK_CDECL BrMaterialFind(const char* pattern) {
 }
 //
 // FUNCTION: CARMA2_HW 0x0051eeb0
+// FUNCTION: CARMA2_SW 0x0051a550
 // FUNCTION: CARMA2_CHEAT 0x00524aa0
 br_material_find_cbfn* C2_HOOK_CDECL BrMaterialFindHook(br_material_find_cbfn* hook) {
     br_material_find_cbfn* old;
@@ -168,6 +170,7 @@ br_uint_32 C2_HOOK_CDECL BrMaterialAddMany(br_material** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051ef10
+// FUNCTION: CARMA2_SW 0x0051a5b0
 // FUNCTION: CARMA2_CHEAT 0x00524b00
 br_uint_32 C2_HOOK_CDECL BrMaterialRemoveMany(br_material** items, int n) {
     int i;
@@ -184,6 +187,7 @@ br_uint_32 C2_HOOK_CDECL BrMaterialRemoveMany(br_material** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051ef50
+// FUNCTION: CARMA2_SW 0x0051a5f0
 // FUNCTION: CARMA2_CHEAT 0x00524b40
 br_uint_32 C2_HOOK_CDECL BrMaterialFindMany(const char* pattern, br_material** items, int max) {
 
@@ -234,6 +238,7 @@ br_pixelmap* C2_HOOK_CDECL BrMapFind(const char* pattern) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f000
+// FUNCTION: CARMA2_SW 0x0051a6a0
 // FUNCTION: CARMA2_CHEAT 0x00524bf0
 br_map_find_cbfn* C2_HOOK_CDECL BrMapFindHook(br_map_find_cbfn* hook) {
     br_map_find_cbfn* old;
@@ -263,6 +268,7 @@ br_uint_32 C2_HOOK_CDECL BrMapAddMany(br_pixelmap** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f060
+// FUNCTION: CARMA2_SW 0x0051a700
 // FUNCTION: CARMA2_CHEAT 0x00524c50
 br_uint_32 C2_HOOK_CDECL BrMapRemoveMany(br_pixelmap** items, int n) {
     int i;
@@ -279,6 +285,7 @@ br_uint_32 C2_HOOK_CDECL BrMapRemoveMany(br_pixelmap** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f0a0
+// FUNCTION: CARMA2_SW 0x0051a740
 // FUNCTION: CARMA2_CHEAT 0x00524c90
 br_uint_32 C2_HOOK_CDECL BrMapFindMany(const char* pattern, br_pixelmap** items, int max) {
 
@@ -286,6 +293,7 @@ br_uint_32 C2_HOOK_CDECL BrMapFindMany(const char* pattern, br_pixelmap** items,
 }
 
 // FUNCTION: CARMA2_HW 0x0051f0c0
+// FUNCTION: CARMA2_SW 0x0051a760
 // FUNCTION: CARMA2_CHEAT 0x00524cb0
 br_uint_32 C2_HOOK_CDECL BrMapCount(const char* pattern) {
 
@@ -328,6 +336,7 @@ br_pixelmap* C2_HOOK_CDECL BrTableFind(const char* pattern) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f150
+// FUNCTION: CARMA2_SW 0x0051a7f0
 // FUNCTION: CARMA2_CHEAT 0x00524d40
 br_table_find_cbfn* C2_HOOK_CDECL BrTableFindHook(br_table_find_cbfn* hook) {
     br_table_find_cbfn* old;
@@ -357,6 +366,7 @@ br_uint_32 C2_HOOK_CDECL BrTableAddMany(br_pixelmap** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f1b0
+// FUNCTION: CARMA2_SW 0x0051a850
 // FUNCTION: CARMA2_CHEAT 0x00524da0
 br_uint_32 C2_HOOK_CDECL BrTableRemoveMany(br_pixelmap** items, int n) {
     int i;
@@ -373,6 +383,7 @@ br_uint_32 C2_HOOK_CDECL BrTableRemoveMany(br_pixelmap** items, int n) {
 }
 
 // FUNCTION: CARMA2_HW 0x0051f1f0
+// FUNCTION: CARMA2_SW 0x0051a890
 // FUNCTION: CARMA2_CHEAT 0x00524de0
 br_uint_32 C2_HOOK_CDECL BrTableFindMany(const char* pattern, br_pixelmap** items, int max) {
 
@@ -380,6 +391,7 @@ br_uint_32 C2_HOOK_CDECL BrTableFindMany(const char* pattern, br_pixelmap** item
 }
 
 // FUNCTION: CARMA2_HW 0x0051f210
+// FUNCTION: CARMA2_SW 0x0051a8b0
 // FUNCTION: CARMA2_CHEAT 0x00524e00
 br_uint_32 C2_HOOK_CDECL BrTableCount(const char* pattern) {
 

@@ -167,6 +167,12 @@ br_device_pixelmap* C2_HOOK_STDCALL DevicePixelmapMemAllocate(br_uint_8 type, br
     if ((8 * pm->pm_row_bytes % tip->bits) == 0) {
         pm->pm_flags |= BR_PMF_ROW_WHOLEPIXELS;
     }
+#ifdef BRENDER_FIX_BUGS
+    /* Rows padded out to tip->align are not contiguous, so the map is only linear without padding. */
+    if (pm->pm_width * tip->bits / 8 != pm->pm_row_bytes) {
+        pm->pm_flags &= ~BR_PMF_LINEAR;
+    }
+#endif
     if (!(flags & BR_PMAF_NO_PIXELS)) {
         if (pixels != NULL) {
             pm->pm_pixels = pixels;
@@ -430,17 +436,31 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyTo(br_device_pixelmap* self
         }
     } else {
         if ((self->pm_row_bytes & 0x7) == 0) {
+#ifdef BRENDER_FIX_BUGS
+            /* Start at the map's base like the linear path does, or a sub-pixelmap writes into its parent's origin. */
+            pm_mem_copy_colour_rowbyrow(
+                (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes, self->pm_pixels_qualifier,
+                (br_uint_8*)src->pm_pixels + src->pm_base_y * src->pm_row_bytes + src->pm_base_x * bytes, src->pm_pixels_qualifier,
+                self->pm_width, self->pm_height,
+                self->pm_row_bytes, src->pm_row_bytes, bytes);
+#else
             pm_mem_copy_colour_rowbyrow(
                 (br_uint_8*)self->pm_pixels, self->pm_pixels_qualifier,
                 (br_uint_8*)src->pm_pixels, src->pm_pixels_qualifier,
                 self->pm_width, self->pm_height,
                 self->pm_row_bytes, src->pm_row_bytes, bytes);
+#endif
         } else {
             br_uint_8 *s, *d;
             br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+            s = (br_uint_8*)src->pm_pixels + src->pm_base_y * src->pm_row_bytes + src->pm_base_x * bytes;
+            d = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+#else
             s = src->pm_pixels;
             d = self->pm_pixels;
+#endif
             for (y = 0; y < self->pm_height; y++) {
                 pm_mem_copy_colour(
                     d,
@@ -485,18 +505,32 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
                     bytes);
         }
     } else {
-        if ((self->pm_row_bytes & 0x7) == 0) {
+        if ((dest->pm_row_bytes & 0x7) == 0) {
+#ifdef BRENDER_FIX_BUGS
+            /* Start at the map's base like the linear path does, or a sub-pixelmap writes into its parent's origin. */
+            pm_mem_copy_colour_rowbyrow(
+                    (br_uint_8*)dest->pm_pixels + dest->pm_base_y * dest->pm_row_bytes + dest->pm_base_x * bytes, dest->pm_pixels_qualifier,
+                    (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes, self->pm_pixels_qualifier,
+                    self->pm_width, self->pm_height,
+                    dest->pm_row_bytes, self->pm_row_bytes, bytes);
+#else
             pm_mem_copy_colour_rowbyrow(
                     (br_uint_8*)dest->pm_pixels, dest->pm_pixels_qualifier,
                     (br_uint_8*)self->pm_pixels, self->pm_pixels_qualifier,
                     self->pm_width, self->pm_height,
                     dest->pm_row_bytes, self->pm_row_bytes, bytes);
+#endif
         } else {
             br_uint_8 *s, *d;
             br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+            s = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+            d = (br_uint_8*)dest->pm_pixels + dest->pm_base_y * dest->pm_row_bytes + dest->pm_base_x * bytes;
+#else
             s = self->pm_pixels;
             d = dest->pm_pixels;
+#endif
 
             for (y = 0; y < self->pm_height; y++) {
                 pm_mem_copy_colour(
@@ -511,7 +545,7 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_copyFrom(br_device_pixelmap* se
             }
         }
     }
-            return 0;
+    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x00539f90
@@ -536,7 +570,12 @@ br_error C2_HOOK_CDECL _M_br_device_pixelmap_mem_fill(br_device_pixelmap* self, 
         br_uint_8 *d;
         br_uint_32 y;
 
+#ifdef BRENDER_FIX_BUGS
+        /* Start at the map's base like the other paths do, or a sub-pixelmap fills its parent's origin. */
+        d = (br_uint_8*)self->pm_pixels + self->pm_base_y * self->pm_row_bytes + self->pm_base_x * bytes;
+#else
         d = self->pm_pixels;
+#endif
 
         for (y = 0; y < self->pm_height; y++) {
             pm_mem_fill_colour(
