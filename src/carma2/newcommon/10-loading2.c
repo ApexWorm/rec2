@@ -116,11 +116,6 @@ char gBasic_car_name[32];
 // GLOBAL: CARMA2_CHEAT 0x0076af60
 int gNet_score_targets[8];
 
-// GLOBAL: CARMA2_HW 0x0074b584
-// GLOBAL: CARMA2_SW 0x00741c44
-// GLOBAL: CARMA2_CHEAT 0x00752c24
-tCar_spec* gCurrent_car_spec;
-
 // GLOBAL: CARMA2_HW 0x0074b58c
 // GLOBAL: CARMA2_SW 0x00741c4c
 // GLOBAL: CARMA2_CHEAT 0x00752c2c
