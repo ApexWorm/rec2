@@ -15,9 +15,14 @@ extern const char* gCop_name;
 extern const char* gDrone_name;
 
 extern int gBIG_APC_index;
+extern int gChallenger_index__opponent;
 extern float gOpponent_nastyness_frigger;
 extern int gMinTimeOpponentRepair;
 extern int gMaxTimeOpponentRepair;
+extern tU32 gNext_grudge_reduction;
+extern int gGrudge_reduction_per_period;
+extern br_scalar gMinimum_yness_before_knackerisation;
+extern tU32 gAcme_frame_count;
 extern int gActive_car_list_rebuild_required;
 extern br_material* gMat_dk_yel;
 extern br_material* gMat_md_yel;
@@ -57,14 +62,17 @@ extern float gDefinite_no_cop_pursuit_speed;
 extern int gFirst_frame;
 extern float gCop_pursuit_speed_percentage_multiplier;
 extern float gHead_on_cos_value;
+#ifdef REC2_CHEAT
+extern char gOppo_path_filename[256];
+#endif
 
 extern void C2_HOOK_CDECL DoNotDprintf(const char* pMessage, ...);
 
 extern void C2_HOOK_FASTCALL ProcessCurrentObjective(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ReallocExtraPathNodes
+extern tS16 C2_HOOK_FASTCALL ReallocExtraPathNodes(int pHow_many_then);
 
-// ReallocExtraPathSections
+extern tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then);
 
 extern int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo);
 
@@ -188,9 +196,22 @@ extern int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec
 
 // CalcOpponentConspicuousnessWithAViewToCheatingLikeFuck
 
-// NumberOfOpponentsStillRunning
+extern int C2_HOOK_FASTCALL NumberOfOpponentsStillRunning(void);
 
-// ResetPredominantJobbies
+extern void C2_HOOK_FASTCALL ResetPredominantJobbies(void);
+
+#ifdef REC2_CHEAT
+
+extern void C2_HOOK_FASTCALL DeleteSection(tS16 pSection_to_delete);
+
+extern void C2_HOOK_FASTCALL DeleteNode(tS16 pNode_to_delete, int pAnd_sections);
+
+extern void C2_HOOK_FASTCALL DeleteOrphanNodes(void);
+
+extern int C2_HOOK_FASTCALL ConsistencyCheck(void);
+
+extern void C2_HOOK_FASTCALL WriteOutOppoPaths(void);
+#endif
 
 extern void C2_HOOK_FASTCALL LoadCopCars(tRace_info* pRace_info);
 
@@ -198,9 +219,9 @@ extern void C2_HOOK_FASTCALL LoadInOppoPaths(FILE* pF);
 
 extern void C2_HOOK_FASTCALL DisposeOpponentPaths(void);
 
-// MungeOpponents
+extern void C2_HOOK_FASTCALL MungeOpponents(tU32 pFrame_period);
 
-// InitOpponents
+extern void C2_HOOK_FASTCALL InitOpponents(tRace_info* pRace_info);
 
 extern void C2_HOOK_FASTCALL DisposeOpponents(void);
 
@@ -240,7 +261,7 @@ extern void C2_HOOK_FASTCALL InitOpponentPsyche(int pOpponent_index);
 
 extern void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother_car);
 
-// RecordOpponentTwattageOccurrence
+extern void C2_HOOK_FASTCALL RecordOpponentTwattageOccurrence(tCar_spec* pTwatter, tCar_spec* pTwattee);
 
 // GetOpponentMood
 

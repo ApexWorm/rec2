@@ -14,33 +14,46 @@
 #include "13-crush1.h"
 #include "23-piping.h"
 #include "26-oppoproc.h"
+#include "39-oil.h"
 #include "41-utility.h"
 #include "53-controls.h"
 #include "56-aiworld.h"
 #include "60-phil.h"
+#include "70-packfile.h"
 #include "globvars.h"
+#include "globvrkm.h"
+#include "globvrme.h"
 #include "globvrpb.h"
 #include "c2_stdio.h"
 #include "platform.h"
 #include "rec2_macros.h"
+#include <math.h>
 #include <stdarg.h>
 #include <string.h>
 
 #define CAR_SPEC_IS_ROZZER(CAR_SPEC) (VEHICLE_TYPE_FROM_ID((tU16)(CAR_SPEC)->car_ID) == eVehicle_rozzer)
+#define CAR_SPEC_IS_OPPONENT(CAR_SPEC) (VEHICLE_TYPE_FROM_ID((tU16)(CAR_SPEC)->car_ID) == eVehicle_opponent)
 #define GET_CAR_SPEED_FACTOR(CAR) (CAR_SPEC_IS_ROZZER(CAR) ? gCop_speed_factor : gOpponent_speed_factor)
 
 // GLOBAL: CARMA2_HW 0x0065a3bc
 // GLOBAL: CARMA2_SW 0x00654cd4
+// GLOBAL: CARMA2_CHEAT 0x00660d48
 const char* gCop_name = "Faceless Cop";
 
 // GLOBAL: CARMA2_HW 0x0065a3c0
 // GLOBAL: CARMA2_SW 0x00654cd8
+// GLOBAL: CARMA2_CHEAT 0x00660d4c
 const char* gDrone_name = "Innocent Civilian";
 
 // GLOBAL: CARMA2_HW 0x0065a3c4
 // GLOBAL: CARMA2_SW 0x00654cdc
 // GLOBAL: CARMA2_CHEAT 0x00660d50
 int gBIG_APC_index = -1;
+
+// GLOBAL: CARMA2_HW 0x0065a3c8
+// GLOBAL: CARMA2_SW 0x00654ce0
+// GLOBAL: CARMA2_CHEAT 0x00660d54
+int gChallenger_index__opponent = -1;
 
 // GLOBAL: CARMA2_HW 0x0065a3cc
 // GLOBAL: CARMA2_SW 0x00654ce4
@@ -127,6 +140,26 @@ br_material* gMat_lt_turq;
 // GLOBAL: CARMA2_CHEAT 0x0067e13c
 br_material* gMat_dk_gry;
 
+// GLOBAL: CARMA2_HW 0x00691754
+// GLOBAL: CARMA2_SW 0x0068b7ac
+// GLOBAL: CARMA2_CHEAT 0x00699104
+tU32 gNext_grudge_reduction;
+
+// GLOBAL: CARMA2_HW 0x00691724
+// GLOBAL: CARMA2_SW 0x0068b77c
+// GLOBAL: CARMA2_CHEAT 0x006990d0
+int gGrudge_reduction_per_period;
+
+// GLOBAL: CARMA2_HW 0x00691760
+// GLOBAL: CARMA2_SW 0x0068b7b8
+// GLOBAL: CARMA2_CHEAT 0x00699110
+br_scalar gMinimum_yness_before_knackerisation;
+
+// GLOBAL: CARMA2_HW 0x00691728
+// GLOBAL: CARMA2_SW 0x0068b780
+// GLOBAL: CARMA2_CHEAT 0x006990d4
+tU32 gAcme_frame_count;
+
 // GLOBAL: CARMA2_HW 0x0069173c
 // GLOBAL: CARMA2_SW 0x0068b794
 // GLOBAL: CARMA2_CHEAT 0x006990e8
@@ -139,14 +172,17 @@ int gNumber_of_cops_before_faffage;
 
 // GLOBAL: CARMA2_HW 0x00691758
 // GLOBAL: CARMA2_SW 0x0068b7b0
+// GLOBAL: CARMA2_CHEAT 0x00699108
 int gNum_of_opponents_completing_race;
 
 // GLOBAL: CARMA2_HW 0x00691740
 // GLOBAL: CARMA2_SW 0x0068b798
+// GLOBAL: CARMA2_CHEAT 0x006990ec
 int gNum_of_opponents_getting_near;
 
 // GLOBAL: CARMA2_HW 0x00691718
 // GLOBAL: CARMA2_SW 0x0068b770
+// GLOBAL: CARMA2_CHEAT 0x00698fc0
 int gNum_of_opponents_pursuing;
 
 // GLOBAL: CARMA2_HW 0x0069175c
@@ -156,6 +192,7 @@ tU8* gBit_per_node;
 
 // GLOBAL: CARMA2_HW 0x00691764
 // GLOBAL: CARMA2_SW 0x0068b7bc
+// GLOBAL: CARMA2_CHEAT 0x00699114
 float gIn_view_distance;
 
 // GLOBAL: CARMA2_HW 0x0069176c
@@ -188,6 +225,11 @@ int gStart_jumped;
 // GLOBAL: CARMA2_CHEAT 0x006990fc
 int gAcknowledged_start;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00699100
+int gProcessing_opponents;
+#endif
+
 // GLOBAL: CARMA2_HW 0x0074c7c0
 // GLOBAL: CARMA2_SW 0x00742e80
 // GLOBAL: CARMA2_CHEAT 0x00753e60
@@ -202,6 +244,14 @@ int gNum_active_cars;
 // GLOBAL: CARMA2_SW 0x0068b7c8
 // GLOBAL: CARMA2_CHEAT 0x00699150
 int gRoute_search_attempts;
+
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00698fd0
+char gOppo_path_filename[256];
+
+// GLOBAL: CARMA2_CHEAT 0x00699140
+int gMade_path_filename;
+#endif
 
 // GLOBAL: CARMA2_HW 0x00691778
 // GLOBAL: CARMA2_SW 0x0068b7d0
@@ -228,6 +278,7 @@ float gCop_pursuit_speed_percentage_multiplier;
 
 // GLOBAL: CARMA2_HW 0x00691768
 // GLOBAL: CARMA2_SW 0x0068b7c0
+// GLOBAL: CARMA2_CHEAT 0x00699118
 float gHead_on_cos_value;
 
 // FUNCTION: CARMA2_HW 0x004a8160
@@ -251,9 +302,47 @@ void C2_HOOK_FASTCALL ProcessCurrentObjective(tOpponent_spec* pOpponent_spec, tP
 #pragma auto_inline(on)
 #endif
 
-// ReallocExtraPathNodes
+inline tS16 C2_HOOK_FASTCALL ReallocExtraPathNodes(int pHow_many_then) {
+    tPath_node* new_nodes;
+    tS16 first_new_node;
 
-// ReallocExtraPathSections
+    first_new_node = -1;
+    if (pHow_many_then != 0) {
+        first_new_node = gProgram_state.AI_vehicles.number_of_path_nodes;
+        new_nodes = BrMemAllocate(sizeof(tPath_node) * (pHow_many_then + gProgram_state.AI_vehicles.number_of_path_nodes), kMem_oppo_new_nodes);
+        memcpy(new_nodes, gProgram_state.AI_vehicles.path_nodes, sizeof(tPath_node) * gProgram_state.AI_vehicles.number_of_path_nodes);
+        if (gProgram_state.AI_vehicles.path_nodes != NULL) {
+            BrMemFree(gProgram_state.AI_vehicles.path_nodes);
+        }
+        gProgram_state.AI_vehicles.path_nodes = new_nodes;
+        gProgram_state.AI_vehicles.number_of_path_nodes += pHow_many_then;
+    }
+    DoNotDprintf("ReallocExtraPathNodes(): Allocated %d bytes for %d path nodes",
+        sizeof(tPath_node) * (pHow_many_then + gProgram_state.AI_vehicles.number_of_path_nodes),
+        pHow_many_then);
+    return first_new_node;
+}
+
+inline tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then) {
+    tPath_section* new_sections;
+    tS16 first_new_section;
+
+    first_new_section = -1;
+    if (pHow_many_then != 0) {
+        first_new_section = gProgram_state.AI_vehicles.number_of_path_sections;
+        new_sections = BrMemAllocate(sizeof(tPath_section) * (pHow_many_then + gProgram_state.AI_vehicles.number_of_path_sections), kMem_oppo_new_sections);
+        memcpy(new_sections, gProgram_state.AI_vehicles.path_sections, sizeof(tPath_section) * gProgram_state.AI_vehicles.number_of_path_sections);
+        if (gProgram_state.AI_vehicles.path_sections != NULL) {
+            BrMemFree(gProgram_state.AI_vehicles.path_sections);
+        }
+        gProgram_state.AI_vehicles.path_sections = new_sections;
+        gProgram_state.AI_vehicles.number_of_path_sections += pHow_many_then;
+    }
+    DoNotDprintf("ReallocExtraPathSections(): Allocated %d bytes for %d path sections",
+        sizeof(tPath_section) * (pHow_many_then + gProgram_state.AI_vehicles.number_of_path_sections),
+        pHow_many_then);
+    return first_new_section;
+}
 
 // FUNCTION: CARMA2_HW 0x004aa400
 // FUNCTION: CARMA2_SW 0x004a6570
@@ -336,11 +425,15 @@ inline void C2_HOOK_FASTCALL TurnOpponentPhysicsOff(tOpponent_spec* pOpponent_sp
     }
 }
 
-// STUB: CARMA2_HW 0x004a7a20
-// STUB: CARMA2_SW 0x004a3b90
-// STUB: CARMA2_CHEAT 0x004a8d30
+// FUNCTION: CARMA2_HW 0x004a7a20
+// FUNCTION: CARMA2_SW 0x004a3b90
+// FUNCTION: CARMA2_CHEAT 0x004a8d30
 void C2_HOOK_FASTCALL ApplyOppoRenderage2(tOpponent_spec* pOpponent_spec, int pRender) {
-    NOT_IMPLEMENTED();
+
+    if (gAction_replay_mode && ARGetReplayRate() < 0.0f) {
+        pRender = !pRender;
+    }
+    pOpponent_spec->car_spec->car_master_actor->render_style = pRender ? BR_RSTYLE_DEFAULT : BR_RSTYLE_NONE;
 }
 
 // FUNCTION: CARMA2_HW 0x004aad70
@@ -858,8 +951,8 @@ void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spec* pOpp
             section_no_index++;
             if (section_no_index >= pOpponent_spec->nnext_sections) {
                 ShiftOpponentsProjectedRoute(pOpponent_spec, section_no_index - 1);
-                TopUpRandomRoute(pOpponent_spec, -1);
                 section_no_index = 0;
+                TopUpRandomRoute(pOpponent_spec, -1);
             }
         }
     }
@@ -1055,9 +1148,33 @@ void C2_HOOK_FASTCALL ChooseNewObjective(tOpponent_spec* pOpponent_spec, int pMu
 
 // ProcessThisOpponent
 
-// IsNetCarActive
+static inline int C2_HOOK_FASTCALL IsNetCarActive(br_vector3* pPoint) {
+    br_vector3 tv;
 
-// NoteCarsCurrentlyUsed
+    BrVector3Sub(&tv, &gProgram_state.current_car.car_master_actor->t.t.translate.t, pPoint);
+    if (BrVector3LengthSquared(&tv) < 100.0f) {
+        return 1;
+    } else if (gCar_to_view != &gProgram_state.current_car) {
+        BrVector3Sub(&tv, &gCar_to_view->car_master_actor->t.t.translate.t, pPoint);
+        if (BrVector3LengthSquared(&tv) < 100.0f) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline void C2_HOOK_FASTCALL NoteCarsCurrentlyUsed(tPhysics_object** pCollision_infos, int* pCount) {
+    tPhysics_object* current;
+    tPhysics_object* next;
+
+    for (current = PHILGetFirstObject(); current != NULL; current = next) {
+        next = PHILGetNextObject(current);
+        if (current != NULL && current->owner != NULL && current->flags_0x238 == 1 && ((tCar_spec*)current->owner)->driver > 5) {
+            pCollision_infos[*pCount] = current;
+            *pCount += 1;
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004a7ea0
 // FUNCTION: CARMA2_SW 0x004a4010
@@ -1090,11 +1207,93 @@ void C2_HOOK_FASTCALL RemoveAnythingStillInList(tPhysics_object** pList, int pCo
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004a7a80
-// STUB: CARMA2_SW 0x004a3bf0
-// STUB: CARMA2_CHEAT 0x004a8d90
+// FUNCTION: CARMA2_HW 0x004a7a80
+// FUNCTION: CARMA2_SW 0x004a3bf0
+// FUNCTION: CARMA2_CHEAT 0x004a8d90
 void C2_HOOK_FASTCALL RebuildActiveCarList(void) {
-    NOT_IMPLEMENTED();
+    int new_count_active_cars;
+    int count_used_cars;
+    tPhysics_object* used_cars[1000];
+    int i;
+
+    new_count_active_cars = gNum_active_cars;
+    if (gActive_car_list_rebuild_required) {
+        gActive_car_list_rebuild_required = 0;
+        count_used_cars = 0;
+        NoteCarsCurrentlyUsed(used_cars, &count_used_cars);
+        new_count_active_cars = 0;
+        for (i = 0; i < 1; i++) { /* GetCarCount(eVehicle_self) */
+            tCar_spec* car;
+
+            if (i > 0) {
+                PDFatalError("mGet_car_count( eVehicle_self ) > 1 - I didn't know this could happen!");
+            }
+            car = &gProgram_state.current_car;
+            if (!car->disabled || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            }
+        }
+        if (gNet_mode == eNet_mode_host) {
+            for (i = 0; i < GetCarCount(eVehicle_net_player); i++) {
+                tCar_spec* car;
+
+                car = GetCarSpec(eVehicle_net_player, i);
+                if (!car->disabled) {
+                    gActive_car_list[new_count_active_cars] = car;
+                    new_count_active_cars++;
+                    car->active = 1;
+                    AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+                } else {
+                    car->active = 0;
+                }
+            }
+        } else if (gNet_mode == eNet_mode_client) {
+            for (i = 0; i < GetCarCount(eVehicle_net_player); i++) {
+                tCar_spec* car;
+
+                car = GetCarSpec(eVehicle_net_player, i);
+                if (!car->disabled && IsNetCarActive(&car->car_master_actor->t.t.translate.t)) {
+                    gActive_car_list[new_count_active_cars] = car;
+                    new_count_active_cars++;
+                    car->active = 1;
+                    AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+                } else {
+                    car->active = 0;
+                }
+            }
+        }
+        for (i = 0; i < gProgram_state.AI_vehicles.number_of_opponents; i++) {
+            tCar_spec* car;
+
+            car = GetCarSpec(eVehicle_opponent, i);
+            if (gProgram_state.AI_vehicles.opponents[i].physics_me || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            } else {
+                car->active = 0;
+            }
+        }
+        for (i = 0; i < gNumber_of_cops_before_faffage; i++) {
+            tCar_spec* car;
+
+            car = GetCarSpec(eVehicle_rozzer, i);
+            if (gProgram_state.AI_vehicles.cops[i].physics_me || gAction_replay_mode) {
+                gActive_car_list[new_count_active_cars] = car;
+                new_count_active_cars++;
+                car->active = 1;
+                AddIfNotInList(car->collision_info, used_cars, count_used_cars);
+            }
+        }
+        RemoveAnythingStillInList(used_cars, count_used_cars);
+    }
+    if (gNum_active_cars != new_count_active_cars) {
+        gNum_active_cars = new_count_active_cars;
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -1227,9 +1426,373 @@ int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec, br_sc
 
 // CalcOpponentConspicuousnessWithAViewToCheatingLikeFuck
 
-// NumberOfOpponentsStillRunning
+inline int C2_HOOK_FASTCALL NumberOfOpponentsStillRunning(void) {
+    int active_count;
+    int car_count;
+    int i;
 
-// ResetPredominantJobbies
+    active_count = 0;
+    car_count = GetCarCount(eVehicle_opponent);
+    for (i = 0; i < car_count; i++) {
+        if (!GetCarSpec(eVehicle_opponent, i)->knackered) {
+            active_count++;
+        }
+    }
+    return active_count;
+}
+
+inline void C2_HOOK_FASTCALL ResetPredominantJobbies(void) {
+    int i;
+    int j;
+    int start;
+    int count;
+    int number_of_racers;
+    int number_of_pursuers;
+
+    count = NumberOfOpponentsStillRunning();
+    if (count != 0) {
+        if (gCurrent_race.race_spec->opponent_nastiness_level >= 10.0f) {
+            for (i = 0; i < gProgram_state.AI_vehicles.number_of_opponents; i++) {
+                gProgram_state.AI_vehicles.opponents[i].field_0xb4 = 3;
+            }
+        } else {
+            for (i = 0; i < gProgram_state.AI_vehicles.number_of_opponents; i++) {
+                gProgram_state.AI_vehicles.opponents[i].field_0xb4 = 0;
+            }
+            number_of_pursuers = (int)(count * 0.6);
+            number_of_racers = (int)(count * 0.2);
+            for (i = 0; i < number_of_pursuers; i++) {
+                start = IRandomBetween(0, count - i - 1);
+                j = start;
+                do {
+                    if (gProgram_state.AI_vehicles.opponents[j].field_0xb4 == 0) {
+                        gProgram_state.AI_vehicles.opponents[j].field_0xb4 = 2;
+                        break;
+                    }
+                    j++;
+                    if (j >= count) {
+                        j = 0;
+                    }
+                } while (j != start);
+            }
+            for (i = 0; i < number_of_racers; i++) {
+                start = IRandomBetween(0, count - number_of_pursuers - i - 1);
+                j = start;
+                do {
+                    if (gProgram_state.AI_vehicles.opponents[j].field_0xb4 == 0) {
+                        gProgram_state.AI_vehicles.opponents[j].field_0xb4 = 1;
+                        break;
+                    }
+                    j++;
+                    if (j >= count) {
+                        j = 0;
+                    }
+                } while (j != start);
+            }
+        }
+    }
+}
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x004b0d30
+void C2_HOOK_FASTCALL DeleteSection(tS16 pSection_to_delete) {
+    tS16 section_no;
+    tS16 section_no_index;
+    tS16 node_no;
+    tS16 node_no_index;
+    tS16 found_it;
+
+    for (node_no_index = 0; node_no_index < 2; node_no_index++) {
+        node_no = (tS16)gProgram_state.AI_vehicles.path_sections[pSection_to_delete].node_indices[node_no_index];
+        if (node_no >= 0) {
+            found_it = 0;
+            for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections - 1; section_no_index++) {
+                if ((tS16)gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index] == pSection_to_delete) {
+                    found_it = 1;
+                }
+                if (found_it) {
+                    gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index] = gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index + 1];
+                }
+            }
+            if (gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections != 0) {
+                gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections--;
+            }
+        }
+    }
+    for (section_no = pSection_to_delete; section_no < gProgram_state.AI_vehicles.number_of_path_sections - 1; section_no++) {
+        gProgram_state.AI_vehicles.path_sections[section_no] = gProgram_state.AI_vehicles.path_sections[section_no + 1];
+    }
+    gProgram_state.AI_vehicles.number_of_path_sections--;
+    for (node_no = 0; node_no < gProgram_state.AI_vehicles.number_of_path_nodes; node_no++) {
+        for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections; section_no_index++) {
+            if (pSection_to_delete < (tS16)gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index]) {
+                gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index]--;
+            }
+        }
+    }
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004b0ea0
+void C2_HOOK_FASTCALL DeleteNode(tS16 pNode_to_delete, int pAnd_sections) {
+    tS16 node_no;
+    tS16 section_no;
+    tS16 section1;
+    tS16 section2;
+    tS16 section_no_index;
+
+    DoNotDprintf("Node to be deleted #%d", pNode_to_delete);
+    if (pAnd_sections) {
+        while (gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].number_of_sections != 0) {
+            DeleteSection((tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[0]);
+        }
+    } else {
+        if ((tS16)gProgram_state.AI_vehicles.path_sections[(tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[0]].node_indices[0] == pNode_to_delete) {
+            section1 = (tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[1];
+            section2 = (tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[0];
+        } else {
+            section1 = (tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[0];
+            section2 = (tS16)gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].sections[1];
+        }
+        DoNotDprintf("Section 1#%d(#%d,#%d), section 2#%d(#%d,#%d)",
+            section1,
+            (tS16)gProgram_state.AI_vehicles.path_sections[section1].node_indices[0],
+            (tS16)gProgram_state.AI_vehicles.path_sections[section1].node_indices[1],
+            section2,
+            (tS16)gProgram_state.AI_vehicles.path_sections[section2].node_indices[0],
+            (tS16)gProgram_state.AI_vehicles.path_sections[section2].node_indices[1]);
+        gProgram_state.AI_vehicles.path_sections[section1].min_speed[1] = gProgram_state.AI_vehicles.path_sections[section2].min_speed[1];
+        gProgram_state.AI_vehicles.path_sections[section1].max_speed[1] = gProgram_state.AI_vehicles.path_sections[section2].max_speed[1];
+        node_no = (tS16)gProgram_state.AI_vehicles.path_sections[section2].node_indices[1];
+        gProgram_state.AI_vehicles.path_sections[section1].node_indices[1] = node_no;
+        DoNotDprintf("Section 1's new end node is #%d", node_no);
+        for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections; section_no_index++) {
+            if ((tS16)gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index] == section2) {
+                gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index] = section1;
+            }
+        }
+        gProgram_state.AI_vehicles.path_nodes[pNode_to_delete].number_of_sections = 0;
+        gProgram_state.AI_vehicles.path_sections[section2].node_indices[0] = -1;
+        gProgram_state.AI_vehicles.path_sections[section2].node_indices[1] = -1;
+        DeleteSection(section2);
+    }
+    for (node_no = pNode_to_delete; node_no < gProgram_state.AI_vehicles.number_of_path_nodes - 1; node_no++) {
+        gProgram_state.AI_vehicles.path_nodes[node_no] = gProgram_state.AI_vehicles.path_nodes[node_no + 1];
+    }
+    for (section_no = 0; section_no < gProgram_state.AI_vehicles.number_of_path_sections; section_no++) {
+        if (pNode_to_delete < (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]) {
+            gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]--;
+        }
+        if (pNode_to_delete < (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]) {
+            gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]--;
+        }
+    }
+    gProgram_state.AI_vehicles.number_of_path_nodes--;
+}
+
+inline void C2_HOOK_FASTCALL DeleteOrphanNodes(void) {
+    tS16 node_no;
+
+    for (node_no = 0; node_no < gProgram_state.AI_vehicles.number_of_path_nodes; node_no++) {
+        while (node_no < gProgram_state.AI_vehicles.number_of_path_nodes && gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections == 0) {
+            DeleteNode(node_no, 1);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004b1ec0
+int C2_HOOK_FASTCALL ConsistencyCheck(void) {
+    tS16 node_no;
+    tS16 section_no;
+    tS16 start_node;
+    tS16 finish_node;
+    tS16 section_no_index;
+    tS16 section_no_index1;
+    int found_how_many;
+    int failed;
+    tU8* nodes_referenced_by_sections_array;
+    tU8* sections_referenced_by_nodes_array;
+
+    failed = 0;
+#ifdef REC2_FIX_BUGS
+    nodes_referenced_by_sections_array = NULL;
+    sections_referenced_by_nodes_array = NULL;
+#endif
+    if (gProgram_state.AI_vehicles.number_of_path_nodes != 0) {
+        nodes_referenced_by_sections_array = BrMemAllocate(gProgram_state.AI_vehicles.number_of_path_nodes, kMem_nodes_array);
+        memset(nodes_referenced_by_sections_array, 0, gProgram_state.AI_vehicles.number_of_path_nodes);
+    }
+    if (gProgram_state.AI_vehicles.number_of_path_sections != 0) {
+        sections_referenced_by_nodes_array = BrMemAllocate(gProgram_state.AI_vehicles.number_of_path_sections, kMem_sections_array);
+        memset(sections_referenced_by_nodes_array, 0, gProgram_state.AI_vehicles.number_of_path_sections);
+    }
+    for (section_no = 0; section_no < gProgram_state.AI_vehicles.number_of_path_sections; section_no++) {
+        start_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0];
+        finish_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1];
+        if (start_node == finish_node) {
+            DoNotDprintf("CONSISTENCY FAILURE: Section #%d has both ends attached to same node!", section_no);
+            failed = 1;
+        }
+        if (start_node < 0 || start_node > gProgram_state.AI_vehicles.number_of_path_nodes - 1) {
+            DoNotDprintf("CONSISTENCY FAILURE: Section #%d references invalid node (#%d) - should be in range 0..%d",
+                section_no, start_node, gProgram_state.AI_vehicles.number_of_path_nodes - 1);
+            failed = 1;
+        } else {
+            nodes_referenced_by_sections_array[start_node] = 1;
+            nodes_referenced_by_sections_array[finish_node] = 1;
+            found_how_many = 0;
+            for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[start_node].number_of_sections; section_no_index++) {
+                if ((tS16)gProgram_state.AI_vehicles.path_nodes[start_node].sections[section_no_index] == section_no) {
+                    found_how_many++;
+                }
+            }
+            if (found_how_many == 0) {
+                DoNotDprintf("CONSISTENCY FAILURE: Section #%d references node #%d but not vice-versa",
+                    section_no, start_node);
+                failed = 1;
+            }
+        }
+        if (finish_node < 0 || finish_node > gProgram_state.AI_vehicles.number_of_path_nodes - 1) {
+            DoNotDprintf("CONSISTENCY FAILURE: Section #%d references invalid node (#%d) - should be in range 0..%d",
+                section_no, finish_node, gProgram_state.AI_vehicles.number_of_path_nodes - 1);
+            failed = 1;
+        } else {
+            found_how_many = 0;
+            for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[finish_node].number_of_sections; section_no_index++) {
+                if ((tS16)gProgram_state.AI_vehicles.path_nodes[finish_node].sections[section_no_index] == section_no) {
+                    found_how_many++;
+                }
+            }
+            if (found_how_many == 0) {
+                DoNotDprintf("CONSISTENCY FAILURE: Section #%d references node #%d but not vice-versa",
+                    section_no, finish_node);
+                failed = 1;
+            }
+        }
+    }
+    for (node_no = 0; node_no < gProgram_state.AI_vehicles.number_of_path_nodes; node_no++) {
+        for (section_no_index = 0; section_no_index < gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections; section_no_index++) {
+            section_no = (tS16)gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index];
+            if (section_no < 0 || section_no > gProgram_state.AI_vehicles.number_of_path_sections - 1) {
+                DoNotDprintf("CONSISTENCY FAILURE: Node #%d references invalid section (#%d) - should be in range 0..%d",
+                    node_no, section_no, gProgram_state.AI_vehicles.number_of_path_sections - 1);
+                failed = 1;
+            } else {
+                sections_referenced_by_nodes_array[section_no] = 1;
+                if ((tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0] != node_no
+                    && (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1] != node_no) {
+                    DoNotDprintf("CONSISTENCY FAILURE: Node #%d references section #%d but not vice-versa",
+                        node_no, section_no);
+                    failed = 1;
+                }
+            }
+            found_how_many = 0;
+            for (section_no_index1 = section_no_index; section_no_index1 < gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections; section_no_index1++) {
+                found_how_many += ((tS16)gProgram_state.AI_vehicles.path_nodes[node_no].sections[section_no_index1] == section_no);
+            }
+            if (found_how_many > 1) {
+                DoNotDprintf("CONSISTENCY FAILURE: Node #%d references section #%d multiple times",
+                    node_no, section_no);
+                failed = 1;
+            }
+        }
+    }
+    for (section_no = 0; section_no < gProgram_state.AI_vehicles.number_of_path_sections; section_no++) {
+        if (!sections_referenced_by_nodes_array[section_no]) {
+            DoNotDprintf("CONSISTENCY FAILURE: Section #%d not referenced by any nodes", section_no);
+            failed = 1;
+        }
+    }
+    for (node_no = 0; node_no < gProgram_state.AI_vehicles.number_of_path_nodes; node_no++) {
+        if (!nodes_referenced_by_sections_array[node_no]) {
+            DoNotDprintf("CONSISTENCY FAILURE: Node #%d not referenced by any sections", node_no);
+            failed = 1;
+        }
+    }
+    if (gProgram_state.AI_vehicles.number_of_path_nodes != 0) {
+        BrMemFree(nodes_referenced_by_sections_array);
+    }
+    if (gProgram_state.AI_vehicles.number_of_path_sections != 0) {
+        BrMemFree(sections_referenced_by_nodes_array);
+    }
+    if (failed) {
+        DoNotDprintf("CONSISTENCY FAILURE INFORMATION: Allegedly %d sections and %d nodes",
+            gProgram_state.AI_vehicles.number_of_path_sections,
+            gProgram_state.AI_vehicles.number_of_path_nodes);
+        DoNotDprintf("^^^ CONSISTENCY FAILURE ^^^");
+        PDEnterDebugger("OPPONENT PATH CONSISTENCY FAILURE - refer to DIAGNOST.TXT");
+        return 0;
+    }
+    return 1;
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004b2310
+void C2_HOOK_FASTCALL WriteOutOppoPaths(void) {
+    char the_path[256];
+    char str[13];
+    FILE* f;
+    int i;
+
+    if (!gMade_path_filename) {
+        i = 0;
+#ifdef REC2_MATCHING
+        sprintf(str, "OPATH%0.3d.TXT", i);
+#else
+        sprintf(str, "OPATH%03d.TXT", i);
+#endif
+        PathCat(the_path, gApplication_path, str);
+        f = DRfopen(the_path, "r+");
+        while (f != NULL) {
+            PFfclose(f);
+            i++;
+#ifdef REC2_MATCHING
+            sprintf(str, "OPATH%0.3d.TXT", i);
+#else
+            sprintf(str, "OPATH%03d.TXT", i);
+#endif
+            PathCat(the_path, gApplication_path, str);
+            f = DRfopen(the_path, "r+");
+        }
+        strcpy(gOppo_path_filename, the_path);
+        gMade_path_filename = 1;
+    }
+    f = DRfopen(gOppo_path_filename, "wt");
+    fprintf(f, "%s\n", "START OF OPPONENT PATHS");
+    fprintf(f, "\n%-3d                             // Number of path nodes\n",
+        gProgram_state.AI_vehicles.number_of_path_nodes);
+    for (i = 0; i < gProgram_state.AI_vehicles.number_of_path_nodes; i++) {
+        fprintf(f, "%9.3f,%9.3f,%9.3f   // Node #%d\n",
+            gProgram_state.AI_vehicles.path_nodes[i].pos.v[0],
+            gProgram_state.AI_vehicles.path_nodes[i].pos.v[1],
+            gProgram_state.AI_vehicles.path_nodes[i].pos.v[2],
+            i);
+    }
+    fprintf(f, "\n%-3d                                           // Number of path sections\n",
+        gProgram_state.AI_vehicles.number_of_path_sections);
+    for (i = 0; i < gProgram_state.AI_vehicles.number_of_path_sections; i++) {
+        fprintf(f, "%4d,%4d,%4d,%4d,%4d,%4d,%7.1f,%5d   // Section #%d\n",
+            (tS16)gProgram_state.AI_vehicles.path_sections[i].node_indices[0],
+            (tS16)gProgram_state.AI_vehicles.path_sections[i].node_indices[1],
+            gProgram_state.AI_vehicles.path_sections[i].min_speed[0],
+            gProgram_state.AI_vehicles.path_sections[i].max_speed[0],
+            gProgram_state.AI_vehicles.path_sections[i].min_speed[1],
+            gProgram_state.AI_vehicles.path_sections[i].max_speed[1],
+            gProgram_state.AI_vehicles.path_sections[i].width,
+            gProgram_state.AI_vehicles.path_sections[i].one_way ? (gProgram_state.AI_vehicles.path_sections[i].type + 1000) : gProgram_state.AI_vehicles.path_sections[i].type,
+            i);
+    }
+    fprintf(f, "\n%-2d                                                            // Number of cop start points\n",
+        gProgram_state.AI_vehicles.number_of_cops);
+    for (i = 0; i < gProgram_state.AI_vehicles.number_of_cops; i++) {
+        fprintf(f, "%9.3f,%9.3f,%9.3f,%9.3f,%9.3f,%9.3f   // Cop start point #%d\n",
+            gProgram_state.AI_vehicles.cop_start_points[i].v[0],
+            gProgram_state.AI_vehicles.cop_start_points[i].v[1],
+            gProgram_state.AI_vehicles.cop_start_points[i].v[2],
+            0.f, 0.f, 0.f, i);
+    }
+    fprintf(f, "\n%s\n", "END OF OPPONENT PATHS");
+    PFfclose(f);
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x004a9600
 // FUNCTION: CARMA2_SW 0x004a5770
@@ -1240,10 +1803,165 @@ void C2_HOOK_FASTCALL LoadCopCars(tRace_info* pRace_info) {
     gProgram_state.AI_vehicles.number_of_cops = 0;
 }
 
-// STUB: CARMA2_HW 0x004a9610
-// STUB: CARMA2_SW 0x004a5780
+// FUNCTION: CARMA2_HW 0x004a9610
+// FUNCTION: CARMA2_SW 0x004a5780
+// FUNCTION: CARMA2_CHEAT 0x004aa930
 void C2_HOOK_FASTCALL LoadInOppoPaths(FILE* pF) {
-    NOT_IMPLEMENTED();
+    char s[256];
+    char* res;
+    int section_no;
+    int node_no;
+    int i;
+    br_scalar x;
+    br_scalar y;
+    br_scalar z;
+    br_scalar scalars[8];
+    br_scalar distance;
+    tPath_node* node_ptr;
+    br_vector3 section_v;
+    br_vector3 positive_y_vector;
+    br_vector3 intersect;
+    br_vector3 cop_to_section;
+#ifdef REC2_CHEAT
+    int data_errors;
+    int sections_to_delete;
+    tS16 delete_these[1024];
+
+    data_errors = 0;
+    sections_to_delete = 0;
+#endif
+    DoNotDprintf("Start of LoadInOppoPaths()...");
+    gProgram_state.AI_vehicles.number_of_path_nodes = 0;
+    gProgram_state.AI_vehicles.number_of_path_sections = 0;
+    gProgram_state.AI_vehicles.path_nodes = NULL;
+    gProgram_state.AI_vehicles.path_sections = NULL;
+    gBit_per_node = NULL;
+    gBIG_APC_index = -1;
+    do {
+        res = GetALineAndDontArgue(pF, s);
+    } while (res != NULL && strcmp("START OF OPPONENT PATHS", s) != 0);
+    if (res != NULL) {
+        ReallocExtraPathNodes(GetAnInt(pF));
+        if (gProgram_state.AI_vehicles.number_of_path_nodes != 0) {
+            for (node_no = 0; node_no < gProgram_state.AI_vehicles.number_of_path_nodes; node_no++) {
+                GetThreeFloats(pF, &x, &y, &z);
+                gProgram_state.AI_vehicles.path_nodes[node_no].pos.v[0] = x;
+                gProgram_state.AI_vehicles.path_nodes[node_no].pos.v[1] = y;
+                gProgram_state.AI_vehicles.path_nodes[node_no].pos.v[2] = z;
+                gProgram_state.AI_vehicles.path_nodes[node_no].number_of_sections = 0;
+            }
+        }
+        ReallocExtraPathSections(GetAnInt(pF));
+        if (gProgram_state.AI_vehicles.number_of_path_sections != 0) {
+            for (section_no = 0; section_no < gProgram_state.AI_vehicles.number_of_path_sections; section_no++) {
+                PossibleService();
+                GetNScalars(pF, 8, scalars);
+                gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0] = (tU16)scalars[0];
+                gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1] = (tU16)scalars[1];
+                gProgram_state.AI_vehicles.path_sections[section_no].min_speed[0] = (tU8)scalars[2];
+                gProgram_state.AI_vehicles.path_sections[section_no].max_speed[0] = (tU8)scalars[3];
+                gProgram_state.AI_vehicles.path_sections[section_no].min_speed[1] = (tU8)scalars[4];
+                gProgram_state.AI_vehicles.path_sections[section_no].max_speed[1] = (tU8)scalars[5];
+                gProgram_state.AI_vehicles.path_sections[section_no].width = scalars[6];
+                BrVector3Sub(&section_v,
+                    &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]].pos,
+                    &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]].pos);
+                gProgram_state.AI_vehicles.path_sections[section_no].length = BrVector3Length(&section_v);
+                if (scalars[7] >= 1000.0f) {
+                    gProgram_state.AI_vehicles.path_sections[section_no].type = (tU8)(scalars[7] - 1000.0f);
+                    gProgram_state.AI_vehicles.path_sections[section_no].one_way = 1;
+                } else {
+                    gProgram_state.AI_vehicles.path_sections[section_no].type = (tU8)scalars[7];
+                    gProgram_state.AI_vehicles.path_sections[section_no].one_way = 0;
+                }
+                for (node_no = 0; node_no < 2; node_no++) {
+                    node_ptr = &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[node_no]];
+                    if (node_ptr->number_of_sections < 8) {
+                        node_ptr->sections[node_ptr->number_of_sections] = section_no;
+                        node_ptr->number_of_sections++;
+                    } else {
+                        DoNotDprintf("ERROR: Too many sections (including section #%d) attached to node #%d",
+                            section_no,
+                            (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[node_no]);
+#ifdef REC2_CHEAT
+                        data_errors = 1;
+#endif
+                    }
+                }
+#ifdef REC2_CHEAT
+                BrVector3Sub(&section_v,
+                    &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]].pos,
+                    &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]].pos);
+                if (BrVector3LengthSquared(&section_v) == 0.0f) {
+                    DoNotDprintf("ERROR: Opponent path section #%d has zero length (nodes #%d and #%d are in same position). Section and one node will be deleted.",
+                        section_no,
+                        (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0],
+                        (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]);
+                    delete_these[sections_to_delete] = section_no;
+                    sections_to_delete++;
+                }
+#endif
+            }
+        }
+#ifdef REC2_CHEAT
+        if (data_errors) {
+            PDFatalError("Opponent path data inconsistencies. Unable to rectumify them.");
+        }
+        if (sections_to_delete != 0) {
+            for (i = 0; i < sections_to_delete; i++) {
+                DoNotDprintf("Deleting section #%d (was #%d)", delete_these[i], i + delete_these[i]);
+                DeleteSection(delete_these[i]);
+                DeleteOrphanNodes();
+                for (node_no = i; node_no < sections_to_delete; node_no++) {
+                    delete_these[i]--;
+                }
+            }
+            WriteOutOppoPaths();
+            sprintf(s, "Errors in opponent path data. All have been corrected and written out to '%s'. Refer to diagnostic file for more details.", gOppo_path_filename);
+            PDFatalError(s);
+        }
+#endif
+        if (gAusterity_mode || gNet_mode != eNet_mode_none) {
+            gProgram_state.AI_vehicles.number_of_cops = GetAnInt(pF);
+            for (i = 0; i < gProgram_state.AI_vehicles.number_of_cops; i++) {
+                GetALineAndDontArgue(pF, s);
+            }
+            gProgram_state.AI_vehicles.number_of_cops = 0;
+        } else {
+            gProgram_state.AI_vehicles.number_of_cops = GetAnInt(pF);
+            if (gProgram_state.AI_vehicles.number_of_cops != 0) {
+                for (i = 0; i < gProgram_state.AI_vehicles.number_of_cops; i++) {
+                    PossibleService();
+                    GetNScalars(pF, 6, scalars);
+                    BrVector3Set(&gProgram_state.AI_vehicles.cop_start_points[i], scalars[0], scalars[1], scalars[2]);
+                    if (scalars[3] == 9.0f && scalars[4] == 9.0f && scalars[5] == 9.0f) {
+                        gBIG_APC_index = i;
+                    }
+                    FindNearestGeneralSection(NULL, &gProgram_state.AI_vehicles.cop_start_points[i], &section_v, &intersect, &distance);
+                    BrVector3Set(&positive_y_vector, 0.0f, 1.0f, 0.0f);
+                    BrVector3Cross(&gProgram_state.AI_vehicles.cop_start_vectors[i], &positive_y_vector, &section_v);
+                    BrVector3Sub(&cop_to_section, &intersect, &gProgram_state.AI_vehicles.cop_start_points[i]);
+                    if (BrVector3Dot(&gProgram_state.AI_vehicles.cop_start_vectors[i], &cop_to_section) < 0.0f) {
+                        BrVector3Negate(&gProgram_state.AI_vehicles.cop_start_vectors[i], &gProgram_state.AI_vehicles.cop_start_vectors[i]);
+                    }
+                }
+            }
+        }
+        do {
+            GetALineAndDontArgue(pF, s);
+        } while (strcmp("END OF OPPONENT PATHS", s) != 0);
+        if (gProgram_state.AI_vehicles.number_of_path_sections != 0) {
+            gBit_per_node = BrMemAllocate((gProgram_state.AI_vehicles.number_of_path_nodes + 7) / 8, kMem_oppo_bit_per_node);
+        } else {
+            gBit_per_node = NULL;
+        }
+        DoNotDprintf("End of LoadInOppoPaths(), totals:");
+        DoNotDprintf("Nodes: %d", gProgram_state.AI_vehicles.number_of_path_nodes);
+        DoNotDprintf("Sections: %d", gProgram_state.AI_vehicles.number_of_path_sections);
+#ifdef REC2_CHEAT
+        ConsistencyCheck();
+#endif
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x004a9c50
@@ -1268,9 +1986,120 @@ void C2_HOOK_FASTCALL DisposeOpponentPaths(void) {
     gBit_per_node = NULL;
 }
 
-// MungeOpponents
+// STUB: CARMA2_HW 0x004a9e10
+// STUB: CARMA2_SW 0x004a5f80
+// STUB: CARMA2_CHEAT 0x004ab2f0
+void C2_HOOK_FASTCALL MungeOpponents(tU32 pFrame_period) {
+    /* FIXME: MungeAIWorld passes pFrame_period in ecx; the Mac version has no parameter */
+    NOT_IMPLEMENTED();
+}
 
-// InitOpponents
+// FUNCTION: CARMA2_HW 0x004add50
+// FUNCTION: CARMA2_SW 0x004a9ec0
+// FUNCTION: CARMA2_CHEAT 0x004af260
+void C2_HOOK_FASTCALL InitOpponents(tRace_info* pRace_info) {
+    int i;
+    int opponent_number;
+    int rank_dependent_difficulty;
+    int skill_dependent_difficulty;
+    br_bounds bounds;
+    tCar_spec* car_spec;
+    tOpponent_spec* opponent_spec;
+
+    gNext_grudge_reduction = gTime_stamp_for_this_munging + 10000;
+    gGrudge_reduction_per_period = 3 - gProgram_state.skill_level;
+#ifdef REC2_CHEAT
+    gProcessing_opponents = 1;
+#endif
+    gFirst_frame = 1;
+    gAcknowledged_start = 0;
+    gStart_jumped = 0;
+    gNum_viewable_cars = 0;
+    gViewable_car_list[gNum_viewable_cars] = &gProgram_state.current_car;
+    gNum_viewable_cars++;
+    BrActorToBounds(&bounds, gProgram_state.track_spec.the_actor);
+    gMinimum_yness_before_knackerisation = bounds.min.v[1] - 2.0f;
+    gHead_on_cos_value = (float)cos(0.5235668420791626);
+    gAcme_frame_count = 0;
+    gProgram_state.current_car.no_of_processes_recording_my_trail = 0;
+    gProgram_state.current_car.field_0x1540 = 0;
+    gProgram_state.current_car.field_0x155c = -1;
+    rank_dependent_difficulty = (int)((101.0 - (1.0 - (double)gCurrent_race.index / gNumber_of_races) * 99.0) / -10.0);
+    skill_dependent_difficulty = gProgram_state.skill_level * 5;
+    gBig_bang = (int)(70.0f - (2 * skill_dependent_difficulty - 3 * rank_dependent_difficulty) * gOpponent_nastyness_frigger);
+    gIn_view_distance = MAX(45.0f, gCamera_yon + 10.0f);
+    if (gNet_mode != eNet_mode_none) {
+        gProgram_state.AI_vehicles.number_of_opponents = 0;
+    } else {
+        gProgram_state.AI_vehicles.number_of_opponents = pRace_info->number_of_racers - 1;
+    }
+    for (i = 0, opponent_number = 0; i < gProgram_state.AI_vehicles.number_of_opponents; i++, opponent_number++) {
+        PossibleService();
+        if (pRace_info->opponent_list[opponent_number].index < 0) {
+            opponent_number++;
+        }
+        gProgram_state.AI_vehicles.opponents[i].car_spec = pRace_info->opponent_list[opponent_number].car_spec;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->car_ID = i + 0x200;
+        DoNotDprintf("Car '%s', car_ID %x",
+            gProgram_state.AI_vehicles.opponents[i].car_spec->driver_name,
+            (tU16)gProgram_state.AI_vehicles.opponents[i].car_spec->car_ID);
+        gProgram_state.AI_vehicles.opponents[i].index = pRace_info->opponent_list[opponent_number].index;
+        gProgram_state.AI_vehicles.opponents[i].time_last_processed = gTime_stamp_for_this_munging;
+        gProgram_state.AI_vehicles.opponents[i].next_repair_check = 0;
+        gProgram_state.AI_vehicles.opponents[i].repair_interval = IRandomBetween(gMinTimeOpponentRepair, gMaxTimeOpponentRepair) * 60000;
+        gProgram_state.AI_vehicles.opponents[i].last_repair_time = gTime_stamp_for_this_munging;
+        DoNotDprintf("*** Opponent %s, repair_interval is %d",
+            gProgram_state.AI_vehicles.opponents[i].car_spec->driver_name,
+            gProgram_state.AI_vehicles.opponents[i].repair_interval);
+        gProgram_state.AI_vehicles.opponents[i].time_this_objective_started = gTime_stamp_for_this_munging;
+        gProgram_state.AI_vehicles.opponents[i].last_moved_ok = gTime_stamp_for_this_munging;
+        gProgram_state.AI_vehicles.opponents[i].last_in_view = 0;
+        gProgram_state.AI_vehicles.opponents[i].stun_time_ends = 0;
+        gProgram_state.AI_vehicles.opponents[i].next_player_visibility_check = gTime_stamp_for_this_munging + IRandomBetween(0, 900) + 2000;
+        gProgram_state.AI_vehicles.opponents[i].next_out_of_world_check = gTime_stamp_for_this_munging + 500;
+        gProgram_state.AI_vehicles.opponents[i].finished_for_this_race = 0;
+        gProgram_state.AI_vehicles.opponents[i].physics_me = 1;
+        gProgram_state.AI_vehicles.opponents[i].pursue_from_start = 0;
+        gProgram_state.AI_vehicles.opponents[i].cheating = 0;
+        gProgram_state.AI_vehicles.opponents[i].knackeredness_detected = 0;
+        gProgram_state.AI_vehicles.opponents[i].players_section_when_last_calced_full_path = -1;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->last_person_to_hit_us = NULL;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->last_person_we_hit = NULL;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->last_collision_time = 0;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->last_time_we_touched_a_player = gTime_stamp_for_this_munging;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->grudge_raised_recently = 1;
+        gProgram_state.AI_vehicles.opponents[i].car_spec->no_of_processes_recording_my_trail = 0;
+        gProgram_state.AI_vehicles.opponents[i].nnext_sections = 0;
+        gProgram_state.AI_vehicles.opponents[i].new_objective_required = 1;
+        gProgram_state.AI_vehicles.opponents[i].current_objective = eOOT_none;
+        gProgram_state.AI_vehicles.opponents[i].has_moved_at_some_point = 0;
+        gProgram_state.AI_vehicles.opponents[i].player_in_view_now = 0;
+        gProgram_state.AI_vehicles.opponents[i].acknowledged_piv = 0;
+        gProgram_state.AI_vehicles.opponents[i].field_0xb4 = 0;
+        gProgram_state.AI_vehicles.opponents[i].nastiness = (float)((((gOpponents[gProgram_state.AI_vehicles.opponents[i].index].strength_rating - 1) / 4.0
+                                                                        + gProgram_state.skill_level / 2.0
+                                                                        + gCurrent_race.race_spec->opponent_nastiness_level)
+            / 3.0) * gOpponent_nastyness_frigger);
+        BrVector3Set(&gProgram_state.AI_vehicles.opponents[i].pos_last_frame, 0.0f, 0.0f, 0.0f);
+        gOpponents[gProgram_state.AI_vehicles.opponents[i].index].psyche.grudge_against_player = 10;
+        gViewable_car_list[gNum_viewable_cars] = gProgram_state.AI_vehicles.opponents[i].car_spec;
+        gNum_viewable_cars++;
+        StunTheBugger(&gProgram_state.AI_vehicles.opponents[i], 0xfffffff);
+    }
+    if (gChallenger_index__opponent >= 0) {
+        car_spec = GetCarSpecFromGlobalOppoIndex(gChallenger_index__opponent);
+        opponent_spec = GetOpponentSpecFromCarSpec(car_spec);
+        if (opponent_spec != NULL) {
+            opponent_spec->pursue_from_start = 1;
+        } else {
+            DoNotDprintf("ERROR - can't record dare - no opponent_spec for car_spec");
+        }
+        gChallenger_index__opponent = -1;
+    }
+    ResetPredominantJobbies();
+    gActive_car_list_rebuild_required = 1;
+    RebuildActiveCarList();
+}
 
 // FUNCTION: CARMA2_HW 0x004ae5d0
 // FUNCTION: CARMA2_SW 0x004aa740
@@ -1459,6 +2288,7 @@ int C2_HOOK_FASTCALL GetOpponentsRealSection(tOpponent_spec* pOpponent_spec, int
 
 // FUNCTION: CARMA2_HW 0x004aea00
 // FUNCTION: CARMA2_SW 0x004aab70
+// FUNCTION: CARMA2_CHEAT 0x004aff10
 int C2_HOOK_FASTCALL GetOpponentsFirstSection(const tOpponent_spec* pOpponent_spec) {
     if (pOpponent_spec->current_objective == eOOT_pursue_and_twat) {
         if (pOpponent_spec->pursue_car_data.state == ePCS_following_trail) {
@@ -1562,6 +2392,7 @@ void C2_HOOK_FASTCALL InitOpponentPsyche(int pOpponent_index) {
 
 // FUNCTION: CARMA2_HW 0x004aeeb0
 // FUNCTION: CARMA2_SW 0x004ab020
+// FUNCTION: CARMA2_CHEAT 0x004b0410
 void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother_car) {
 
     if (pA_car != NULL && pA_car->driver == eDriver_local_human) {
@@ -1572,6 +2403,88 @@ void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother
     }
 }
 
-// RecordOpponentTwattageOccurrence
+// FUNCTION: CARMA2_HW 0x004aeef0
+// FUNCTION: CARMA2_SW 0x004ab060
+// FUNCTION: CARMA2_CHEAT 0x004b0450
+void C2_HOOK_FASTCALL RecordOpponentTwattageOccurrence(tCar_spec* pTwatter, tCar_spec* pTwattee) {
+    int bangness;
+    int twatter_index;
+    int twattee_index;
+    int grudginess_caused_by_damage;
+    int new_grudge_value;
+    float damage;
+    tOpponent_spec* twattee_opponent_spec;
+    tOpponent_spec* twatter_opponent_spec;
+
+    if ((pTwatter == NULL || pTwatter->driver != eDriver_oppo) && (pTwattee == NULL || pTwattee->driver != eDriver_oppo)) {
+        return;
+    }
+    damage = pTwattee->damage_magnitude_accumulator;
+    bangness = (int)MIN(100.0, sqrt(damage * 3.0 * 100000.0));
+    grudginess_caused_by_damage = bangness / 10 + 50 * CAR_SPEC_IS_ROZZER(pTwattee);
+    DoNotDprintf("Frame %0.6d: %s hit %s, damage %f, bangness %d, gBig_bang %d, grudginess %d",
+        gAcme_frame_count,
+        pTwatter->driver_name,
+        pTwattee->driver_name,
+        damage,
+        bangness,
+        gBig_bang,
+        grudginess_caused_by_damage);
+    if (bangness < 5) {
+        return;
+    }
+    pTwatter->last_collision_time = gTime_stamp_for_this_munging;
+    pTwatter->last_person_we_hit = pTwattee;
+    pTwattee->last_collision_time = gTime_stamp_for_this_munging;
+    pTwattee->last_person_to_hit_us = pTwatter;
+    pTwattee->grudge_raised_recently = 1;
+    if (bangness >= gBig_bang || CAR_SPEC_IS_ROZZER(pTwattee)) {
+        pTwattee->big_bang = 1;
+    }
+    if (bangness >= 80) {
+        pTwattee->scary_bang = 1;
+    }
+    if (pTwatter != NULL && pTwatter->driver == eDriver_local_human) {
+        twattee_opponent_spec = GetOpponentSpecFromCarSpec(pTwattee);
+        if (pTwattee->scary_bang && gOpponents[twattee_opponent_spec->index].strength_rating < 5) {
+            StunTheBugger(twattee_opponent_spec, 30 * MIN(100, bangness) + 1000);
+        }
+        twattee_index = twattee_opponent_spec->index;
+        new_grudge_value = grudginess_caused_by_damage + gOpponents[twattee_index].psyche.grudge_against_player;
+        if (new_grudge_value > 100) {
+            new_grudge_value = 100;
+        }
+        gOpponents[twattee_index].psyche.grudge_against_player = new_grudge_value;
+    } else if (pTwattee != NULL && pTwattee->driver == eDriver_local_human) {
+        twatter_opponent_spec = GetOpponentSpecFromCarSpec(pTwatter);
+        if (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat && twatter_opponent_spec->pursue_car_data.pursuee == pTwattee) {
+            twatter_opponent_spec->pursue_car_data.time_last_twatted_em = gTime_stamp_for_this_munging;
+        }
+        twatter_index = twatter_opponent_spec->index;
+        new_grudge_value = gOpponents[twatter_index].psyche.grudge_against_player - (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat ? 0 : 2 * grudginess_caused_by_damage);
+        if (new_grudge_value < 0) {
+            new_grudge_value = 0;
+        }
+        gOpponents[twatter_index].psyche.grudge_against_player = new_grudge_value;
+    } else {
+        twatter_opponent_spec = GetOpponentSpecFromCarSpec(pTwatter);
+        twattee_opponent_spec = GetOpponentSpecFromCarSpec(pTwattee);
+        if (pTwattee->scary_bang && gOpponents[twattee_opponent_spec->index].strength_rating < 5) {
+            StunTheBugger(twattee_opponent_spec, 30 * bangness + 1000);
+        }
+        twatter_index = twatter_opponent_spec->index;
+        twattee_index = twattee_opponent_spec->index;
+        if (twatter_opponent_spec->current_objective == eOOT_pursue_and_twat && twatter_opponent_spec->pursue_car_data.pursuee == pTwattee) {
+            twatter_opponent_spec->pursue_car_data.time_last_twatted_em = gTime_stamp_for_this_munging;
+        }
+        if (CAR_SPEC_IS_OPPONENT(pTwatter) && CAR_SPEC_IS_ROZZER(pTwattee)) {
+            new_grudge_value = grudginess_caused_by_damage + gOpponents[twattee_index].psyche.grudge_against_player;
+            if (new_grudge_value > 100) {
+                new_grudge_value = 100;
+            }
+            gOpponents[twattee_index].psyche.grudge_against_player = new_grudge_value;
+        }
+    }
+}
 
 // GetOpponentMood
