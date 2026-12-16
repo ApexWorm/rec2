@@ -308,7 +308,7 @@ void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
 
     object = &pDrone->collision_info;
     BrActorToBounds(&bnds, pDrone->actor);
-    bnds.min.v[1] -= -0.001f;
+    bnds.min.v[1] += 0.001f;
     if (pDrone->field_0x46) {
         original_shape = object->shape;
     }
@@ -322,7 +322,7 @@ void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
         object->shape->box.common.next = NULL;
         pDrone->field_0x46 = 1;
     }
-    object->flags_0x238 = 0x10;
+    object->flags_0x238 = 16;
     object->owner = pDrone;
     object->actor = pDrone->actor;
     object->M = pDrone->form->M;
@@ -335,12 +335,12 @@ void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
     UpdateCollisionObject(object);
     GetNewBoundingBox(&object->field_0xf4, &object->bb1, &object->transform_matrix);
     BrVector3Sub(&size, &bnds.max, &bnds.min);
-    object->I.v[0] = (size.v[2] * size.v[2] + size.v[1] * size.v[1]) * (object->M / 12.0f);
+    object->I.v[0] = (size.v[1] * size.v[1] + size.v[2] * size.v[2]) * (object->M / 12.0f);
     object->I.v[1] = (size.v[2] * size.v[2] + size.v[0] * size.v[0]) * (object->M / 12.0f);
-    object->I.v[2] = (size.v[1] * size.v[1] + size.v[0] * size.v[0]) * (object->M / 12.0f);
-    object->cmpos.v[0] = (br_scalar)(bnds.min.v[0] - pDrone->form->center.v[1] * size.v[0] * -0.01);
-    object->cmpos.v[1] = (br_scalar)(bnds.min.v[1] - pDrone->form->center.v[2] * size.v[1] * -0.01);
-    object->cmpos.v[2] = (br_scalar)(bnds.min.v[2] - pDrone->form->center.v[0] * size.v[2] * -0.01);
+    object->I.v[2] = (size.v[0] * size.v[0] + size.v[1] * size.v[1]) * (object->M / 12.0f);
+    object->cmpos.v[0] = (br_scalar)(bnds.min.v[0] + pDrone->form->center.v[1] * size.v[0] / 100.0);
+    object->cmpos.v[1] = (br_scalar)(bnds.min.v[1] + pDrone->form->center.v[2] * size.v[1] / 100.0);
+    object->cmpos.v[2] = (br_scalar)(bnds.min.v[2] + pDrone->form->center.v[0] * size.v[2] / 100.0);
     if (pDrone->form->type == kDroneType_train) {
         object->world_friction = -0.75f;
     }
