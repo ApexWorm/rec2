@@ -1101,9 +1101,7 @@ void C2_HOOK_FASTCALL DroneStateFuncPhysicsActive(tDrone_spec* pDrone, tDroneSta
         DoNotDprintf_drone("DroneStateFuncPhysicsActive() RUN");
         if ((!pDrone->field_0x44 || ((pDrone->form->flags & 0x4) && !pDrone->field_0x45)) && (pDrone->form->flags & 0x2)) {
             RemoveDroneFromPHIL(pDrone);
-            pDrone->collision_info.field_0x1a0 = 0x100000;
-            PHILSetObjectProperty(&pDrone->collision_info, 3, 1);
-            pDrone->field_0x5d4 = 0;
+            DoDroneHaltingStuff(pDrone);
             NewDroneState(pDrone, 1);
         }
         break;
