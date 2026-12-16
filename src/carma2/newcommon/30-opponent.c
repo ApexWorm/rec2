@@ -2312,6 +2312,7 @@ void C2_HOOK_FASTCALL InitOpponentPsyche(int pOpponent_index) {
 
 // FUNCTION: CARMA2_HW 0x004aeeb0
 // FUNCTION: CARMA2_SW 0x004ab020
+// FUNCTION: CARMA2_CHEAT 0x004b0410
 void C2_HOOK_FASTCALL TwoCarsHitEachOther(tCar_spec* pA_car, tCar_spec* pAnother_car) {
 
     if (pA_car != NULL && pA_car->driver == eDriver_local_human) {
