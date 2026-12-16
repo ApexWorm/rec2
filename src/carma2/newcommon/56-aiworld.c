@@ -198,7 +198,6 @@ void C2_HOOK_FASTCALL MakeAISimpleEditSectionHere(br_model* pModel, int pVertex_
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 1, &offset_up);
     MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 2, &offset_down);
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 3, &offset_down);
-    MakeFaceAndTextureIt(pModel, pFace_index, pVertex_index + 1, pVertex_index + 3, pVertex_index + 2, pMaterial_1);
-    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index, pVertex_index + 1, pVertex_index + 2, pMaterial_2);
+    MakeFaceAndTextureIt(pModel, pFace_index + 0, pVertex_index + 1, pVertex_index + 3, pVertex_index + 2, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index + 0, pVertex_index + 1, pVertex_index + 2, pMaterial_2);
 }
-
