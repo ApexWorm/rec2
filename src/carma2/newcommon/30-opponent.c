@@ -2051,7 +2051,7 @@ void C2_HOOK_FASTCALL RecordOpponentTwattageOccurrence(tCar_spec* pTwatter, tCar
         return;
     }
     damage = pTwattee->damage_magnitude_accumulator;
-    bangness = (int)MIN(100.0, sqrt(damage * 300000.0));
+    bangness = (int)MIN(100.0, sqrt(damage * 3.0 * 100000.0));
     grudginess_caused_by_damage = bangness / 10 + 50 * CAR_SPEC_IS_ROZZER(pTwattee);
     DoNotDprintf("Frame %0.6d: %s hit %s, damage %f, bangness %d, gBig_bang %d, grudginess %d",
         gAcme_frame_count,
