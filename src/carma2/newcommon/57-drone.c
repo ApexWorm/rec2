@@ -14,6 +14,7 @@
 #include "15-displays.h"
 #include "23-piping.h"
 #include "28-world3.h"
+#include "32-spark.h"
 #include "41-utility.h"
 #include "49-physics.h"
 #include "52-errors.h"
@@ -404,7 +405,12 @@ void C2_HOOK_FASTCALL LoadDroneActorsModels(tDrone_spec* pDrone_spec) {
         for (i = first_material; i < gDroneStorage.materials_count; i++) {
             if (gDroneStorage.materials[i] != NULL && gDroneStorage.materials[i]->colour_map != NULL) {
                 gDroneStorage.materials[i]->flags |= BR_MATF_LIGHT | BR_MATF_PRELIT;
+#ifdef REC2_HW
                 gDroneStorage.materials[i]->flags |= BR_MATF_SMOOTH;
+#endif
+#ifdef REC2_SW
+                gDroneStorage.materials[i]->index_shade = gShade_list[0];
+#endif
                 BrMaterialUpdate(gDroneStorage.materials[i], BR_MATU_ALL);
             }
             PossibleService();
