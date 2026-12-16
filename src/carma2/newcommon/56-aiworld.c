@@ -200,7 +200,7 @@ void C2_HOOK_FASTCALL MakeAIEditCubeHere(br_model* pModel, int pVertex_index, in
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 5, &offsets[5]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 6, &offsets[6]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 7, &offsets[7]);
-    MakeFaceAndTextureIt(pModel, pFace_index, pVertex_index + 3, pVertex_index + 2, pVertex_index + 1, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 0, pVertex_index + 3, pVertex_index + 2, pVertex_index + 1, pMaterial_1);
     MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index + 0, pVertex_index + 3, pVertex_index + 1, pMaterial_1);
     MakeFaceAndTextureIt(pModel, pFace_index + 2, pVertex_index + 1, pVertex_index + 5, pVertex_index + 4, pMaterial_2);
     MakeFaceAndTextureIt(pModel, pFace_index + 3, pVertex_index + 1, pVertex_index + 4, pVertex_index + 0, pMaterial_2);
