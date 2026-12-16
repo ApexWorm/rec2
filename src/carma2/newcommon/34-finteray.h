@@ -22,9 +22,9 @@ extern int gNearest_face_group;
 extern br_model* gNearest_model;
 extern br_matrix34 gPick_model_to_view__finteray;
 
-// BadDiv
+extern int C2_HOOK_FASTCALL BadDiv__finteray(br_scalar a, br_scalar b);
 
-// DRVector2AccumulateScale
+extern void C2_HOOK_FASTCALL DRVector2AccumulateScale__finteray(br_vector2* a, br_vector2* b, br_scalar s);
 
 extern int C2_HOOK_FASTCALL PickBoundsTestRay_finteray(br_bounds* pBounds, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, br_scalar* pNew_t_near, br_scalar* pNew_t_far);
 
@@ -82,13 +82,13 @@ extern int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* 
 
 // BoundsTransformTest
 
-extern int C2_HOOK_FASTCALL LineBoxColl(br_vector3* pStart, br_vector3* pEnd, br_bounds* pBounds, br_vector3* pPoint, br_scalar* pT);
+extern int C2_HOOK_FASTCALL LineBoxColl(const br_vector3* pStart, const br_vector3* pEnd, const br_bounds* pBounds, br_vector3* pPoint, br_scalar* pT);
 
 extern int C2_HOOK_FASTCALL SphereBoxIntersection(const br_bounds* pBounds, const br_vector3* pCenter, br_scalar pRadius_squared, br_vector3* pClosest);
 
-extern int C2_HOOK_FASTCALL LineBoxCollWithSphere(br_vector3* pStart, br_vector3* pEnd, br_bounds* pBounds, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
+extern int C2_HOOK_FASTCALL LineBoxCollWithSphere(const br_vector3* pStart, const br_vector3* pEnd, const br_bounds* pBounds, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
 
-extern int C2_HOOK_FASTCALL LineSphereColl(br_vector3* pStart, br_vector3* pEnd, tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
+extern int C2_HOOK_FASTCALL LineSphereColl(const br_vector3* pStart, const br_vector3* pEnd, const tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
 
 extern int C2_HOOK_FASTCALL LineSphereCollWithSphere(br_vector3* pStart, br_vector3* pEnd, tCollision_shape_sphere_data* pSphere, br_vector3* pPoint, br_vector3* pNormal, br_scalar* pT);
 
