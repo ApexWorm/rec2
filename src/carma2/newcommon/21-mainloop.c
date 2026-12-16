@@ -8,7 +8,9 @@
 
 #include "21-mainloop.h"
 
+#include "16-graphics1.h"
 #include "41-utility.h"
+#include "42-input.h"
 #include "69-sound.h"
 #include "globvars.h"
 #include "globvrpb.h"
@@ -20,6 +22,9 @@
 // GLOBAL: CARMA2_SW 0x00686868
 // GLOBAL: CARMA2_CHEAT 0x006940b4
 tU32 gOld_camera_time;
+
+// GLOBAL: CARMA2_CHEAT 0x006940bc
+int gInfo_mode;
 
 // GLOBAL: CARMA2_HW 0x0068c820
 // GLOBAL: CARMA2_SW 0x00686874
@@ -70,6 +75,26 @@ int gQueued_wasted_messages_count;
 // GLOBAL: CARMA2_CHEAT 0x0069401c
 tU32 gLast_wasted_message_start;
 
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00492560
+void C2_HOOK_FASTCALL ToggleInfo(void) {
+
+    if (KeyIsDown(7)) {
+        gAR_fudge_headups = !gAR_fudge_headups;
+    } else {
+        gInfo_on = !gInfo_on;
+        if (gInfo_on) {
+            gInfo_mode = PDKeyDown(0);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004925b0
+void C2_HOOK_FASTCALL FUN_004925b0(void) {
+
+}
+#endif
+
 // CalculateFrameRate
 
 void C2_HOOK_FASTCALL LoseOldestWastedMassage(void) {
@@ -108,11 +133,9 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     int error;
 
     if (gAction_replay_mode) {
-        tU32 last_tick_count;
         tU32 camera_period;
 
-        last_tick_count = gLast_tick_count;
-        gFrame_period = abs((int)(gLast_replay_frame_time - last_tick_count));
+        gFrame_period = abs((int)(gLast_replay_frame_time - gLast_tick_count));
         gLast_tick_count = gLast_replay_frame_time;
         new_camera_tick_count = PDGetTotalTime();
         new_tick_count = GetTotalTime();

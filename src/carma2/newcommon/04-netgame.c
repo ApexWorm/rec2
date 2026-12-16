@@ -153,7 +153,18 @@ void C2_HOOK_FASTCALL ReceivedRecover(tNet_message_chunk_recover* pContents) {
 
 // ReceivedShapeNumbers
 
-// FillInSimpleCarPos
+// FUNCTION: CARMA2_HW 0x00498460
+// FUNCTION: CARMA2_SW 0x00495090
+// FUNCTION: CARMA2_CHEAT 0x00498810
+void C2_HOOK_FASTCALL FillInSimpleCarPos(tNet_message_chunk* pContents, int pPlayer_index) {
+    tCar_spec* car;
+
+    car = gNet_players[pPlayer_index].car;
+    CompressVector3(&pContents->simple_car_pos.pos, &car->car_master_actor->t.t.translate.t, -500.0f, 500.0f);
+    pContents->simple_car_pos.yaw = BrRadianToAngle(atan2(car->car_master_actor->t.t.mat.m[2][0], car->car_master_actor->t.t.mat.m[2][2]));
+    pContents->simple_car_pos.player = gNet_players[pPlayer_index].ID;
+    pContents->simple_car_pos.repair_time = car->repair_time;
+}
 
 // ReceivedSimpleCarPos
 
@@ -501,7 +512,7 @@ void C2_HOOK_FASTCALL DeclareWinner(int pWinner_index) {
     if (gCurrent_net_game->type == eNet_game_type_4 || gCurrent_net_game->type == eNet_game_type_fight_to_death) {
         gNet_players[pWinner_index].score += gGame_scores[11];
     }
-    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(189));
+    sprintf(s, "%s %s", gNet_players[pWinner_index].player_name, GetMiscString(eMiscString_is_the_winner));
     for (i = 0; i < gNumber_of_net_players; i++) {
         if (gCurrent_net_game->type != eNet_game_type_4 && gCurrent_net_game->type != eNet_game_type_fight_to_death) {
             best_score_index = gNet_players[i].last_score_index;
@@ -536,6 +547,7 @@ void C2_HOOK_FASTCALL DeclareWinner(int pWinner_index) {
 
 // FUNCTION: CARMA2_HW 0x0049a940
 // FUNCTION: CARMA2_SW 0x00496ac0
+// FUNCTION: CARMA2_CHEAT 0x0049acf0
 void C2_HOOK_FASTCALL CheckForVampireWinner(void) {
     int i;
     int players_left;
@@ -575,7 +587,7 @@ void C2_HOOK_FASTCALL PlayerIsInfected(tNet_game_player_info* pPlayer) {
             pPlayer->car->power_up_levels[i] = pPlayer->car->power_up_slots[i];
         }
         if (gNet_mode == eNet_mode_host) {
-            sprintf(s, "%s", GetMiscString(186));
+            sprintf(s, "%s", GetMiscString(eMiscString_you_are_undead));
             NetSendHeadupToPlayer(s, pPlayer->ID);
             for (i = 0; i < gNumber_of_net_players; i++) {
                 if (&gNet_players[i] != pPlayer) {
@@ -789,6 +801,7 @@ void C2_HOOK_FASTCALL UseGeneralScore(int pScore) {
 
 // STUB: CARMA2_HW 0x0049b9a0
 // STUB: CARMA2_SW 0x00497b20
+// STUB: CARMA2_CHEAT 0x0049bd50
 void C2_HOOK_FASTCALL CheckForNeedyEnvironmentRecipients(void) {
     NOT_IMPLEMENTED();
 }
@@ -945,5 +958,23 @@ void C2_HOOK_FASTCALL AddPlayerToShapeStatusLists(int pPlayer_id, int pCount, tN
     }
 }
 
-// RemovePlayerFromShapeStatusLists
+// FUNCTION: CARMA2_HW 0x0049be40
+// FUNCTION: CARMA2_SW 0x00497fc0
+// FUNCTION: CARMA2_CHEAT 0x0049c1f0
+void C2_HOOK_FASTCALL RemovePlayerFromShapeStatusLists(int pPlayer_id, int pCount, tNet_game_player_info* pPlayers) {
+    tCar_crush_network_shapes* shapes;
+    int j;
+
+    for (; pCount > 0; pCount--, pPlayers++) {
+        if (pPlayers->car != NULL && pPlayers->car->car_crush_spec != NULL) {
+            shapes = pPlayers->car->car_crush_spec->network_stuff;
+            for (j = 0; j < (int)REC2_ASIZE(shapes->items); j++) {
+                if (shapes->items[j].network_id == pPlayer_id) {
+                    shapes->items[j].network_id = 0;
+                    break;
+                }
+            }
+        }
+    }
+}
 
