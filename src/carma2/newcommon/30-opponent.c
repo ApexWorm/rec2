@@ -1152,7 +1152,7 @@ void C2_HOOK_FASTCALL RebuildActiveCarList(void) {
         count_used_cars = 0;
         NoteCarsCurrentlyUsed(used_cars, &count_used_cars);
         new_count_active_cars = 0;
-        for (i = 0; i < 1; i++) {
+        for (i = 0; i < 1; i++) { /* GetCarCount(eVehicle_self) */
             tCar_spec* car;
 
             if (i > 0) {
