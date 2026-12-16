@@ -151,7 +151,7 @@ extern void C2_HOOK_FASTCALL PipeDroneMatrix(tDrone_spec* pDrone);
 
 extern void C2_HOOK_FASTCALL DroneStateFuncControlledMovement(tDrone_spec* pDrone, tDroneStateFuncState pState);
 
-extern inline void C2_HOOK_FASTCALL DoDroneHaltingStuff(tDrone_spec* pDrone);
+extern void C2_HOOK_FASTCALL DoDroneHaltingStuff(tDrone_spec* pDrone);
 
 extern void C2_HOOK_FASTCALL DroneStateFuncPhysicsActive(tDrone_spec* pDrone, tDroneStateFuncState pState);
 
