@@ -995,23 +995,6 @@ int C2_HOOK_FASTCALL PipeObjectPosition(tPhysics_object* pObject, void* pContext
     return 0;
 }
 
-inline void C2_HOOK_FASTCALL AddCarToPipingSession(int pCar_ID, br_matrix34* pCar_mat, br_vector3* pCar_velocity, float pSpeedo_speed, float pRevs, int pGear, int pFrame_coll_flag, int pField_0x18cc) {
-
-    ARAddVariedDataToSession(ePipe_chunk_car, pCar_ID, 5,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, mat), pCar_mat,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, v), pCar_velocity,
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, speedo_speed), (int)(pSpeedo_speed * (32767.0 / 0.07)),
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, flags), (((int)pRevs / 10) & 0x7ff) + ((pGear + 1) << 12) + (pFrame_coll_flag ? 0x800 : 0),
-        SIZE_OFFSET_PIPING(tPipe_chunk_car, field_0x40), pField_0x18cc);
-}
-
-inline void C2_HOOK_FASTCALL AddDamageToPipingSession(int pCar_ID, tS8* pDamage_deltas) {
-    tS8 damage_deltas[12];
-
-    memcpy(damage_deltas, pDamage_deltas, sizeof(damage_deltas));
-    ARAddDataToSession(ePipe_chunk_damage, pCar_ID, damage_deltas, sizeof(damage_deltas));
-}
-
 // FUNCTION: CARMA2_HW 0x004c6640
 // FUNCTION: CARMA2_SW 0x004c2d70
 // FUNCTION: CARMA2_CHEAT 0x004cc160
@@ -1439,9 +1422,22 @@ void C2_HOOK_FASTCALL AddExtendedSplashToPipingSession(tPhysics_object* pObject,
         SIZE_OFFSET_PIPING(tPipe_chunk_extended_splash, bb), &pObject->bb2);
 }
 
-// AddCarToPipingSession
+inline void C2_HOOK_FASTCALL AddCarToPipingSession(int pCar_ID, br_matrix34* pCar_mat, br_vector3* pCar_velocity, float pSpeedo_speed, float pRevs, int pGear, int pFrame_coll_flag, int pField_0x18cc) {
 
-// AddDamageToPipingSession
+    ARAddVariedDataToSession(ePipe_chunk_car, pCar_ID, 5,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, mat), pCar_mat,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, v), pCar_velocity,
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, speedo_speed), (int)(pSpeedo_speed * (32767.0 / 0.07)),
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, flags), (((int)pRevs / 10) & 0x7ff) + ((pGear + 1) << 12) + (pFrame_coll_flag ? 0x800 : 0),
+        SIZE_OFFSET_PIPING(tPipe_chunk_car, field_0x40), pField_0x18cc);
+}
+
+inline void C2_HOOK_FASTCALL AddDamageToPipingSession(int pCar_ID, tS8* pDamage_deltas) {
+    tS8 damage_deltas[12];
+
+    memcpy(damage_deltas, pDamage_deltas, sizeof(damage_deltas));
+    ARAddDataToSession(ePipe_chunk_damage, pCar_ID, damage_deltas, sizeof(damage_deltas));
+}
 
 // FUNCTION: CARMA2_HW 0x004c74c0
 // FUNCTION: CARMA2_SW 0x004c3bf0
