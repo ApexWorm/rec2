@@ -9,24 +9,72 @@
 #include "57-drone.h"
 
 #include "00-car.h"
-
+#include "05-drmem.h"
 #include "08-loading1.h"
+#include "10-loading2.h"
 #include "15-displays.h"
 #include "23-piping.h"
 #include "28-world3.h"
+#include "32-spark.h"
 #include "34-finteray.h"
 #include "41-utility.h"
 #include "49-physics.h"
 #include "52-errors.h"
 #include "56-aiworld.h"
 #include "60-phil.h"
+#include "70-packfile.h"
 #include "c2_string.h"
 #include "globvars.h"
+#include "globvrpb.h"
 #include "c2_stdio.h"
 #include "platform.h"
 #include "rec2_macros.h"
 
 #include <math.h>
+
+// GLOBAL: CARMA2_HW 0x00594780
+// GLOBAL: CARMA2_SW 0x0058f6e0
+// GLOBAL: CARMA2_CHEAT 0x0059b0d8
+const char* gGroove_funk_type_names[3] = {
+    "spinnyGroove",
+    "steeringGroove",
+    "spinnyFunk",
+};
+
+// GLOBAL: CARMA2_HW 0x00594790
+// GLOBAL: CARMA2_SW 0x0058f6f0
+// GLOBAL: CARMA2_CHEAT 0x0059b0e8
+const char* gAxis_names[3] = {
+    "x",
+    "y",
+    "z",
+};
+
+// GLOBAL: CARMA2_HW 0x005947a0
+// GLOBAL: CARMA2_SW 0x0058f700
+// GLOBAL: CARMA2_CHEAT 0x0059b0f8
+const char* gFunk_speed_control_names[2] = {
+    "controlled",
+    "dronespeed",
+};
+
+// GLOBAL: CARMA2_HW 0x005947a8
+// GLOBAL: CARMA2_SW 0x0058f708
+// GLOBAL: CARMA2_CHEAT 0x0059b100
+const char* gReverseness_type_names[2] = {
+    "forward",
+    "reverse",
+};
+
+// GLOBAL: CARMA2_HW 0x00594770
+// GLOBAL: CARMA2_SW 0x0058f6d0
+// GLOBAL: CARMA2_CHEAT 0x0059b0c8
+const char* gDrone_type_names[4] = {
+    "CAR",
+    "PLANE",
+    "TRAIN",
+    "CHOPPER",
+};
 
 // GLOBAL: CARMA2_HW 0x006820b8
 // GLOBAL: CARMA2_SW 0x0067c7f8
@@ -50,6 +98,7 @@ undefined4 gDAT_006820d4;
 
 // GLOBAL: CARMA2_HW 0x00682178
 // GLOBAL: CARMA2_SW 0x0067c8b8
+// GLOBAL: CARMA2_CHEAT 0x00689a20
 tDrone_form gDrone_forms[64];
 
 // GLOBAL: CARMA2_HW 0x0068450c
@@ -119,6 +168,11 @@ int gCount_rendered_drones;
 // GLOBAL: CARMA2_CHEAT 0x0068bdd4
 int gShow_drone_paths;
 
+// GLOBAL: CARMA2_HW 0x006820d8
+// GLOBAL: CARMA2_SW 0x0067c818
+// GLOBAL: CARMA2_CHEAT 0x00689980
+tDrone_crush_data gDrone_crush_data;
+
 // GLOBAL: CARMA2_HW 0x00684514
 // GLOBAL: CARMA2_SW 0x0067ec54
 // GLOBAL: CARMA2_CHEAT 0x0068bdbc
@@ -144,6 +198,7 @@ inline void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_ve
 
 // FUNCTION: CARMA2_HW 0x0044f640
 // FUNCTION: CARMA2_SW 0x0044f3e0
+// FUNCTION: CARMA2_CHEAT 0x0044fb90
 FILE* C2_HOOK_FASTCALL OpenDroneFile(char* pDrone_name) {
     tPath_name the_path;
     FILE* f;
@@ -160,7 +215,127 @@ FILE* C2_HOOK_FASTCALL OpenDroneFile(char* pDrone_name) {
     return f;
 }
 
-// LoadDroneTypeInfo
+inline void C2_HOOK_FASTCALL LoadDroneTypeInfo(char* pDrone_name) {
+    tPath_name the_path;
+    char s[256];
+    FILE* f;
+    tTWTVFS twt;
+    tDrone_form* form;
+    char* str;
+    int version;
+    int i;
+    int type;
+
+    type = -1;
+    strcpy(the_path, gApplication_path);
+    PathCat(the_path, the_path, "DRONES");
+    PathCat(the_path, the_path, pDrone_name);
+    twt = OpenPackFileAndSetTiffLoading(the_path);
+    f = OpenDroneFile(pDrone_name);
+    form = &gDrone_forms[gCount_drone_forms];
+    GetALineAndDontArgue(f, s);
+    strtok(s, "\t ,/");
+    if (strcmp(s, "VERSION") == 0) {
+        str = strtok(NULL, "\t ,/");
+        if (sscanf(str, "%d", &version) != 1) {
+            FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+        }
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    if (version < 2) {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(pDrone_name, str) != 0) {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    strncpy(form->name, pDrone_name, 12);
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    for (i = 0; i < 4; i++) {
+        if (strcmp(gDrone_type_names[i], str) == 0) {
+            type = i;
+            break;
+        }
+    }
+    if (type < 0) {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    } else {
+        form->type = type;
+    }
+    form->M = GetAScalar(f);
+    GetThreeFloats(f, &form->center.v[0], &form->center.v[1], &form->center.v[2]);
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "smooth") == 0) {
+        form->flags |= 0x1;
+    } else if (strcmp(str, "sharp") == 0) {
+        form->flags &= ~0x1;
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "constant") == 0) {
+        form->speed = GetAScalar(f);
+    } else if (strcmp(str, "variable") == 0) {
+        form->speed = -1.0f;
+        form->max_acceleration = GetAScalar(f);
+        form->max_speed = GetAScalar(f);
+        form->min_speed = GetAScalar(f);
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    form->crushability = GetAScalar(f);
+    if (form->crushability != 0.0f) {
+        GetPairOfFloats(f, &form->crush_limits_front, &form->crush_limits_back);
+        GetPairOfFloats(f, &form->crush_limits_left, &form->crush_limits_right);
+        GetPairOfFloats(f, &form->crush_limits_bottom, &form->crush_limits_top);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "respawn") == 0) {
+        form->flags |= 0x2;
+    } else if (strcmp(str, "norespawn") == 0) {
+        form->flags &= ~0x2;
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "vertical") == 0) {
+        form->flags |= 0x10;
+    } else if (strcmp(str, "inline") == 0) {
+        form->flags &= ~0x10;
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    GetALineAndDontArgue(f, s);
+    str = strtok(s, "\t ,/");
+    if (strcmp(str, "always") == 0) {
+        form->flags |= 0x4;
+    } else if (strcmp(str, "distance") == 0) {
+        form->flags &= ~0x4;
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+    }
+    form->flags &= ~0x8;
+    if (version >= 3) {
+        GetALineAndDontArgue(f, s);
+        str = strtok(s, "\t ,/");
+        if (strcmp(str, "drivable_on") == 0) {
+            form->flags |= 0x8;
+        } else if (strcmp(str, "not_drivable_on") == 0) {
+            form->flags &= ~0x8;
+        } else {
+            FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_name);
+        }
+    }
+    PFfclose(f);
+    ClosePackFileAndSetTiffLoading(twt);
+}
 
 void C2_HOOK_FASTCALL ReallyRemoveDroneFromPHIL(tDrone_spec* pDrone) {
     PHILRemoveObject(&pDrone->collision_info);
@@ -181,7 +356,7 @@ inline void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
 
     object = &pDrone->collision_info;
     BrActorToBounds(&bnds, pDrone->actor);
-    bnds.min.v[1] -= -0.001f;
+    bnds.min.v[1] += 0.001f;
     if (pDrone->field_0x46) {
         original_shape = object->shape;
     }
@@ -195,7 +370,7 @@ inline void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
         object->shape->box.common.next = NULL;
         pDrone->field_0x46 = 1;
     }
-    object->flags_0x238 = 0x10;
+    object->flags_0x238 = 16;
     object->owner = pDrone;
     object->actor = pDrone->actor;
     object->M = pDrone->form->M;
@@ -208,12 +383,12 @@ inline void C2_HOOK_FASTCALL InitDroneCollisionObject(tDrone_spec* pDrone) {
     UpdateCollisionObject(object);
     GetNewBoundingBox(&object->field_0xf4, &object->bb1, &object->transform_matrix);
     BrVector3Sub(&size, &bnds.max, &bnds.min);
-    object->I.v[0] = (size.v[2] * size.v[2] + size.v[1] * size.v[1]) * (object->M / 12.0f);
+    object->I.v[0] = (size.v[1] * size.v[1] + size.v[2] * size.v[2]) * (object->M / 12.0f);
     object->I.v[1] = (size.v[2] * size.v[2] + size.v[0] * size.v[0]) * (object->M / 12.0f);
-    object->I.v[2] = (size.v[1] * size.v[1] + size.v[0] * size.v[0]) * (object->M / 12.0f);
-    object->cmpos.v[0] = (br_scalar)(bnds.min.v[0] - pDrone->form->center.v[1] * size.v[0] * -0.01);
-    object->cmpos.v[1] = (br_scalar)(bnds.min.v[1] - pDrone->form->center.v[2] * size.v[1] * -0.01);
-    object->cmpos.v[2] = (br_scalar)(bnds.min.v[2] - pDrone->form->center.v[0] * size.v[2] * -0.01);
+    object->I.v[2] = (size.v[0] * size.v[0] + size.v[1] * size.v[1]) * (object->M / 12.0f);
+    object->cmpos.v[0] = (br_scalar)(bnds.min.v[0] + pDrone->form->center.v[1] * size.v[0] / 100.0);
+    object->cmpos.v[1] = (br_scalar)(bnds.min.v[1] + pDrone->form->center.v[2] * size.v[1] / 100.0);
+    object->cmpos.v[2] = (br_scalar)(bnds.min.v[2] + pDrone->form->center.v[0] * size.v[2] / 100.0);
     if (pDrone->form->type == kDroneType_train) {
         object->world_friction = -0.75f;
     }
@@ -285,22 +460,187 @@ int C2_HOOK_CDECL LinkyCallback(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// LinkDroneActorsToModelsAndSetRenderStyle
+inline void C2_HOOK_FASTCALL LinkDroneActorsToModelsAndSetRenderStyle(tDrone_spec* pDrone_spec, int pModel_start, int pModel_end) {
+    tLinkyCallback_context context;
 
-// LoadDroneActorsModels
+    context.drone = pDrone_spec;
+    context.model_start = pModel_start;
+    context.model_end = pModel_end;
+    DRActorEnumRecurse(pDrone_spec->model_actor, LinkyCallback, &context);
+}
 
-// ReadPastBoundsShapesHeader
+// FUNCTION: CARMA2_HW 0x00450150
+// FUNCTION: CARMA2_SW 0x0044fef0
+// FUNCTION: CARMA2_CHEAT 0x004506a0
+void C2_HOOK_FASTCALL LoadDroneActorsModels(tDrone_spec* pDrone_spec) {
+    int i;
+    int first_material;
+    br_bounds* bounds;
+    br_matrix34 mat;
+    tPath_name the_path;
+    char s[256];
+    tPath_name actor_path;
+    tDrone_form* form;
 
-// ReadPastThisLine
+    PossibleService();
+    BrMatrix34Identity(&mat);
+    if (pDrone_spec->model_actor != NULL) {
+        if (pDrone_spec->model_actor->parent != NULL) {
+            BrActorRemove(pDrone_spec->model_actor);
+        }
+        BrActorFree(pDrone_spec->model_actor);
+        pDrone_spec->model_actor = NULL;
+    }
+    if (pDrone_spec->actor != NULL) {
+        BrMatrix34Copy(&mat, &pDrone_spec->actor->t.t.mat);
+        if (pDrone_spec->actor->parent != NULL) {
+            BrActorRemove(pDrone_spec->actor);
+        }
+        BrActorFree(pDrone_spec->actor);
+        pDrone_spec->actor = NULL;
+    }
+    strcpy(gCurrent_load_directory, "DRONES");
+    strcpy(gCurrent_load_name, pDrone_spec->form->name);
+    strcpy(the_path, gApplication_path);
+    PathCat(the_path, the_path, gCurrent_load_directory);
+    PathCat(the_path, the_path, gCurrent_load_name);
+    if (pDrone_spec->form->model_start < 0) {
+        PrintMemoryDump(0, "BEFORE LOADING DRONE ACTORS/MODELS");
+        LoadAllImagesInDirectory(&gDroneStorage, the_path);
+        LoadAllShadeTablesInDirectory(&gDroneStorage, the_path);
+        first_material = gDroneStorage.materials_count;
+        LoadAllMaterialsInDirectory(&gDroneStorage, the_path, 2);
+        for (i = first_material; i < gDroneStorage.materials_count; i++) {
+            if (gDroneStorage.materials[i] != NULL && gDroneStorage.materials[i]->colour_map != NULL) {
+                gDroneStorage.materials[i]->flags |= BR_MATF_LIGHT | BR_MATF_PRELIT;
+#ifdef REC2_HW
+                gDroneStorage.materials[i]->flags |= BR_MATF_SMOOTH;
+#endif
+#ifdef REC2_SW
+                gDroneStorage.materials[i]->index_shade = gShade_list[0];
+#endif
+                BrMaterialUpdate(gDroneStorage.materials[i], BR_MATU_ALL);
+            }
+            PossibleService();
+        }
+        pDrone_spec->form->model_start = gDroneStorage.models_count;
+        LoadAllModelsInDirectory(&gDroneStorage, the_path);
+        pDrone_spec->form->model_end = gDroneStorage.models_count - pDrone_spec->form->model_start;
+        if (pDrone_spec->form->crushability != 0.0f) {
+            pDrone_spec->form->model_index = -1;
+            for (i = pDrone_spec->form->model_start; i < pDrone_spec->form->model_start + pDrone_spec->form->model_end; i++) {
+                if (DRStricmp(gDroneStorage.models[i]->identifier, pDrone_spec->form->name) == 0) {
+                    pDrone_spec->form->model_index = i;
+                    break;
+                }
+            }
+            if (pDrone_spec->form->model_index < 0) {
+                sprintf(s, "Can't find model called '%s' for drone '%s'", pDrone_spec->form->name, pDrone_spec->form->name);
+                PDFatalError(s);
+            }
+        }
+        PrintMemoryDump(0, "AFTER LOADING DRONE ACTORS/MODELS");
+    }
+    pDrone_spec->actor = BrActorAllocate(BR_ACTOR_NONE, NULL);
+    BrMatrix34Copy(&pDrone_spec->actor->t.t.mat, &mat);
+    sprintf(s, "Drone%d", pDrone_spec->id);
+    pDrone_spec->actor->identifier = BrResStrDup(pDrone_spec->actor, s);
+    BrActorAdd(gNon_track_actor, pDrone_spec->actor);
+    PathCat(actor_path, the_path, pDrone_spec->form->name);
+    strcat(actor_path, ".ACT");
+    pDrone_spec->model_actor = BrActorLoad(actor_path);
+    if (pDrone_spec->model_actor == NULL) {
+        sprintf(s, "Can't load drone car actor file for %s", pDrone_spec->form->name);
+        PDFatalError(s);
+    }
+    LinkDroneActorsToModelsAndSetRenderStyle(pDrone_spec, pDrone_spec->form->model_start, pDrone_spec->form->model_end);
+    pDrone_spec->actor->render_style = BR_RSTYLE_NONE;
+    BrActorAdd(pDrone_spec->actor, pDrone_spec->model_actor);
+    form = pDrone_spec->form;
+    if (!(form->flags & 0x20)) {
+        bounds = &pDrone_spec->model_actor->model->bounds;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+        form->field_0x54.min.v[0] = (bounds->max.v[0] - bounds->min.v[0]) * (form->crush_limits_left * 0.01) + bounds->min.v[0];
+        form->field_0x54.min.v[1] = (bounds->max.v[1] - bounds->min.v[1]) * (form->crush_limits_bottom * 0.01) + bounds->min.v[1];
+        form->field_0x54.min.v[2] = (bounds->max.v[2] - bounds->min.v[2]) * (form->crush_limits_back * 0.01) + bounds->min.v[2];
+        form->field_0x54.max.v[0] = bounds->max.v[0] - (bounds->max.v[0] - bounds->min.v[0]) * (form->crush_limits_right * 0.01);
+        form->field_0x54.max.v[1] = bounds->max.v[1] - (bounds->max.v[1] - bounds->min.v[1]) * (form->crush_limits_top * 0.01);
+        form->field_0x54.max.v[2] = bounds->max.v[2] - (bounds->max.v[2] - bounds->min.v[2]) * (form->crush_limits_front * 0.01);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+        form->flags |= 0x20;
+    }
+}
 
-// MatchFGType
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
-// GetAxisFromString
+inline int C2_HOOK_FASTCALL ReadPastBoundsShapesHeader(FILE* pF) {
+    char s[256];
 
-// GetSpeedControlFromString
+    while (!PFfeof(pF)) {
+        GetALineAndDontArgue(pF, s);
+        if (strcmp(s, "START OF BOUNDING SHAPES") == 0) {
+            DoNotDprintf_drone("ReadPastBoundsShapesHeader() returning TRUE");
+            return 1;
+        }
+    }
+    return 0;
+}
+
+inline int C2_HOOK_FASTCALL ReadPastThisLine(FILE* pF, const char* pLine) {
+    char s[256];
+
+    while (!PFfeof(pF)) {
+        GetALineAndDontArgue(pF, s);
+        if (strcmp(s, pLine) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+inline int C2_HOOK_FASTCALL MatchFGType(const char* pName) {
+    int i;
+
+    for (i = 0; i < REC2_ASIZE(gGroove_funk_type_names); i++) {
+        if (strcmp(pName, gGroove_funk_type_names[i]) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+inline int C2_HOOK_FASTCALL GetAxisFromString(const char* pName) {
+    int i;
+
+    for (i = 0; i < REC2_ASIZE(gAxis_names); i++) {
+        if (strcmp(pName, gAxis_names[i]) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+inline int C2_HOOK_FASTCALL GetSpeedControlFromString(const char* pName) {
+    int i;
+
+    for (i = 0; i < REC2_ASIZE(gFunk_speed_control_names); i++) {
+        if (strcmp(pName, gFunk_speed_control_names[i]) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 // FUNCTION: CARMA2_HW 0x00450b30
 // FUNCTION: CARMA2_SW 0x004508c0
+// FUNCTION: CARMA2_CHEAT 0x00451080
 br_actor* C2_HOOK_CDECL MrFindy(br_actor* pActor, const char* pName) {
 
     if (DRStricmp(pActor->identifier, pName) == 0) {
@@ -310,19 +650,139 @@ br_actor* C2_HOOK_CDECL MrFindy(br_actor* pActor, const char* pName) {
     }
 }
 
-// FindDroneChildActor
+inline br_actor* C2_HOOK_FASTCALL FindDroneChildActor(tDrone_spec* pDrone_spec, const char* pName) {
 
-// GetReversenessFromString
+    return (br_actor*)DRActorEnumRecurse(pDrone_spec->model_actor, (br_actor_enum_cbfn*)MrFindy, (void*)pName);
+}
 
-// LoadFunksAndGrooves
+inline int C2_HOOK_FASTCALL GetReversenessFromString(const char* pName) {
+    int i;
 
-// LoadDrone
+    for (i = 0; i < REC2_ASIZE(gReverseness_type_names); i++) {
+        if (strcmp(pName, gReverseness_type_names[i]) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00450680
+// FUNCTION: CARMA2_SW 0x00450410
+// FUNCTION: CARMA2_CHEAT 0x00450bd0
+void C2_HOOK_FASTCALL LoadFunksAndGrooves(tDrone_spec* pDrone_spec, FILE* pF) {
+    int value;
+    tFunk_groove* item;
+    char s[256];
+
+    if (!ReadPastThisLine(pF, "START OF FUNKYGROOVY STUFF")) {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+    }
+    if (pDrone_spec->funk_grooves == NULL) {
+        pDrone_spec->funk_grooves = BrMemAllocate(sizeof(tFunk_grooves), kMem_drone_funk_groove);
+    }
+    GetALineAndDontArgue(pF, s);
+    while (strcmp(s, "END OF FUNKYGROOVY STUFF") != 0 && !PFfeof(pF)) {
+        if (pDrone_spec->funk_grooves->count >= (int)REC2_ASIZE(pDrone_spec->funk_grooves->items)) {
+            FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+        }
+        item = &pDrone_spec->funk_grooves->items[pDrone_spec->funk_grooves->count];
+        item->type = MatchFGType(s);
+        switch (item->type) {
+        case eFunk_groove_type_spinny_groove:
+            GetALineAndDontArgue(pF, s);
+            item->actor = FindDroneChildActor(pDrone_spec, s);
+            if (item->actor == NULL) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            GetALineAndDontArgue(pF, s);
+            value = GetAxisFromString(s);
+            if (value < 0) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            item->spinny.axis = value;
+            GetALineAndDontArgue(pF, s);
+            value = GetSpeedControlFromString(s);
+            if (value < 0) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            item->spinny.speed_control = value;
+            GetALineAndDontArgue(pF, s);
+            value = GetReversenessFromString(s);
+            if (value < 0) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            item->spinny.reverse = value;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+            item->spinny.omega = GetAScalar(pF) * REC2_PI;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+            break;
+        case eFunk_groove_type_steering_groove:
+            GetALineAndDontArgue(pF, s);
+            item->actor = FindDroneChildActor(pDrone_spec, s);
+            if (item->actor == NULL) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            GetALineAndDontArgue(pF, s);
+            value = GetReversenessFromString(s);
+            if (value < 0) {
+                FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, pDrone_spec->form->name);
+            }
+            item->steering.reverse = value;
+            break;
+        default:
+            break;
+        }
+        pDrone_spec->funk_grooves->count++;
+        GetALineAndDontArgue(pF, s);
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_FASTCALL LoadDrone(int pIndex) {
+    tPath_name the_path;
+    tDrone_spec* drone;
+    tTWTVFS twt;
+    FILE* f;
+
+    drone = &gDrone_specs[pIndex];
+    strcpy(the_path, gApplication_path);
+    PathCat(the_path, the_path, "DRONES");
+    PathCat(the_path, the_path, drone->form->name);
+    twt = OpenPackFileAndSetTiffLoading(the_path);
+    LoadDroneActorsModels(drone);
+    f = OpenDroneFile(drone->form->name);
+    if (ReadPastBoundsShapesHeader(f)) {
+        DoNotDprintf_drone("DRONE.C: Reading mechanics data for drone of type %s", drone->form->name);
+        ReadMechanicsShapes(&drone->collision_info.shape, f);
+        if (drone->collision_info.shape != NULL) {
+            drone->field_0x46 = 1;
+        }
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, drone->form->name);
+    }
+    LoadFunksAndGrooves(drone, f);
+    PFfclose(f);
+    ClosePackFileAndSetTiffLoading(twt);
+}
 
 // CalculateDrivingInfo
 
 inline void C2_HOOK_FASTCALL PauseDroneState(tDrone_spec* pDrone) {
+
     if (gDrone_state_functions[pDrone->current_state] != NULL) {
-        gDrone_state_functions[pDrone->current_state](pDrone, 2);
+        gDrone_state_functions[pDrone->current_state](pDrone, eDrone_state_PAUSE);
     }
 }
 
@@ -352,7 +812,12 @@ inline void C2_HOOK_FASTCALL NewDroneState(tDrone_spec* pDrone, int pNew_state) 
     }
 }
 
-// ResetDroneCrushyModel
+inline void C2_HOOK_FASTCALL ResetDroneCrushyModel(br_model* pSource, br_model* pDest) {
+
+    pDest->faces = pSource->faces;
+    pDest->nfaces = pSource->nfaces;
+    memcpy(pDest->vertices, pSource->vertices, pDest->nvertices * sizeof(br_vertex));
+}
 
 // ResetDroneModel
 
@@ -400,7 +865,27 @@ int C2_HOOK_FASTCALL DroneTrainWithinRenderingDistance(const br_vector3* pPos) {
 
 // SemiInitDroneSpec
 
-// InitDroneSpec
+// FUNCTION: CARMA2_HW 0x00451210
+// FUNCTION: CARMA2_SW 0x00450fa0
+// FUNCTION: CARMA2_CHEAT 0x00451760
+void C2_HOOK_FASTCALL InitDroneSpec(tDrone_spec* pDrone_spec, int pNode) {
+
+    DoNotDprintf_drone("InitDroneSpec() - INITIALISING DRONE SPEC");
+    memset(pDrone_spec, 0, sizeof(*pDrone_spec));
+    pDrone_spec->field_0xa_pathnode_id = pNode;
+    pDrone_spec->field_0x8_pathnode_id = pNode;
+    pDrone_spec->field_0xe = -1;
+    pDrone_spec->field_0xc = -1;
+    BrVector3Set(&pDrone_spec->field_0x18, 0.0f, 0.0f, 0.0f);
+    BrVector3Copy(&pDrone_spec->pos, &gDrone_path_nodes[pNode].position);
+    pDrone_spec->field_0xdc = 0;
+    pDrone_spec->form = &gDrone_forms[gDrone_path_nodes[pNode].type];
+    pDrone_spec->field_0xf4 = -1;
+    pDrone_spec->current_state = 0;
+    pDrone_spec->field_0x5d4 = 0;
+    pDrone_spec->field_0xe4 = 1.0f;
+    pDrone_spec->field_0x48 = 1.0f;
+}
 
 // ChooseNextNode
 
@@ -421,6 +906,7 @@ inline int C2_HOOK_FASTCALL DroneyObjectInSensiblePlace(tPhysics_object* pObject
 // FUNCTION: CARMA2_SW 0x00451460
 // FUNCTION: CARMA2_CHEAT 0x00451c20
 inline void C2_HOOK_FASTCALL StopRenderingThisDrone(tDrone_spec* pDrone) {
+
     if (pDrone->actor->render_style == BR_RSTYLE_FACES) {
         DoNotDprintf_drone("STOP RENDERING: %d", pDrone->id);
         gCount_rendered_drones--;
@@ -598,7 +1084,12 @@ void C2_HOOK_FASTCALL DroneStateFuncControlledMovement(tDrone_spec* pDrone, tDro
     NOT_IMPLEMENTED();
 }
 
-// DoDroneHaltingStuff
+inline void C2_HOOK_FASTCALL DoDroneHaltingStuff(tDrone_spec* pDrone) {
+
+    pDrone->collision_info.field_0x1a0 = 0x100000;
+    PHILSetObjectProperty(&pDrone->collision_info, 3, 1);
+    pDrone->field_0x5d4 = 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0044eb70
 // FUNCTION: CARMA2_SW 0x0044e910
@@ -638,7 +1129,19 @@ void C2_HOOK_FASTCALL DroneStateFuncStationaryPassive(tDrone_spec* pDrone, tDron
     }
 }
 
-// GetNewCrushyModelForDrone
+inline int C2_HOOK_FASTCALL GetNewCrushyModelForDrone(tDrone_spec* pDrone) {
+    int i;
+
+    for (i = 0; i < pDrone->form->count_models; i++) {
+        if (!pDrone->form->field_0x80[i]) {
+            pDrone->form->field_0x80[i] = 1;
+            pDrone->field_0xf4 = i;
+            pDrone->model_actor->model = pDrone->form->models[i];
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0044ecf0
 // FUNCTION: CARMA2_SW 0x0044ea90
@@ -655,11 +1158,42 @@ int C2_HOOK_FASTCALL OtherPerambulatoryInstasificationIsEnablificated(void) {
     return !gTraffic_disabled;
 }
 
-// STUB: CARMA2_HW 0x0044ed10
-// STUB: CARMA2_SW 0x0044eab0
-// STUB: CARMA2_CHEAT 0x0044f260
+// FUNCTION: CARMA2_HW 0x0044ed10
+// FUNCTION: CARMA2_SW 0x0044eab0
+// FUNCTION: CARMA2_CHEAT 0x0044f260
 void C2_HOOK_FASTCALL LoadPanGameDroneInfo(void) {
-    NOT_IMPLEMENTED();
+    tPath_name the_path;
+    char s[256];
+    FILE* f;
+    char* str;
+    int version;
+
+    strcpy(the_path, gApplication_path);
+    PathCat(the_path, the_path, "DRONES");
+    PathCat(the_path, the_path, "DRONE.TXT");
+    f = DRfopen(the_path, "rt");
+    if (f == NULL) {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, the_path);
+    }
+    GetALineAndDontArgue(f, s);
+    strtok(s, "\t ,/");
+    if (strcmp(s, "VERSION") == 0) {
+        str = strtok(NULL, "\t ,/");
+        if (sscanf(str, "%d", &version) != 1) {
+            FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, the_path);
+        }
+    } else {
+        FatalError(kFatalError_UnableToOpenDroneFileOrFileCorrupted_S, the_path);
+    }
+    gCount_drone_forms = 0;
+    memset(gDrone_forms, 0, sizeof(gDrone_forms));
+    GetALineAndDontArgue(f, s);
+    while (gCount_drone_forms < 64 && strcmp(s, "END OF DRONES") != 0 && !PFfeof(f)) {
+        LoadDroneTypeInfo(s);
+        GetALineAndDontArgue(f, s);
+        gCount_drone_forms++;
+    }
+    PFfclose(f);
 }
 
 // FUNCTION: CARMA2_HW 0x0044f700
@@ -739,26 +1273,191 @@ void C2_HOOK_FASTCALL DisposeDronesRaceStuff(void) {
     gCount_drone_path_nodes = 0;
 }
 
-// STUB: CARMA2_HW 0x0044fda0
-// STUB: CARMA2_SW 0x0044fb40
-// STUB: CARMA2_CHEAT 0x004502f0
+// FUNCTION: CARMA2_HW 0x0044fda0
+// FUNCTION: CARMA2_SW 0x0044fb40
+// FUNCTION: CARMA2_CHEAT 0x004502f0
 void C2_HOOK_FASTCALL LoadPerRaceDroneStuff(void) {
-    NOT_IMPLEMENTED();
+    int i;
+    int j;
+    int count;
+    tDrone_form* form;
+    br_model* model;
+
+    for (i = 0; i < gCount_drone_forms; i++) {
+        form = &gDrone_forms[i];
+        form->field_0x6c = 0;
+        form->model_start = -1;
+        form->model_end = 0;
+        form->model_index = -1;
+        form->count_models = 0;
+        form->field_0x80 = NULL;
+        form->models = NULL;
+    }
+    for (i = 0; i < gCount_drones; i++) {
+        gDrone_specs[i].form->field_0x6c++;
+        LoadDrone(i);
+    }
+    for (i = 0; i < gCount_drone_forms; i++) {
+        form = &gDrone_forms[i];
+        if (form->field_0x6c != 0) {
+            if (form->crushability != 0.0f) {
+                if ((int)form->field_0x6c > 10) {
+                    count = 10;
+                } else {
+                    count = form->field_0x6c;
+                }
+            } else {
+                count = 0;
+            }
+            form->count_models = count;
+            if (form->count_models != 0) {
+                form->models = BrMemCalloc(form->count_models, sizeof(br_model*), kMem_drone_model_dup);
+                form->field_0x80 = BrMemCalloc(form->count_models, sizeof(tU8), kMem_drone_model_dup);
+                for (j = 0; j < form->count_models; j++) {
+                    model = gDroneStorage.models[form->model_index];
+                    form->models[j] = BrModelAllocate(model->identifier, model->nvertices, 0);
+                    form->models[j]->flags |= BR_MODF_UPDATEABLE;
+                    ResetDroneCrushyModel(model, form->models[j]);
+                    BrModelAdd(form->models[j]);
+                }
+            }
+        }
+    }
 }
 
-// GetDroneCrushData
+// FUNCTION: CARMA2_HW 0x00450b50
+// FUNCTION: CARMA2_SW 0x004508e0
+// FUNCTION: CARMA2_CHEAT 0x004510a0
+tDrone_crush_data* C2_HOOK_FASTCALL GetDroneCrushData(tPhysics_object* pObject) {
+    tDrone_spec* drone;
 
-// AllocateAndInitDrones
+    drone = pObject->owner;
+    if (drone->form->crushability == 0.0f) {
+        return NULL;
+    }
+    if (drone->field_0xf4 < 0 && !GetNewCrushyModelForDrone(drone)) {
+        return NULL;
+    }
+    gDrone_crush_data.model = drone->model_actor->model;
+    gDrone_crush_data.crushability = drone->form->crushability;
+    gDrone_crush_data.bounds = drone->form->field_0x54;
+    return &gDrone_crush_data;
+}
 
-// STUB: CARMA2_HW 0x00450bf0
-// STUB: CARMA2_SW 0x00450980
-// STUB: CARMA2_CHEAT 0x00451140
+inline void C2_HOOK_FASTCALL AllocateAndInitDrones(void) {
+    int i;
+    int drone_i;
+
+    drone_i = 0;
+    gDrone_specs = BrMemAllocate(gCount_drones * sizeof(tDrone_spec), kMem_drone_specs);
+    for (i = 0; i < gCount_drone_path_nodes; i++) {
+        if (gDrone_path_nodes[i].type >= 0) {
+            InitDroneSpec(&gDrone_specs[drone_i], i);
+            gDrone_specs[drone_i].id = drone_i;
+            drone_i++;
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x00450bf0
+// FUNCTION: CARMA2_SW 0x00450980
+// FUNCTION: CARMA2_CHEAT 0x00451140
 void C2_HOOK_FASTCALL LoadInDronePaths(FILE* pF) {
-    NOT_IMPLEMENTED();
+    char s[256];
+    char s2[256];
+    char* res;
+    int version;
+    int i;
+    int j;
+    br_scalar float_buffer[12];
+    tDrone_path_node* node;
+
+    DoNotDprintf_drone("Start of LoadInDronePaths()...");
+    do {
+        res = GetALineAndDontArgue(pF, s);
+    } while (res != NULL && strcmp("START OF DRONE PATHS", s) != 0);
+    if (res == NULL) {
+        PDFatalError("Corrupt race text file - No drone path info");
+    }
+    gCount_drones = 0;
+    gCount_drone_path_nodes = 0;
+    if (gNet_mode == eNet_mode_none && !gTraffic_disabled) {
+        version = GetAnInt(pF);
+        if (version > 0) {
+            if (version != 2) {
+                PDFatalError("Drones paths are not version 2");
+            }
+            gCount_drone_path_nodes = GetAnInt(pF);
+            if (gCount_drone_path_nodes != 0) {
+                gDrone_path_nodes = BrMemAllocate(gCount_drone_path_nodes * sizeof(tDrone_path_node), kMem_drone_paths);
+            }
+            for (i = 0; i < gCount_drone_path_nodes; i++) {
+                node = &gDrone_path_nodes[i];
+                GetNScalars(pF, 3, float_buffer);
+                node->position.v[0] = float_buffer[0];
+                node->position.v[1] = float_buffer[1];
+                node->position.v[2] = float_buffer[2];
+                s[0] = '\0';
+                GetAString(pF, s);
+                Uppercaseificate(s, s);
+                node->type = -1;
+                if (strlen(s) != 0) {
+                    if (strcmp(s, "NONE") != 0) {
+                    for (j = 0; j < gCount_drone_forms; j++) {
+                        if (strcmp(s, gDrone_forms[j].name) == 0) {
+                            node->type = j;
+                        }
+                    }
+                    if (node->type < 0) {
+                        sprintf(s2, "ERROR - '%s' no such drone type in drone node %d", s, i);
+                        PDFatalError(s2);
+                    }
+                    }
+                } else {
+                    sprintf(s, "Corrupt race text file - drone type corrupt in drone node %d", i);
+                    PDFatalError(s);
+                }
+                GetNScalars(pF, 1, float_buffer);
+                node->field_0x12e = (tU8)float_buffer[0];
+                node->count_sections = GetAnInt(pF);
+                if (node->count_sections > REC2_ASIZE(node->sections)) {
+                    sprintf(s, "ERROR - drone node %d has too many sections", i);
+                    PDFatalError(s);
+                }
+                for (j = 0; j < node->count_sections; j++) {
+                    GetNScalars(pF, 4, float_buffer);
+                    node->sections[j].node1 = (tS16)float_buffer[0];
+                    node->sections[j].node2 = (tS16)float_buffer[1];
+                    node->sections[j].field_0x21 = (tU8)float_buffer[2];
+                    node->sections[j].type = (tU8)float_buffer[3];
+                    if (node->sections[j].type > 7) { // FIXME: introduce enum for drone section type
+                        PDEnterDebugger("Weird type for drone section");
+                    }
+                }
+                if (node->type >= 0) {
+                    // FIXME: add constant for maximum drone count
+                    if (gCount_drones < 200) {
+                        gCount_drones++;
+                    } else {
+                        sprintf(s, "Too many drones in race (limit %d)", 200);
+                        PDFatalError(s);
+                    }
+                }
+            }
+        }
+    }
+    do {
+        res = GetALineAndDontArgue(pF, s);
+    } while (res != NULL && strcmp("END OF DRONE PATHS", s) != 0);
+    PreprocessDronePaths();
+    AllocateAndInitDrones();
+    DoNotDprintf_drone("End of LoadInDronePaths(), totals:");
+    DoNotDprintf_drone("Nodes: %d", gCount_drone_path_nodes);
 }
 
 // FUNCTION: CARMA2_HW 0x004512d0
 // FUNCTION: CARMA2_SW 0x00451060
+// FUNCTION: CARMA2_CHEAT 0x00451820
 void C2_HOOK_FASTCALL DronePreCollisionStuff(void) {
     gINT_00681fb0 = 0;
     gFrame++;
@@ -840,7 +1539,7 @@ void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone) {
             } else {
                 f = 0.0f;
             }
-            if (position < .5) {
+            if (position < 0.5) {
                 angle = position;
             } else {
                 angle = 1.0f - position;
@@ -956,22 +1655,18 @@ void C2_HOOK_FASTCALL ApplyDroneCornerPos2(int pDrone_id, tU16 pSpeed, tU16 pFie
     drone->field_0xe4 = DRU16ToScalar(pSpeed, -500.0f, 500.0f);
     drone->field_0xe0 = DRU16ToScalar(pField_0x74, 0.0f, 1.0f);
     drone->field_0xe8 = DRU16ToScalar(pRadius, 0.0f, 100.0f);
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[0],
-        DRU16ToScalar(pMatrix->m[0].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[0].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[0].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[1],
-        DRU16ToScalar(pMatrix->m[1].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[1].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[1].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[2],
-        DRU16ToScalar(pMatrix->m[2].v[0], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[2].v[1], -1.0f, 1.0f),
-        DRU16ToScalar(pMatrix->m[2].v[2], -1.0f, 1.0f));
-    BrVector3Set((br_vector3*)drone->actor->t.t.mat.m[3],
-        DRU16ToScalar(pMatrix->m[3].v[0], -1000.0f, 1000.0f),
-        DRU16ToScalar(pMatrix->m[3].v[1], -1000.0f, 1000.0f),
-        DRU16ToScalar(pMatrix->m[3].v[2], -1000.0f, 1000.0f));
+    drone->actor->t.t.mat.m[0][0] = DRU16ToScalar(pMatrix->m[0].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[0][1] = DRU16ToScalar(pMatrix->m[0].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[0][2] = DRU16ToScalar(pMatrix->m[0].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][0] = DRU16ToScalar(pMatrix->m[1].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][1] = DRU16ToScalar(pMatrix->m[1].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[1][2] = DRU16ToScalar(pMatrix->m[1].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][0] = DRU16ToScalar(pMatrix->m[2].v[0], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][1] = DRU16ToScalar(pMatrix->m[2].v[1], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[2][2] = DRU16ToScalar(pMatrix->m[2].v[2], -1.0f, 1.0f);
+    drone->actor->t.t.mat.m[3][0] = DRU16ToScalar(pMatrix->m[3].v[0], -1000.0f, 1000.0f);
+    drone->actor->t.t.mat.m[3][1] = DRU16ToScalar(pMatrix->m[3].v[1], -1000.0f, 1000.0f);
+    drone->actor->t.t.mat.m[3][2] = DRU16ToScalar(pMatrix->m[3].v[2], -1000.0f, 1000.0f);
     DoDroneFunkyGroovyThings(drone);
 }
 
