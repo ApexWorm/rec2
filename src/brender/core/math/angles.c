@@ -195,6 +195,7 @@ br_euler* C2_HOOK_CDECL BrMatrix34ToEuler(br_euler* euler, const br_matrix34* ma
 
 // FUNCTION: CARMA2_HW 0x00532320
 // FUNCTION: CARMA2_SW 0x0052d9c0
+// FUNCTION: CARMA2_CHEAT 0x00537f10
 br_matrix4* C2_HOOK_CDECL BrEulerToMatrix4(br_matrix4* mat, const br_euler* euler) {
     br_matrix34 tmp;
 
@@ -205,6 +206,7 @@ br_matrix4* C2_HOOK_CDECL BrEulerToMatrix4(br_matrix4* mat, const br_euler* eule
 
 // FUNCTION: CARMA2_HW 0x00532350
 // FUNCTION: CARMA2_SW 0x0052d9f0
+// FUNCTION: CARMA2_CHEAT 0x00537f40
 br_euler* C2_HOOK_CDECL BrMatrix4ToEuler(br_euler* dest, const br_matrix4* mat) {
     br_matrix34 tmp;
 
@@ -284,6 +286,7 @@ br_quat* C2_HOOK_CDECL BrEulerToQuat(br_quat* q, const br_euler* euler) {
 
 // FUNCTION: CARMA2_HW 0x005325a0
 // FUNCTION: CARMA2_SW 0x0052dc40
+// FUNCTION: CARMA2_CHEAT 0x00538190
 br_euler* C2_HOOK_CDECL BrQuatToEuler(br_euler* euler, const br_quat* q) {
     br_matrix34 mat;
 
