@@ -122,6 +122,7 @@ tU8* gBit_per_node;
 
 // GLOBAL: CARMA2_HW 0x00691764
 // GLOBAL: CARMA2_SW 0x0068b7bc
+// GLOBAL: CARMA2_CHEAT 0x00699114
 float gIn_view_distance;
 
 // GLOBAL: CARMA2_HW 0x0069176c
@@ -153,6 +154,11 @@ int gStart_jumped;
 // GLOBAL: CARMA2_SW 0x0068b7a8
 // GLOBAL: CARMA2_CHEAT 0x006990fc
 int gAcknowledged_start;
+
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00699100
+int gProcessing_opponents;
+#endif
 
 // GLOBAL: CARMA2_HW 0x0074c7c0
 // GLOBAL: CARMA2_SW 0x00742e80
@@ -202,6 +208,7 @@ float gCop_pursuit_speed_percentage_multiplier;
 
 // GLOBAL: CARMA2_HW 0x00691768
 // GLOBAL: CARMA2_SW 0x0068b7c0
+// GLOBAL: CARMA2_CHEAT 0x00699118
 float gHead_on_cos_value;
 
 // FUNCTION: CARMA2_HW 0x004a8160
@@ -1931,6 +1938,9 @@ void C2_HOOK_FASTCALL InitOpponents(tRace_info* pRace_info) {
 
     gNext_grudge_reduction = gTime_stamp_for_this_munging + 10000;
     gGrudge_reduction_per_period = 3 - gProgram_state.skill_level;
+#ifdef REC2_CHEAT
+    gProcessing_opponents = 1;
+#endif
     gFirst_frame = 1;
     gAcknowledged_start = 0;
     gStart_jumped = 0;
