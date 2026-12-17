@@ -359,7 +359,12 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
         }
         ChangeHeadupText(gCredits_won_headup, the_text);
         if (gCurrent_race.race_spec->race_type == kRaceType_Carma1) {
+#ifdef REC2_HW
             sprintf(the_text, "\xf8%d\xfa/\xf8%d\xfa %s", gCount_killed_peds, gPed_count, GetMiscString(eMiscString_kills));
+#endif
+#ifdef REC2_SW
+            sprintf(the_text, "\xf8%d\xfa/%d %s", gCount_killed_peds, gPed_count, GetMiscString(eMiscString_kills));
+#endif
             ChangeHeadupText(gPed_kill_count_headup, the_text);
         } else if (gCurrent_race.race_spec->race_type == kRaceType_Peds) {
             sprintf(the_text, "\xf8%d\xfa/\xf8%d\xfa %s", gCount_killed_peds, gTotal_count_smash_peds, GetMiscString(eMiscString_kills));
@@ -391,16 +396,31 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
             sprintf(gHeadup_oppo_ped_text, "%i  %i  %i", GetCarCount(eVehicle_opponent) - NumberOfOpponentsLeft(), net_credits, gCount_killed_peds);
         }
         if (gCurrent_race.race_spec->race_type == kRaceType_Carma1 || gCurrent_race.race_spec->race_type == kRaceType_Checkpoints) {
+#ifdef REC2_HW
             sprintf(the_text, "%s \xf8%d\xfa/\xf8%d \xfa%s \xf8%d\xfa/\xf8%d",
                 GetMiscString(eMiscString_cp), gCheckpoint, gCheckpoint_count,
                 GetMiscString(eMiscString_lap), gLap, gTotal_laps);
+#endif
+#ifdef REC2_SW
+            sprintf(the_text, "%s \xf8%d\xfa/%d %s \xf8%d\xfa/%d",
+                GetMiscString(eMiscString_cp), gCheckpoint, gCheckpoint_count,
+                GetMiscString(eMiscString_lap), gLap, gTotal_laps);
+#endif
             ChangeHeadupText(gLaps_headup, the_text);
         }
         if (gCurrent_race.race_spec->race_type >= kRaceType_Smash) {
+#ifdef REC2_HW
             sprintf(the_text, "%s \xf8%d\xfa/\xf8%d",
                 GetMiscString(eMiscString_targets),
                 GetRuntimeVariable(gCurrent_race.race_spec->options.smash.var_smash_number),
                 gCurrent_race.race_spec->options.smash.var_smash_target);
+#endif
+#ifdef REC2_SW
+            sprintf(the_text, "%s \xf8%d\xfa/%d",
+                GetMiscString(eMiscString_targets),
+                GetRuntimeVariable(gCurrent_race.race_spec->options.smash.var_smash_number),
+                gCurrent_race.race_spec->options.smash.var_smash_target);
+#endif
             ChangeHeadupText(gLaps_headup, the_text);
         }
         the_time = GetTotalTime() - gTime_bonus_start;
