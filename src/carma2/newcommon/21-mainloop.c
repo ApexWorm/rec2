@@ -63,6 +63,9 @@
 // GLOBAL: CARMA2_CHEAT 0x006940b4
 tU32 gOld_camera_time;
 
+// GLOBAL: CARMA2_CHEAT 0x006940bc
+int gInfo_mode;
+
 // GLOBAL: CARMA2_HW 0x0068c820
 // GLOBAL: CARMA2_SW 0x00686874
 // GLOBAL: CARMA2_CHEAT 0x006940c0
@@ -207,6 +210,26 @@ tU32 gPrev_task_switched_message;
 // GLOBAL: CARMA2_SW 0x0068688c
 // GLOBAL: CARMA2_CHEAT 0x006940d8
 int gWindow_inactive;
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00492560
+void C2_HOOK_FASTCALL ToggleInfo(void) {
+
+    if (KeyIsDown(7)) {
+        gAR_fudge_headups = !gAR_fudge_headups;
+    } else {
+        gInfo_on = !gInfo_on;
+        if (gInfo_on) {
+            gInfo_mode = PDKeyDown(0);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004925b0
+void C2_HOOK_FASTCALL FUN_004925b0(void) {
+
+}
+#endif
 
 inline void C2_HOOK_FASTCALL CalculateFrameRate(void) {
     // GLOBAL: CARMA2_HW 0x0068c734
@@ -471,11 +494,9 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     int error;
 
     if (gAction_replay_mode) {
-        tU32 last_tick_count;
         tU32 camera_period;
 
-        last_tick_count = gLast_tick_count;
-        gFrame_period = abs((int)(gLast_replay_frame_time - last_tick_count));
+        gFrame_period = abs((int)(gLast_replay_frame_time - gLast_tick_count));
         gLast_tick_count = gLast_replay_frame_time;
         new_camera_tick_count = PDGetTotalTime();
         new_tick_count = GetTotalTime();
@@ -612,11 +633,8 @@ void C2_HOOK_FASTCALL CalculateCameraStuff(tU32 pCamera_period) {
     BrActorToActorMatrix34(&gCamera_to_world, gCamera, gUniverse_actor);
     BrActorToActorMatrix34(&gRearview_camera_to_world, gRearview_camera, gUniverse_actor);
     gCamera_to_horiz_angle = FastScalarArcTan2(gCamera_to_world.m[2][1], gCamera_to_world.m[1][1]);
-    gYon_squared = gYon_multiplier * gYon_multiplier * ((br_camera*)gCamera->type_data)->yon_z * ((br_camera*)gCamera->type_data)->yon_z;
-    if ((gCamera_to_world.m[3][2] - gPrev_camera_position.v[2]) * (gCamera_to_world.m[3][2] - gPrev_camera_position.v[2])
-            + ((gCamera_to_world.m[3][0] - gPrev_camera_position.v[0]) * (gCamera_to_world.m[3][0] - gPrev_camera_position.v[0])
-                + (gCamera_to_world.m[3][1] - gPrev_camera_position.v[1]) * (gCamera_to_world.m[3][1] - gPrev_camera_position.v[1]))
-        > 400.0) {
+    gYon_squared = gYon_multiplier * gYon_multiplier * ACTOR_AS_CAMERA(gCamera)->yon_z * ACTOR_AS_CAMERA(gCamera)->yon_z;
+    if (Vector3DistanceSquared((br_vector3*)gCamera_to_world.m[3], &gPrev_camera_position) > REC2_SQR(20.0)) {
         ResetPedNearness();
     }
     BrVector3Copy(&gPrev_camera_position, (br_vector3*)gCamera_to_world.m[3]);

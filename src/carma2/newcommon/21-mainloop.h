@@ -21,6 +21,7 @@ extern br_pixelmap* gSaved_depth_buffer;
 #endif
 
 extern tU32 gOld_camera_time;
+extern int gInfo_mode;
 extern tU32 gActual_last_tick_count;
 extern tU32 gAverage_frame_period;
 extern tU32 gLast_tick_count;
@@ -43,6 +44,10 @@ extern int gCredits_post_race;
 extern int gRace_bonus_headup;
 extern tU32 gPrev_task_switched_message;
 extern int gWindow_inactive;
+
+extern void C2_HOOK_FASTCALL ToggleInfo(void);
+
+extern void C2_HOOK_FASTCALL FUN_004925b0(void);
 
 extern void C2_HOOK_FASTCALL CalculateFrameRate(void);
 
