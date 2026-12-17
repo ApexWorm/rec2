@@ -235,10 +235,7 @@ void C2_HOOK_FASTCALL CalculateCameraStuff(tU32 pCamera_period) {
     BrActorToActorMatrix34(&gRearview_camera_to_world, gRearview_camera, gUniverse_actor);
     gCamera_to_horiz_angle = FastScalarArcTan2(gCamera_to_world.m[2][1], gCamera_to_world.m[1][1]);
     gYon_squared = gYon_multiplier * gYon_multiplier * ACTOR_AS_CAMERA(gCamera)->yon_z * ACTOR_AS_CAMERA(gCamera)->yon_z;
-    if ((gCamera_to_world.m[3][2] - gPrev_camera_position.v[2]) * (gCamera_to_world.m[3][2] - gPrev_camera_position.v[2])
-            + ((gCamera_to_world.m[3][0] - gPrev_camera_position.v[0]) * (gCamera_to_world.m[3][0] - gPrev_camera_position.v[0])
-                + (gCamera_to_world.m[3][1] - gPrev_camera_position.v[1]) * (gCamera_to_world.m[3][1] - gPrev_camera_position.v[1]))
-        > REC2_SQR(20.0)) {
+    if (Vector3DistanceSquared((br_vector3*)gCamera_to_world.m[3], &gPrev_camera_position) > REC2_SQR(20.0)) {
         ResetPedNearness();
     }
     BrVector3Copy(&gPrev_camera_position, (br_vector3*)gCamera_to_world.m[3]);
