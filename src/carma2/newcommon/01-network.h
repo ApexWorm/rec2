@@ -15,6 +15,7 @@
 extern int INT_00659d34;
 
 extern int gIt_or_fox;
+extern tPlayer_ID gLocal_net_ID;
 extern int INT_00659d34;
 extern int rr_min;
 extern int rr_mid;
@@ -43,13 +44,13 @@ extern int C2_HOOK_FASTCALL PermitNetServiceReentrancy(void);
 
 extern void C2_HOOK_FASTCALL HaltNetServiceReentrancy(void);
 
-extern void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(char* pMessage);
+extern void C2_HOOK_FASTCALL NetSendHeadupToAllPlayers(const char* pMessage);
 
 extern void C2_HOOK_FASTCALL NetSendHeadupToEverybody(const char* pMessage);
 
 extern void C2_HOOK_FASTCALL NetSendHeadupToPlayer(char* pMessage, tPlayer_ID pPlayer);
 
-// InitialisePlayerStati
+extern void C2_HOOK_FASTCALL InitialisePlayerStati(void);
 
 extern void C2_HOOK_FASTCALL LeaveTempGame(void);
 
@@ -71,25 +72,27 @@ extern void C2_HOOK_FASTCALL NetLeaveGameLowLevel(tNet_game_details* pDetails);
 
 extern void C2_HOOK_FASTCALL NetLeaveGame(tNet_game_details* pNet_game);
 
-// NetSetPlayerSystemInfo
+extern void C2_HOOK_FASTCALL NetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address);
+
+extern void C2_HOOK_FASTCALL NetDisposePlayer(tNet_game_player_info* pPlayer);
 
 extern void C2_HOOK_FASTCALL FillInThisPlayer(tNet_game_details* pGame, tNet_game_player_info* pPlayer, int pCar_index, int pHost);
 
-// LoadCarN
+extern void C2_HOOK_FASTCALL LoadCarN(int pIndex, tNet_game_player_info* pPlayer);
 
 extern void C2_HOOK_FASTCALL DisposeCarN(int pIndex);
 
-// PlayerHasLeft
+extern void C2_HOOK_FASTCALL PlayerHasLeft(int pIndex);
 
-// RemoveReferencesToCar
+extern void C2_HOOK_FASTCALL RemoveReferencesToCar(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL NetPlayersChanged(int pNew_count, tNet_game_player_info* pNew_players);
 
-// NetHostGame
+extern tNet_game_details* C2_HOOK_FASTCALL NetHostGame(tNet_game_type pGame_type, tNet_game_options* pOptions, int pStart_rank, char* pHost_name, int pCar_index);
 
 extern int C2_HOOK_FASTCALL NetJoinGameLowLevel(tNet_game_details* pGame_details, const char* pName);
 
-// NetJoinGame
+extern int C2_HOOK_FASTCALL NetJoinGame(tNet_game_details* pDetails, char* pPlayer_name, int pCar_index);
 
 extern void C2_HOOK_FASTCALL NetObtainSystemUserName(char* pName, int pMax_length);
 
@@ -157,7 +160,7 @@ extern void C2_HOOK_FASTCALL HostHasBittenTheDust(int pMessage_index);
 
 // ReceivedHosticide
 
-// ReceivedNewPlayerList
+extern void C2_HOOK_FASTCALL ReceivedNewPlayerList(tNet_message_chunk* pContents, tNet_message* pM);
 
 // ReceivedRaceOver
 
@@ -234,6 +237,8 @@ extern int C2_HOOK_FASTCALL NetGuaranteedSendMessageToPlayer(tNet_game_details* 
 extern int C2_HOOK_FASTCALL NetGuaranteedSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress, void* pNotifyFail);
 
 extern void C2_HOOK_FASTCALL ResendGuaranteedMessages(void);
+
+extern int C2_HOOK_FASTCALL SampleFailNotifier(tU32 pAge, tNet_message* pMessage);
 
 extern void C2_HOOK_FASTCALL NetWaitForGuaranteeReplies(void);
 
