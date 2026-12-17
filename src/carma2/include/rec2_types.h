@@ -3085,8 +3085,7 @@ typedef struct tCar_spec {
     int field_0x18cc;
     float softness_factor;
     tCar_crush_spec* car_crush_spec;
-    br_vector3 camera_bumper_position;
-    br_vector3 camera_cockpit_position;
+    br_vector3 camera_positions[2]; // [0]: bumper, [1]: cockpit
     int count_window_materials;
     tCarCockpitMaterial window_materials[5];
     tU16 old_material_count;

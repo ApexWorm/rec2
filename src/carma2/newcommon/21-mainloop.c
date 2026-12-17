@@ -24,6 +24,7 @@
 #include "20-skidmark.h"
 #include "22-replay.h"
 #include "23-piping.h"
+#include "24-loadsave.h"
 #include "27-powerup.h"
 #include "28-world3.h"
 #include "30-opponent.h"
@@ -295,12 +296,63 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
     int bonus;
     int oppo_count;
     tU32 the_time;
+#ifdef REC2_CHEAT
+    float bearing;
+#endif
     // GLOBAL: CARMA2_HW 0x0068c818
     // GLOBAL: CARMA2_SW 0x0068686c
     // GLOBAL: CARMA2_CHEAT 0x006940b8
     static tU32 last_rattle_time;
 
     ClearHeadupSlot(3);
+#ifdef REC2_CHEAT
+    gMr_odo += gFrame_period * gProgram_state.current_car.speedo_speed * WORLD_SCALE / 1600.0;
+    if (gInfo_on) {
+        bearing = 360.0f - FastScalarArcTan2(gCamera_to_world.m[0][2], gCamera_to_world.m[2][2]);
+        if (gInfo_mode != 0) {
+            GetPedestrianDebugInfo(the_text, -1);
+        } else if (gINT_0068b8e8) {
+            sprintf(the_text, "1X:%05d  1Y:%05d 2X:%05d  2Y:%05d     L:%05d  R:%05d  A:%05d B:%05d",
+                PDGetJoy1X(), PDGetJoy1Y(),
+                PDGetJoy2X(), PDGetJoy2Y(),
+                gJoy_array[0], gJoy_array[1],
+                gJoy_array[2], gJoy_array[3]);
+        } else {
+            sprintf(
+                the_text,
+                "%d.%d (%.3f, %.3f, %.3f) %.0f, %.0f, MILES=%.2f, (%d) MAT=%s",
+                gFrame_rate / 10,
+                gFrame_rate % 10,
+                gPlayer_car_master_actor->t.t.translate.t.v[0],
+                gPlayer_car_master_actor->t.t.translate.t.v[1],
+                gPlayer_car_master_actor->t.t.translate.t.v[2],
+                gCamera_to_horiz_angle,
+                bearing,
+                gMr_odo,
+                gCar_to_view->collision_info->box_face_end - gCar_to_view->collision_info->box_face_start,
+                gCar_to_view->collision_info->box_face_start != gCar_to_view->collision_info->box_face_end
+                    && gFace_list__car[gCar_to_view->collision_info->box_face_start].material != NULL
+                    && gFace_list__car[gCar_to_view->collision_info->box_face_start].material->identifier != NULL ?
+                        gFace_list__car[gCar_to_view->collision_info->box_face_start].material->identifier
+                        : "None");
+        }
+        ChangeHeadupText(gProgram_state.frame_rate_headup, the_text);
+    } else {
+        if (gAction_replay_camera_mode == kActionReplayCameraMode_Internal && PDKeyDown(25)) {
+            sprintf(the_text, "Camera pos  %8.3f,  %8.3f, %8.3f",
+                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[0],
+                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[1],
+                gCar_to_view->camera_positions[(int)gInternal_camera_position].v[2]);
+            ChangeHeadupText(gProgram_state.frame_rate_headup, the_text);
+        } else if (gNet_mode != eNet_mode_none) {
+            sprintf(the_text, "Received %5.1f, Sent %5.1f",
+                gReceive_packet_rate, gSend_packet_rate);
+            ChangeHeadupText(gProgram_state.frame_rate_headup, the_text);
+        } else {
+            ChangeHeadupText(gProgram_state.frame_rate_headup, "");
+        }
+    }
+#endif
     MungeJoystickHeadups();
     net_credits = gProgram_state.credits;
     if (fabs((float)net_credits - (float)gLast_credit_headup__mainloop) / (double)gFrame_period > 1.2) {
