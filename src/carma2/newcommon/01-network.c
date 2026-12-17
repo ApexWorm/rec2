@@ -738,7 +738,6 @@ void C2_HOOK_FASTCALL DisposeCarN(int pIndex) {
     }
 }
 
-
 inline void C2_HOOK_FASTCALL PlayerHasLeft(int pIndex) {
 
     if (gCurrent_net_game->options.car_choice == eNet_car_all || gCurrent_net_game->options.car_choice == eNet_car_novelty) {
