@@ -14,6 +14,7 @@
 
 extern int gNet_storage_space_initialized;
 extern int gOrig_key_map_index;
+extern int gFrontend_dragging_slider;
 extern int gBackup_key_mappings[4][77];
 extern int gOrig_joystick_index;
 extern float gOriginal_joystick_x;
@@ -34,6 +35,11 @@ extern tNet_game_options gFrontend_net_options;
 extern int gPicked_wreck;
 extern tWreck_gallery_car_info gWreck_gallery_car_infos[30];
 extern tNet_game_type gFrontend_game_type;
+extern int gRace_index;
+extern char gFrontend_host_join_buffer[256];
+extern tNet_game_details* gGame_to_join;
+extern const char* gFrontend_has_joined_text;
+extern int gFrontend_net_car_index;
 extern tStruct_00686508 gUNK_006883b0;
 extern tStruct_00686508 gUNK_006886e8;
 extern br_actor* gFrontend_wrecks_actor;
@@ -51,6 +57,7 @@ extern tWreck_gallery_sell_info gWreck_gallery_sell_infos[32];
 
 extern tFrontend_brender_item gFrontend_brender_items[100];
 extern tFrontend_spec* gCurrent_frontend_spec;
+extern tFrontend_spec gFrontend_CONTROLS;
 extern int gFrontend_change_car_selected_car;
 extern int gFrontend_car_image_outdated;
 extern int gFrontend_opponent_profile_pic_needs_update;
@@ -66,6 +73,7 @@ extern int gINT_00688748;
 extern tJoinable_game gGames_to_join[6];
 extern int gLast_graph_sel;
 extern tSave_game gStashed_save_game;
+extern tRace_group_spec* gRace_groups;
 extern br_material* gFrontend_backdrop_materials[3];
 extern br_token_value gFrontend_backdrop1_material_prims[3];
 extern br_token_value gFrontend_backdrop2_material_prims[3];
@@ -73,11 +81,11 @@ extern br_token_value gFrontend_backdrop0_material_prims[3];
 extern br_actor* gFrontend_camera;
 extern br_actor* gFrontend_backdrop_actors[3];
 
-// SetGameTarget
+extern void C2_HOOK_FASTCALL SetGameTarget(tNet_game_type* pGame_type, tNet_game_options* pGame_options);
 
 extern void C2_HOOK_FASTCALL SetOptions(tNet_game_type pGame_type, tNet_game_options* pGame_options);
 
-// ReadNetGameChoices
+extern void C2_HOOK_FASTCALL ReadNetGameChoices(tNet_game_type* pGame_type, tNet_game_options* pGame_options, int* pRace_index);
 
 extern int C2_HOOK_FASTCALL PickARandomCar(void);
 
@@ -91,7 +99,7 @@ extern void C2_HOOK_FASTCALL DefaultNetSettings(void);
 
 extern void C2_HOOK_FASTCALL DisposeJoinableGame(int pIndex);
 
-// InitGamesToJoin
+extern void C2_HOOK_FASTCALL InitGamesToJoin(void);
 
 extern void C2_HOOK_FASTCALL DisposeJoinList(int pException);
 
@@ -103,9 +111,9 @@ extern int C2_HOOK_FASTCALL temp(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL MungeButtonModels(tFrontend_spec* pFrontend, int pIndex);
 
-// ScrollUp
+extern void C2_HOOK_FASTCALL ScrollUp(tFrontend_spec* pFrontend, int pScroller);
 
-// ScrollDn
+extern void C2_HOOK_FASTCALL ScrollDn(tFrontend_spec* pFrontend, int pScroller);
 
 extern int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY);
 
@@ -139,15 +147,15 @@ extern void C2_HOOK_FASTCALL RefreshRacesScroller(tFrontend_spec* pFrontend);
 
 // NetworkUpdateSelectedGameInfo
 
-// UpdateNetTrackScroller
+extern void C2_HOOK_FASTCALL UpdateNetTrackScroller(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend);
 
-// NetRaceUp
+extern int C2_HOOK_FASTCALL NetRaceUp(tFrontend_spec* pFrontend);
 
-// NetRaceDn
+extern int C2_HOOK_FASTCALL NetRaceDn(tFrontend_spec* pFrontend);
 
-// SaveSinglePlayerState
+extern void C2_HOOK_FASTCALL SaveSinglePlayerState(void);
 
 extern void C2_HOOK_FASTCALL RestoreSinglePlayerState(void);
 
@@ -173,17 +181,17 @@ extern int C2_HOOK_FASTCALL StartFudge(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL FRONTEND_NewGameMenuHandler(tFrontend_spec* pFrontend);
 
-// UpdateNetGameTypeScroller
+extern void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend);
 
-// NetGameTypeUp
+extern int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend);
 
-// NetGameTypeDn
+extern int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL MultiplayerSetup(tFrontend_spec* pFrontend);
 
-// NetworkJoinSetup
+extern void C2_HOOK_FASTCALL NetworkJoinSetup(void);
 
-// NetworkJoinMenuInfunc
+extern int C2_HOOK_FASTCALL NetworkJoinMenuInfunc(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL StopAllThatJoinyStuffThisInstant(void);
 
@@ -195,21 +203,21 @@ extern int C2_HOOK_FASTCALL ChooseNetCar(tNet_game_details* pNet_game, tNet_game
 
 extern void C2_HOOK_FASTCALL InitNetStorageSpace(void);
 
-// DisposeNetStorageSpace
+extern void C2_HOOK_FASTCALL DisposeNetStorageSpace(void);
 
-// SetUpOtherNetThings
+extern void C2_HOOK_FASTCALL SetUpOtherNetThings(tNet_game_details* pNet_game);
 
-// DoMultiplayerStartStuff
+extern int C2_HOOK_FASTCALL DoMultiplayerStartStuff(tNet_mode pNet_mode);
 
-// NetworkJoinGoAhead
+extern int C2_HOOK_FASTCALL NetworkJoinGoAhead(tFrontend_spec* pFrontend);
 
-// NetSetRaceType
+extern int C2_HOOK_FASTCALL NetSetRaceType(tFrontend_spec* pFrontend);
 
-// NetworkStartJoin
+extern int C2_HOOK_FASTCALL NetworkStartJoin(tFrontend_spec* pFrontend);
 
-// NetworkStartHost
+extern int C2_HOOK_FASTCALL NetworkStartHost(tFrontend_spec* pFrontend);
 
-// NetHostChooseThisRace
+extern int C2_HOOK_FASTCALL NetHostChooseThisRace(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetCancel(tFrontend_spec* pFrontend);
 
@@ -247,7 +255,7 @@ extern int C2_HOOK_FASTCALL CarClickNext(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL ChangeCarMenuOutfunc(tFrontend_spec* pFrontend);
 
-// FRONTEND_ChangeCarMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_ChangeCarMenuHandler(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL StartGameInfunc(tFrontend_spec* pFrontend);
 
@@ -267,13 +275,13 @@ extern int C2_HOOK_FASTCALL FRONTEND_DestroyMenu(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL FRONTEND_PingPongFlash(void);
 
-// FRONTEND_DrawMenu
+extern void C2_HOOK_FASTCALL FRONTEND_DrawMenu(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL FRONTEND_Setup2D(void);
 
 extern void C2_HOOK_FASTCALL FRONTEND_Setup(tFrontendMenuType pType);
 
-// FRONTEND_Redraw
+extern int C2_HOOK_FASTCALL FRONTEND_Redraw(void);
 
 extern void C2_HOOK_FASTCALL MaybeDoMouseCursor(void);
 
@@ -359,13 +367,13 @@ extern void C2_HOOK_FASTCALL PolyClipName(char *pText, int pFont, int pWidth);
 
 extern int C2_HOOK_FASTCALL Ians_GetItemAtMousePos(tFrontend_spec* pFrontend, int pX, int pY);
 
-// TranslateSliderItem
+extern int C2_HOOK_FASTCALL TranslateSliderItem(tFrontend_slider* pScroller, int pIndex);
 
-// GetActiveSlider
+extern tFrontend_slider* C2_HOOK_FASTCALL GetActiveSlider(void);
 
 extern tFrontend_slider* C2_HOOK_FASTCALL GetAnyActiveSlider(void);
 
-// PrepareSliders
+extern void C2_HOOK_FASTCALL PrepareSliders(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL Morph_Initialise(tFrontend_spec* pCurrent, tFrontend_spec* pNext);
 
@@ -373,7 +381,7 @@ extern int C2_HOOK_FASTCALL Generic_Infunc(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL Generic_Outfunc(tFrontend_spec* pFrontend);
 
-// Generic_EventEffect
+extern void C2_HOOK_FASTCALL Generic_EventEffect(void);
 
 extern void C2_HOOK_FASTCALL Generic_LinkInEffect(void);
 
@@ -385,17 +393,17 @@ extern void C2_HOOK_FASTCALL ScrollSet_DisplayEntry(tConnected_items* pScroll_se
 
 extern int C2_HOOK_FASTCALL ScrollSet_GetItem(tConnected_items* pScroll_set, int pIndex);
 
-// GetUpdown
+extern tStruct_00686508* C2_HOOK_FASTCALL GetUpdown(int pItem);
 
 extern int C2_HOOK_FASTCALL ScrollSet_TranslateItemToIndex(tConnected_items* pConnected, int pItem);
 
-// Generic_FindNextActiveItem
+extern int C2_HOOK_FASTCALL Generic_FindNextActiveItem(tFrontend_spec* pFrontend, int pItem);
 
-// Generic_FindPrevActiveItem
+extern int C2_HOOK_FASTCALL Generic_FindPrevActiveItem(tFrontend_spec* pFrontend, int pItem);
 
-// Generic_MungeActiveItems
+extern void C2_HOOK_FASTCALL Generic_MungeActiveItems(tFrontend_spec* pFrontend);
 
-// Generic_UnMungeActiveItems
+extern void C2_HOOK_FASTCALL Generic_UnMungeActiveItems(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL Generic_MenuHandler(tFrontend_spec* pFrontend);
 
@@ -415,7 +423,7 @@ extern void C2_HOOK_FASTCALL ChengeKeyMapIndex(int pIndex);
 
 extern void C2_HOOK_FASTCALL RefreshScrollSet(tFrontend_spec* pFrontend);
 
-// DetermineKeyArrayIndex
+extern int C2_HOOK_FASTCALL DetermineKeyArrayIndex(void);
 
 extern void C2_HOOK_FASTCALL Joystick_BackupSettings(void);
 
@@ -461,7 +469,7 @@ extern int C2_HOOK_FASTCALL NetOptions_CreditsRoller(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetOptions_TargetRoller(tFrontend_spec* pFrontend);
 
-// NetOptions_Ok
+extern int C2_HOOK_FASTCALL NetOptions_Ok(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetOptions_Cancel(tFrontend_spec* pFrontend);
 
