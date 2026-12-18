@@ -306,7 +306,7 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
 
     ClearHeadupSlot(3);
 #ifdef REC2_CHEAT
-    gMr_odo += gFrame_period * gProgram_state.current_car.speedo_speed * WORLD_SCALE / 1600.0;
+    gMr_odo += (float)(gFrame_period * gProgram_state.current_car.speedo_speed * WORLD_SCALE / 1600.0);
     if (gInfo_on) {
         bearing = 360.0f - FastScalarArcTan2(gCamera_to_world.m[0][2], gCamera_to_world.m[2][2]);
         if (gInfo_mode != 0) {
