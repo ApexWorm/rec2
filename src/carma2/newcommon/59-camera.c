@@ -622,6 +622,10 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
     // GLOBAL: CARMA2_SW 0x00673a70
     // GLOBAL: CARMA2_CHEAT 0x00680bb0
     static float speed;
+#ifdef REC2_CHEAT
+    // GLOBAL: CARMA2_CHEAT 0x00680bd8
+    static float dev_pos;
+#endif
     br_matrix34* mat;
     br_matrix34* car_mat;
     br_vector3 offset;
@@ -636,18 +640,43 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
 
     mat = &gCamera->t.t.mat;
     car_mat = &pCar->car_master_actor->t.t.mat;
-    if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0 && speed >= 0.0f) {
-        speed = -0.0002f;
-    } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0 && speed <= 0.0f) {
-        speed = 0.0002f;
-    }
-    gInternal_camera_position += speed * pTime;
-    if (gInternal_camera_position > 1.0f) {
-        speed = 0.0f;
-        gInternal_camera_position = 1.0f;
-    } else if (gInternal_camera_position < 0.0f) {
-        speed = 0.0f;
-        gInternal_camera_position = 0.0f;
+#ifdef REC2_CHEAT
+    if (PDKeyDown(25) && (gInternal_camera_position == 0.0f || gInternal_camera_position == 1.0f)) {
+        int camera_index;
+
+        dev_pos = (float)(dev_pos + 1e-5);
+        camera_index = (int)gInternal_camera_position;
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] -= dev_pos * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] += dev_pos * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit1 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] -= dev_pos * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] += dev_pos * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit3) {
+            pCar->camera_positions[camera_index].v[0] -= dev_pos * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit4) {
+            pCar->camera_positions[camera_index].v[0] += dev_pos * (float) pTime;
+        } else {
+            dev_pos = 0.0f;
+        }
+    } else
+#endif
+    {
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0 && speed >= 0.0f) {
+            speed = -0.0002f;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0 && speed <= 0.0f) {
+            speed = 0.0002f;
+        }
+        gInternal_camera_position += speed * pTime;
+        if (gInternal_camera_position > 1.0f) {
+            speed = 0.0f;
+            gInternal_camera_position = 1.0f;
+        } else if (gInternal_camera_position < 0.0f) {
+            speed = 0.0f;
+            gInternal_camera_position = 0.0f;
+        }
     }
     p = gInternal_camera_position;
     // FIXME: Vector3Lerp(&offset, &pCar->camera_positions[1], &pCar->camera_positions[0], p);
