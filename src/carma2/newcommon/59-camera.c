@@ -135,6 +135,11 @@ float gCamera_cockpit_hither;
 // GLOBAL: CARMA2_CHEAT 0x007a6648
 tActionReplayCameraMode gAction_replay_camera_mode;
 
+// GLOBAL: CARMA2_HW 0x0058f624
+// GLOBAL: CARMA2_SW 0x0058a624
+// GLOBAL: CARMA2_CHEAT 0x005946b4
+float gInternal_camera_position = 1.0f;
+
 inline void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime) {
     int flag;
     int swirl_mode;
@@ -532,6 +537,7 @@ void C2_HOOK_FASTCALL MungeCarMaterials(tCar_spec* pCar, int pInternal_cam) {
 
 // FUNCTION: CARMA2_HW 0x0040e790
 // FUNCTION: CARMA2_SW 0x0040e770
+// FUNCTION: CARMA2_CHEAT 0x0040e850
 void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
 
     gAction_replay_camera_mode = pCamPos;
@@ -968,7 +974,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
     sign = BrVector3Dot(pVn, &old_vn);
     if ((ts < 0.0f) != gCamera_sign) {
         if (sign > 0.0f && elapsed_time < 0) {
-            gCamera_sign = gCamera_sign == 0;
+            gCamera_sign = !gCamera_sign;
             if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                 yaw = gCamera_yaw - BR_ANGLE_DEG(180);
             } else {
@@ -984,7 +990,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
             if (elapsed_time >= 500 || ts > 0.0f) {
                 elapsed_time = 500;
                 if (fabs(pSpeedo_speed) > (ts > 0.0f ? 0.0001 : 0.0006) && !gCar_flying) {
-                    gCamera_sign = gCamera_sign == 0;
+                    gCamera_sign = !gCamera_sign;
                     gSwing_camera_omega = BrDegreeToAngle((gSwing_camera_fast ? 0.06 : 0.04) * 200.0);
                     if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                         yaw = gCamera_yaw - BR_ANGLE_DEG(180);
@@ -1076,15 +1082,15 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     int swoop;
 
     camera_ptr = gCamera->type_data;
-    off_centre_angle = (br_angle)(pFov_factor / 5.0f * (float)camera_ptr->field_of_view);
+    off_centre_angle = (br_angle)((pFov_factor * 0.2f) * camera_ptr->field_of_view);
     swoop = gCountdown && gCamera_height > pPos->v[1] + 0.01f;
     if (swoop) {
-        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         frac = (gCamera_height - pPos->v[1]) / 10.0f;
+        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         BrVector3Scale(&tv, &tv, frac);
         BrVector3Accumulate(&tv, pPos);
         pos = &tv;
-        off_centre_angle = (br_angle)((1.0f - frac) * (float)off_centre_angle);
+        off_centre_angle = (br_angle)((1.0f - frac) * off_centre_angle);
     } else {
         pos = pPos;
     }
@@ -1102,7 +1108,7 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     pMat->m[2][2] = -vn.v[2];
     BrVector3Sub(&tv2, pos, (br_vector3*)pMat->m[3]);
     dist = BrVector3Dot(&tv2, &vn);
-    BrMatrix34PreRotateX(pMat, off_centre_angle - BrRadianToAngle(atan2f(pMat->m[3][1] - pos->v[1], dist)));
+    BrMatrix34PreRotateX(pMat, (br_angle)(off_centre_angle - BrRadianToAngle(atan2(pMat->m[3][1] - pos->v[1], dist))));
 }
 
 #ifdef REC2_MATCHING
@@ -1406,6 +1412,7 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
 
 // FUNCTION: CARMA2_HW 0x00413570
 // FUNCTION: CARMA2_SW 0x004135a0
+// FUNCTION: CARMA2_CHEAT 0x004137d0
 int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
     (void)pPos;
     (void)pCamera_pos;
@@ -1446,12 +1453,9 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
     }
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 // FUNCTION: CARMA2_HW 0x00413770
 // FUNCTION: CARMA2_SW 0x004137a0
+// FUNCTION: CARMA2_CHEAT 0x004139d0
 void C2_HOOK_FASTCALL FreezeCamera(void) {
 
     gCamera_frozen = 1;

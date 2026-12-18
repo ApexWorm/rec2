@@ -23,6 +23,7 @@ void C2_HOOK_FASTCALL PratcamEvent(int pIndex) {
 }
 
 // FUNCTION: CARMA2_HW 0x004e0e50
+// FUNCTION: CARMA2_SW 0x004dd170
 // FUNCTION: CARMA2_CHEAT 0x004e6a10
 void C2_HOOK_FASTCALL InitPratcam(void) {
 }
