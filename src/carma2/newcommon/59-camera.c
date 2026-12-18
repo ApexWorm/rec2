@@ -577,7 +577,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
     sign = BrVector3Dot(pVn, &old_vn);
     if ((ts < 0.0f) != gCamera_sign) {
         if (sign > 0.0f && elapsed_time < 0) {
-            gCamera_sign = gCamera_sign == 0;
+            gCamera_sign = !gCamera_sign;
             if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                 yaw = gCamera_yaw - BR_ANGLE_DEG(180);
             } else {
@@ -593,7 +593,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
             if (elapsed_time >= 500 || ts > 0.0f) {
                 elapsed_time = 500;
                 if (fabs(pSpeedo_speed) > (ts > 0.0f ? 0.0001 : 0.0006) && !gCar_flying) {
-                    gCamera_sign = gCamera_sign == 0;
+                    gCamera_sign = !gCamera_sign;
                     gSwing_camera_omega = BrDegreeToAngle((gSwing_camera_fast ? 0.06 : 0.04) * 200.0);
                     if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                         yaw = gCamera_yaw - BR_ANGLE_DEG(180);
