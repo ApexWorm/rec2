@@ -775,7 +775,7 @@ void C2_HOOK_FASTCALL GeneralisedPositionExternalCamera(tCar_spec* pCar, br_matr
     int manual_zoom;
 
     m1 = &gCamera->t.t.mat;
-    swoop = gCountdown && pPos->v[1] + 0.001 < gCamera_height;
+    swoop = gCountdown != 0 && pPos->v[1] + 0.001 < gCamera_height;
     BrVector3Copy(&old_camera_pos, (br_vector3*)m1->m[3]);
     if (!gProgram_state.cockpit_on) {
         DoCameraControls(&gCamera_key_flags, pTime);
@@ -1413,7 +1413,7 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
 // FUNCTION: CARMA2_HW 0x00413570
 // FUNCTION: CARMA2_SW 0x004135a0
 // FUNCTION: CARMA2_CHEAT 0x004137d0
-int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
+int C2_HOOK_FASTCALL CollideCameraWithOtherCars(const br_vector3* pPos, const br_vector3* pCamera_pos) {
     (void)pPos;
     (void)pCamera_pos;
     return 0;
@@ -1485,7 +1485,7 @@ void C2_HOOK_FASTCALL GetAverageGridPosition(tRace_info* pThe_race) {
     }
 }
 
-inline tCar_spec* C2_HOOK_FASTCALL FindACar(br_vector3* pPos, br_vector3* pDir, br_scalar* pT) {
+inline tCar_spec* C2_HOOK_FASTCALL FindACar(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT) {
     int i;
     int count;
     tVehicle_type type;
@@ -1524,7 +1524,7 @@ inline tCar_spec* C2_HOOK_FASTCALL FindACar(br_vector3* pPos, br_vector3* pDir, 
     return found;
 }
 
-inline tPedestrian* C2_HOOK_FASTCALL FindAPed(br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor) {
+inline tPedestrian* C2_HOOK_FASTCALL FindAPed(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor) {
     int i;
     tPedestrian* ped;
     tPedestrian* found;
