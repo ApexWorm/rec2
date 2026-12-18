@@ -616,6 +616,7 @@ void C2_HOOK_FASTCALL ToggleCockpit(void) {
 
 // FUNCTION: CARMA2_HW 0x0040f590
 // FUNCTION: CARMA2_SW 0x0040f570
+// FUNCTION: CARMA2_CHEAT 0x0040f650
 void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
     // GLOBAL: CARMA2_HW 0x00679300
     // GLOBAL: CARMA2_SW 0x00673a70
@@ -649,6 +650,7 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
         gInternal_camera_position = 0.0f;
     }
     p = gInternal_camera_position;
+    // FIXME: Vector3Lerp(&offset, &pCar->camera_positions[1], &pCar->camera_positions[0], p);
     bx = pCar->camera_positions[0].v[0];
     by = pCar->camera_positions[0].v[1];
     inv = 1.0f - p;
