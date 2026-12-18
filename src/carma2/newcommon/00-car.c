@@ -1532,7 +1532,7 @@ void C2_HOOK_FASTCALL SetTextureBits(tCar_spec* pCar) {
 // FUNCTION: CARMA2_HW 0x0041e5a0
 // FUNCTION: CARMA2_SW 0x0041e5d0
 // FUNCTION: CARMA2_CHEAT 0x0041e800
-void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(void) {
+void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(tU32 pFrame_period) {
     int i;
     tCar_spec* car;
 

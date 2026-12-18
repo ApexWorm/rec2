@@ -314,7 +314,7 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
         } else if (gINT_0068b8e8) {
             sprintf(the_text, "1X:%05d  1Y:%05d 2X:%05d  2Y:%05d     L:%05d  R:%05d  A:%05d B:%05d",
                 PDGetJoy1X(), PDGetJoy1Y(),
-                PDGetJoy2X(), PDGetJoy2Y(),
+                PDGetJoy2X_004594d0(), PDGetJoy2Y_004597f0(),
                 gJoy_array[0], gJoy_array[1],
                 gJoy_array[2], gJoy_array[3]);
         } else {
@@ -351,6 +351,11 @@ inline void C2_HOOK_FASTCALL MungeHeadups(void) {
         } else {
             ChangeHeadupText(gProgram_state.frame_rate_headup, "");
         }
+    }
+    if (gINT_0068b8e4 == 2) {
+        FUN_00516c20();
+    } else if (gINT_0068b8e4 == 1) {
+        FUN_00516c10();
     }
 #endif
     MungeJoystickHeadups();
@@ -848,7 +853,7 @@ tRace_result C2_HOOK_FASTCALL MainGameLoop(void) {
             Timers_Push(TIMER_PHS);
             ApplyPhysicsToCars(gLast_tick_count - gRace_start, gFrame_period);
             Timers_Pop(TIMER_PHS);
-            MungeSomeOtherCarGraphics();
+            MungeSomeOtherCarGraphics(gFrame_period);
             PipeCarPositions();
             Timers_Push(TIMER_CRS);
             CrushBendFlapRend();
@@ -1003,6 +1008,11 @@ tRace_result C2_HOOK_FASTCALL MainGameLoop(void) {
     if (gAction_replay_mode) {
         ToggleReplay(NULL, NULL);
     }
+#ifdef REC2_CHEAT
+    if (gArrow_mode) {
+        ToggleArrow();
+    }
+#endif
     if (!gHost_abandon_game && gProgram_state.prog_status == eProg_game_ongoing) {
         if (gAbandon_game == 1) {
             result = eRace_aborted;

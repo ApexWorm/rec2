@@ -25,6 +25,7 @@ int gApplicationDataTwtMounted;
 tPath_name gApplication_path;
 
 // GLOBAL: CARMA2_HW 0x0074d0a0
+// GLOBAL: CARMA2_SW 0x00743600
 // GLOBAL: CARMA2_CHEAT 0x00754740
 char gRace_path[256];
 

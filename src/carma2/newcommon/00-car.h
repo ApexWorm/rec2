@@ -201,7 +201,7 @@ extern void C2_HOOK_FASTCALL SetAmbientPratCam(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL SetTextureBits(tCar_spec* pCar);
 
-extern void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(void);
+extern void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL MungeCarGraphics(tU32 pFrame_period);
 
