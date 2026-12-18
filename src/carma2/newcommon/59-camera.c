@@ -649,13 +649,13 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
         gInternal_camera_position = 0.0f;
     }
     p = gInternal_camera_position;
-    bx = pCar->camera_bumper_position.v[0];
-    by = pCar->camera_bumper_position.v[1];
+    bx = pCar->camera_positions[0].v[0];
+    by = pCar->camera_positions[0].v[1];
     inv = 1.0f - p;
-    bz = pCar->camera_bumper_position.v[2];
-    cx = pCar->camera_cockpit_position.v[0];
-    cy = pCar->camera_cockpit_position.v[1];
-    cz = pCar->camera_cockpit_position.v[2];
+    bz = pCar->camera_positions[0].v[2];
+    cx = pCar->camera_positions[1].v[0];
+    cy = pCar->camera_positions[1].v[1];
+    cz = pCar->camera_positions[1].v[2];
     offset.v[0] = cx * p + bx * inv;
     offset.v[1] = cy * p + by * inv;
     offset.v[2] = cz * p + bz * inv;
@@ -665,7 +665,7 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
         speed = (float)(speed - 0.0001);
     }
     if (speed > 0.0f) {
-        speed = (float)(speed - -0.0001);
+        speed = (float)(speed + 0.0001);
     }
     CollideCamera2(&pCar->pos, (br_vector3*)mat->m[3], NULL, 0, NULL);
 }
