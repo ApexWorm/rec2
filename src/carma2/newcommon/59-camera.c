@@ -1195,22 +1195,6 @@ void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
     BrMatrix34PreRotateX(pMat, camera_ptr->field_of_view / 5 - theta);
 }
 
-<<<<<<< HEAD
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-
-// STUB: CARMA2_HW 0x004122b0
-// STUB: CARMA2_SW 0x00412290
-// STUB: CARMA2_CHEAT 0x00412500
-int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, br_vector3* pOld_camera_pos, int pManual_move, tPhysics_object* pCollision_info) {
-    NOT_IMPLEMENTED();
-}
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-=======
 // FUNCTION: CARMA2_HW 0x004122b0
 // FUNCTION: CARMA2_SW 0x00412290
 // FUNCTION: CARMA2_CHEAT 0x00412500
@@ -1251,7 +1235,6 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
     br_matrix34 mat;
     tFace_ref face_list[6];
     br_scalar face_dots[6];
->>>>>>> origin/master
 
     hither = ((br_camera*)gCamera->type_data)->hither_z * 3.0f;
     gCamera_has_collided = 0;
