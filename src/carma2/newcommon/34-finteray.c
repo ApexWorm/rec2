@@ -673,35 +673,40 @@ int C2_HOOK_FASTCALL ActorBoxPick(tBounds* bnds, br_actor* ap, br_model* model, 
         new_bounds.radius = bnds->radius;
         GetNewBoundingBox(&new_bounds.real_bounds, &new_bounds.original_bounds, new_bounds.mat);
         if (ap->identifier[1] >= '0' && ap->identifier[1] <= '9') {
-            if (!BoundsOverlapTest(&new_bounds.real_bounds, &this_model->bounds)) {
-                return max_face;
-            }
-            BrMatrix34LPInverse(&invmat, bnds->mat);
-            BrMatrix34Mul(&box_to_actor, &ap->t.t.mat, &invmat);
-            GetNewBoundingBox(&br_bnds, &ap->model->bounds, &box_to_actor);
-            if (!BoundsOverlapTest(&br_bnds, &bnds->original_bounds)) {
-                return max_face;
-            }
-            if (pWorld_callbacks != NULL && pWorld_callbacks->pull_actor_from_world != NULL && pWorld_callbacks->pull_actor_from_world(ap) != NULL) {
+            if (BoundsOverlapTest(&new_bounds.real_bounds, &this_model->bounds)) {
+                BrMatrix34LPInverse(&invmat, bnds->mat);
+                BrMatrix34Mul(&box_to_actor, &ap->t.t.mat, &invmat);
+                GetNewBoundingBox(&br_bnds, &ap->model->bounds, &box_to_actor);
+                if (BoundsOverlapTest(&br_bnds, &bnds->original_bounds)) {
+                    if (pWorld_callbacks != NULL && pWorld_callbacks->pull_actor_from_world != NULL && pWorld_callbacks->pull_actor_from_world(ap) != NULL) {
+                        return max_face;
+                    }
+                } else {
+                    return max_face;
+                }
+            } else {
                 return max_face;
             }
         }
         bnds = &new_bounds;
     }
-    if (ap->type == BR_ACTOR_MODEL) {
-        if (this_model == NULL) {
+    if (ap->type != BR_ACTOR_MODEL) {
+        if (ap->type == BR_ACTOR_BOUNDS || ap->type == BR_ACTOR_BOUNDS_CORRECT) {
+            test_children = BoundsOverlapTest(&bnds->real_bounds, ap->type_data);
+        }
+    } else {
+        if (this_model != NULL) {
+            if (gActorBoxPick_StopGroovidelics && BoundsOverlapTest(&bnds->real_bounds, &this_model->bounds)) {
+                n = ModelPickBox(ap, bnds, this_model, this_material, &face_list[i], max_face, pMat);
+                if (pMat != NULL && max_face != n && pWorld_callbacks != NULL && pWorld_callbacks->stop_groovidelic != NULL) {
+                    pWorld_callbacks->stop_groovidelic(ap);
+                }
+                i = max_face - n;
+                max_face = n;
+            }
+        } else {
             return max_face;
         }
-        if (gActorBoxPick_StopGroovidelics && BoundsOverlapTest(&bnds->real_bounds, &this_model->bounds)) {
-            n = ModelPickBox(ap, bnds, this_model, this_material, &face_list[i], max_face, pMat);
-            if (pMat != NULL && max_face != n && pWorld_callbacks != NULL && pWorld_callbacks->stop_groovidelic != NULL) {
-                pWorld_callbacks->stop_groovidelic(ap);
-            }
-            i = max_face - n;
-            max_face = n;
-        }
-    } else if (ap->type == BR_ACTOR_BOUNDS || ap->type == BR_ACTOR_BOUNDS_CORRECT) {
-        test_children = BoundsOverlapTest(&bnds->real_bounds, ap->type_data);
     }
     if (test_children) {
         for (a = ap->children; a != NULL; a = next_a) {
