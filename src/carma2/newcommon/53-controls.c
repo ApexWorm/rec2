@@ -1350,6 +1350,7 @@ void C2_HOOK_FASTCALL AlignChildren(tPhysics_object* pCollision_info) {
 
 // STUB: CARMA2_HW 0x004429b0
 // STUB: CARMA2_SW 0x00442a90
+// STUB: CARMA2_CHEAT 0x00442ad0
 void C2_HOOK_FASTCALL FlipUpCar(tCar_spec* pCar_spec) {
     NOT_IMPLEMENTED();
 }
