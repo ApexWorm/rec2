@@ -15,7 +15,7 @@
 #include "28-world3.h"
 #include "41-utility.h"
 #include "55-volume.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "70-packfile.h"
 #include "globvars.h"
 
@@ -277,7 +277,7 @@ void C2_HOOK_FASTCALL AutoSaveAdditionalStuff(void) {
     size_t len_model_path;
 
     len_actor_path = strlen(gAdditional_actor_path);
-    len_model_path = strlen(gAdditional_model_path);
+    len_model_path = strlen(gAdditional_actor_path);
     strcat(gAdditional_actor_path, " autosave");
     strcat(gAdditional_model_path, " autosave");
     DoSaveAdditionalStuff();
@@ -498,3 +498,15 @@ void C2_HOOK_FASTCALL HideSpecialVolumes(void) {
         }
     }
 }
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00516c10
+void C2_HOOK_FASTCALL FUN_00516c10(void) {
+    NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00516c20
+void C2_HOOK_FASTCALL FUN_00516c20(void) {
+    NOT_IMPLEMENTED();
+}
+#endif
