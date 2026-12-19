@@ -15,6 +15,7 @@
 extern int gAllow_car_flying;
 extern int gINT_0067c470;
 extern int gEntering_message;
+extern int gAuto_repair;
 extern int gInvulnerability;
 extern tU32 gToo_poor_for_recovery_timeout;
 extern tCamera_key_flags gCamera_key_flags;
@@ -32,20 +33,25 @@ extern int gRecovery_voucher_count;
 extern int gToo_late;
 extern int gRecover_timer;
 extern int gHad_auto_recover;
+extern int gRepair_last_time;
+extern tU32 gLast_repair_time;
+extern int gAuto_repair;
 extern int gCancel_recover;
 extern tRace_over_reason gRace_over_reason;
 extern tU32 gPalette_fade_time;
 extern tEdit_func* gEdit_funcs[eEdit_mode_count][18][8];
+extern tToggle_element gToggle_array[];
+extern const char* gEdit_mode_names[12];
 
 extern void C2_HOOK_FASTCALL CompleteRace(void);
 
-extern void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend);
+extern void C2_HOOK_FASTCALL AbortRace(void);
 
 extern void C2_HOOK_FASTCALL F4Key(void);
 
 extern void C2_HOOK_FASTCALL SetFlag(tU32 pFlag);
 
-extern void C2_HOOK_FASTCALL FinishRace(int pArg);
+extern void C2_HOOK_FASTCALL FinishRace(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL EnsureSpecialVolumesHidden(void);
 
@@ -119,41 +125,43 @@ extern void C2_HOOK_FASTCALL TDamageRRBrake(void);
 
 extern void C2_HOOK_FASTCALL TDamageRRWheel(void);
 
+extern void C2_HOOK_FASTCALL FUN_004420d0(void);
+
 extern void C2_HOOK_FASTCALL ToggleMiniMap(void);
 
-// CheckToggles
+extern void C2_HOOK_FASTCALL CheckToggles(int pRacing);
 
 extern int C2_HOOK_FASTCALL CarWorldOffFallenCheckThingy(tCar_spec* pCar, int pCheck_around);
 
 extern int C2_HOOK_FASTCALL HasCarFallenOffWorld(tCar_spec* pCar);
 
-// CheckForBeingOutOfThisWorld
+extern void C2_HOOK_FASTCALL CheckForBeingOutOfThisWorld(void);
 
-// CheckHornLocal
+extern void C2_HOOK_FASTCALL CheckHornLocal(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL CheckHorn3D(tCar_spec* pCar);
 
-// CheckHorns
+extern void C2_HOOK_FASTCALL CheckHorns(void);
 
-// SetQuickRecovery
+extern void C2_HOOK_FASTCALL SetQuickRecovery(void);
 
 extern void C2_HOOK_FASTCALL SetRecovery(void);
 
-// RecoverCar
+extern void C2_HOOK_FASTCALL RecoverCar(void);
 
-// CheckMapRenderMove
+extern void C2_HOOK_FASTCALL CheckMapRenderMove(void);
 
 // ExplodeCar
 
-// CheckRecoveryOfCars
+extern void C2_HOOK_FASTCALL CheckRecoveryOfCars(tU32 pEndFrameTime);
 
 extern int C2_HOOK_FASTCALL TradeInAPO(int pCost);
 
-// CheckOtherRacingKeys
+extern void C2_HOOK_FASTCALL CheckOtherRacingKeys(void);
 
 extern int C2_HOOK_FASTCALL CheckRecoverCost(void);
 
-// SortOutRecover
+extern void C2_HOOK_FASTCALL SortOutRecover(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL SetFlipUpCar(tCar_spec* pCar);
 
@@ -161,7 +169,7 @@ extern void C2_HOOK_FASTCALL AlignChildren(tPhysics_object* pCollision_info);
 
 extern void C2_HOOK_FASTCALL FlipUpCar(tCar_spec* pCar_spec);
 
-extern void C2_HOOK_FASTCALL GetPowerup(int pNum);
+extern void C2_HOOK_FASTCALL GetPowerup(tU32 pNum);
 
 extern void C2_HOOK_FASTCALL CheckSystemKeys(int pRacing);
 
@@ -175,7 +183,7 @@ extern void C2_HOOK_FASTCALL PollCarControls(tU32 pTime_difference);
 
 extern void C2_HOOK_FASTCALL PollCameraControls(tU32 pCamera_period);
 
-extern void C2_HOOK_FASTCALL SetFlag2(int pArg);
+extern void C2_HOOK_FASTCALL SetFlag2(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL ToggleFlying(void);
 
@@ -187,11 +195,13 @@ extern void C2_HOOK_FASTCALL EarnDosh(void);
 
 extern void C2_HOOK_FASTCALL LoseDosh(void);
 
-extern void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg);
+extern void C2_HOOK_FASTCALL ToggleHeadupMap(void);
 
 extern void C2_HOOK_FASTCALL HackyMapFixForMac3dfx(void);
 
 extern void C2_HOOK_FASTCALL ToggleMap(void);
+
+extern void C2_HOOK_FASTCALL ToggleArrow(void);
 
 extern int C2_HOOK_FASTCALL GetRecoverVoucherCount(void);
 
@@ -219,11 +229,41 @@ extern void C2_HOOK_FASTCALL InitAbuseomatic(void);
 
 extern void C2_HOOK_FASTCALL DisposeAbuseomatic(void);
 
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL CheatGotPowerup39(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup35(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup20(void);
+
+extern void C2_HOOK_FASTCALL CheatGotPowerup45(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent0(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent1(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent2(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent3(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent4(void);
+
+extern void C2_HOOK_FASTCALL ViewOpponent5(void);
+
+extern intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL FlapEverything(void);
+
+extern intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext);
+
+extern void C2_HOOK_FASTCALL DetachEverything(void);
+#endif
+
 extern void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void);
 
 // SteelBollock
 
-extern void C2_HOOK_FASTCALL RichardsSphere(int pNum);
+extern void C2_HOOK_FASTCALL RichardsSphere(tU32 pFlag);
 
 extern void C2_HOOK_FASTCALL ToggleHeadupLevel(void);
 
