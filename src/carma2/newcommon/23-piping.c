@@ -1169,7 +1169,6 @@ int C2_HOOK_FASTCALL CarTimeout(tU32 pTime) {
 #pragma inline_depth()
 #endif
 
-<<<<<<< HEAD
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif

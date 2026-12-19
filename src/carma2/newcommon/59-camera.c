@@ -813,7 +813,7 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
 
     m1 = &c->car_master_actor->t.t.mat;
     gInside_camera_zone = 0;
-    ScanCarsPositions(c, &c->pos, 411.678222f, -1, 5000, &pos, &time);
+    ScanCarsPositions(c, &c->pos, REC2_SQR(140.0f / WORLD_SCALE) /* 411.678222f */, -1, 5000, &pos, &time);
     BrVector3Sub(&dir, &pos, &c->pos);
     if (GetTotalTime() < time) {
         time_step = time - GetTotalTime();
@@ -826,7 +826,7 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
         BrVector3Copy(&car_centre, &c->pos);
         time_step = 0;
     } else {
-        ScanCarsPositions(c, &c->pos, 102.919556f, -1, time_step / 2, &car_centre, &t);
+        ScanCarsPositions(c, &c->pos, REC2_SQR(70.0f / WORLD_SCALE) /* 102.919556f */, -1, time_step / 2, &car_centre, &t);
         if (t == 0) {
             BrVector3Copy(&car_centre, &c->pos);
         }
@@ -845,9 +845,9 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
-    ts *= SRandomBetween(0.33333334f, 1.0f);
+    ts *= SRandomBetween(1.0 / 3.0f, 1.0f);
     BrVector3Scale(&perp, &perp, ts);
-    ts = SRandomBetween(0.33333334f, 1.0f) * 2.0f;
+    ts = SRandomBetween(1.0 / 3.0f, 1.0f) * 2.0f;
     BrVector3Set(&tv, 0.0f, ts, 0.0f);
     BrVector3Add(&tv, &car_centre, &tv);
     BrVector3Add(&left, &tv, &perp);
