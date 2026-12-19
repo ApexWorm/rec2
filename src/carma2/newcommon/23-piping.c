@@ -759,7 +759,7 @@ int C2_HOOK_FASTCALL MoveSessionPointerForwardOne(tU8** pPtr) {
 
 // FUNCTION: CARMA2_HW 0x00402e10
 // FUNCTION: CARMA2_SW 0x00402e10
-    // FUNCTION: CARMA2_CHEAT 0x00402e10
+// FUNCTION: CARMA2_CHEAT 0x00402e10
 void C2_HOOK_FASTCALL ARScanBuffer(tU8** pPtr, tPipe_chunk_type pType, tU32 pDefault_time, tARScanBuffer_callback* pCallback, tARScanBuffer_time_check* pTime_check) {
     tU32 time;
 
