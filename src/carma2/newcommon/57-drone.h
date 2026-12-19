@@ -51,7 +51,7 @@ extern void C2_HOOK_CDECL DoNotDprintf_drone(const char* pMessage, ...);
 
 extern void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_vector3* pVector);
 
-// CrappyLittleDrivingStateInfoDprintf
+extern void C2_HOOK_FASTCALL CrappyLittleDrivingStateInfoDprintf(void);
 
 // DroneStraightestArcForCorner2D
 

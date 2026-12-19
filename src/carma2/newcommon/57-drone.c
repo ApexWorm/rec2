@@ -25,10 +25,10 @@
 #include "56-aiworld.h"
 #include "60-phil.h"
 #include "70-packfile.h"
+#include "c2_stdio.h"
 #include "c2_string.h"
 #include "globvars.h"
 #include "globvrpb.h"
-#include "c2_stdio.h"
 #include "platform.h"
 #include "rec2_macros.h"
 
@@ -252,7 +252,9 @@ inline void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_ve
     DoNotDprintf_drone("%d: %s: %3.3f, %3.3f, %3.3f", gFrame, pName, pVector->v[0], pVector->v[1], pVector->v[2]);
 }
 
-// CrappyLittleDrivingStateInfoDprintf
+inline void C2_HOOK_FASTCALL CrappyLittleDrivingStateInfoDprintf(void) {
+    
+}
 
 // DroneStraightestArcForCorner2D
 
@@ -1141,11 +1143,17 @@ void C2_HOOK_FASTCALL ProcessThisDrone(int pIndex) {
     if (drone->field_0x45) {
         DoDroneFunkyGroovyThings(drone);
     }
-    BrVector3Sub(&drone->field_0x18, &drone->actor->t.t.translate.t, &drone->pos);
-    if ((drone->field_0x44 && DroneOrientationChanged(drone, 0.92f)) || (length = BrVector3Length(&drone->field_0x18)) > 1.) {
+    // BrVector3Sub(&drone->field_0x18, &drone->actor->t.t.translate.t, &drone->pos);
+    drone->field_0x18.v[0] = drone->actor->t.t.translate.t.v[0] - drone->pos.v[0];
+    drone->field_0x18.v[1] = drone->actor->t.t.translate.t.v[1] - drone->pos.v[1];
+    drone->field_0x18.v[2] = length = drone->actor->t.t.translate.t.v[2] - drone->pos.v[2];
+    if ((drone->field_0x44 && DroneOrientationChanged(drone, 0.92f)) || (length = BrVector3Length(&drone->field_0x18)) > 1.0) {
         BrMatrix34Copy(&drone->collision_info.transform_matrix, &drone->actor->t.t.mat);
         DoNotDprintf_drone("REASSERTING OBJECT MATRIX: v length %f, Frame %d, Drone %d, state %d: ",
             length, gFrame, drone->id, drone->current_state);
+        if (drone->current_state == 2) {
+            CrappyLittleDrivingStateInfoDprintf();
+        }
     }
     drone->field_0x18.v[0] /= gDrone_delta_time;
     drone->field_0x18.v[1] /= gDrone_delta_time;
