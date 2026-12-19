@@ -21,6 +21,7 @@
 #include "18-graphics2.h"
 #include "18b-graphics2.h"
 #include "19-font.h"
+#include "21-mainloop.h"
 #include "23-piping.h"
 #include "24-loadsave.h"
 #include "25-grafdata.h"
@@ -41,6 +42,7 @@
 #include "70-packfile.h"
 #include "globvars.h"
 #include "globvrkm.h"
+#include "globvrme.h"
 #include "globvrpb.h"
 #include "joystick.h"
 #include "platform.h"
@@ -53,6 +55,7 @@
 
 // GLOBAL: CARMA2_HW 0x00659b28
 // GLOBAL: CARMA2_SW 0x00654510
+// GLOBAL: CARMA2_CHEAT 0x00660440
 int gCheckpoint_finder_enabled = 1;
 
 // GLOBAL: CARMA2_HW 0x00659b2c
@@ -183,15 +186,15 @@ int gEntering_message;
 // GLOBAL: CARMA2_CHEAT 0x00683d24
 tU32 gToo_poor_for_recovery_timeout;
 
-// GLOBAL: CARMA2_HW 0x0079ec54
-// GLOBAL: CARMA2_SW 0x007951b4
-// GLOBAL: CARMA2_CHEAT 0x007a62f4
-int gAuto_repair;
-
 // GLOBAL: CARMA2_HW 0x0079efa4
 // GLOBAL: CARMA2_SW 0x00795544
 // GLOBAL: CARMA2_CHEAT 0x007a6644
 tCamera_key_flags gCamera_key_flags;
+
+// GLOBAL: CARMA2_HW 0x0079ec54
+// GLOBAL: CARMA2_SW 0x007951b4
+// GLOBAL: CARMA2_CHEAT 0x007a62f4
+int gAuto_repair;
 
 // GLOBAL: CARMA2_HW 0x006b781c
 // GLOBAL: CARMA2_SW 0x006ae4fc
@@ -205,15 +208,23 @@ tU32 gPalette_fade_time;
 
 // GLOBAL: CARMA2_HW 0x005900a0
 // GLOBAL: CARMA2_SW 0x0058b098
-tToggle_element gToggle_array[44] = {
+// GLOBAL: CARMA2_CHEAT 0x00595220
+tToggle_element gToggle_array[] = {
+#ifdef REC2_CHEAT
+    {35, 8, 0, 1, 0,  FUN_004420d0 },
+    {36, -2, 1, 1, 0,  FUN_004e0e20 },
+    {51, -2, 1, 1, 0,  LookLeft },
+    {52, -2, 1, 1, 0,  LookForward },
+    {53, -2, 1, 1, 0,  LookRight },
+#endif
     { 35, -2, 1, 1, 0, ToggleMiniMap },
     { 74, -2, 1, 1, 0, ToggleFlaps },
     { 57, -2, 1, 1, 0, ToggleMap },
-    { 57, 8, 1, 1, 0, (void (C2_HOOK_FASTCALL*)(void))ToggleHeadupMap },
+    { 57, 8, 1, 1, 0, ToggleHeadupMap },
     { 57, 7, 1, 1, 0, CycleMapOptions },
     { 57, 9, 1, 1, 0, ToggleMapTransparency },
     { 60, -2, 1, 1, 0, SetRecovery },
-    { 4, 7, 1, 0, 0, (void (C2_HOOK_FASTCALL*)(void))AbortRace },
+    { 4, 7, 1, 0, 0, AbortRace },
     { 37, -2, 0, 1, 0, ToggleSoundEnable },
     { 5, 8, 0, 1, 0, PrintScreen },
     { 76, -2, 1, 0, 0, ToggleHeadupLevel },
@@ -250,12 +261,21 @@ tToggle_element gToggle_array[44] = {
     { 64, -2, 1, 0, 0, RightInventory },
     { 75, -2, 1, 0, 0, ChangeCameraTypeInGame },
     { 46, -2, 1, 0, 0, ToggleCockpit },
+#ifdef REC2_CHEAT
+    { 55, -2, 1, 0, 0, ToggleEdges },
+    { 10, 7, 1, 1, 0, FUN_0041e570 },
+    { 26, -2, 1, 1, 0, ToggleArrow },
+    { 27, -2, 1, 1, 0, ToggleInfo },
+    { 27, 8, 1, 1, 0, ToggleInfo },
+    { 27, 7, 1, 1, 0, ToggleInfo },
+    { 27, 9, 1, 1, 0, FUN_004925b0 },
+#endif
 };
 
 // GLOBAL: CARMA2_HW 0x005904c0
 // GLOBAL: CARMA2_SW 0x0058b4b8
 // GLOBAL: CARMA2_CHEAT 0x00595768
-char* gEdit_mode_names[12] = {
+const char* gEdit_mode_names[12] = {
     "Options",
     "Cheat",
     "Accessories",
@@ -293,7 +313,7 @@ void C2_HOOK_FASTCALL CompleteRace(void) {
 // FUNCTION: CARMA2_HW 0x00441490
 // FUNCTION: CARMA2_SW 0x00441570
 // FUNCTION: CARMA2_CHEAT 0x00441740
-void C2_HOOK_FASTCALL AbortRace(tFrontend_spec* pFrontend) {
+void C2_HOOK_FASTCALL AbortRace(void) {
 
     if (!gRace_finished) {
 #ifdef REC2_CHEAT
@@ -688,6 +708,13 @@ void C2_HOOK_FASTCALL TDamageRRWheel(void) {
     DamageRRWheel(21);
 }
 
+// FUNCTION: CARMA2_HW 0x004420d0
+// FUNCTION: CARMA2_SW 0x004421b0
+// FUNCTION: CARMA2_CHEAT 0x004421f0
+void C2_HOOK_FASTCALL FUN_004420d0(void) {
+
+}
+
 // FUNCTION: CARMA2_HW 0x004420e0
 // FUNCTION: CARMA2_SW 0x004421c0
 // FUNCTION: CARMA2_CHEAT 0x00442200
@@ -717,7 +744,7 @@ inline void C2_HOOK_FASTCALL CheckToggles(int pRacing) {
             continue;
         }
         new_state = (gToggle_array[i].key1 == -2 || KeyIsDownNoMouldiness(gToggle_array[i].key1))
-            && ((gToggle_array[i].key2 == -2 && gToggle_array[i].exact_modifiers) ? (!PDKeyDown(0) && !PDKeyDown(1) && !PDKeyDown(2) && !PDKeyDown(3)) : KeyIsDown(gToggle_array[i].key2));
+            && ((gToggle_array[i].key2 == -2 && gToggle_array[i].exact_modifiers) ? !(PDKeyDown(0) || PDKeyDown(1) || PDKeyDown(2) || PDKeyDown(3)) : KeyIsDown(gToggle_array[i].key2));
         if (gToggle_array[i].on_last_time != new_state) {
             gToggle_array[i].on_last_time = new_state;
             if (new_state) {
@@ -1010,7 +1037,13 @@ inline void C2_HOOK_FASTCALL CheckMapRenderMove(void) {
 
 // ExplodeCar
 
-// CheckRecoveryOfCars
+// STUB: CARMA2_HW 0x00442500
+// STUB: CARMA2_SW 0x004425e0
+// STUB: CARMA2_CHEAT 0x00442620
+void C2_HOOK_FASTCALL CheckRecoveryOfCars(tU32 pEndFrameTime) {
+
+    NOT_IMPLEMENTED();
+}
 
 inline int C2_HOOK_FASTCALL TradeInAPO(int pCost) {
     int type;
@@ -1640,7 +1673,7 @@ void C2_HOOK_FASTCALL LoseDosh(void) {
 // FUNCTION: CARMA2_HW 0x00444600
 // FUNCTION: CARMA2_SW 0x004446e0
 // FUNCTION: CARMA2_CHEAT 0x00444720
-void C2_HOOK_FASTCALL ToggleHeadupMap(int pArg) {
+void C2_HOOK_FASTCALL ToggleHeadupMap(void) {
 
 }
 
@@ -1676,6 +1709,33 @@ void C2_HOOK_FASTCALL ToggleMap(void) {
         }
     }
     AdjustRenderScreenSize();
+}
+
+// FUNCTION: CARMA2_HW 0x004446e0
+// FUNCTION: CARMA2_SW 0x004447c0
+// FUNCTION: CARMA2_CHEAT 0x00444800
+void C2_HOOK_FASTCALL ToggleArrow(void) {
+
+#ifdef REC2_CHEAT
+    if (gArrow_mode) {
+        gArrow_actor->render_style = BR_RSTYLE_NONE;
+        gProgram_state.current_car.car_model_actor->render_style = BR_RSTYLE_FACES;
+        gArrow_mode = 0;
+        if (gInfo_on) {
+            ToggleInfo();
+        }
+    } else {
+        if (gArrow_actor->parent == NULL) {
+            BrActorAdd(gProgram_state.current_car.car_master_actor, gArrow_actor);
+        }
+        gArrow_actor->render_style = BR_RSTYLE_FACES;
+        gProgram_state.current_car.car_model_actor->render_style = BR_RSTYLE_NONE;
+        gArrow_mode = 1;
+        if (!gInfo_on) {
+            ToggleInfo();
+        }
+    }
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x004446f0
@@ -2012,6 +2072,133 @@ void C2_HOOK_FASTCALL DisposeAbuseomatic(void) {
     }
 }
 
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00445060
+void C2_HOOK_FASTCALL CheatGotPowerup39(void) {
+
+    GotPowerup(&gProgram_state.current_car, 39);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445070
+void C2_HOOK_FASTCALL CheatGotPowerup35(void) {
+
+    GotPowerup(&gProgram_state.current_car, 35);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445080
+void C2_HOOK_FASTCALL CheatGotPowerup20(void) {
+
+    GotPowerup(&gProgram_state.current_car, 20);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445090
+void C2_HOOK_FASTCALL CheatGotPowerup45(void) {
+
+    GotPowerup(&gProgram_state.current_car, 45);
+}
+
+static void C2_HOOK_FASTCALL ViewOpponentByIndex(int pIndex) {
+
+    if (gNet_mode != eNet_mode_none) {
+        gCar_to_view = gNet_players[pIndex].car;
+        NewTextHeadupSlot(4, 0, 2000, -3, gNet_players[pIndex].player_name);
+    } else {
+        gCar_to_view = gViewable_car_list[pIndex];
+        NewTextHeadupSlot(4, 0, 2000, -3, gCar_to_view->driver_name);
+    }
+    gCamera_yaw = 0;
+    InitialiseExternalCamera();
+    PositionExternalCamera(gCar_to_view, 200);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004450a0
+void C2_HOOK_FASTCALL ViewOpponent0(void) {
+
+    ViewOpponentByIndex(0);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445100
+void C2_HOOK_FASTCALL ViewOpponent1(void) {
+
+    ViewOpponentByIndex(1);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445160
+void C2_HOOK_FASTCALL ViewOpponent2(void) {
+
+    ViewOpponentByIndex(2);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004451c0
+void C2_HOOK_FASTCALL ViewOpponent3(void) {
+
+    ViewOpponentByIndex(3);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445220
+void C2_HOOK_FASTCALL ViewOpponent4(void) {
+
+    ViewOpponentByIndex(4);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445280
+void C2_HOOK_FASTCALL ViewOpponent5(void) {
+
+    ViewOpponentByIndex(5);
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445310
+intptr_t C2_HOOK_CDECL FlapEverythingCB(br_actor* pActor, void* pContext) {
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+    tCar_crush_flap_data* flap_data;
+
+    user_crush = pActor->user;
+    if (user_crush != NULL) {
+        crush_data = user_crush->crush_data;
+        if (crush_data != NULL) {
+            flap_data = crush_data->flap_data;
+            if (flap_data != NULL && !flap_data->field_0x0) {
+                SetFlappage(pActor, pContext, 1, 20.0f);
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_CHEAT 0x004452e0
+void C2_HOOK_FASTCALL FlapEverything(void) {
+
+    DRActorEnumRecurse(gCar_to_view->car_model_actor, FlapEverythingCB, gCar_to_view);
+    NewTextHeadupSlot(4, 0, 1000, -4, "FLAPPAGE IS MINE");
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445380
+intptr_t C2_HOOK_CDECL DetachEverythingCB(br_actor* pActor, void* pContext) {
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+
+    user_crush = pActor->user;
+    if (user_crush != NULL) {
+        crush_data = user_crush->crush_data;
+        if (crush_data != NULL && crush_data->detach_data != NULL) {
+            if (crush_data->flap_data == NULL || !crush_data->flap_data->kev_o_flap) {
+                SetBitForDetachment(pActor, pContext, 0.0f, 1);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00445350
+void C2_HOOK_FASTCALL DetachEverything(void) {
+
+    DRActorEnumRecurse(gCar_to_view->car_model_actor, DetachEverythingCB, gCar_to_view);
+    NewTextHeadupSlot(4, 0, 1000, -4, "FAREWELL MY CHILD");
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x00444ed0
 // FUNCTION: CARMA2_SW 0x00444fb0
 // FUNCTION: CARMA2_CHEAT 0x004453c0
@@ -2023,6 +2210,7 @@ void C2_HOOK_FASTCALL ChangeCameraTypeInGame(void) {
     }
 }
 
+// FUNCTION: CARMA2_CHEAT 0x00445400
 void C2_HOOK_FASTCALL SteelBollock(void) {
 
     SphericizeCar(gCar_to_view);
