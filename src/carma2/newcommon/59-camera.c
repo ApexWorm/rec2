@@ -845,9 +845,9 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
-    ts *= SRandomBetween(1.0 / 3.0f, 1.0f);
+    ts *= SRandomBetween(1.0f / 3.0f, 1.0f);
     BrVector3Scale(&perp, &perp, ts);
-    ts = SRandomBetween(1.0 / 3.0f, 1.0f) * 2.0f;
+    ts = SRandomBetween(1.0f / 3.0f, 1.0f) * 2.0f;
     BrVector3Set(&tv, 0.0f, ts, 0.0f);
     BrVector3Add(&tv, &car_centre, &tv);
     BrVector3Add(&left, &tv, &perp);
