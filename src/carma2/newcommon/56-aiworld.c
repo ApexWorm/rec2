@@ -52,6 +52,7 @@ void C2_HOOK_FASTCALL InitPanGameAIWorld(void) {
 
 // FUNCTION: CARMA2_HW 0x00401030
 // FUNCTION: CARMA2_SW 0x00401030
+// FUNCTION: CARMA2_CHEAT 0x00401030
 void C2_HOOK_FASTCALL LoadAIWorldTrackInfo(FILE* pF) {
 
     PrintMemoryDump(0, "BEFORE LoadInOppoPaths()");
@@ -63,6 +64,7 @@ void C2_HOOK_FASTCALL LoadAIWorldTrackInfo(FILE* pF) {
 
 // FUNCTION: CARMA2_HW 0x00401070
 // FUNCTION: CARMA2_SW 0x00401070
+// FUNCTION: CARMA2_CHEAT 0x00401070
 void C2_HOOK_FASTCALL LoadAIWorldForRace(tRace_info* pRace_info) {
 
     PrintMemoryDump(0, "BEFORE LoadOpponentsCars()");
@@ -138,7 +140,7 @@ void C2_HOOK_FASTCALL PointActorAlongThisBloodyVector(br_actor* pThe_actor, br_v
     trans.type = BR_TRANSFORM_LOOK_UP;
     BrVector3Copy(&trans.t.look_up.t, &pThe_actor->t.t.translate.t);
     BrVector3Copy(&trans.t.look_up.look, pThe_vector);
-    BrVector3Set(&trans.t.look_up.up, 0.f, 1.f, 0.f);
+    BrVector3Set(&trans.t.look_up.up, 0.0f, 1.0f, 0.0f);
     BrTransformToTransform(&pThe_actor->t, &trans);
 }
 
@@ -190,7 +192,7 @@ void C2_HOOK_FASTCALL MakeAIEditCubeHere(br_model* pModel, int pVertex_index, in
     BrVector3Set(&offsets[7], -0.1f, 0.1f, -0.1f);
     BrVector3Copy(&pos, pPos);
     pos.v[1] += 0.15f;
-    MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index, &offsets[0]);
+    MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 0, &offsets[0]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 1, &offsets[1]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 2, &offsets[2]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 3, &offsets[3]);
@@ -198,11 +200,11 @@ void C2_HOOK_FASTCALL MakeAIEditCubeHere(br_model* pModel, int pVertex_index, in
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 5, &offsets[5]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 6, &offsets[6]);
     MakeVertexAndOffsetIt(pos.v[0], pos.v[1], pos.v[2], pModel, pVertex_index + 7, &offsets[7]);
-    MakeFaceAndTextureIt(pModel, pFace_index, pVertex_index + 3, pVertex_index + 2, pVertex_index + 1, pMaterial_1);
-    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index, pVertex_index + 3, pVertex_index + 1, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 0, pVertex_index + 3, pVertex_index + 2, pVertex_index + 1, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index + 0, pVertex_index + 3, pVertex_index + 1, pMaterial_1);
     MakeFaceAndTextureIt(pModel, pFace_index + 2, pVertex_index + 1, pVertex_index + 5, pVertex_index + 4, pMaterial_2);
-    MakeFaceAndTextureIt(pModel, pFace_index + 3, pVertex_index + 1, pVertex_index + 4, pVertex_index, pMaterial_2);
-    MakeFaceAndTextureIt(pModel, pFace_index + 4, pVertex_index, pVertex_index + 4, pVertex_index + 3, pMaterial_3);
+    MakeFaceAndTextureIt(pModel, pFace_index + 3, pVertex_index + 1, pVertex_index + 4, pVertex_index + 0, pMaterial_2);
+    MakeFaceAndTextureIt(pModel, pFace_index + 4, pVertex_index + 0, pVertex_index + 4, pVertex_index + 3, pMaterial_3);
     MakeFaceAndTextureIt(pModel, pFace_index + 5, pVertex_index + 3, pVertex_index + 4, pVertex_index + 7, pMaterial_3);
     MakeFaceAndTextureIt(pModel, pFace_index + 6, pVertex_index + 4, pVertex_index + 5, pVertex_index + 7, pMaterial_1);
     MakeFaceAndTextureIt(pModel, pFace_index + 7, pVertex_index + 5, pVertex_index + 6, pVertex_index + 7, pMaterial_1);
@@ -241,11 +243,10 @@ void C2_HOOK_FASTCALL MakeAISimpleEditSectionHere(br_model* pModel, int pVertex_
     BrVector3Copy(&finish, pFinish);
     start.v[1] += 0.15f;
     finish.v[1] += 0.15f;
-    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index, &offset_up);
+    MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 0, &offset_up);
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 1, &offset_up);
     MakeVertexAndOffsetIt(start.v[0], start.v[1], start.v[2], pModel, pVertex_index + 2, &offset_down);
     MakeVertexAndOffsetIt(finish.v[0], finish.v[1], finish.v[2], pModel, pVertex_index + 3, &offset_down);
-    MakeFaceAndTextureIt(pModel, pFace_index, pVertex_index + 1, pVertex_index + 3, pVertex_index + 2, pMaterial_1);
-    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index, pVertex_index + 1, pVertex_index + 2, pMaterial_2);
+    MakeFaceAndTextureIt(pModel, pFace_index + 0, pVertex_index + 1, pVertex_index + 3, pVertex_index + 2, pMaterial_1);
+    MakeFaceAndTextureIt(pModel, pFace_index + 1, pVertex_index + 0, pVertex_index + 1, pVertex_index + 2, pMaterial_2);
 }
-
