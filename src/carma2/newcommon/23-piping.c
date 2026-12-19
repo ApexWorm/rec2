@@ -1841,7 +1841,7 @@ void C2_HOOK_FASTCALL PipeSingleSpecial(tPipe_special_action pType) {
 void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPosition, float pForce) {
 
     gFloat_pipe_union.f = pForce;
-    ARDoSingleVariedSession(ePipe_chunk_incident, 1, 3,
+    ARDoSingleVariedSession(ePipe_chunk_incident, eIncident_car, 3,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, severity), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.car_ID), (tU16)pCar->car_ID,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, car.position), pPosition);
@@ -1853,7 +1853,7 @@ void C2_HOOK_FASTCALL PipeSingleCarIncident(tCar_spec* pCar, br_vector3* pPositi
 void C2_HOOK_FASTCALL PipeSinglePedIncident(tPedestrian* pPed, br_actor* pActor) {
 
     gFloat_pipe_union.f = 0.0f;
-    ARDoSingleVariedSession(ePipe_chunk_incident, 0, 3,
+    ARDoSingleVariedSession(ePipe_chunk_incident, eIncident_ped, 3,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, severity), gFloat_pipe_union.u32,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.ped), pPed,
         SIZE_OFFSET_PIPING(tPipe_chunk_incident, ped.actor), pActor);
