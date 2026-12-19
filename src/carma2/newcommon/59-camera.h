@@ -30,6 +30,7 @@ extern br_actor* gPed_actor;
 
 extern float gCamera_cockpit_hither;
 extern tActionReplayCameraMode gAction_replay_camera_mode;
+extern float gMounted_camera_position;
 
 extern void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime);
 
@@ -105,7 +106,7 @@ extern void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pM
 
 extern int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, br_vector3* pOld_camera_pos, int pManual_move, tPhysics_object* pCollision_info);
 
-extern int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos);
+extern int C2_HOOK_FASTCALL CollideCameraWithOtherCars(const br_vector3* pPos, const br_vector3* pCamera_pos);
 
 extern void C2_HOOK_FASTCALL InitialiseExternalCamera(void);
 
@@ -113,9 +114,9 @@ extern void C2_HOOK_FASTCALL FreezeCamera(void);
 
 extern void C2_HOOK_FASTCALL GetAverageGridPosition(tRace_info* pThe_race);
 
-extern tCar_spec* C2_HOOK_FASTCALL FindACar(br_vector3* pPos, br_vector3* pDir, br_scalar* pT);
+extern tCar_spec* C2_HOOK_FASTCALL FindACar(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT);
 
-extern tPedestrian* C2_HOOK_FASTCALL FindAPed(br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor);
+extern tPedestrian* C2_HOOK_FASTCALL FindAPed(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor);
 
 extern void C2_HOOK_FASTCALL MouseClickInActionReplay(int pX_coord, int pY_coord, int pUnknown);
 

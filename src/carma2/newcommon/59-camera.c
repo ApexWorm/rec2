@@ -25,8 +25,8 @@
 #include "53-controls.h"
 #include "54-runtime.h"
 #include "57-drone.h"
-#include "61-pedestrn-phys.h"
 #include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "globvars.h"
 #include "globvrkm.h"
 #include "globvrme.h"
@@ -139,6 +139,11 @@ float gCamera_cockpit_hither;
 // GLOBAL: CARMA2_CHEAT 0x007a6648
 tActionReplayCameraMode gAction_replay_camera_mode;
 
+// GLOBAL: CARMA2_HW 0x0058f624
+// GLOBAL: CARMA2_SW 0x0058a624
+// GLOBAL: CARMA2_CHEAT 0x005946b4
+float gMounted_camera_position = 1.0f;
+
 inline void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_controls, tU32 pTime) {
     int flag;
     int swirl_mode;
@@ -206,10 +211,6 @@ inline void C2_HOOK_FASTCALL DoCameraControls(tCamera_key_flags* pCamera_control
         }
     }
 }
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
 
 // FUNCTION: CARMA2_HW 0x0040ef90
 // FUNCTION: CARMA2_SW 0x0040ef70
@@ -335,10 +336,6 @@ void C2_HOOK_FASTCALL FrozenCamera(tCar_spec* pCar, tU32 pTime) {
     }
     PointCameraAtCar(pos, &gCamera->t.t.mat, 1.0f);
 }
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
 
 inline void C2_HOOK_FASTCALL CheckCameraHither(void) {
     br_camera* cam;
@@ -613,6 +610,7 @@ void C2_HOOK_FASTCALL MungeCarMaterials(tCar_spec* pCar, int pInternal_cam) {
 
 // FUNCTION: CARMA2_HW 0x0040e790
 // FUNCTION: CARMA2_SW 0x0040e770
+// FUNCTION: CARMA2_CHEAT 0x0040e850
 void C2_HOOK_FASTCALL SetCameraType(tActionReplayCameraMode pCamPos) {
 
     gAction_replay_camera_mode = pCamPos;
@@ -688,15 +686,16 @@ void C2_HOOK_FASTCALL ToggleCockpit(void) {
 
 // FUNCTION: CARMA2_HW 0x0040f590
 // FUNCTION: CARMA2_SW 0x0040f570
+// FUNCTION: CARMA2_CHEAT 0x0040f650
 void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
     // GLOBAL: CARMA2_HW 0x00679300
     // GLOBAL: CARMA2_SW 0x00673a70
     // GLOBAL: CARMA2_CHEAT 0x00680bb0
     static float speed;
-    // GLOBAL: CARMA2_HW 0x0058f624
-    // GLOBAL: CARMA2_SW 0x0058a624
-    // GLOBAL: CARMA2_CHEAT 0x005946b4
-    static float position = 1.0f;
+#ifdef REC2_CHEAT
+    // GLOBAL: CARMA2_CHEAT 0x00680bd8
+    static float dev_speed;
+#endif
     br_matrix34* mat;
     br_matrix34* car_mat;
     br_vector3 offset;
@@ -711,27 +710,53 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
 
     mat = &gCamera->t.t.mat;
     car_mat = &pCar->car_master_actor->t.t.mat;
-    if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0 && speed >= 0.0f) {
-        speed = -0.0002f;
-    } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0 && speed <= 0.0f) {
-        speed = 0.0002f;
+#ifdef REC2_CHEAT
+    if (PDKeyDown(25) && (gMounted_camera_position == 0.0f || gMounted_camera_position == 1.0f)) {
+        int camera_index;
+
+        dev_speed = (float)(dev_speed + 1e-5);
+        camera_index = (int)gMounted_camera_position;
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[2] += dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit1 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit2 && gCamera_key_flags.field_0x0_bit0) {
+            pCar->camera_positions[camera_index].v[1] += dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit3) {
+            pCar->camera_positions[camera_index].v[0] -= dev_speed * (float) pTime;
+        } else if (gCamera_key_flags.field_0x0_bit4) {
+            pCar->camera_positions[camera_index].v[0] += dev_speed * (float) pTime;
+        } else {
+            dev_speed = 0.0f;
+        }
+    } else
+#endif
+    {
+        if (gCamera_key_flags.field_0x0_bit1 && !gCamera_key_flags.field_0x0_bit0 && speed >= 0.0f) {
+            speed = -0.0002f;
+        } else if (gCamera_key_flags.field_0x0_bit2 && !gCamera_key_flags.field_0x0_bit0 && speed <= 0.0f) {
+            speed = 0.0002f;
+        }
+        gMounted_camera_position += speed * pTime;
+        if (gMounted_camera_position > 1.0f) {
+            speed = 0.0f;
+            gMounted_camera_position = 1.0f;
+        } else if (gMounted_camera_position < 0.0f) {
+            speed = 0.0f;
+            gMounted_camera_position = 0.0f;
+        }
     }
-    position += speed * pTime;
-    if (position > 1.0f) {
-        speed = 0.0f;
-        position = 1.0f;
-    } else if (position < 0.0f) {
-        speed = 0.0f;
-        position = 0.0f;
-    }
-    p = position;
-    bx = pCar->camera_bumper_position.v[0];
-    by = pCar->camera_bumper_position.v[1];
+    p = gMounted_camera_position;
+    // FIXME: Vector3Lerp(&offset, &pCar->camera_positions[1], &pCar->camera_positions[0], p);
+    bx = pCar->camera_positions[0].v[0];
+    by = pCar->camera_positions[0].v[1];
     inv = 1.0f - p;
-    bz = pCar->camera_bumper_position.v[2];
-    cx = pCar->camera_cockpit_position.v[0];
-    cy = pCar->camera_cockpit_position.v[1];
-    cz = pCar->camera_cockpit_position.v[2];
+    bz = pCar->camera_positions[0].v[2];
+    cx = pCar->camera_positions[1].v[0];
+    cy = pCar->camera_positions[1].v[1];
+    cz = pCar->camera_positions[1].v[2];
     offset.v[0] = cx * p + bx * inv;
     offset.v[1] = cy * p + by * inv;
     offset.v[2] = cz * p + bz * inv;
@@ -741,7 +766,7 @@ void C2_HOOK_FASTCALL PositionCarMountedCamera(tCar_spec* pCar, tU32 pTime) {
         speed = (float)(speed - 0.0001);
     }
     if (speed > 0.0f) {
-        speed = (float)(speed - -0.0001);
+        speed = (float)(speed + 0.0001);
     }
     CollideCamera2(&pCar->pos, (br_vector3*)mat->m[3], NULL, 0, NULL);
 }
@@ -784,15 +809,6 @@ void C2_HOOK_FASTCALL PositionExternalCamera(tCar_spec* pCar_spec, tU32 pTime) {
             case kActionReplayCameraMode_Reversing:
                 NormalPositionExternalCamera(c, pTime);
                 break;
-            case kActionReplayCameraMode_Panning:
-                CheckDisablePlingMaterials(c);
-                SetPanningFieldOfView();
-                if (old_camera_mode != kActionReplayCameraMode_Panning) {
-                    SetUpPanningCamera(c);
-                }
-                PanningExternalCamera(c, pTime);
-                EnablePlingMaterials();
-                break;
             case kActionReplayCameraMode_ActionTracking:
                 CheckDisablePlingMaterials(c);
                 SetPanningFieldOfView();
@@ -803,6 +819,15 @@ void C2_HOOK_FASTCALL PositionExternalCamera(tCar_spec* pCar_spec, tU32 pTime) {
                     PanningExternalCamera(c, pTime);
                     EnablePlingMaterials();
                 }
+                break;
+            case kActionReplayCameraMode_Panning:
+                CheckDisablePlingMaterials(c);
+                SetPanningFieldOfView();
+                if (old_camera_mode != kActionReplayCameraMode_Panning) {
+                    SetUpPanningCamera(c);
+                }
+                PanningExternalCamera(c, pTime);
+                EnablePlingMaterials();
                 break;
             case kActionReplayCameraMode_Manual:
                 FrozenCamera(c, pTime);
@@ -1167,7 +1192,7 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
 
     m1 = &c->car_master_actor->t.t.mat;
     gInside_camera_zone = 0;
-    ScanCarsPositions(c, &c->pos, 411.678222f, -1, 5000, &pos, &time);
+    ScanCarsPositions(c, &c->pos, REC2_SQR(140.0f / WORLD_SCALE) /* 411.678222f */, -1, 5000, &pos, &time);
     BrVector3Sub(&dir, &pos, &c->pos);
     if (GetTotalTime() < time) {
         time_step = time - GetTotalTime();
@@ -1180,7 +1205,7 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
         BrVector3Copy(&car_centre, &c->pos);
         time_step = 0;
     } else {
-        ScanCarsPositions(c, &c->pos, 102.919556f, -1, time_step / 2, &car_centre, &t);
+        ScanCarsPositions(c, &c->pos, REC2_SQR(70.0f / WORLD_SCALE) /* 102.919556f */, -1, time_step / 2, &car_centre, &t);
         if (t == 0) {
             BrVector3Copy(&car_centre, &c->pos);
         }
@@ -1199,9 +1224,9 @@ void C2_HOOK_FASTCALL SetUpPanningCamera(tCar_spec* c) {
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
-    ts *= SRandomBetween(0.33333334f, 1.0f);
+    ts *= SRandomBetween(1.0f / 3.0f, 1.0f);
     BrVector3Scale(&perp, &perp, ts);
-    ts = SRandomBetween(0.33333334f, 1.0f) * 2.0f;
+    ts = SRandomBetween(1.0f / 3.0f, 1.0f) * 2.0f;
     BrVector3Set(&tv, 0.0f, ts, 0.0f);
     BrVector3Add(&tv, &car_centre, &tv);
     BrVector3Add(&left, &tv, &perp);
@@ -1278,10 +1303,6 @@ inline void C2_HOOK_FASTCALL DrVector3RotateY(br_vector3* v, br_angle t) {
     v->v[0] = ts;
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
-
 // FUNCTION: CARMA2_HW 0x00410c60
 // FUNCTION: CARMA2_SW 0x00410c40
 // FUNCTION: CARMA2_CHEAT 0x00410eb0
@@ -1301,7 +1322,7 @@ void C2_HOOK_FASTCALL GeneralisedPositionExternalCamera(tCar_spec* pCar, br_matr
     int manual_zoom;
 
     m1 = &gCamera->t.t.mat;
-    swoop = gCountdown && pPos->v[1] + 0.001 < gCamera_height;
+    swoop = gCountdown != 0 && pPos->v[1] + 0.001 < gCamera_height;
     BrVector3Copy(&old_camera_pos, (br_vector3*)m1->m[3]);
     if (!gProgram_state.cockpit_on) {
         DoCameraControls(&gCamera_key_flags, pTime);
@@ -1421,13 +1442,10 @@ void C2_HOOK_FASTCALL GeneralisedPositionExternalCamera(tCar_spec* pCar, br_matr
     gOld_zoom = (br_angle)gCamera_zoom;
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 inline void C2_HOOK_FASTCALL NormalPositionExternalCamera(tCar_spec* pCar, tU32 pTime) {
 
-    GeneralisedPositionExternalCamera(pCar, &pCar->car_master_actor->t.t.mat, &pCar->pos, pCar->speed, pCar->speedo_speed, &pCar->direction, &pCar->collision_info->omega, pTime);
+    GeneralisedPositionExternalCamera(pCar, &pCar->car_master_actor->t.t.mat, &pCar->pos,
+        pCar->speed, pCar->speedo_speed, &pCar->direction, &pCar->collision_info->omega, pTime);
 }
 
 inline void C2_HOOK_FASTCALL PositionPedCam(tPed_character_instance* pPed, tU32 pTime) {
@@ -1519,7 +1537,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
     sign = BrVector3Dot(pVn, &old_vn);
     if ((ts < 0.0f) != gCamera_sign) {
         if (sign > 0.0f && elapsed_time < 0) {
-            gCamera_sign = gCamera_sign == 0;
+            gCamera_sign = !gCamera_sign;
             if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                 yaw = gCamera_yaw - BR_ANGLE_DEG(180);
             } else {
@@ -1535,7 +1553,7 @@ void C2_HOOK_FASTCALL SwingCamera(br_matrix34* pM1, br_matrix34* pM2, br_vector3
             if (elapsed_time >= 500 || ts > 0.0f) {
                 elapsed_time = 500;
                 if (fabs(pSpeedo_speed) > (ts > 0.0f ? 0.0001 : 0.0006) && !gCar_flying) {
-                    gCamera_sign = gCamera_sign == 0;
+                    gCamera_sign = !gCamera_sign;
                     gSwing_camera_omega = BrDegreeToAngle((gSwing_camera_fast ? 0.06 : 0.04) * 200.0);
                     if (gCamera_yaw > BR_ANGLE_DEG(180)) {
                         yaw = gCamera_yaw - BR_ANGLE_DEG(180);
@@ -1627,15 +1645,15 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     int swoop;
 
     camera_ptr = gCamera->type_data;
-    off_centre_angle = (br_angle)(pFov_factor / 5.0f * (float)camera_ptr->field_of_view);
+    off_centre_angle = (br_angle)((pFov_factor * 0.2f) * camera_ptr->field_of_view);
     swoop = gCountdown && gCamera_height > pPos->v[1] + 0.01f;
     if (swoop) {
-        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         frac = (gCamera_height - pPos->v[1]) / 10.0f;
+        BrVector3Sub(&tv, &gAverage_grid_position, pPos);
         BrVector3Scale(&tv, &tv, frac);
         BrVector3Accumulate(&tv, pPos);
         pos = &tv;
-        off_centre_angle = (br_angle)((1.0f - frac) * (float)off_centre_angle);
+        off_centre_angle = (br_angle)((1.0f - frac) * off_centre_angle);
     } else {
         pos = pPos;
     }
@@ -1653,7 +1671,7 @@ void C2_HOOK_FASTCALL PointCameraAtCar(br_vector3* pPos, br_matrix34* pMat, floa
     pMat->m[2][2] = -vn.v[2];
     BrVector3Sub(&tv2, pos, (br_vector3*)pMat->m[3]);
     dist = BrVector3Dot(&tv2, &vn);
-    BrMatrix34PreRotateX(pMat, off_centre_angle - BrRadianToAngle(atan2f(pMat->m[3][1] - pos->v[1], dist)));
+    BrMatrix34PreRotateX(pMat, (br_angle)(off_centre_angle - BrRadianToAngle(atan2(pMat->m[3][1] - pos->v[1], dist))));
 }
 
 #ifdef REC2_MATCHING
@@ -1685,10 +1703,6 @@ void C2_HOOK_FASTCALL PointCamera(const br_vector3* pPos, br_matrix34* pMat) {
     theta = BR_ATAN2(pMat->m[3][1] - pPos->v[1], dist);
     BrMatrix34PreRotateX(pMat, camera_ptr->field_of_view / 5 - theta);
 }
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
 
 // FUNCTION: CARMA2_HW 0x004122b0
 // FUNCTION: CARMA2_SW 0x00412290
@@ -1955,9 +1969,14 @@ int C2_HOOK_FASTCALL CollideCamera2(br_vector3* pCar_pos, br_vector3* pCam_pos, 
     return loop_done;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00413570
 // FUNCTION: CARMA2_SW 0x004135a0
-int C2_HOOK_FASTCALL CollideCameraWithOtherCars(br_vector3* pPos, br_vector3* pCamera_pos) {
+// FUNCTION: CARMA2_CHEAT 0x004137d0
+int C2_HOOK_FASTCALL CollideCameraWithOtherCars(const br_vector3* pPos, const br_vector3* pCamera_pos) {
     (void)pPos;
     (void)pCamera_pos;
     return 0;
@@ -1997,12 +2016,9 @@ void C2_HOOK_FASTCALL InitialiseExternalCamera(void) {
     }
 }
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 // FUNCTION: CARMA2_HW 0x00413770
 // FUNCTION: CARMA2_SW 0x004137a0
+// FUNCTION: CARMA2_CHEAT 0x004139d0
 void C2_HOOK_FASTCALL FreezeCamera(void) {
 
     gCamera_frozen = 1;
@@ -2032,7 +2048,7 @@ void C2_HOOK_FASTCALL GetAverageGridPosition(tRace_info* pThe_race) {
     }
 }
 
-inline tCar_spec* C2_HOOK_FASTCALL FindACar(br_vector3* pPos, br_vector3* pDir, br_scalar* pT) {
+inline tCar_spec* C2_HOOK_FASTCALL FindACar(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT) {
     int i;
     int count;
     tVehicle_type type;
@@ -2071,7 +2087,7 @@ inline tCar_spec* C2_HOOK_FASTCALL FindACar(br_vector3* pPos, br_vector3* pDir, 
     return found;
 }
 
-inline tPedestrian* C2_HOOK_FASTCALL FindAPed(br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor) {
+inline tPedestrian* C2_HOOK_FASTCALL FindAPed(const br_vector3* pPos, br_vector3* pDir, br_scalar* pT, br_actor** pActor) {
     int i;
     tPedestrian* ped;
     tPedestrian* found;
