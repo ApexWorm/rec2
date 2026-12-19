@@ -922,7 +922,7 @@ inline void C2_HOOK_FASTCALL SetQuickRecovery(void) {
         NewTextHeadupSlot(4, 0, 1000, -4, GetMiscString(eMiscString_cant_afford_to_recover));
         DoFancyHeadup(27);
         KnackerThisCar(&gProgram_state.current_car);
-        SendGameplayToHost(3, 0, 0, 0, 0);
+        SendGameplayToHost(eNet_gameplay_suicide, 0, 0, 0, 0);
     } else if (gProgram_state.current_car.time_to_recover == 0 || GetRaceTime() + 500 < gProgram_state.current_car.time_to_recover) {
         gProgram_state.current_car.time_to_recover = GetRaceTime() + 500;
         gCancel_recover = 0;
@@ -992,8 +992,8 @@ inline void C2_HOOK_FASTCALL CheckMapRenderMove(void) {
     float old_x;
     float old_y;
 
-    old_y = gMap_render_y;
     old_x = gMap_render_x;
+    old_y = gMap_render_y;
     if (gMap_view == 2) {
         amount = (int)(gFrame_period * 0.1);
         KeyIsDown(8);
@@ -1140,23 +1140,23 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
             cost = 0;
             for (i = 0; i < REC2_ASIZE(gProgram_state.current_car.damage_units); i++) {
                 old_level = gProgram_state.current_car.damage_units[i].damage_level;
-                if (amount == 0.0f) {
-                    new_level = 0;
-                } else {
+                if (amount != 0.0f) {
                     new_level = (int)(old_level - floor(old_level * (bodywork_repair_amount / amount)));
+                } else {
+                    new_level = 0;
                 }
                 if (new_level < 0) {
                     gProgram_state.current_car.damage_units[i].damage_level = 0;
-                } else if (new_level < 100) {
-                    gProgram_state.current_car.damage_units[i].damage_level = new_level;
-                } else {
+                } else if (new_level >= 100) {
                     gProgram_state.current_car.damage_units[i].damage_level = 99;
+                } else {
+                    gProgram_state.current_car.damage_units[i].damage_level = new_level;
                 }
                 gProgram_state.current_car.damage_units[i].smoke_last_level = gProgram_state.current_car.damage_units[i].damage_level;
-                if (gNet_mode == eNet_mode_none) {
-                    ts = gRepair_cost.initial[gProgram_state.skill_level];
-                } else {
+                if (gNet_mode != eNet_mode_none) {
                     ts = gRepair_cost.initial_network[gCurrent_net_game->type];
+                } else {
+                    ts = gRepair_cost.initial[gProgram_state.skill_level];
                 }
                 cost = (tU32)((old_level - gProgram_state.current_car.damage_units[i].damage_level) * ts + cost);
                 total_difference += old_level - new_level;
@@ -1171,7 +1171,7 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
                 gAuto_repair = 0;
             }
             if (!gFree_repairs) {
-                if (cost > (tU32)gProgram_state.credits) {
+                if ((tU32)gProgram_state.credits < cost) {
                     TradeInAPO(cost);
                 }
                 SpendCredits(cost);
@@ -1208,7 +1208,7 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
                 NewTextHeadupSlot(4, 0, 1000, -4, GetMiscString(eMiscString_cant_afford_to_recover));
                 DoFancyHeadup(27);
                 KnackerThisCar(&gProgram_state.current_car);
-                SendGameplayToHost(3, 0, 0, 0, 0);
+                SendGameplayToHost(eNet_gameplay_suicide, 0, 0, 0, 0);
             }
         } else {
             gToo_poor_for_recovery_timeout = 0;
@@ -1227,6 +1227,7 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
                 gRecovery_voucher_count -= 1;
             }
             sprintf(s, "%s", GetMiscString(eMiscString_recovering_for_free));
+            NewTextHeadupSlot(4, 0, 1500, -4, s);
         } else {
             if (gNet_mode == eNet_mode_none) {
                 if (!gProgram_state.current_car.knackered
@@ -1236,8 +1237,8 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
                 SpendCredits((int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]));
             }
             sprintf(s, "%s %d", GetMiscString(eMiscString_recovery_cost_colon), (int)(gNet_mode != eNet_mode_none ? gRecovery_cost.initial_network[gCurrent_net_game->type] : gRecovery_cost.initial[gProgram_state.skill_level]));
+            NewTextHeadupSlot(4, 0, 1500, -4, s);
         }
-        NewTextHeadupSlot(4, 0, 1500, -4, s);
         CancelPendingCunningStunt();
         PipeSingleSpecial(ePipe_special_action_recovery);
     }
@@ -1304,10 +1305,7 @@ inline void C2_HOOK_FASTCALL SortOutRecover(tCar_spec* pCar) {
     } else {
         val = 256 - (the_time * 256) / 500;
     }
-    if (val <= 0) {
-        val = 0;
-    }
-    SetFadedPalette(val);
+    SetFadedPalette(val > 0 ? val : 0);
     old_time = the_time;
 }
 
