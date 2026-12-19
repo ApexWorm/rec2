@@ -913,7 +913,7 @@ int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
     // GLOBAL: CARMA2_HW 0x0067932c
     // GLOBAL: CARMA2_SW 0x00673a9c
     // GLOBAL: CARMA2_CHEAT 0x00680bdc
-    static int next_incident_time;
+    static tU32 next_incident_time;
     // GLOBAL: CARMA2_HW 0x0058f630
     // GLOBAL: CARMA2_SW 0x0058a630
     // GLOBAL: CARMA2_CHEAT 0x005946c0
