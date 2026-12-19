@@ -872,6 +872,9 @@ inline void C2_HOOK_FASTCALL PauseDroneState(tDrone_spec* pDrone) {
     }
 }
 
+// FUNCTION: CARMA2_HW 0x004516b0
+// FUNCTION: CARMA2_SW 0x00451440
+// FUNCTION: CARMA2_CHEAT 0x00451c00
 inline void C2_HOOK_FASTCALL UnPauseDroneState(tDrone_spec* pDrone) {
 
     if (gDrone_state_functions[pDrone->current_state] != NULL) {
@@ -1177,10 +1180,12 @@ inline void C2_HOOK_FASTCALL DoDroneDistanceChecks(tDrone_spec* pDrone) {
                 within_distance = 0;
             }
         }
-        if (!within_distance) {
+        if (within_distance) {
+            if (!pDrone->field_0x45 || gFirst_drone_processing) {
+                StartProcessingThisDrone(pDrone);
+            }
+        } else {
             StopProcessingThisDrone(pDrone, 0);
-        } else if (!pDrone->field_0x45 || gFirst_drone_processing) {
-            StartProcessingThisDrone(pDrone);
         }
         if (pDrone->field_0x45) {
             StartRenderingThisDrone(pDrone);
