@@ -1053,8 +1053,8 @@ int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime) {
 #pragma auto_inline(on)
 #endif
 
-inline int C2_HOOK_FASTCALL MoveCamToIncident(tCar_spec* pCar, tIncident_type* pType, float* pSeverity, tIncident_info* pInfo, int* pNext_incident_time) {
-    int next_incident_time2;
+inline int C2_HOOK_FASTCALL MoveCamToIncident(tCar_spec* pCar, tIncident_type* pType, float* pSeverity, tIncident_info* pInfo, tU32* pNext_incident_time) {
+    tU32 next_incident_time2;
     int t;
     tU32 time;
     tIncident_type type2;

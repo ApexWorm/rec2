@@ -74,7 +74,7 @@ extern void C2_HOOK_FASTCALL PutNonCarBackInWorld(br_actor* pActor);
 
 extern int C2_HOOK_FASTCALL IncidentCam(tCar_spec* pCar, tU32 pTime);
 
-extern int C2_HOOK_FASTCALL MoveCamToIncident(tCar_spec* pCar, tIncident_type* pType, float* pSeverity, tIncident_info* pInfo, int* pNext_incident_time);
+extern int C2_HOOK_FASTCALL MoveCamToIncident(tCar_spec* pCar, tIncident_type* pType, float* pSeverity, tIncident_info* pInfo, tU32* pNext_incident_time);
 
 extern void C2_HOOK_FASTCALL PanningExternalCamera(tCar_spec* pCar, tU32 pTime);
 
