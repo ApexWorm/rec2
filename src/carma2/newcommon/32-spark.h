@@ -53,7 +53,7 @@ extern br_model* gSplash_model;
 extern br_pixelmap* gFog_shade_table;
 extern br_pixelmap* gAcid_shade_table;
 
-// DrawDot
+extern void C2_HOOK_FASTCALL DrawDot(br_scalar z, tU8* scr_ptr, tU16* depth_ptr, tU8* shade_ptr);
 
 // SetWorldToScreen
 
@@ -139,7 +139,7 @@ extern int C2_HOOK_FASTCALL RestorePixelmap(br_material* pMaterial);
 
 extern void C2_HOOK_FASTCALL RestoreCarPixelmaps(tCar_spec* pCar);
 
-// MungeShrapnel
+extern void C2_HOOK_FASTCALL MungeShrapnel(tU32 pTime);
 
 extern void C2_HOOK_FASTCALL DrMatrix34Rotate(br_matrix34* mat, br_angle r, const br_vector3* a);
 
@@ -201,7 +201,7 @@ extern void C2_HOOK_FASTCALL DisposeSplash(void);
 
 // DrawTheGlow
 
-// PipeInstantUnSmudge
+extern void C2_HOOK_FASTCALL PipeInstantUnSmudge(tCar_spec* pCar_spec);
 
 extern void C2_HOOK_FASTCALL SmudgeCar(tCar_spec* pCar, int pFire_point);
 

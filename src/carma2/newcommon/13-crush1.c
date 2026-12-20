@@ -15,12 +15,16 @@
 #include "18-graphics2.h"
 #include "23-piping.h"
 #include "30-opponent.h"
+#include "32-spark.h"
 #include "41-utility.h"
 #include "49-physics.h"
 #include "51-smash.h"
+#include "52-errors.h"
 #include "53-controls.h"
+#include "57-drone.h"
 #include "60-phil.h"
 #include "69-sound.h"
+#include "70-packfile.h"
 #include "globvars.h"
 #include "globvrpb.h"
 
@@ -29,6 +33,9 @@
 
 #include "c2_math.h"
 #include "c2_string.h"
+
+#include <ctype.h>
+#include <stdlib.h>
 
 // GLOBAL: CARMA2_HW 0x0058f808
 // GLOBAL: CARMA2_SW 0x0058a808
@@ -744,9 +751,94 @@ void C2_HOOK_FASTCALL CreateDefaultCrushData(br_actor* pActor, tCar_spec* pCar_s
     DRActorEnumRecurse(pActor, CreateDefaultCrushDataCB, pCar_spec);
 }
 
-// ReadMasterCrushData
+inline void C2_HOOK_FASTCALL ReadMasterCrushData(FILE* pF, tCar_crush_spec* pCarCrush_spec) {
+    int i;
+    int j;
+    int k;
 
-// LoadCrushDataFile
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 2; j++) {
+            pCarCrush_spec->count_limits.counts[i][j] = GetAnInt(pF);
+            if (pCarCrush_spec->count_limits.counts[i][j] == 0) {
+                continue;
+            }
+            if (pCarCrush_spec->count_limits.counts[i][j] > 2) {
+                FatalError(kFatalError_TooManyCrushLimits);
+            }
+            for (k = 0; k < pCarCrush_spec->count_limits.counts[i][j]; k++) {
+                pCarCrush_spec->limits.limits[i][j].values[k] = GetAScalar(pF);
+            }
+        }
+    }
+    pCarCrush_spec->field_0x134 = 0;
+    pCarCrush_spec->field_0x144 = 0;
+    pCarCrush_spec->bendability_factor = GetAScalar(pF);
+    pCarCrush_spec->bend_z_min = GetAScalar(pF);
+    pCarCrush_spec->bend_z_max = GetAScalar(pF);
+    pCarCrush_spec->field_0x270 = 0;
+    pCarCrush_spec->field_0x2b0 = 0;
+    pCarCrush_spec->field_0x4b8 = 0;
+    pCarCrush_spec->snappability_factor = GetAScalar(pF);
+    pCarCrush_spec->split_y_pos = GetAScalar(pF);
+    {
+        float x;
+        float y;
+        float z;
+        GetThreeFloats(pF, &x, &y, &z);
+        BrVector3Set(&pCarCrush_spec->driver_position, x, y, z);
+    }
+    pCarCrush_spec->model_actor = BrActorAllocate(BR_ACTOR_MODEL, NULL);
+    pCarCrush_spec->actor = BrActorAllocate(BR_ACTOR_NONE, NULL);
+    BrActorAdd(pCarCrush_spec->actor, pCarCrush_spec->model_actor);
+    pCarCrush_spec->actor->identifier = BrResStrDup(pCarCrush_spec->actor, "Sx?!");
+}
+
+// FUNCTION: CARMA2_HW 0x0042a280
+// FUNCTION: CARMA2_SW 0x0042a310
+// FUNCTION: CARMA2_CHEAT 0x0042a410
+int C2_HOOK_FASTCALL LoadCrushDataFile(tCar_crush_buffer* pCar_crush_buffer, const char* pPath, tBrender_storage* pBrender_storage, tCar_crush_spec** pCar_crush_spec) {
+    FILE* f;
+    char s[256];
+    int version;
+    int version_le_100;
+    int i;
+
+    *pCar_crush_spec = NULL;
+    pCar_crush_buffer->count_entries = 0;
+    f = DRfopen(pPath, "rt");
+    if (f == NULL) {
+        return 1;
+    }
+    GetALineAndDontArgue(f, s);
+    if (sscanf(s, "VERSION %d", &version) != 1) {
+        FatalError(kFatalError_WrongCrushDataFileVersion_SDD, pPath, 0, 4);
+    }
+    if (version > 100) {
+        version_le_100 = 0;
+        version -= 100;
+    } else {
+        version_le_100 = 1;
+    }
+    if (version != 4) {
+        FatalError(kFatalError_WrongCrushDataFileVersion_SDD, pPath, version, 4);
+    }
+    *pCar_crush_spec = BrMemAllocate(sizeof(tCar_crush_spec), kMem_crush_data);
+    ReadMasterCrushData(f, *pCar_crush_spec);
+    (*pCar_crush_spec)->version_le_100 = version_le_100;
+    (*pCar_crush_spec)->nb_entries = pCar_crush_buffer->count_entries = GetAnInt(f);
+    if (pCar_crush_buffer->count_entries != 0) {
+        if (pCar_crush_buffer->count_entries > kMax_crush_datas) {
+            FatalError(kFatalError_TooManyCrushDatas);
+        }
+        gCrush_data_entry_counter = 1;
+        for (i = 0; i < pCar_crush_buffer->count_entries; i++) {
+            pCar_crush_buffer->entries[i] = BrMemAllocate(sizeof(tCar_crush_buffer_entry), kMem_crush_data);
+            ReadCrushData(f, pCar_crush_buffer->entries[i], pBrender_storage);
+        }
+    }
+    PFfclose(f);
+    return 0;
+}
 
 // LinkCrushDataToActor
 
@@ -801,7 +893,20 @@ intptr_t C2_HOOK_CDECL AccumulateSquashVertices(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// InitModelMasterCrushData
+inline void C2_HOOK_FASTCALL InitModelMasterCrushData(tCar_spec* pCar_spec) {
+    tCar_crush_spec* car_crush;
+    tAccumulateSquashVertices_UserData context;
+
+    car_crush = pCar_spec->car_crush_spec;
+    if (car_crush != NULL) {
+        context.count_vertices = 0;
+        context.bens_z_min = car_crush->bend_z_min;
+        context.bens_z_max = car_crush->bend_z_max;
+        DRActorEnumRecurse(pCar_spec->car_model_actor, AccumulateSquashVertices, &context);
+        car_crush->field_0x1cc = BrMemAllocate(context.count_vertices * sizeof(tCar_crush_vertex_data), kMem_crush_data);
+        BrMatrix34Copy(&car_crush->model_actor->t.t.mat, &pCar_spec->car_model_actor->t.t.mat);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x0042a9b0
 // FUNCTION: CARMA2_SW 0x0042aa40
@@ -878,7 +983,54 @@ tU16 C2_HOOK_FASTCALL CrushLimitNumber(const br_vector3* pPoint, const tCar_crus
     return (tU16)number;
 }
 
-// SoftnessOfNearestPointCB
+// FUNCTION: CARMA2_HW 0x0042b590
+// FUNCTION: CARMA2_SW 0x0042b620
+// FUNCTION: CARMA2_CHEAT 0x0042b720
+intptr_t C2_HOOK_FASTCALL SoftnessOfNearestPointCB(br_actor* pActor, br_vector3* pPoint, void* pContext) {
+    tSoftnessOfNearestPointCB_Context* context;
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+    br_model* model;
+    br_vector3 delta;
+    br_vector3 size;
+    float d_min;
+    float d_max;
+    float d;
+    float size_sq;
+    tU16 i;
+
+    context = pContext;
+    user_crush = pActor->user;
+    if (user_crush == NULL) {
+        return 0;
+    }
+    crush_data = user_crush->crush_data;
+    if (crush_data == NULL) {
+        return 0;
+    }
+    model = user_crush->models[0];
+    if (model == NULL) {
+        return 0;
+    }
+    BrVector3Sub(&delta, context->point, pPoint);
+    BrVector3Sub(&size, &model->bounds.max, &model->bounds.min);
+    size_sq = BrVector3LengthSquared(&size);
+    d_min = Vector3DistanceSquared(&model->bounds.min, &delta);
+    d_max = Vector3DistanceSquared(&model->bounds.max, &delta);
+    if (d_max < d_min) {
+        d_max = d_min;
+    }
+    if (d_max - size_sq <= context->distance) {
+        for (i = 0; i < model->nvertices; i++) {
+            d = Vector3DistanceSquared(&model->vertices[i].p, &delta);
+            if (d < context->distance) {
+                context->distance = d;
+                context->softness_factor = crush_data->softness_factor;
+            }
+        }
+    }
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x0042b760
 // FUNCTION: CARMA2_SW 0x0042b7f0
@@ -906,29 +1058,399 @@ intptr_t C2_HOOK_FASTCALL DRActorEnumRecurseWithTranslation(br_actor* pActor, br
     return 0;
 }
 
-// SoftnessOfNearestPoint
+inline float C2_HOOK_FASTCALL SoftnessOfNearestPoint(tCar_spec* pCar_spec, br_vector3* pPoint) {
+    tSoftnessOfNearestPointCB_Context context;
 
-// SetUpShapeLimitingStuff
+    context.point = pPoint;
+    context.distance = BR_SCALAR_MAX;
+    context.softness_factor = 1.0f;
+    DRActorEnumRecurseWithTranslation(pCar_spec->car_model_actor, NULL, SoftnessOfNearestPointCB, &context);
+    return context.softness_factor;
+}
 
-// CopyShapePolyhedron
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// InitShapeStuff
+// FUNCTION: CARMA2_HW 0x0042b0e0
+// FUNCTION: CARMA2_SW 0x0042b170
+// FUNCTION: CARMA2_CHEAT 0x0042b270
+void C2_HOOK_FASTCALL SetUpShapeLimitingStuff(tCar_crush_spec* pCar_crush, tCar_spec* pCar_spec) {
+    br_bounds3 wheel_bounds;
+    br_bounds3 bounds;
+    br_matrix34 wheel_to_car;
+    br_actor* wheel_actor;
+    tUser_crush_data* user_crush;
+    br_model* wheel_model;
+    tCar_crush_shape_info* shape_info;
+    int failed;
+    int i;
+    int j;
 
-// InitPhysMasterCrushData
+    BrVector3Copy(&wheel_bounds.min, &pCar_spec->wpos[0]);
+    BrVector3Copy(&wheel_bounds.max, &wheel_bounds.min);
+    for (i = 1; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            if (pCar_spec->wpos[i].v[j] < wheel_bounds.min.v[j]) {
+                wheel_bounds.min.v[j] = pCar_spec->wpos[i].v[j];
+            } else if (pCar_spec->wpos[i].v[j] > wheel_bounds.max.v[j]) {
+                wheel_bounds.max.v[j] = pCar_spec->wpos[i].v[j];
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+        wheel_bounds.min.v[i] = wheel_bounds.min.v[i] / WORLD_SCALE_D;
+        wheel_bounds.max.v[i] = wheel_bounds.max.v[i] / WORLD_SCALE_D;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+    }
+    for (i = 0; i < (int)REC2_ASIZE(pCar_spec->wheel_actors); i++) {
+        wheel_actor = pCar_spec->wheel_actors[i];
+        if (wheel_actor == NULL || (user_crush = wheel_actor->user) == NULL || (wheel_model = user_crush->models[0]) == NULL) {
+            continue;
+        }
+        BrActorToActorMatrix34(&wheel_to_car, wheel_actor, pCar_spec->car_model_actor);
+        for (j = 0; j < 3; j++) {
+            bounds.min.v[j] = wheel_model->bounds.min.v[j] + wheel_to_car.m[3][j];
+            bounds.max.v[j] = wheel_model->bounds.max.v[j] + wheel_to_car.m[3][j];
+        }
+        for (j = 0; j < 3; j++) {
+            if (bounds.min.v[j] < wheel_bounds.min.v[j]) {
+                wheel_bounds.min.v[j] = bounds.min.v[j];
+            } else if (bounds.max.v[j] > wheel_bounds.max.v[j]) {
+                wheel_bounds.max.v[j] = bounds.max.v[j];
+            }
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < pCar_crush->count_limits.counts[i][0]; j++) {
+            pCar_crush->field_0xbc.limits[i][0].values[j] = pCar_crush->limits.limits[i][0].values[j];
+        }
+        pCar_crush->field_0xbc.limits[i][0].values[j] = wheel_bounds.max.v[i];
+        pCar_crush->field_0xa4.counts[i][0] = j + 1;
+        for (j = 0; j < pCar_crush->count_limits.counts[i][1]; j++) {
+            pCar_crush->field_0xbc.limits[i][1].values[j] = pCar_crush->limits.limits[i][1].values[j];
+        }
+        pCar_crush->field_0xbc.limits[i][1].values[j] = wheel_bounds.min.v[i];
+        pCar_crush->field_0xa4.counts[i][1] = j + 1;
+    }
+    for (i = 0; i < 3; i++) {
+        qsort(pCar_crush->field_0xbc.limits[i][0].values, pCar_crush->field_0xa4.counts[i][0], sizeof(float), DecreasingCompare);
+        qsort(pCar_crush->field_0xbc.limits[i][1].values, pCar_crush->field_0xa4.counts[i][1], sizeof(float), IncreasingCompare);
+    }
+    for (i = 0; i < pCar_crush->count_shapes; i++) {
+        shape_info = &pCar_crush->field_0x4[i];
+        for (j = 0; j < shape_info->count_points; j++) {
+            shape_info->field_0x18[j].field_0x28 = CrushLimitNumber(&shape_info->field_0x18[j].field_0x0, &pCar_crush->field_0xbc, &pCar_crush->field_0xa4, &failed);
+            if (failed == 0) {
+                shape_info->field_0x18[j].field_0x24 = SoftnessOfNearestPoint(pCar_spec, &shape_info->field_0x18[j].field_0x0);
+            } else {
+                shape_info->field_0x18[j].field_0x24 = 0.0f;
+            }
+        }
+    }
+}
 
-// CheckHingePointOrder
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
-// FindNearestVertex
+inline void C2_HOOK_FASTCALL CopyShapePolyhedron(tCollision_shape_polyhedron* pDest, const tCollision_shape_polyhedron* pSource) {
+    int i;
 
-// DistanceToBounds
+    pDest->common.type = kCollisionShapeType_Polyhedron;
+    pDest->polyhedron.count_points = pSource->polyhedron.count_points;
+    for (i = 0; i < pSource->polyhedron.count_points; i++) {
+        BrVector3Copy(&pDest->polyhedron.points[i], &pSource->polyhedron.points[i]);
+    }
+    FillInShape((tPhysics_shape*)pDest);
+}
 
-// FindNearestParentVertex
+inline void C2_HOOK_FASTCALL InitShapeStuff(tCar_crush_spec* pCar_crush, tPhysics_object* pCollision_info, tCar_spec* pCar_spec) {
+    tPhysics_shape* shape;
+    tCar_crush_shape_info* shape_info;
+    int i;
 
-// SetUpSemiDetachJointStuff
+    pCar_crush->count_shapes = 0;
+    for (shape = pCollision_info->shape; shape != NULL; shape = shape->common.next) {
+        pCar_crush->count_shapes += 1;
+    }
+    pCar_crush->field_0x4 = BrMemAllocate(pCar_crush->count_shapes * sizeof(tCar_crush_shape_info), kMem_crush_data);
+    shape_info = pCar_crush->field_0x4;
+    for (shape = pCollision_info->shape; shape != NULL; shape = shape->common.next) {
+        shape_info->count_points = shape->polyhedron.polyhedron.count_points;
+        shape_info->count_points_add_8 = shape_info->count_points + 8;
+        shape_info->field_0x0 = AllocateShapePolyhedron(shape_info->count_points_add_8, kMem_crush_data);
+        CopyShapePolyhedron(shape_info->field_0x0, &shape->polyhedron);
+        shape_info->field_0x4 = AllocateShapePolyhedron(shape_info->count_points_add_8, kMem_crush_data);
+        shape_info->field_0x18 = BrMemAllocate(shape_info->count_points_add_8 * sizeof(tCar_crush_reordered_shape_info), kMem_crush_data);
+        for (i = 0; i < shape_info->count_points; i++) {
+            BrVector3Copy(&shape_info->field_0x18[i].field_0x0, &shape->polyhedron.polyhedron.points[i]);
+            BrVector3Copy(&shape_info->field_0x18[i].field_0xc, &shape_info->field_0x18[i].field_0x0);
+            BrVector3Copy(&shape_info->field_0x18[i].field_0x18, &shape_info->field_0x18[i].field_0x0);
+        }
+        shape_info->field_0x8 = 0;
+        shape_info++;
+    }
+    pCar_crush->field_0xc = pCollision_info->shape;
+    pCollision_info->shape = (tPhysics_shape*)pCar_crush->field_0x4[0].field_0x0;
+    for (i = 0; i < pCar_crush->count_shapes - 1; i++) {
+        pCar_crush->field_0x4[i].field_0x0->common.next = (tPhysics_shape*)pCar_crush->field_0x4[i + 1].field_0x0;
+    }
+    pCar_crush->field_0x4[pCar_crush->count_shapes - 1].field_0x0->common.next = NULL;
+    pCar_crush->expand_bounding_box = 0;
+    SetUpShapeLimitingStuff(pCar_crush, pCar_spec);
+    if (gNet_mode != eNet_mode_none) {
+        InitNetworkShapesStuff(pCar_crush);
+    }
+}
 
-// InitPhysCrushDataCB
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// InitPhysCrushData
+// FUNCTION: CARMA2_HW 0x0042ad10
+// FUNCTION: CARMA2_SW 0x0042ada0
+// FUNCTION: CARMA2_CHEAT 0x0042aea0
+void C2_HOOK_FASTCALL InitPhysMasterCrushData(tCar_spec* pCar_spec) {
+    tCar_crush_spec* car_crush;
+    tPhysics_object* collision_info;
+    int i;
+
+    car_crush = pCar_spec->car_crush_spec;
+    if (car_crush == NULL) {
+        return;
+    }
+    collision_info = pCar_spec->collision_info;
+    if (collision_info == NULL) {
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        car_crush->limits.limits[i][0].values[car_crush->count_limits.counts[i][0]] = collision_info->bb1.min.v[i] - (br_scalar)(1.0f / (5.0f * WORLD_SCALE_D));
+        car_crush->limits.limits[i][1].values[car_crush->count_limits.counts[i][1]] = collision_info->bb1.max.v[i] + (br_scalar)(1.0f / (5.0f * WORLD_SCALE_D));
+        car_crush->count_limits.counts[i][0] += 1;
+        car_crush->count_limits.counts[i][1] += 1;
+    }
+    InitShapeStuff(car_crush, collision_info, pCar_spec);
+    for (i = 0; i < REC2_ASIZE(car_crush->field_0x564); i++) {
+        car_crush->field_0x564[i] = AllocateShapeWireFrame(2, 1, kMem_crush_data);
+        BrVector3InvScale(&car_crush->field_0x564[i]->wireframe.points[0], &pCar_spec->wpos[i], WORLD_SCALE);
+        BrVector3InvScale(&car_crush->field_0x564[i]->wireframe.points[1], &pCar_spec->wpos[i], WORLD_SCALE);
+        car_crush->field_0x564[i]->wireframe.points[1].v[1] = 0.0f;
+        car_crush->field_0x564[i]->wireframe.lines[0].index1 = 0;
+        car_crush->field_0x564[i]->wireframe.lines[0].index2 = 1;
+        FillInShape((tPhysics_shape*)car_crush->field_0x564[i]);
+    }
+    car_crush->actor->user = pCar_spec;
+    car_crush->field_0x574 = 0;
+    for (i = 0; ; i++) {
+        int c;
+
+        c = tolower(pCar_spec->name[i]);
+        if (c == 0) {
+            break;
+        }
+        car_crush->field_0x574 = (car_crush->field_0x574 * 2 + c) & 0xffff;
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_FASTCALL CheckHingePointOrder(tCar_crush_flap_data* pFlap_data, const br_model* pModel, const br_vector3* pCentre) {
+    br_vector3 hinge01;
+    br_vector3 hinge02;
+    br_vector3 normal;
+    br_vector3 offset;
+    tU16 hinge;
+
+    BrVector3Sub(&hinge01, &pModel->vertices[pFlap_data->hinge1].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Sub(&hinge02, &pModel->vertices[pFlap_data->hinge2].p, &pModel->vertices[pFlap_data->hinge0].p);
+    BrVector3Cross(&normal, &hinge02, &hinge01);
+    Vector3Average(&offset, &pModel->bounds.min, &pModel->bounds.max);
+    BrVector3Sub(&offset, &offset, pCentre);
+    if (BrVector3Dot(&offset, &normal) > 0.0f) {
+        hinge = pFlap_data->hinge1;
+        pFlap_data->hinge1 = pFlap_data->hinge0;
+        pFlap_data->hinge0 = hinge;
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0042bb00
+// FUNCTION: CARMA2_SW 0x0042bb90
+// FUNCTION: CARMA2_CHEAT 0x0042bca0
+tU16 C2_HOOK_FASTCALL FindNearestVertex(const br_vector3* pPoint, const br_model* pModel) {
+    tU16 closest_vertex;
+    tU16 i;
+    float closest_distance;
+    float distance;
+
+    closest_vertex = 0;
+    closest_distance = BR_SCALAR_MAX;
+    for (i = 0; i < pModel->nvertices; i++) {
+        distance = Vector3DistanceSquared(pPoint, &pModel->vertices[i].p);
+        if (distance < closest_distance) {
+            closest_vertex = i;
+            closest_distance = distance;
+        }
+    }
+    return closest_vertex;
+}
+
+inline float C2_HOOK_FASTCALL DistanceToBounds(const br_vector3* pPoint, const br_bounds3* pBounds) {
+    float closest;
+    float d;
+    int i;
+
+    closest = BR_SCALAR_MAX;
+    for (i = 0; i < 3; i++) {
+        d = (float)fabs(pPoint->v[i] - pBounds->min.v[i]);
+        if (d < closest) {
+            closest = d;
+        }
+        d = (float)fabs(pPoint->v[i] - pBounds->max.v[i]);
+        if (d < closest) {
+            closest = d;
+        }
+    }
+    return closest;
+}
+
+inline tU16 C2_HOOK_FASTCALL FindNearestParentVertex(br_actor* pActor, const br_vector3* pPoint) {
+    tUser_crush_data* parent_user;
+    br_vector3 point;
+
+    if (pActor->parent == NULL || (parent_user = pActor->parent->user) == NULL || parent_user->models[0] == NULL) {
+        PDFatalError("I can't cope flapping bit doesn't have a valid parent");
+    }
+    BrMatrix34ApplyP(&point, pPoint, &pActor->t.t.mat);
+    return FindNearestVertex(&point, parent_user->models[0]);
+}
+
+// FUNCTION: CARMA2_HW 0x0042bb90
+// FUNCTION: CARMA2_SW 0x0042bc20
+// FUNCTION: CARMA2_CHEAT 0x0042bd30
+void C2_HOOK_FASTCALL SetUpSemiDetachJointStuff(tCar_crush_detach_data* pDetach_data, const br_model* pModel, const br_bounds3* pBounds) {
+    const br_vector3* bounds[2];
+    br_vector3 corner;
+    br_vector3 point;
+    float closest;
+    float d;
+    tU8 closest_index;
+    int i;
+
+    bounds[0] = &pModel->bounds.min;
+    bounds[1] = &pModel->bounds.max;
+    if (pDetach_data->type == eDetachType_joint_index) {
+        closest = BR_SCALAR_MAX;
+        BrVector3Copy(&point, &pModel->vertices[pDetach_data->field_0x30].p);
+        for (i = 0; i < 8; i++) {
+            BrVector3Set(&corner, bounds[i & 1]->v[0], bounds[(i >> 1) & 1]->v[1], bounds[(i >> 2) & 1]->v[2]);
+            d = Vector3DistanceSquared(&corner, &point);
+            if (d < closest) {
+                closest_index = i;
+                closest = d;
+            }
+        }
+        pDetach_data->field_0x32 = closest_index;
+    } else {
+        closest = BR_SCALAR_MAX;
+        for (i = 0; i < 8; i++) {
+            BrVector3Set(&corner, bounds[i & 1]->v[0], bounds[(i >> 1) & 1]->v[1], bounds[(i >> 2) & 1]->v[2]);
+            d = DistanceToBounds(&corner, pBounds);
+            if (d < closest) {
+                BrVector3Copy(&point, &corner);
+                closest_index = i;
+                closest = d;
+            }
+        }
+        pDetach_data->field_0x30 = FindNearestVertex(&point, pModel);
+        pDetach_data->field_0x32 = closest_index;
+    }
+    Vector3Average(&corner, &pModel->bounds.min, &pModel->bounds.max);
+    closest_index = 0;
+    bounds[0] = &pBounds->min;
+    bounds[1] = &pBounds->max;
+    closest = BR_SCALAR_MAX;
+    for (i = 0; i < 6; i++) {
+        if (i != 2) {
+            d = (float)fabs(corner.v[i >> 1] - bounds[i & 1]->v[i >> 1]);
+            if (d < closest) {
+                closest_index = i;
+                closest = d;
+            }
+        }
+    }
+    pDetach_data->field_0x33 = closest_index;
+}
+
+// FUNCTION: CARMA2_HW 0x0042b7f0
+// FUNCTION: CARMA2_SW 0x0042b880
+// FUNCTION: CARMA2_CHEAT 0x0042b980
+intptr_t C2_HOOK_CDECL InitPhysCrushDataCB(br_actor* pActor, void* pContext) {
+    tInitPhysCrushDataCB_context* context;
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+    tCar_crush_flap_data* flap_data;
+    tCar_crush_detach_data* detach_data;
+    br_model* model;
+    br_vector3 hinge;
+
+    context = pContext;
+    user_crush = pActor->user;
+    if (user_crush == NULL) {
+        return 0;
+    }
+    crush_data = user_crush->crush_data;
+    if (crush_data == NULL) {
+        return 0;
+    }
+    model = user_crush->models[0];
+    if (model == NULL) {
+        return 0;
+    }
+    crush_data->field_0x24 = (model->bounds.max.v[2] - model->bounds.min.v[2])
+        * (model->bounds.max.v[1] - model->bounds.min.v[1])
+        * (model->bounds.max.v[0] - model->bounds.min.v[0])
+        * context->density;
+    if (crush_data->field_0x24 < 0.01f) {
+        crush_data->field_0x24 = 0.01f;
+    }
+    flap_data = crush_data->flap_data;
+    if (flap_data != NULL) {
+        if ((flap_data->kev_o_flap & 0x2) == 0) {
+            CheckHingePointOrder(flap_data, model, &context->car->collision_info->cmpos);
+        }
+        crush_data->flap_data->field_0xc = FindNearestParentVertex(pActor, &model->vertices[crush_data->flap_data->hinge0].p);
+        crush_data->flap_data->field_0x12 = FindNearestParentVertex(pActor, &model->vertices[crush_data->flap_data->hinge2].p);
+        BrVector3Sub(&hinge, &model->vertices[flap_data->hinge2].p, &model->vertices[flap_data->hinge1].p);
+        crush_data->flap_data->field_0x1c = BrVector3Length(&hinge) * 0.5f;
+    }
+    detach_data = crush_data->detach_data;
+    if (detach_data != NULL) {
+        detach_data->field_0x2c = context->car;
+        SetUpSemiDetachJointStuff(detach_data, model, &context->car->collision_info->bb1);
+    }
+    return 0;
+}
+
+inline void C2_HOOK_FASTCALL InitPhysCrushData(tCar_spec* pCar_spec) {
+    tPhysics_object* collision_info;
+    tInitPhysCrushDataCB_context context;
+    br_vector3 size;
+
+    collision_info = pCar_spec->collision_info;
+    context.car = pCar_spec;
+    BrVector3Sub(&size, &collision_info->bb2.max, &collision_info->bb2.min);
+    context.density = collision_info->M / (size.v[0] * size.v[1] * size.v[2]);
+    DRActorEnumRecurse(pCar_spec->car_model_actor, InitPhysCrushDataCB, &context);
+}
 
 // CalculateReferencePoints
 
@@ -977,7 +1499,10 @@ intptr_t C2_HOOK_CDECL InitModelCrushDataCB(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// InitModelCrushData
+inline void C2_HOOK_FASTCALL InitModelCrushData(tCar_spec* pCar_spec) {
+
+    DRActorEnumRecurse(pCar_spec->car_model_actor, InitModelCrushDataCB, pCar_spec);
+}
 
 // FUNCTION: CARMA2_HW 0x0042c300
 // FUNCTION: CARMA2_SW 0x0042c390
@@ -1085,11 +1610,78 @@ intptr_t C2_HOOK_CDECL InitVertexDataCB(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// InitVertexData
+inline void C2_HOOK_FASTCALL InitVertexData(tCar_spec* pCar_spec) {
+    tCar_crush_spec* car_crush_spec;
+    int i;
+    int* counts;
 
-// CheckWheelPositions
+    car_crush_spec = pCar_spec->car_crush_spec;
+    if (car_crush_spec != NULL) {
+        for (i = 0; i < 3; i++) {
+            counts = car_crush_spec->count_limits.counts[i];
+            qsort(car_crush_spec->limits.limits[i][0].values, counts[0], sizeof(float), DecreasingCompare);
+            qsort(car_crush_spec->limits.limits[i][1].values, counts[1], sizeof(float), IncreasingCompare);
+        }
+        DRActorEnumRecurse(pCar_spec->car_model_actor, InitVertexDataCB, pCar_spec);
+    }
+}
 
-// InitPhysModCrushData
+inline void C2_HOOK_FASTCALL CheckWheelPositions(tCar_spec* pCar_spec) {
+    int i;
+    int j;
+    int wheel_outside_all_shapes;
+    int wheel_outside_shape;
+    tPhysics_shape* shape;
+    br_vector3 wpos;
+
+    for (i = 0; i < REC2_ASIZE(pCar_spec->wpos); i++) {
+        wheel_outside_all_shapes = 1;
+        for (shape = pCar_spec->collision_info->shape; shape != NULL; shape = shape->common.next) {
+            if (shape->common.type == kCollisionShapeType_Polyhedron) {
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+                wpos.v[0] = pCar_spec->wpos[i].v[0] / WORLD_SCALE_D;
+                wpos.v[1] = pCar_spec->wpos[i].v[1] / WORLD_SCALE_D;
+                wpos.v[2] = pCar_spec->wpos[i].v[2] / WORLD_SCALE_D;
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+                wheel_outside_shape = 1;
+                for (j = 0; j < shape->polyhedron.polyhedron.count_planes; j++) {
+                    if (((shape->polyhedron.polyhedron.planes[j].v[0]) * (wpos.v[0]) + ((shape->polyhedron.polyhedron.planes[j].v[1]) * (wpos.v[1]) + (shape->polyhedron.polyhedron.planes[j].v[2]) * (wpos.v[2]))) + shape->polyhedron.polyhedron.planes[j].v[3] < 0.0f) {
+                        wheel_outside_shape = 0;
+                        break;
+                    }
+                }
+                if (wheel_outside_shape) {
+                    wheel_outside_all_shapes = 0;
+                    break;
+                }
+            }
+        }
+        if (wheel_outside_all_shapes) {
+            PDFatalError("Wheels outside all shapes");
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0042aa20
+// FUNCTION: CARMA2_SW 0x0042aab0
+// FUNCTION: CARMA2_CHEAT 0x0042abb0
+void C2_HOOK_FASTCALL InitPhysModCrushData(tCar_spec* pCar_spec) {
+
+    CheckWheelPositions(pCar_spec);
+    if (pCar_spec->car_crush_spec != NULL) {
+        SwitchCarModels(pCar_spec, 0);
+        InitModelMasterCrushData(pCar_spec);
+        InitModelCrushData(pCar_spec);
+        InitPhysMasterCrushData(pCar_spec);
+        InitPhysCrushData(pCar_spec);
+        InitVertexData(pCar_spec);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x0042c420
 // FUNCTION: CARMA2_SW 0x0042c4b0
@@ -1287,7 +1879,27 @@ float C2_HOOK_FASTCALL DistSq(const br_vector3* pP, int pCount, const br_vector3
     return closest_distance;
 }
 
-// LimitImpactScale
+// FUNCTION: CARMA2_HW 0x004367a0
+// FUNCTION: CARMA2_SW 0x004367d0
+// FUNCTION: CARMA2_CHEAT 0x004369a0
+void C2_HOOK_FASTCALL LimitImpactScale(float* pScale, int pAxis, float pPos, float pDirection, tU16 pLimit_number, const tCar_crush_limits* pLimits, int pMax_index) {
+    int index;
+    int shift;
+    float scale;
+
+    shift = ((pDirection > 0.0f) + pAxis * 2) * 2;
+    index = (pLimit_number >> shift) & 0x3;
+    if (index > pMax_index) {
+        *pScale = 0.0f;
+    } else {
+        scale = (pLimits->limits[pAxis][pDirection > 0.0f].values[index] - pPos) / pDirection;
+        if (scale < 0.0f) {
+            *pScale = 0.0f;
+        } else if (scale < *pScale) {
+            *pScale = scale;
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00436850
 // FUNCTION: CARMA2_SW 0x00436880
@@ -1334,18 +1946,102 @@ int C2_HOOK_FASTCALL NearestAxis(const br_vector3* pVector) {
     }
 }
 
-// CrushModel
+// FUNCTION: CARMA2_HW 0x00432b80
+// FUNCTION: CARMA2_SW 0x00432bb0
+// FUNCTION: CARMA2_CHEAT 0x00432d50
+void C2_HOOK_FASTCALL CrushModel(br_model* pModel, int pCount, const br_vector3* pVertices, br_vector3* pEnergy, br_scalar pForce, const tCar_crush_limits* pLimits, int pAxis, int pMax_level, br_scalar* pMax_scale, br_scalar* pScale, tU16* pIndex) {
+    tU16 j;
+    br_vector3* vertex;
+    float scales[1024];
+    tUser_detail_level_model* user_detail_model;
+    br_vector3 movement;
+    tModel_detail_vertex_data* vertex_data;
+    tU16 i;
+    br_scalar force;
+
+    *pMax_scale = 0.0f;
+    *pScale = 0.0f;
+    *pIndex = 0;
+    if (pModel == NULL) {
+        return;
+    }
+    user_detail_model = pModel->user;
+    if (user_detail_model == NULL) {
+        return;
+    }
+    vertex_data = user_detail_model->field_0x4;
+    if (vertex_data == NULL) {
+        return;
+    }
+    if (pModel->nvertices > REC2_ASIZE(scales)) {
+        PDFatalError("Well stone the crows, there's a lot of vertices on that model.");
+    }
+    for (i = 0; i < pModel->nvertices; i++) {
+        scales[i] = GetImpactScale(&pModel->vertices[i].p, pCount, pVertices, gMax_crush_dist_sq);
+        if (scales[i] > *pMax_scale) {
+            *pMax_scale = scales[i];
+            *pIndex = i;
+        }
+    }
+    if (pForce == 0.0f || *pMax_scale == 0.0f) {
+        return;
+    }
+    force = gForce_to_movement_factor * pForce;
+    for (j = 0; j < pModel->nvertices; j++) {
+        vertex = &pModel->vertices[j].p;
+        if (scales[j] != 0.0f) {
+            scales[j] *= force;
+            LimitImpactScale(&scales[j], pAxis, vertex->v[pAxis], pEnergy->v[pAxis], vertex_data[j].limit_number, pLimits, pMax_level);
+            BrVector3Scale(&movement, pEnergy, scales[j]);
+            BrVector3Accumulate(vertex, &movement);
+        }
+    }
+    *pScale = scales[*pIndex];
+    AddCrushToPipingSession(pModel, pEnergy, scales);
+    SetModelForUpdate(pModel);
+}
 
 // PossibleShockSmash
 
-// CrushModels
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// CrushPoint
+// STUB: CARMA2_HW 0x00431e20
+// STUB: CARMA2_SW 0x00431e50
+// STUB: CARMA2_CHEAT 0x00431ff0
+intptr_t C2_HOOK_FASTCALL CrushModels(br_actor* pActor, br_matrix34* pMat, void* pContext) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_FASTCALL CrushPoint(br_vector3* pPoint, int pCount, const br_vector3* pVertices, const br_vector3* pDirection, br_scalar pForce, tU16 pLimit_number, const tCar_crush_limits* pLimits, int pMax_index) {
+    br_scalar scale;
+    int axis;
+
+    scale = GetImpactScale(pPoint, pCount, pVertices, gMax_crush_dist_sq);
+    if (scale != 0.0f) {
+        scale *= pForce * gForce_to_movement_factor;
+        axis = NearestAxis(pDirection);
+        LimitImpactScale(&scale, axis, pPoint->v[axis], pDirection->v[axis], pLimit_number, pLimits, pMax_index);
+        if (scale != 0.0f) {
+            pPoint->v[0] += pDirection->v[0] * scale;
+            pPoint->v[1] += pDirection->v[1] * scale;
+            pPoint->v[2] += pDirection->v[2] * scale;
+        }
+    }
+    if (DRVector3TestForNan(pPoint)) {
+        PDEnterDebugger("NaN");
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004368d0
 // FUNCTION: CARMA2_SW 0x00436900
 // FUNCTION: CARMA2_CHEAT 0x00436ad0
-void C2_HOOK_FASTCALL ClipPointToLimits(br_vector3* pPoint, tU16 pLimit_bits, const tCar_crush_limits* pLimits) {
+inline void C2_HOOK_FASTCALL ClipPointToLimits(br_vector3* pPoint, tU16 pLimit_bits, const tCar_crush_limits* pLimits) {
     int i;
 
     for (i = 0; i < (int)REC2_ASIZE(pPoint->v); i++) {
@@ -1362,13 +2058,144 @@ void C2_HOOK_FASTCALL ClipPointToLimits(br_vector3* pPoint, tU16 pLimit_bits, co
     }
 }
 
-// CrushCollisionShapes
+// FUNCTION: CARMA2_HW 0x00432e70
+// FUNCTION: CARMA2_SW 0x00432ea0
+// FUNCTION: CARMA2_CHEAT 0x00433040
+inline void C2_HOOK_FASTCALL CrushCollisionShapes(tCar_spec* pCar, tCrush_context* pContext) {
+    tCar_crush_spec* crush_spec;
+    tCar_crush_shape_info* shape_info;
+    tCar_crush_reordered_shape_info* point;
+    br_vector3 direction;
+    br_scalar length;
+    int axis;
+    int positive;
+    int max_index;
+    int i;
+    int j;
 
-// SimpleCrushCarModelsCB
+    direction.v[1] = pContext->crush->field_0x44.v[1] * pContext->scale;
+    direction.v[2] = pContext->crush->field_0x44.v[2] * pContext->scale;
+    direction.v[0] = 0.0f;
+    if (direction.v[1] > 0.0f) {
+        direction.v[1] = 0.0f;
+    }
+    length = BrVector3Length(&direction);
+    if (length < 1e-5f) {
+        return;
+    }
+    BrVector3InvScale(&direction, &direction, length);
+    crush_spec = pCar->car_crush_spec;
+    axis = NearestAxis(&direction);
+    if (direction.v[axis] > 0.0f) {
+        positive = 1;
+    } else {
+        positive = 0;
+    }
+    max_index = 0;
+    for (i = 0; i < crush_spec->field_0xa4.counts[axis][positive]; i++) {
+        if (positive) {
+            if (crush_spec->field_0xbc.limits[axis][1].values[i] > pContext->crush->field_0x34.v[axis]) {
+                max_index = i;
+                break;
+            }
+        } else {
+            if (crush_spec->field_0xbc.limits[axis][0].values[i] < pContext->crush->field_0x34.v[axis]) {
+                max_index = i;
+                break;
+            }
+        }
+    }
+    for (i = 0; i < crush_spec->count_shapes; i++) {
+        shape_info = &crush_spec->field_0x4[i];
+        if (shape_info->field_0x8 == 0) {
+            for (j = 0; j < shape_info->count_points; j++) {
+                point = &shape_info->field_0x18[j];
+                CrushPoint(&point->field_0x18, pContext->crush->count, pContext->crush->vectors, &direction,
+                    length * point->field_0x24, point->field_0x28, &crush_spec->field_0xbc, max_index);
+                ClipPointToLimits(&shape_info->field_0x18[j].field_0x18, shape_info->field_0x18[j].field_0x28, &crush_spec->field_0xbc);
+            }
+        }
+    }
+    crush_spec->expand_bounding_box = 7;
+}
 
-// SimpleCrushCar
+// FUNCTION: CARMA2_HW 0x00433260
+// FUNCTION: CARMA2_SW 0x00433290
+// FUNCTION: CARMA2_CHEAT 0x00433430
+intptr_t C2_HOOK_FASTCALL SimpleCrushCarModelsCB(br_actor* pActor, br_matrix34* pMat, void* pContext) {
+    tCrush_context* context;
+    tUser_crush_data* user_crush;
+    tCar_crush_buffer_entry* crush_data;
+    br_vector3 points[4];
+    br_vector3 direction;
+    float scale;
+    int i;
 
-// CrushCar
+    context = pContext;
+    if (pActor->type != BR_ACTOR_MODEL) {
+        return 0;
+    }
+    user_crush = pActor->user;
+    if (user_crush == NULL) {
+        return 0;
+    }
+    crush_data = user_crush->crush_data;
+    if (crush_data == NULL) {
+        return 0;
+    }
+    for (i = 0; i < context->crush->count; i++) {
+        DrMatrix34ApplyLPInverse(&points[i], &context->crush->vectors[i], pMat);
+    }
+    BrMatrix34TApplyV(&direction, &context->crush->field_0x44, pMat);
+    scale = context->scale * crush_data->softness_factor;
+    BrVector3Scale(&direction, &direction, scale);
+    for (i = 0; i < context->car->count_detail_levels; i++) {
+        SimpleCrushModel(user_crush->models[i], context->crush->count, points, &direction, &context->car->car_crush_spec->field_0x11c);
+    }
+    return 0;
+}
+
+inline void C2_HOOK_FASTCALL SimpleCrushCar(tCar_spec* pCar, tCrush_context* pContext) {
+
+    ARStartPipingSession(ePipe_chunk_crush);
+    DRActorEnumRecurseWithSnart(pCar->car_model_actor, NULL, SimpleCrushCarModelsCB, pContext);
+    AREndPipingSession();
+}
+
+// FUNCTION: CARMA2_HW 0x004363f0
+// FUNCTION: CARMA2_SW 0x00436420
+// FUNCTION: CARMA2_CHEAT 0x004365e0
+void C2_HOOK_FASTCALL CrushCar(tCar_spec* pCar, br_actor* pActor, tCar_crush* pCrush) {
+    tCrush_context context;
+    br_scalar force;
+
+#ifdef REC2_CHEAT
+    if (gArrow_mode) {
+        return;
+    }
+#endif
+    if (pCar->car_crush_spec == NULL || pCar->invulnerable_no_crushage || pCar->car_crush_spec->field_0x4b8) {
+        return;
+    }
+    context.car = pCar;
+    context.crush = pCrush;
+    force = pCrush->field_0x40;
+    if (force > gMax_crush_force) {
+        force = gMax_crush_force;
+    }
+    context.scale = force / pCrush->count;
+    if (pCar->car_crush_spec->field_0x144) {
+        SimpleCrushCar(pCar, &context);
+        return;
+    }
+    if (pActor == pCar->car_master_actor) {
+        CrushCollisionShapes(pCar, &context);
+    }
+    ARStartPipingSession(ePipe_chunk_crush);
+    DRActorEnumRecurseWithSnart(pActor, NULL, CrushModels, &context);
+    AREndPipingSession();
+    pCar->use_shell_model = 0;
+}
 
 // SendCrush
 
@@ -1408,11 +2235,41 @@ void C2_HOOK_FASTCALL ExpandCrush(tCar_crush* pDest, const tCompressed_car_crush
 
 // RemoveDuplicatePoints
 
-// SimpleCrushModel
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// CrushDrone
+// STUB: CARMA2_HW 0x0042c540
+// STUB: CARMA2_SW 0x0042c5d0
+// STUB: CARMA2_CHEAT 0x0042c6e0
+void C2_HOOK_FASTCALL SimpleCrushModel(br_model* pModel, int pCount, const br_vector3* pPoints, const br_vector3* pForce, const br_bounds3* pBounds) {
+    NOT_IMPLEMENTED();
+}
 
-// CrushDroneObject
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+inline void C2_HOOK_FASTCALL CrushDrone(tDrone_crush_data* pCrush_data, int pCount, const br_vector3* pPoints, const br_vector3* pForce) {
+    br_vector3 force;
+
+    if (pCount >= 1) {
+        BrVector3Scale(&force, pForce, pCrush_data->crushability);
+        SimpleCrushModel(pCrush_data->model, pCount, pPoints, &force, &pCrush_data->bounds);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0042d180
+// FUNCTION: CARMA2_SW 0x0042d1f0
+// FUNCTION: CARMA2_CHEAT 0x0042d320
+void C2_HOOK_FASTCALL CrushDroneObject(tPhysics_object* pObject, int pCount, const br_vector3* pPoints, const br_vector3* pForce) {
+    tDrone_crush_data* crush_data;
+
+    crush_data = GetDroneCrushData(pObject);
+    if (crush_data != NULL) {
+        CrushDrone(crush_data, pCount, pPoints, pForce);
+    }
+}
 
 // DoDroneCrushing
 
@@ -2231,7 +3088,21 @@ void C2_HOOK_FASTCALL DoFullyDetaching(void) {
 
 // GetSplitVertex
 
-// SplitModel
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x0042f5d0
+// STUB: CARMA2_SW 0x0042f620
+// STUB: CARMA2_CHEAT 0x0042f7a0
+/* FIXME: parameter types are from the call sites and the Mac build; the return value is not used by any caller */
+void C2_HOOK_FASTCALL SplitModel(br_model* pModel, br_model** pModel_1, br_model** pModel_2, const br_vector4* pPlane, int pFlags) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // CreateSplitPoints
 
@@ -2861,17 +3732,74 @@ void C2_HOOK_FASTCALL FireSomeBitsOffCar(tCar_spec* pCar) {
 
 // DoSpams
 
-// CrushBendFlapRend
+// STUB: CARMA2_HW 0x00436170
+// STUB: CARMA2_SW 0x004361a0
+// STUB: CARMA2_CHEAT 0x00436360
+void C2_HOOK_FASTCALL CrushBendFlapRend(void) {
 
-// SphericizeModel
-
-// SphericizePhysics
-
-// STUB: CARMA2_HW 0x004391d0
-// STUB: CARMA2_SW 0x00439210
-// STUB: CARMA2_CHEAT 0x004393e0
-void C2_HOOK_FASTCALL SphericizeCar(tCar_spec* pCar) {
     NOT_IMPLEMENTED();
+}
+
+inline void C2_HOOK_FASTCALL SphericizeModel(br_model* pModel, br_vector3* pCenter, br_scalar pRadius) {
+    tU16 i;
+    br_vector3 v;
+
+    for (i = 0; i < pModel->nvertices; i++) {
+        BrVector3Sub(&v, &pModel->vertices[i].p, pCenter);
+        BrVector3Normalise(&v, &v);
+        BrVector3Scale(&v, &v, pRadius);
+        BrVector3Add(&pModel->vertices[i].p, &v, pCenter);
+    }
+    BrModelUpdate(pModel, BR_MODU_VERTEX_POSITIONS);
+}
+
+inline void C2_HOOK_FASTCALL SphericizePhysics(tCar_spec* pCar, br_vector3* pCenter, br_scalar pRadius) {
+    br_vector3 offset;
+
+    gGonad_sphere_collision_shape->sphere.sphere.radius = pRadius;
+    BrVector3Copy(&gGonad_sphere_collision_shape->sphere.sphere.center, pCenter);
+    gGonad_sphere_collision_shape->common.next = NULL;
+    FillInShape(gGonad_sphere_collision_shape);
+    pCar->collision_info->shape = gGonad_sphere_collision_shape;
+    UpdateCollisionObject(pCar->collision_info);
+    BrVector3Copy(&pCar->collision_info->cmpos, pCenter);
+    pCar->collision_info->M = 50.0f;
+    pCar->collision_info->I.v[0] = (pCar->collision_info->shape->sphere.sphere.radius * pCar->collision_info->shape->sphere.sphere.radius) * pCar->collision_info->M / 6.0f;
+    pCar->collision_info->I.v[1] = (pCar->collision_info->shape->sphere.sphere.radius * pCar->collision_info->shape->sphere.sphere.radius) * pCar->collision_info->M / 6.0f;
+    pCar->collision_info->I.v[2] = (pCar->collision_info->shape->sphere.sphere.radius * pCar->collision_info->shape->sphere.sphere.radius) * pCar->collision_info->M / 6.0f;
+    pCar->collision_info->world_friction = 16.0f;
+    gGonad_sphere_collision_shape->common.type = kCollisionShapeType_Box;
+    while (!TestForCarInSensiblePlace(pCar, &offset)) {
+        BrVector3Scale(&offset, &offset, 0.5f / WORLD_SCALE);
+        BrVector3Accumulate((br_vector3*)pCar->collision_info->transform_matrix.m[3], &offset);
+    }
+    gGonad_sphere_collision_shape->common.type = kCollisionShapeType_Sphere;
+}
+
+// FUNCTION: CARMA2_HW 0x004391d0
+// FUNCTION: CARMA2_SW 0x00439210
+// FUNCTION: CARMA2_CHEAT 0x004393e0
+void C2_HOOK_FASTCALL SphericizeCar(tCar_spec* pCar) {
+    br_model* shell_model;
+    br_scalar radius;
+    br_vector3 center;
+    br_vector3 tmp;
+
+    shell_model = pCar->shell_model;
+    if (shell_model != NULL) {
+        center.v[0] = (0.5f * shell_model->bounds.min.v[0]) + (0.5f * shell_model->bounds.max.v[0]);
+        center.v[1] = (0.5f * shell_model->bounds.min.v[1]) + (0.5f * shell_model->bounds.max.v[1]);
+        center.v[2] = (0.5f * shell_model->bounds.min.v[2]) + (0.5f * shell_model->bounds.max.v[2]);
+        BrVector3Sub(&tmp, &center, &shell_model->bounds.min);
+        radius = BrVector3Length(&tmp);
+        SphericizeModel(shell_model, &center, radius);
+        pCar->car_model_actor->children = NULL;
+        SphericizePhysics(pCar, &center, radius);
+        pCar->invulnerable_no_crushage = 1;
+        pCar->invulnerable_no_damage = 1;
+        pCar->use_shell_model = 1;
+        pCar->field_0x18c8 = 2;
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x004398d0
@@ -2918,12 +3846,19 @@ void C2_HOOK_FASTCALL CompletelyUnBendCollisionShape(tCar_crush_shape_info* pSha
     }
 }
 
-// CompletelyUnBendCollisionShapes
+inline void C2_HOOK_FASTCALL CompletelyUnBendCollisionShapes(tCar_spec* pCar_spec) {
+    int i;
+
+    for (i = 0; i < pCar_spec->car_crush_spec->count_shapes; i++) {
+        CompletelyUnBendCollisionShape(&pCar_spec->car_crush_spec->field_0x4[i]);
+    }
+    pCar_spec->car_crush_spec->expand_bounding_box = 3;
+}
 
 // FUNCTION: CARMA2_HW 0x0043a010
 // FUNCTION: CARMA2_SW 0x0043a050
 // FUNCTION: CARMA2_CHEAT 0x0043a230
-void C2_HOOK_FASTCALL CompletelyUnBendWheels(tCar_spec* pCar_spec) {
+inline void C2_HOOK_FASTCALL CompletelyUnBendWheels(tCar_spec* pCar_spec) {
     br_actor* actor;
     tGroovidelic_spec* groove;
     br_vector3 delta;
@@ -2956,7 +3891,12 @@ void C2_HOOK_FASTCALL CompletelyUnBendWheels(tCar_spec* pCar_spec) {
     pCar_spec->field_0x1260 = 0.0f;
 }
 
-// CompletelyUnBendOtherThings
+inline void C2_HOOK_FASTCALL CompletelyUnBendOtherThings(tCar_spec* pCar_spec) {
+
+    CompletelyUnBendCollisionShapes(pCar_spec);
+    CompletelyUnBendWheels(pCar_spec);
+    BrVector3Copy(&pCar_spec->collision_info->cmpos, &pCar_spec->car_crush_spec->field_0x264);
+}
 
 // FUNCTION: CARMA2_HW 0x00439910
 // FUNCTION: CARMA2_SW 0x00439950
@@ -2974,7 +3914,12 @@ intptr_t C2_HOOK_CDECL EnableGroovers(br_actor* pActor, void* pData) {
     return 0;
 }
 
-// DoCompletelyUnBentThings
+inline void C2_HOOK_FASTCALL DoCompletelyUnBentThings(tCar_spec* pCar_spec) {
+
+    pCar_spec->car_crush_spec->field_0x144 = 0;
+    CompletelyUnBendOtherThings(pCar_spec);
+    DRActorEnumRecurse(pCar_spec->car_model_actor, EnableGroovers, NULL);
+}
 
 // FUNCTION: CARMA2_HW 0x00439960
 // FUNCTION: CARMA2_SW 0x004399a0
@@ -3089,11 +4034,67 @@ void C2_HOOK_FASTCALL SendReAttachAllBits(tCar_spec* pCar) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x00439510
-// STUB: CARMA2_SW 0x00439550
-// STUB: CARMA2_CHEAT 0x00439720
+// FUNCTION: CARMA2_HW 0x00439510
+// FUNCTION: CARMA2_SW 0x00439550
+// FUNCTION: CARMA2_CHEAT 0x00439720
 void C2_HOOK_FASTCALL TotallyRepairACar(tCar_spec* pCar_spec) {
-    NOT_IMPLEMENTED();
+    int i;
+    tCar_crush_spec* car_crush;
+
+#ifdef REC2_CHEAT
+    if (gArrow_mode) {
+        return;
+    }
+#endif
+    StopCarSmokingInstantly(pCar_spec);
+    if (ARIsActionReplayAvailable()) {
+        PipeInstantUnSmudge(pCar_spec);
+    }
+    pCar_spec->repair_time += 100000;
+    for (i = 0; i < (int)REC2_ASIZE(pCar_spec->damage_units); i++) {
+        pCar_spec->damage_units[i].damage_level = 0;
+        pCar_spec->damage_units[i].last_level = 0;
+        pCar_spec->damage_units[i].smoke_last_level = 0;
+    }
+    if (pCar_spec->use_shell_model) {
+        return;
+    }
+    car_crush = pCar_spec->car_crush_spec;
+    if (car_crush == NULL) {
+        return;
+    }
+    if (car_crush->field_0x4b8) {
+        WeldCar(pCar_spec);
+    }
+    for (i = 0; i < car_crush->field_0x2b0; i++) {
+        ReAttachBit(pCar_spec, car_crush->field_0x2b4[i].field_0x4, car_crush->field_0x2b4[i].field_0x0, NULL);
+    }
+    car_crush->field_0x2b0 = 0;
+    for (i = 0; i < car_crush->field_0x270; i++) {
+        ReAttachBit(pCar_spec, car_crush->field_0x274[i].field_0x4, car_crush->field_0x274[i].field_0x0, car_crush->field_0x274[i].field_0x8);
+    }
+    car_crush->field_0x270 = 0;
+    DRActorEnumRecurse(pCar_spec->car_model_actor, MakeCarModelsMaterialsSingleSided, pCar_spec);
+    PipeSingleDSModel(0, pCar_spec);
+    if (car_crush->field_0x144) {
+        DoCompletelyUnBentThings(pCar_spec);
+    }
+    ARStartPipingSession(ePipe_chunk_model_mash);
+    PhysicsObjectRecurse(pCar_spec->collision_info, TotallyRepairObject, pCar_spec);
+    AREndPipingSession();
+    dr_dprintf("TotallyRepairACar() - Point 7");
+    TotallyRepairCarCollisionShapes(pCar_spec);
+    dr_dprintf("TotallyRepairACar() - Point 8");
+    PhysicsObjectRecurse(pCar_spec->collision_info, BattenDownTheObjects, pCar_spec);
+    dr_dprintf("TotallyRepairACar() - Point 9");
+    if (gProgram_state.prog_status != eProg_idling) {
+        dr_dprintf("TotallyRepairACar() - Point 10");
+        SwapShapesIfPossible(pCar_spec);
+    }
+    dr_dprintf("TotallyRepairACar() - Point 11");
+    pCar_spec->use_shell_model = 1;
+    RemoveCarFromCrushLists(pCar_spec);
+    dr_dprintf("TotallyRepairACar() - Point 12");
 }
 
 #ifdef REC2_MATCHING
@@ -3266,19 +4267,107 @@ void C2_HOOK_FASTCALL RepairCarCollisionShapes(tCar_spec* pCar, float pStep) {
     pCar->car_crush_spec->expand_bounding_box = 3;
 }
 
-// RepairCar2
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// RepairCar
+// STUB: CARMA2_HW 0x0043ace0
+// STUB: CARMA2_SW 0x0043ad30
+// STUB: CARMA2_CHEAT 0x0043af00
+float C2_HOOK_FASTCALL RepairCar2(tCar_spec* pCar, tU32 pFrame_period, br_scalar* pTotal_deflection) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
+
+// FUNCTION: CARMA2_HW 0x0043b840
+// FUNCTION: CARMA2_SW 0x0043b890
+// FUNCTION: CARMA2_CHEAT 0x0043ba70
+float C2_HOOK_FASTCALL RepairCar(tU16 pCar_ID, tU32 pFrame_period, br_scalar* pTotal_deflection) {
+    tCar_spec* car;
+
+    if (VEHICLE_TYPE_FROM_ID(pCar_ID) == eVehicle_self) {
+        car = &gProgram_state.current_car;
+    } else {
+        car = GetCarSpec(VEHICLE_TYPE_FROM_ID(pCar_ID), VEHICLE_INDEX_FROM_ID(pCar_ID));
+    }
+    return RepairCar2(car, pFrame_period, pTotal_deflection);
+}
 
 // RestoreVitalBitsOfObject
 
-// WeldCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
 
-// ARCompressCrush
+// STUB: CARMA2_HW 0x0043b8a0
+// STUB: CARMA2_SW 0x0043b8f0
+// STUB: CARMA2_CHEAT 0x0043bad0
+void C2_HOOK_FASTCALL WeldCar(tCar_spec* pCar_spec) {
+    NOT_IMPLEMENTED();
+}
 
-// ARApplyCrush
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
-// ARUndoCrush
+// FUNCTION: CARMA2_HW 0x0043bca0
+// FUNCTION: CARMA2_SW 0x0043bcf0
+// FUNCTION: CARMA2_CHEAT 0x0043bee0
+void C2_HOOK_FASTCALL ARCompressCrush(tCompressed_vector3* pDirection, tU16* pDest, br_model* pModel, const br_vector3* pVector, const float* pValues) {
+    float length;
+    br_vector3 direction;
+    tU16 i;
+
+    length = BrVector3Length(pVector);
+    BrVector3Set(&direction, pVector->v[0] / length, pVector->v[1] / length, pVector->v[2] / length);
+    CompressVector3(pDirection, &direction, -1.0f, 1.0f);
+    for (i = 0; i < pModel->nvertices; i++) {
+        pDest[i] = DRScalarToU16(pValues[i] * length, 0.0f, 10.0f);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0043bd70
+// FUNCTION: CARMA2_SW 0x0043bdc0
+// FUNCTION: CARMA2_CHEAT 0x0043bfb0
+void C2_HOOK_FASTCALL ARApplyCrush(br_model* pModel, const tCompressed_vector3* pDirection, const tU16* pValues) {
+    br_vector3 direction;
+    br_vector3 delta;
+    float scale;
+    int i;
+
+    ExpandVector3(&direction, pDirection, -1.0f, 1.0f);
+    for (i = 0; i < pModel->nvertices; i++) {
+        if (pValues[i] != 0) {
+            scale = DRU16ToScalar(pValues[i], 0.0f, 10.0f);
+            BrVector3Set(&delta, direction.v[0] * scale, direction.v[1] * scale, direction.v[2] * scale);
+            BrVector3Accumulate(&pModel->vertices[i].p, &delta);
+        }
+    }
+    SetModelForUpdate(pModel);
+}
+
+// FUNCTION: CARMA2_HW 0x0043be50
+// FUNCTION: CARMA2_SW 0x0043bea0
+// FUNCTION: CARMA2_CHEAT 0x0043c0a0
+void C2_HOOK_FASTCALL ARUndoCrush(br_model* pModel, const tCompressed_vector3* pDirection, const tU16* pValues) {
+    br_vector3 direction;
+    br_vector3 delta;
+    float scale;
+    int i;
+
+    ExpandVector3(&direction, pDirection, -1.0f, 1.0f);
+    for (i = 0; i < pModel->nvertices; i++) {
+        if (pValues[i] != 0) {
+            scale = DRU16ToScalar(pValues[i], 0.0f, 10.0f);
+            BrVector3Scale(&delta, &direction, -scale);
+            BrVector3Accumulate(&pModel->vertices[i].p, &delta);
+        }
+    }
+    SetModelForUpdate(pModel);
+}
 
 // FUNCTION: CARMA2_HW 0x0043bf30
 // FUNCTION: CARMA2_SW 0x0043bf80
@@ -3355,21 +4444,74 @@ void C2_HOOK_FASTCALL ARApplyFlap(br_actor* pActor, br_angle pAngle) {
         parent_model->vertices[flap->field_0xc].p.v[2]);
 }
 
-// STUB: CARMA2_HW 0x0043c240
-// STUB: CARMA2_SW 0x0043c290
-// STUB: CARMA2_CHEAT 0x0043c490
+// FUNCTION: CARMA2_HW 0x0043c240
+// FUNCTION: CARMA2_SW 0x0043c290
+// FUNCTION: CARMA2_CHEAT 0x0043c490
 void C2_HOOK_FASTCALL ARApplySplitWeld(tCar_spec* pCar, const br_vector4* pPlane) {
-    NOT_IMPLEMENTED();
+    tCar_crush_spec* car_crush;
+    tUser_crush_data* user_crush;
+    br_model** split_models;
+    br_model* dummy;
+    br_model* temp;
+    br_vector4 plane;
+    int i;
+
+    BrVector4Copy(&plane, pPlane);
+    car_crush = pCar->car_crush_spec;
+    user_crush = pCar->car_model_actor->user;
+    split_models = car_crush->field_0x4c4;
+    plane.v[3] -= plane.v[0] * pCar->car_model_actor->t.t.mat.m[3][0] + plane.v[1] * pCar->car_model_actor->t.t.mat.m[3][1] + plane.v[2] * pCar->car_model_actor->t.t.mat.m[3][2];
+    SplitModel(user_crush->models[0], &split_models[0], &car_crush->model_actor->model, &plane, 0);
+    for (i = 1; i < pCar->count_detail_levels; i++) {
+        if (user_crush->models[i] != NULL) {
+            SplitModel(user_crush->models[i], &split_models[i], &dummy, &plane, 1);
+        }
+    }
+    for (i = 0; i < pCar->count_detail_levels; i++) {
+        temp = user_crush->models[i];
+        user_crush->models[i] = split_models[i];
+        split_models[i] = temp;
+    }
+    pCar->car_model_actor->model = user_crush->models[0];
+    DRActorEnumRecurse(pCar->car_model_actor, MakeCarModelsMaterialsDoubleSided, pCar);
+    MakeModelMaterialsDoubleSided(car_crush->model_actor->model);
 }
 
-// STUB: CARMA2_HW 0x0043c3d0
-// STUB: CARMA2_SW 0x0043c420
-// STUB: CARMA2_CHEAT 0x0043c620
+// FUNCTION: CARMA2_HW 0x0043c3d0
+// FUNCTION: CARMA2_SW 0x0043c420
+// FUNCTION: CARMA2_CHEAT 0x0043c620
 void C2_HOOK_FASTCALL ARUndoSplitWeld(tCar_spec* pCar) {
-    NOT_IMPLEMENTED();
+    tCar_crush_spec* car_crush;
+    tUser_crush_data* user_crush;
+    int i;
+
+    car_crush = pCar->car_crush_spec;
+    user_crush = pCar->car_model_actor->user;
+    for (i = 0; i < pCar->count_detail_levels; i++) {
+        if (user_crush->models[i] != NULL) {
+            BrModelFree(BrModelRemove(user_crush->models[i]));
+            user_crush->models[i] = car_crush->field_0x4c4[i];
+        }
+    }
+    pCar->car_model_actor->model = user_crush->models[0];
+    BrModelFree(BrModelRemove(car_crush->model_actor->model));
+    DRActorEnumRecurse(pCar->car_model_actor, MakeCarModelsMaterialsSingleSided, pCar);
 }
 
-// ReceivedCrush
+// FUNCTION: CARMA2_HW 0x0043c480
+// FUNCTION: CARMA2_SW 0x0043c4d0
+// FUNCTION: CARMA2_CHEAT 0x0043c6d0
+void C2_HOOK_FASTCALL ReceivedCrush(tNet_message_chunk* pContents) {
+    tCar_spec* car;
+    tCar_crush crush;
+
+    car = NetCarFromPlayerID(pContents->car_crush.car_id);
+    if (car == NULL || gNet_mode == eNet_mode_host || car->active || gArrow_mode) {
+        return;
+    }
+    ExpandCrush(&crush, &pContents->car_crush.car_crush);
+    CrushCar(car, car->car_master_actor, &crush);
+}
 
 // FUNCTION: CARMA2_HW 0x0043cac0
 // FUNCTION: CARMA2_SW 0x0043cb10
@@ -3727,7 +4869,12 @@ void C2_HOOK_FASTCALL DoQueuedNetDetaching(void) {
 
 // ReceivedDBNonCar
 
-// SendAllDBNonCars
+// STUB: CARMA2_HW 0x0043d5b0
+// STUB: CARMA2_SW 0x0043d600
+// STUB: CARMA2_CHEAT 0x0043d830
+void C2_HOOK_FASTCALL SendAllDBNonCars(tNet_game_player_info* pPlayer) {
+    NOT_IMPLEMENTED();
+}
 
 // ReceivedDBNonCarPosition
 
@@ -3747,7 +4894,12 @@ void C2_HOOK_FASTCALL ReceivedToggleFlaps(tNet_message_chunk* pContents) {
 
 // SendSHNonCar
 
-// SendAllSHNonCars
+// STUB: CARMA2_HW 0x0043d7d0
+// STUB: CARMA2_SW 0x0043d820
+// STUB: CARMA2_CHEAT 0x0043da80
+void C2_HOOK_FASTCALL SendAllSHNonCars(tNet_game_player_info* pPlayer) {
+    NOT_IMPLEMENTED();
+}
 
 // ReceivedSHNonCar
 
@@ -3852,9 +5004,19 @@ void C2_HOOK_FASTCALL EncodeNetShapeData(tU8* pData, tCar_spec* pCar) {
     }
 }
 
-// DecodeNetShapeData
+// STUB: CARMA2_HW 0x0043db00
+// STUB: CARMA2_SW 0x0043db50
+// STUB: CARMA2_CHEAT 0x0043ddb0
+void C2_HOOK_FASTCALL DecodeNetShapeData(tCar_spec* pCar, tU8* pData) {
+    NOT_IMPLEMENTED();
+}
 
-// CopyBendInMessage
+// STUB: CARMA2_HW 0x0043dce0
+// STUB: CARMA2_SW 0x0043dd30
+// STUB: CARMA2_CHEAT 0x0043df90
+void C2_HOOK_FASTCALL CopyBendInMessage(tCar_spec* pCar) {
+    NOT_IMPLEMENTED();
+}
 
 // Vector4Equal
 
@@ -3876,7 +5038,12 @@ void C2_HOOK_FASTCALL ExpandPlane(br_vector4* pDest, const tCompressed_vector4* 
     pDest->v[3] = DRU16ToScalar(pSrc->v[3], -2.5f, 2.5f);
 }
 
-// CopySplitInMessage
+// STUB: CARMA2_HW 0x0043df10
+// STUB: CARMA2_SW 0x0043df60
+// STUB: CARMA2_CHEAT 0x0043e1c0
+void C2_HOOK_FASTCALL CopySplitInMessage(tCar_spec* pCar) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x0043dfd0
 // FUNCTION: CARMA2_SW 0x0043e020

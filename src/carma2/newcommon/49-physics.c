@@ -30,6 +30,12 @@
 #define PHYSICS_BUFFER_PART_SIZE 40000
 #define PHYSICS_BUFFER_OTHER_SIZE 50000
 
+/* FIXME: name is a guess; nothing in the exe writes it. */
+// GLOBAL: CARMA2_HW 0x006923d8
+// GLOBAL: CARMA2_SW 0x0068c430
+// GLOBAL: CARMA2_CHEAT 0x00699dc0
+tPhysics_object* gTest_object;
+
 // GLOBAL: CARMA2_HW 0x00692dc8
 // GLOBAL: CARMA2_SW 0x0068ce20
 // GLOBAL: CARMA2_CHEAT 0x0069a940
@@ -94,11 +100,6 @@ int gPHIL_munging_objects;
 // GLOBAL: CARMA2_SW 0x0068e120
 // GLOBAL: CARMA2_CHEAT 0x0069bc40
 int gPhysics_other_buffer_capacity;
-
-// GLOBAL: CARMA2_HW 0x00694140
-// GLOBAL: CARMA2_SW 0x0068e198
-// GLOBAL: CARMA2_CHEAT 0x0069bcb8
-tProximity_ray gProximity_rays[20];
 
 // GLOBAL: CARMA2_HW 0x00694274
 // GLOBAL: CARMA2_SW 0x0068e2cc
@@ -420,6 +421,7 @@ int C2_HOOK_FASTCALL AddOldForces(tPhysics_joint_force* pForces, int pCount, con
 
 // FUNCTION: CARMA2_HW 0x00428d40
 // FUNCTION: CARMA2_SW 0x00428dd0
+// FUNCTION: CARMA2_CHEAT 0x00428ed0
 int C2_HOOK_FASTCALL TestObjectOverlap(tPhysics_object* pCollision_1, tPhysics_object* pCollision_2) {
     tPhysics_shape* shape1;
     tPhysics_shape* shape2;
@@ -740,7 +742,12 @@ void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_i
 
 // InternalPrepareObject
 
-// PrepareObject
+// STUB: CARMA2_HW 0x004b9770
+// STUB: CARMA2_SW 0x004b5e90
+// STUB: CARMA2_CHEAT 0x004bf2a0
+void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** pList) {
+    NOT_IMPLEMENTED();
+}
 
 // PrepareForCollisions
 
@@ -789,7 +796,19 @@ void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFla
     }
 }
 
-// SetGroupDoingNothingFlag
+// FUNCTION: CARMA2_HW 0x004b9e40
+// FUNCTION: CARMA2_SW 0x004b6560
+// FUNCTION: CARMA2_CHEAT 0x004bf970
+void C2_HOOK_FASTCALL SetGroupDoingNothingFlag(tPhysics_object* pObject, int pFlag) {
+    tPhysics_object* object;
+
+    pObject->disable_move_rotate = pFlag;
+    object = pObject;
+    do {
+        SetHierarchyDoingNothingFlag(object, pFlag);
+        object = object->field183_0x1d8;
+    } while (object != NULL && object != pObject);
+}
 
 // FUNCTION: CARMA2_HW 0x004b9ef0
 // FUNCTION: CARMA2_SW 0x004b6610
@@ -1100,6 +1119,7 @@ void C2_HOOK_FASTCALL ResetObjectList(tPhysics_object* pObjects) {
 
 // FUNCTION: CARMA2_HW 0x004c2910
 // FUNCTION: CARMA2_SW 0x004bf040
+// FUNCTION: CARMA2_CHEAT 0x004c8430
 void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject) {
 
     if (!pObject->disable_move_rotate) {
@@ -1161,6 +1181,10 @@ void C2_HOOK_FASTCALL InternalPositionChildren(tPhysics_object* pParent, tPhysic
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004c2b10
 // FUNCTION: CARMA2_SW 0x004bf240
 // FUNCTION: CARMA2_CHEAT 0x004c8630
@@ -1168,6 +1192,10 @@ void C2_HOOK_FASTCALL PositionChildren(tPhysics_object* pCollision_info) {
 
     InternalPositionChildren(pCollision_info, pCollision_info);
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004c2c30
 // FUNCTION: CARMA2_SW 0x004bf360
@@ -1875,7 +1903,19 @@ void C2_HOOK_FASTCALL DoPhysicsError(tPhysicsError pError, const char* pMessage)
     FatalError(1000 + pError, s);
 }
 
-// ResetMan2
+inline void C2_HOOK_FASTCALL ResetMan2(void) {
+
+    if (gTest_object != NULL) {
+        BrMatrix34Translate(&gTest_object->transform_matrix, -54.0f, 7.1325f, -155.0f);
+        gTest_object->disable_move_rotate = 1;
+        BrVector3SetFloat(&gTest_object->v, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->rotate_omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&gTest_object->velocity_car_space, 0.0f, 0.0f, 0.0f);
+        ResetObjectList_test(gTest_object->child);
+        PositionChildren(gTest_object);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004b5aa0
 // FUNCTION: CARMA2_SW 0x004b21c0
@@ -1884,9 +1924,32 @@ void C2_HOOK_FASTCALL SetUpTestObjects(void) {
 
 }
 
-// ResetObjectList
+/* The original names this static ResetObjectList too. */
+// FUNCTION: CARMA2_HW 0x004b5c00
+// FUNCTION: CARMA2_SW 0x004b2320
+// FUNCTION: CARMA2_CHEAT 0x004bb4d0
+void C2_HOOK_FASTCALL ResetObjectList_test(tPhysics_object* pObject) {
 
-// ResetMan
+    for (; pObject != NULL; pObject = pObject->next) {
+        BrMatrix34Translate(&pObject->transform_matrix, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->v, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->rotate_omega, 0.0f, 0.0f, 0.0f);
+        BrVector3SetFloat(&pObject->velocity_car_space, 0.0f, 0.0f, 0.0f);
+        pObject->disable_move_rotate = 1;
+        if (pObject->child != NULL) {
+            ResetObjectList_test(pObject->child);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004b5ab0
+// FUNCTION: CARMA2_SW 0x004b21d0
+// FUNCTION: CARMA2_CHEAT 0x004bb380
+void C2_HOOK_FASTCALL ResetMan(void) {
+
+    ResetMan2();
+}
 
 #if defined(REC2_MATCHING) && defined(_MSC_VER)
 #pragma inline_depth(0)
@@ -1911,6 +1974,6 @@ void C2_HOOK_FASTCALL InitPhysics(void) {
 
 // CalcCollObjID
 
-// GetCarSpecFromCollObjID
+// GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
-// GetCollObjFromID
+// GetCollObjFromID (moved to 51-smash for inlining purposes)

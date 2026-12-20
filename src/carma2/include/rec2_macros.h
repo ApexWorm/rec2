@@ -31,8 +31,11 @@
 
 #define V11MODEL(model) (((v11model*)model->prepared))
 
+#define ACTOR_AS_CAMERA(A) ((br_camera*)(A)->type_data)
+
 #define WORLD_SCALE 6.9f
 #define WORLD_SCALE_D 6.9
+#define GRAVITY_D 9.8
 
 #define GROOVE_FUNK_MAX_PER_CAR 36
 #define REC2_PI 3.141592653589793
@@ -75,6 +78,7 @@
 #define TEXT_TO_NUMBER_4(S) (10 * TEXT_TO_NUMBER_3(S) + TEXT_TO_NUMBER_1((S)+3))
 
 #define VEHICLE_TYPE_FROM_ID(id) ((tVehicle_type)(id >> 8))
+#define VEHICLE_INDEX_FROM_ID(id) (id & 0xff)
 
 #define RGB565_TO_BACKSCREEN_COLOUR(R5, G6, B5) (gBack_screen->type == BR_PMT_RGB_565 ? (((R5) << 11) | ((G6) << 5) | (B5)) : (((R5) << 10) | (((G6) >> 1) << 5) | (B5)))
 

@@ -13,10 +13,12 @@
 #include "49-physics.h"
 #include "52-errors.h"
 #include "55-volume.h"
+#include "globvars.h"
 #include "platform.h"
 #include "rec2_macros.h"
 
 #include <stdarg.h>
+#include <string.h>
 
 // GLOBAL: CARMA2_HW 0x0065d004
 // GLOBAL: CARMA2_SW 0x0065793c
@@ -334,11 +336,69 @@ void C2_HOOK_FASTCALL PHILDisable(void) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004b5d40
-// STUB: CARMA2_SW 0x004b2460
-// STUB: CARMA2_CHEAT 0x004bb610
+// FUNCTION: CARMA2_HW 0x004b5d40
+// FUNCTION: CARMA2_SW 0x004b2460
+// FUNCTION: CARMA2_CHEAT 0x004bb610
 int C2_HOOK_FASTCALL PHILAddObject(tPhysics_object* pObject) {
-    NOT_IMPLEMENTED();
+    int i;
+    tPHIL_queued_header* free_header;
+
+    free_header = NULL;
+    if (gPHIL_disabled) {
+        return 0;
+    }
+    PHILVerify();
+    if (gPHIL_munging_objects && !gPHIL_object_added) {
+#ifdef REC2_CHEAT
+        PDFatalError("Queued PHIL actions are not currently supported");
+#endif
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].collision_info = pObject;
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].field_0x8 = 1;
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].flags = 0;
+        pObject->field_0x240 = &gPhil_queued_objects.objects[gPHIL_count_queued_objects];
+        pObject->field_0x239 = 2;
+        gPHIL_count_queued_objects++;
+        PHILVerify();
+        return 0;
+    }
+    for (i = 0; i < (int)REC2_ASIZE(gPhil_queued_objects.headers); i++) {
+        if (gPhil_queued_objects.headers[i].collision_info == NULL) {
+            if (free_header == NULL) {
+                free_header = &gPhil_queued_objects.headers[i];
+            }
+        } else if (pObject == gPhil_queued_objects.headers[i].collision_info) {
+            PHILVerify();
+            return 2;
+        }
+    }
+    if (free_header != NULL) {
+        memset(free_header, 0, sizeof(*free_header));
+        free_header->collision_info = pObject;
+        free_header->field_0x8 = 1;
+        pObject->flags |= 0x20;
+        pObject->field_0x240 = free_header;
+        pObject->field_0x239 = 1;
+        gPHIL_count_list_collision_infos++;
+        if (gPHIL_list_collision_infos != NULL) {
+            pObject->next = gPHIL_list_collision_infos->next;
+            gPHIL_list_collision_infos->next = pObject;
+            pObject->prev = gPHIL_list_collision_infos;
+            if (pObject->next != NULL) {
+                pObject->next->prev = pObject;
+            }
+        } else {
+            gPHIL_list_collision_infos = pObject;
+            pObject->next = NULL;
+            pObject->prev = NULL;
+        }
+        if (gPHIL_doing_physics) {
+            PrepareObject(pObject, &gPHIL_list_collision_infos);
+        }
+        PHILVerify();
+        return 0;
+    }
+    PHILVerify();
+    return 1;
 }
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
@@ -812,9 +872,38 @@ void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject) {
     }
 }
 
-// SetStandardGravity
+inline void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity) {
 
-// ProcessGravity
+    pV->v[0] = 0.0f;
+    pV->v[1] = (br_scalar)(pGravity * gGravity_multiplier * (-GRAVITY_D / WORLD_SCALE_D * 0.04));
+    pV->v[2] = 0.0f;
+}
+
+// FUNCTION: CARMA2_HW 0x004b6ec0
+// FUNCTION: CARMA2_SW 0x004b35e0
+// FUNCTION: CARMA2_CHEAT 0x004bc9f0
+void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity) {
+    tSpecial_volume* volume;
+    br_vector3 gravity;
+
+    volume = NULL;
+    if (pObject_info->field_0x4 & 0x8) {
+        volume = pObject->last_special_volume;
+    }
+    if (volume != NULL) {
+        if (pObject_info->field_0x14 == 0.0f || volume == NULL || volume->viscosity_multiplier <= 2.0) {
+            SetStandardGravity(&gravity, volume->gravity_multiplier * pObject->water_depth_factor * pGravity);
+        } else {
+            gravity.v[0] = 0.0f;
+            gravity.v[1] = (br_scalar)(0.04 * (-GRAVITY_D / WORLD_SCALE_D * gGravity_multiplier * pGravity + pObject->water_depth_factor * pObject_info->field_0x14 * (1.0f - volume->gravity_multiplier)));
+            gravity.v[2] = 0.0f;
+        }
+    } else {
+        SetStandardGravity(&gravity, pGravity);
+    }
+    SetGravityDeltaV(pObject, &gravity);
+    ApplyGravitySingleObject(pObject);
+}
 
 // LevelOutOnSurface
 

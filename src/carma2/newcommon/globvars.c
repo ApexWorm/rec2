@@ -25,6 +25,7 @@ int gApplicationDataTwtMounted;
 tPath_name gApplication_path;
 
 // GLOBAL: CARMA2_HW 0x0074d0a0
+// GLOBAL: CARMA2_SW 0x00743600
 // GLOBAL: CARMA2_CHEAT 0x00754740
 char gRace_path[256];
 
@@ -454,6 +455,7 @@ int gIs_boundary_race;
 
 // GLOBAL: CARMA2_HW 0x00761a80
 // GLOBAL: CARMA2_SW 0x00757fe0
+// GLOBAL: CARMA2_CHEAT 0x00769120
 char gCurrent_load_name[256];
 
 // GLOBAL: CARMA2_HW 0x0074d1ac
@@ -512,9 +514,11 @@ int gTyping;
 
 // GLOBAL: CARMA2_HW 0x0074b588
 // GLOBAL: CARMA2_SW 0x00741c48
+// GLOBAL: CARMA2_CHEAT 0x00752c28
 int gCount_opponents;
 
 // GLOBAL: CARMA2_HW 0x0076350c
+// GLOBAL: CARMA2_SW 0x00759a6c
 // GLOBAL: CARMA2_CHEAT 0x0076abac
 br_actor* gPlayer_car_master_actor;
 
@@ -646,11 +650,13 @@ float gOpponent_speed_factor;
 //float gCar_crush_softness;
 
 // GLOBAL: CARMA2_HW 0x007634b0
+// GLOBAL: CARMA2_SW 0x00759a10
 // GLOBAL: CARMA2_CHEAT 0x0076ab50
 br_vector3* gOur_pos;
 
 // GLOBAL: CARMA2_HW 0x007634b4
 // GLOBAL: CARMA2_SW 0x00759a14
+// GLOBAL: CARMA2_CHEAT 0x0076ab54
 int gTrack_version;
 //float gCar_crush_max_fold;
 
@@ -870,7 +876,7 @@ int gCheckpoint;
 // GLOBAL: CARMA2_HW 0x00761ee8
 // GLOBAL: CARMA2_SW 0x00758448
 // GLOBAL: CARMA2_CHEAT 0x00769588
-tU32 gTimer;
+int gTimer;
 
 // GLOBAL: CARMA2_HW 0x00761ce8
 // GLOBAL: CARMA2_SW 0x00758248
@@ -883,6 +889,8 @@ int gCheckpoint_count;
 int gCountdown;
 
 // GLOBAL: CARMA2_HW 0x00761ee0
+// GLOBAL: CARMA2_SW 0x00758440
+// GLOBAL: CARMA2_CHEAT 0x00769580
 int gFrame_rate;
 //int gNumber_of_racers;
 

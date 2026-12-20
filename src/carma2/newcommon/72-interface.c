@@ -1130,9 +1130,28 @@ void C2_HOOK_FASTCALL MungeButtonModels(tFrontend_spec* pFrontend, int pButton_i
     }
 }
 
-// ScrollUp
+inline void C2_HOOK_FASTCALL ScrollUp(tFrontend_spec* pFrontend, int pScroller) {
 
-// ScrollDn
+    if (pFrontend->scrollers[pScroller].indexTopItem > pFrontend->scrollers[pScroller].indexFirstScrollableItem) {
+        pFrontend->scrollers[pScroller].indexTopItem -= 1;
+    }
+}
+
+inline void C2_HOOK_FASTCALL ScrollDn(tFrontend_spec* pFrontend, int pScroller) {
+#ifdef REC2_SW
+
+    if (pFrontend->scrollers[pScroller].indexTopItem + pFrontend->scrollers[pScroller].nbDisplayedAtOnce < pFrontend->scrollers[pScroller].indexFirstScrollableItem + pFrontend->scrollers[pScroller].count) {
+        pFrontend->scrollers[pScroller].indexTopItem += 1;
+    }
+#else
+    int top;
+
+    top = pFrontend->scrollers[pScroller].indexTopItem;
+    if (top + pFrontend->scrollers[pScroller].nbDisplayedAtOnce < pFrontend->scrollers[pScroller].count + pFrontend->scrollers[pScroller].indexFirstScrollableItem) {
+        pFrontend->scrollers[pScroller].indexTopItem = top + 1;
+    }
+#endif
+}
 
 // int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY); // Moved for inlining purposes
 
@@ -1648,7 +1667,36 @@ void C2_HOOK_FASTCALL RefreshRacesScroller(tFrontend_spec* pFrontend) {
     MungeButtonModels(pFrontend, 0);
 }
 
-// NetworkUpdateSelectedGameInfo
+inline void C2_HOOK_FASTCALL NetworkUpdateSelectedGameInfo(tFrontend_spec* pFrontend) {
+    int netgame_index;
+    int len;
+    const char* stage_text;
+    const char* open_text;
+    char s[256];
+
+    netgame_index = 0;
+    if (gFrontend_selected_item_index >= pFrontend->scrollers[2].indexFirstScrollableItem
+            && gFrontend_selected_item_index <= pFrontend->scrollers[2].indexLastScrollableItem) {
+        netgame_index = gFrontend_selected_item_index - pFrontend->scrollers[2].indexFirstScrollableItem;
+    }
+    if (gGames_to_join[netgame_index].game != NULL
+            && gGames_to_join[netgame_index].game->type >= 0
+            && gGames_to_join[netgame_index].game->type <= 7) {
+
+        if (PDGetTotalTime() - gGames_to_join[netgame_index].time >= 15000) {
+            DisposeJoinableGame(netgame_index);
+            return;
+        }
+        len = sprintf(s, "Game: %s @R", gGames_to_join[netgame_index].game->pd_net_info.addr + 14);
+        len += sprintf(s + len, "Type: %s @R", GetMiscString(eMiscString_network_type_start + gGames_to_join[netgame_index].game->type));
+        len += sprintf(s + len, "Players: %d @R", gGames_to_join[netgame_index].game->num_players);
+        stage_text = GetMiscString(eMiscString_netgame_stage_start + gGames_to_join[netgame_index].game->status.stage);
+        open_text = GetMiscString(eMiscString_closed + gGames_to_join[netgame_index].game->options.open_game);
+        sprintf(s + len, "Status: %s, %s ", stage_text, open_text);
+        sprintf(pFrontend->items[30].text, "%s", s);
+        MungeMetaCharactersChar(pFrontend->items[30].text, 'R', '\r');
+    }
+}
 
 inline void C2_HOOK_FASTCALL UpdateNetTrackScroller(tFrontend_spec* pFrontend) {
     int i;
@@ -1661,11 +1709,47 @@ inline void C2_HOOK_FASTCALL UpdateNetTrackScroller(tFrontend_spec* pFrontend) {
     }
 }
 
-// void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend); // Moved for inlining purposes
+inline void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend) {
+    int i;
+    int race_index;
 
-// NetRaceUp
+    race_index = pFrontend->scrollers[1].indexTopItem - pFrontend->scrollers[1].indexFirstScrollableItem;
+    for (i = pFrontend->scrollers[1].indexFirstScrollableItem; i <= pFrontend->scrollers[1].indexLastScrollableItem; i++) {
+        strcpy(pFrontend->items[i].text, gRace_list[race_index].name);
+        race_index++;
+    }
+    FuckWithWidths(pFrontend);
+    MungeButtonModels(pFrontend, 0);
+}
 
-// NetRaceDn
+// FUNCTION: CARMA2_HW 0x00466c00
+// FUNCTION: CARMA2_SW 0x00466990
+// FUNCTION: CARMA2_CHEAT 0x00467050
+int C2_HOOK_FASTCALL NetRaceUp(tFrontend_spec* pFrontend) {
+
+    gFrontend_net_current_roll = PDGetTotalTime();
+    if ((int)(gFrontend_net_current_roll - gFrontend_net_last_roll) < 300) {
+        return 0;
+    }
+    gFrontend_net_last_roll = gFrontend_net_current_roll;
+    ScrollUp(pFrontend, 1);
+    RefreshNetRacesScroller(pFrontend);
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00466da0
+// FUNCTION: CARMA2_SW 0x00466b30
+// FUNCTION: CARMA2_CHEAT 0x004671f0
+int C2_HOOK_FASTCALL NetRaceDn(tFrontend_spec* pFrontend) {
+    gFrontend_net_current_roll = PDGetTotalTime();
+    if ((int)(gFrontend_net_current_roll - gFrontend_net_last_roll) < 300) {
+        return 0;
+    }
+    gFrontend_net_last_roll = gFrontend_net_current_roll;
+    ScrollDn(pFrontend, 1);
+    RefreshNetRacesScroller(pFrontend);
+    return 0;
+}
 
 inline void C2_HOOK_FASTCALL SaveSinglePlayerState(void) {
 
@@ -1692,9 +1776,64 @@ void C2_HOOK_FASTCALL MaybeRestoreSavedGame(void) {
     }
 }
 
-// NetworkJoinUpdateScroller
+inline void C2_HOOK_FASTCALL NetworkJoinUpdateScroller(tFrontend_spec* pFrontend) {
+    int have_game;
+    int i;
 
-// void C2_HOOK_FASTCALL UpdateScrollPositions(tFrontend_spec* pFrontend); // Moved for inlining purposes
+    have_game = 0;
+    PossibleService();
+    for (i = 0; i < (int)REC2_ASIZE(gGames_to_join); i++) {
+        if (gGames_to_join[i].game != NULL) {
+            have_game = 1;
+        }
+    }
+    if (have_game) {
+        int first = pFrontend->scrollers[2].indexFirstScrollableItem;
+        for (i = first; i <= pFrontend->scrollers[2].indexLastScrollableItem; i++) {
+            if (gGames_to_join[i - first].time != 0 && gGames_to_join[i - first].game != NULL) {
+                /* FIXME: the game name is not part of tPD_net_player_info */
+                sprintf(pFrontend->items[i].text, "%s", &gGames_to_join[i - first].game->pd_net_info.addr[14]);
+                pFrontend->items[i].enabled = kFrontendItemEnabled_enabled;
+            } else {
+                sprintf(pFrontend->items[i].text, "%s", " ");
+                pFrontend->items[i].enabled = kFrontendItemEnabled_disabled;
+            }
+        }
+        pFrontend->items[29].enabled = kFrontendItemEnabled_enabled;
+    } else {
+        sprintf(pFrontend->items[20].text, "%s", IString_Get(253));
+        strcpy(pFrontend->items[21].text, " ");
+        strcpy(pFrontend->items[22].text, " ");
+        strcpy(pFrontend->items[23].text, " ");
+        pFrontend->items[29].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[20].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[21].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[22].enabled = kFrontendItemEnabled_disabled;
+        pFrontend->items[23].enabled = kFrontendItemEnabled_disabled;
+    }
+    FuckWithWidths(pFrontend);
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// FUNCTION: CARMA2_HW 0x00467a70
+// FUNCTION: CARMA2_SW 0x004677f0
+// FUNCTION: CARMA2_CHEAT 0x00467ec0
+void C2_HOOK_FASTCALL UpdateScrollPositions(tFrontend_spec* pFrontend) {
+
+    if (gCurrent_frontend_spec == &gFrontend_MAIN) {
+        RefreshRacesScroller(pFrontend);
+    }
+    if (gCurrent_frontend_spec == &gFrontend_NETWORK) {
+        RefreshNetRacesScroller(pFrontend);
+    }
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00466ec0
 // FUNCTION: CARMA2_SW 0x00466c50
@@ -1975,9 +2114,31 @@ inline void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend
     FuckWithWidths(pFrontend);
 }
 
-// NetGameTypeUp
+// FUNCTION: CARMA2_HW 0x00467ce0
+// FUNCTION: CARMA2_SW 0x00467a60
+// FUNCTION: CARMA2_CHEAT 0x00468110
+int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend) {
 
-// NetGameTypeDn
+    if (PDGetTotalTime() - gFrontend_last_scroll > 400) {
+        gFrontend_last_scroll = PDGetTotalTime();
+        ScrollUp(pFrontend, 0);
+    }
+    UpdateNetGameTypeScroller(pFrontend);
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00467dc0
+// FUNCTION: CARMA2_SW 0x00467b40
+// FUNCTION: CARMA2_CHEAT 0x004681f0
+int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend) {
+
+    if (PDGetTotalTime() - gFrontend_last_scroll > 400) {
+        gFrontend_last_scroll = PDGetTotalTime();
+        ScrollDn(pFrontend, 0);
+    }
+    UpdateNetGameTypeScroller(pFrontend);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x00467eb0
 // FUNCTION: CARMA2_SW 0x00467c30
@@ -2050,7 +2211,22 @@ int C2_HOOK_FASTCALL NetworkJoinMenuOutfunc(tFrontend_spec* pFrontend) {
     return 0;
 }
 
-// NetJoinChooseThisGame
+// FUNCTION: CARMA2_HW 0x004682c0
+// FUNCTION: CARMA2_SW 0x00468040
+// FUNCTION: CARMA2_CHEAT 0x004686e0
+int C2_HOOK_FASTCALL NetJoinChooseThisGame(tFrontend_spec* pFrontend) {
+    int sel;
+
+    sel = gFrontend_selected_item_index - pFrontend->scrollers[2].indexFirstScrollableItem;
+    if (sel < 0 || gGames_to_join[sel].game == NULL || (!gGames_to_join[sel].game->options.open_game && !gGames_to_join[sel].game->no_races_yet) || gGames_to_join[sel].game->num_players >= kMax_netplayers) {
+        gLast_graph_sel = -1;
+    } else {
+        gLast_graph_sel = sel;
+    }
+    pFrontend->items[17].enabled = kFrontendItemEnabled_disabled;
+    NetworkUpdateSelectedGameInfo(pFrontend);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x00468d70
 // FUNCTION: CARMA2_SW 0x00468af0
@@ -2225,7 +2401,18 @@ int C2_HOOK_FASTCALL NetworkStartHost(tFrontend_spec* pFrontend) {
     return NetworkJoinGoAhead(pFrontend);
 }
 
-// NetHostChooseThisRace
+// FUNCTION: CARMA2_HW 0x004691a0
+// FUNCTION: CARMA2_SW 0x00468f20
+// FUNCTION: CARMA2_CHEAT 0x004695c0
+int C2_HOOK_FASTCALL NetHostChooseThisRace(tFrontend_spec* pFrontend) {
+
+    pFrontend->items[17].enabled = kFrontendItemEnabled_enabled;
+    pFrontend->items[29].enabled = kFrontendItemEnabled_disabled;
+    gProgram_state.current_race_index = RaceIndex(pFrontend->items[gFrontend_selected_item_index].text);
+    FillInRaceDescription(pFrontend->items[30].text, gProgram_state.current_race_index);
+    FuckWithWidths(pFrontend);
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x00469280
 // FUNCTION: CARMA2_SW 0x00469000
@@ -2241,7 +2428,147 @@ int C2_HOOK_FASTCALL NetCancel(tFrontend_spec* pFrontend) {
     return 0;
 }
 
-// FRONTEND_NetworkJoinMenuHandler
+// FUNCTION: CARMA2_HW 0x00469320
+// FUNCTION: CARMA2_SW 0x004690a0
+// FUNCTION: CARMA2_CHEAT 0x00469740
+int C2_HOOK_FASTCALL FRONTEND_NetworkJoinMenuHandler(tFrontend_spec* pFrontend) {
+    int original_selected_index;
+    int the_key;
+    int mouse_button;
+    int item_under_mouse;
+    int mouse_x;
+    int mouse_y;
+    int result;
+    int i;
+
+    original_selected_index = gFrontend_selected_item_index;
+    gTyping_slot = -1;
+    EdgeTriggerModeOn();
+    KillSplashScreen();
+    if (gTyping) {
+        the_key = ProcessInputString();
+        FuckWithWidths(pFrontend);
+        if (the_key < 0) {
+            NetGameToggleTyping(pFrontend);
+        }
+    } else {
+        PollKeys();
+        EdgeTriggerModeOff();
+        the_key = PDAnyKeyDown();
+        if (the_key != -1 && the_key != 4) {
+            gMouse_in_use = 0;
+            ResetInterfaceTimeout();
+        }
+        EdgeTriggerModeOn();
+        mouse_button = 0;
+        if (gMouse_in_use) {
+            ResetInterfaceTimeout();
+            GetMousePosition(&mouse_x, &mouse_y);
+            mouse_button = EitherMouseButtonDown();
+            item_under_mouse = GetItemAtMousePos(gCurrent_frontend_spec, mouse_x, mouse_y);
+            if (item_under_mouse != -1) {
+                gFrontend_selected_item_index = item_under_mouse;
+            } else {
+                gFrontend_selected_item_index = 21;
+            }
+        }
+        if (PDKeyDown(72) || PDKeyDown(89)) {
+            gFrontend_selected_item_index = FindPrevActiveItem(gCurrent_frontend_spec, gFrontend_selected_item_index);
+            if (!gMouse_in_use
+                    && gFrontend_selected_item_index >= gCurrent_frontend_spec->scrollers[0].indexFirstScrollableItem
+                    && gFrontend_selected_item_index <= gCurrent_frontend_spec->scrollers[0].indexLastScrollableItem) {
+                ToggleSelection(pFrontend);
+                if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
+                    pFrontend->items[gFrontend_selected_item_index].action(pFrontend);
+                }
+            }
+        }
+        if (PDKeyDown(73) || PDKeyDown(83)) {
+            if (gFrontend_selected_item_index < pFrontend->count_items - 1) {
+                gFrontend_selected_item_index = FindNextActiveItem(gCurrent_frontend_spec, gFrontend_selected_item_index);
+            } else {
+                gFrontend_selected_item_index = -1;
+                gFrontend_selected_item_index = FindNextActiveItem(gCurrent_frontend_spec, gFrontend_selected_item_index);
+            }
+            if (!gMouse_in_use
+                    && gFrontend_selected_item_index >= gCurrent_frontend_spec->scrollers[0].indexFirstScrollableItem
+                    && gFrontend_selected_item_index <= gCurrent_frontend_spec->scrollers[0].indexLastScrollableItem) {
+                ToggleSelection(pFrontend);
+                if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
+                    pFrontend->items[gFrontend_selected_item_index].action(pFrontend);
+                }
+            }
+        }
+        if (PDKeyDown(63)) {
+            ShutdownNetIfRequired();
+            MaybeRestoreSavedGame();
+            gCurrent_frontend_spec->default_item = gFrontend_selected_item_index;
+            FRONTEND_DestroyMenu(pFrontend);
+            gCurrent_frontend_spec = pFrontend->previous;
+            FRONTEND_CreateMenu(gCurrent_frontend_spec);
+#ifdef REC2_HW
+            Morph_Initialise(pFrontend, gCurrent_frontend_spec);
+#endif
+            gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
+            for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
+                gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
+            }
+            UpdateScrollPositions(gCurrent_frontend_spec);
+            return 0;
+        }
+        if (PDKeyDown(51) || PDKeyDown(52) || (mouse_button == 1 && item_under_mouse != -1)) {
+            ToggleSelection(pFrontend);
+            if (!gMouse_in_use
+                    && gFrontend_selected_item_index >= gCurrent_frontend_spec->scrollers[0].indexFirstScrollableItem
+                    && gFrontend_selected_item_index <= gCurrent_frontend_spec->scrollers[0].indexLastScrollableItem) {
+                gFrontend_selected_item_index = 21;
+            }
+            if (pFrontend->items[gFrontend_selected_item_index].field_0xc == 2) {
+                return 2;
+            }
+            if (pFrontend->items[gFrontend_selected_item_index].field_0xc == 1) {
+                gFrontend_leave_current_menu = 1;
+            }
+            if (pFrontend->items[gFrontend_selected_item_index].action != NULL) {
+                result = pFrontend->items[gFrontend_selected_item_index].action(pFrontend);
+            } else {
+                result = pFrontend->items[original_selected_index].field_0xc;
+            }
+            if (pFrontend->items[gFrontend_selected_item_index].menuInfo != NULL) {
+                gCurrent_frontend_spec->default_item = gFrontend_selected_item_index;
+                for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
+                    gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop = gCurrent_frontend_spec->scrollers[i].indexTopItem;
+                }
+                FRONTEND_DestroyMenu(pFrontend);
+                gCurrent_frontend_spec = pFrontend->items[gFrontend_selected_item_index].menuInfo;
+                FRONTEND_CreateMenu(gCurrent_frontend_spec);
+                if (gCurrent_frontend_spec != pFrontend->previous) {
+                    gCurrent_frontend_spec->previous = pFrontend;
+                }
+#ifdef REC2_HW
+                Morph_Initialise(pFrontend, gCurrent_frontend_spec);
+#endif
+                if (gCurrent_frontend_spec == &gFrontend_QUIT) {
+                    gFrontend_selected_item_index = 0;
+                } else {
+                    gFrontend_selected_item_index = gCurrent_frontend_spec->default_item;
+                }
+                for (i = 0; i < gCurrent_frontend_spec->count_scrollers; i++) {
+                    gCurrent_frontend_spec->scrollers[i].indexTopItem = gCurrent_frontend_spec->scrollers[i].indexOfItemAtTop;
+                }
+                UpdateScrollPositions(gCurrent_frontend_spec);
+            }
+            return result;
+        }
+    }
+    ServiceGame();
+    NetworkJoinUpdateScroller(pFrontend);
+    if (gFrontend_leave_current_menu) {
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x00469a30
 // FUNCTION: CARMA2_SW 0x00469790

@@ -228,6 +228,11 @@ tHeadup_icon gPickedup_powerups[20] = { 0 };
 // GLOBAL: CARMA2_CHEAT 0x0070cbe0
 int gMutant_tail_state;
 
+// GLOBAL: CARMA2_HW 0x00705b70
+// GLOBAL: CARMA2_SW 0x006fc630
+// GLOBAL: CARMA2_CHEAT 0x0070d210
+tU32 gMutant_tail_cut_off_time; /* FIXME: name is a guess */
+
 // GLOBAL: CARMA2_HW 0x00705b78
 // GLOBAL: CARMA2_SW 0x006fc638
 // GLOBAL: CARMA2_CHEAT 0x0070d218
@@ -876,7 +881,7 @@ inline void C2_HOOK_FASTCALL AutoGoody(tU32 pTime) {
 // FUNCTION: CARMA2_HW 0x004d8d30
 // FUNCTION: CARMA2_SW 0x004d5260
 // FUNCTION: CARMA2_CHEAT 0x004de8f0
-void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex) {
+void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, tU32 pIndex) {
     GotPowerupEarwig(pCar, pIndex, 1, 1);
 }
 
@@ -1350,11 +1355,17 @@ void C2_HOOK_FASTCALL ResetPowerups(void) {
     gNext_goody_time = 0;
 }
 
-// STUB: CARMA2_HW 0x004da730
-// STUB: CARMA2_SW 0x004d6c00
-// STUB: CARMA2_CHEAT 0x004e02f0
+// FUNCTION: CARMA2_HW 0x004da730
+// FUNCTION: CARMA2_SW 0x004d6c00
+// FUNCTION: CARMA2_CHEAT 0x004e02f0
 void C2_HOOK_FASTCALL CloseDownPowerUps(void) {
-    NOT_IMPLEMENTED();
+    int i;
+
+    for (i = 0; i < gNumber_of_powerups; i++) {
+        if (gPowerup_array[i].got_time != 0) {
+            LosePowerup(&gPowerup_array[i]);
+        }
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x004da870
@@ -1393,7 +1404,18 @@ void C2_HOOK_FASTCALL NewRepulseRay(tU32 pTime, tCar_spec* pCar, tCar_spec* pVic
     gRepulse_links[link_index].field_0x24 = pVictim_car;
 }
 
-// RemoveRepulsiveReferences
+// FUNCTION: CARMA2_HW 0x004da910
+// FUNCTION: CARMA2_SW 0x004d6de0
+// FUNCTION: CARMA2_CHEAT 0x004e04d0
+void C2_HOOK_FASTCALL RemoveRepulsiveReferences(tCar_spec* pCar) {
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gRepulse_links); i++) {
+        if (gRepulse_links[i].time != 0 && (gRepulse_links[i].car == pCar || gRepulse_links[i].field_0x24 == pCar)) {
+            RemoveRepulseEffect(i);
+        }
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
