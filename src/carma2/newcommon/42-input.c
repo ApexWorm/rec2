@@ -585,10 +585,30 @@ int C2_HOOK_FASTCALL KeyIsDownNoMouldiness(int pKey_index) {
 // FUNCTION: CARMA2_SW 0x004804f0
 // FUNCTION: CARMA2_CHEAT 0x004836d0
 void C2_HOOK_FASTCALL WaitForNoKeys(void) {
+#ifdef REC2_FIX_BUGS
+    int edge_trigger_mode;
+
+    /* In edge trigger mode, which the menus leave on, AnyKeyDown does not report a key that is still held.
+     * This returned at once, so an Escape still held after closing the in-race menu opened it again.
+     * Also read the keys every 20 ms, instead of waiting until they are 500 ms old. */
+    edge_trigger_mode = gEdge_trigger_mode;
+    gEdge_trigger_mode = 0;
+    do {
+        if (PDGetTotalTime() - gLast_poll_keys >= 20) {
+            ResetPollKeys();
+            CyclePollKeys();
+            PollKeys();
+        }
+        CheckQuit();
+    } while (AnyKeyDown() || EitherMouseButtonDown());
+    EdgeTriggeryKey(0, 1);
+    gEdge_trigger_mode = edge_trigger_mode;
+#else
 
     do {
         CheckQuit();
     } while (AnyKeyDown() || EitherMouseButtonDown());
+#endif
     CheckQuit();
 }
 
