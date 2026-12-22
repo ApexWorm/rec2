@@ -74,9 +74,9 @@ extern tS16 C2_HOOK_FASTCALL ReallocExtraPathNodes(int pHow_many_then);
 
 extern tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then);
 
-extern int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo);
+extern int C2_HOOK_FASTCALL PointVisibleFromHere(const br_vector3* pFrom, const br_vector3* pTo);
 
-// WeightedFindNearestNodeAndSection
+extern void C2_HOOK_FASTCALL WeightedFindNearestNodeAndSection(tCar_spec* pCar, const br_vector3* pActor_coords, int* pNearest_node_section_no, int* pNearest_node, br_scalar* pT, br_scalar pWeight);
 
 extern tS16 C2_HOOK_FASTCALL FindNearestGeneralSection(tCar_spec* pCar, const br_vector3* pActor_coords, br_vector3* pPath_direction, br_vector3* pIntersect, br_scalar* pDistance);
 
@@ -156,7 +156,7 @@ extern void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spe
 
 extern void C2_HOOK_FASTCALL ChooseNewObjective(tOpponent_spec* pOpponent_spec, int pMust_choose_one);
 
-// ProcessThisOpponent
+extern void C2_HOOK_FASTCALL ProcessThisOpponent(tOpponent_spec* pOpponent_spec);
 
 // IsNetCarActive
 
@@ -174,11 +174,11 @@ extern int C2_HOOK_FASTCALL OpponentRepairNecessary(tOpponent_spec* pOpponent_sp
 
 extern void C2_HOOK_FASTCALL PossiblyRepairOpponent(tOpponent_spec* pOpponent_spec);
 
-// DisplayOpponentRecoveringHeadup
+extern void C2_HOOK_FASTCALL DisplayOpponentRecoveringHeadup(tOpponent_spec* pOpponent_spec);
 
-// StartToCheat
+extern void C2_HOOK_FASTCALL StartToCheat(tOpponent_spec* pOpponent_spec);
 
-// OiStopCheating
+extern void C2_HOOK_FASTCALL OiStopCheating(tOpponent_spec* pOpponent_spec);
 
 // TeleportCopToStart
 

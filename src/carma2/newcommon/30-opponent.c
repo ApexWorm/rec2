@@ -281,6 +281,14 @@ float gCop_pursuit_speed_percentage_multiplier;
 // GLOBAL: CARMA2_CHEAT 0x00699118
 float gHead_on_cos_value;
 
+#ifdef REC2_CHEAT
+// GLOBAL: CARMA2_CHEAT 0x00698fb8
+tS16 gMobile_section;
+
+// GLOBAL: CARMA2_CHEAT 0x00699130
+int gAlready_elasticating;
+#endif
+
 // FUNCTION: CARMA2_HW 0x004a8160
 // FUNCTION: CARMA2_SW 0x004a42d0
 // FUNCTION: CARMA2_CHEAT 0x004a9470
@@ -294,6 +302,7 @@ void C2_HOOK_CDECL DoNotDprintf(const char* pMessage, ...) {
 
 // STUB: CARMA2_HW 0x004aa900
 // STUB: CARMA2_SW 0x004a6a70
+// STUB: CARMA2_CHEAT 0x004abdf0
 void C2_HOOK_FASTCALL ProcessCurrentObjective(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand) {
     NOT_IMPLEMENTED();
 }
@@ -347,7 +356,7 @@ inline tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then) {
 // FUNCTION: CARMA2_HW 0x004aa400
 // FUNCTION: CARMA2_SW 0x004a6570
 // FUNCTION: CARMA2_CHEAT 0x004ab8f0
-int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo) {
+inline int C2_HOOK_FASTCALL PointVisibleFromHere(const br_vector3* pFrom, const br_vector3* pTo) {
     br_vector3 from;
     br_vector3 dir;
     br_vector3 norm;
@@ -366,17 +375,124 @@ int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo) {
     }
 }
 
-// WeightedFindNearestNodeAndSection
+inline void C2_HOOK_FASTCALL WeightedFindNearestNodeAndSection(tCar_spec* pCar, const br_vector3* pActor_coords, int* pNearest_node_section_no, int* pNearest_node, br_scalar* pT, br_scalar pWeight) {
+    int section_no;
+    int no_sections;
+    int nearest_section;
+    br_scalar nearest_section_distance_squared;
+    br_scalar closest_distance_squared;
+    br_scalar the_distance_squared;
+    br_scalar t;
+    br_scalar length_squared_a;
+    br_vector3 a;
+    br_vector3 p;
+    br_vector3 wank;
+    br_vector3* start;
+    br_vector3* finish;
+
+    *pNearest_node_section_no = -1;
+    *pNearest_node = -1;
+    nearest_section_distance_squared = BR_SCALAR_MAX;
+    closest_distance_squared = BR_SCALAR_MAX;
+    if (pCar != NULL) {
+        no_sections = pCar->my_trail.number_of_nodes - 1;
+    } else {
+        no_sections = gProgram_state.AI_vehicles.number_of_path_sections;
+    }
+    for (section_no = 0; section_no < no_sections; section_no++) {
+        if (pCar != NULL) {
+            start = &pCar->my_trail.trail_nodes[section_no];
+            finish = &pCar->my_trail.trail_nodes[section_no + 1];
+        } else {
+            start = &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0]].pos;
+            finish = &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1]].pos;
+        }
+#ifdef REC2_CHEAT
+        if (gAlready_elasticating && section_no == gMobile_section) {
+            continue;
+        }
+#endif
+        BrVector3Sub(&a, finish, start);
+        a.v[1] *= pWeight;
+        BrVector3Sub(&p, pActor_coords, start);
+        p.v[1] *= pWeight;
+        BrVector3Sub(&wank, &p, &a);
+        the_distance_squared = BrVector3LengthSquared(&wank);
+        if (the_distance_squared < closest_distance_squared) {
+            closest_distance_squared = the_distance_squared;
+            if (pCar != NULL) {
+                *pNearest_node = section_no;
+            } else {
+                *pNearest_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[1];
+            }
+            nearest_section = section_no;
+        }
+        the_distance_squared = BrVector3LengthSquared(&p);
+        if (the_distance_squared < closest_distance_squared) {
+            closest_distance_squared = the_distance_squared;
+            if (pCar != NULL) {
+                *pNearest_node = section_no + 1;
+            } else {
+                *pNearest_node = (tS16)gProgram_state.AI_vehicles.path_sections[section_no].node_indices[0];
+            }
+            nearest_section = section_no;
+        }
+        if ((length_squared_a = BrVector3LengthSquared(&a)) >= 0.0001f) {
+            t = BrVector3Dot(&p, &a) / length_squared_a;
+            if (t >= 0.0f && t <= 1.0f) {
+                BrVector3Scale(&wank, &a, t);
+                BrVector3Sub(&wank, &p, &wank);
+                the_distance_squared = BrVector3LengthSquared(&wank);
+                if (the_distance_squared < nearest_section_distance_squared) {
+                    *pNearest_node_section_no = section_no;
+                    *pT = t;
+                    nearest_section_distance_squared = the_distance_squared;
+                }
+            }
+        }
+    }
+    if (closest_distance_squared < nearest_section_distance_squared) {
+        *pNearest_node_section_no = nearest_section;
+    } else {
+        *pNearest_node = -1;
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004a82d0
-// STUB: CARMA2_SW 0x004a4440
-// STUB: CARMA2_CHEAT 0x004a95e0
+// FUNCTION: CARMA2_HW 0x004a82d0
+// FUNCTION: CARMA2_SW 0x004a4440
+// FUNCTION: CARMA2_CHEAT 0x004a95e0
 tS16 C2_HOOK_FASTCALL FindNearestGeneralSection(tCar_spec* pCar, const br_vector3* pActor_coords, br_vector3* pPath_direction, br_vector3* pIntersect, br_scalar* pDistance) {
-    NOT_IMPLEMENTED();
+    int nearest_node_section_no;
+    int nearest_node;
+    br_scalar t;
+    br_vector3 delta;
+    br_vector3 tv;
+
+    WeightedFindNearestNodeAndSection(pCar, pActor_coords, &nearest_node_section_no, &nearest_node, &t, 2.0f);
+    if (pCar != NULL) {
+        BrVector3Sub(&delta, &pCar->my_trail.trail_nodes[nearest_node_section_no + 1], &pCar->my_trail.trail_nodes[nearest_node_section_no]);
+    } else {
+        BrVector3Sub(&delta,
+            &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[nearest_node_section_no].node_indices[1]].pos,
+            &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[nearest_node_section_no].node_indices[0]].pos);
+    }
+    if (nearest_node >= 0) {
+        BrVector3Copy(pIntersect, pCar != NULL ? &pCar->my_trail.trail_nodes[nearest_node] : &gProgram_state.AI_vehicles.path_nodes[nearest_node].pos);
+    } else {
+        BrVector3Scale(pIntersect, &delta, t);
+        BrVector3Accumulate(pIntersect, &gProgram_state.AI_vehicles.path_nodes[(tS16)gProgram_state.AI_vehicles.path_sections[nearest_node_section_no].node_indices[0]].pos);
+    }
+    BrVector3NormaliseQuick(pPath_direction, &delta);
+    BrVector3Sub(&tv, pActor_coords, pIntersect);
+    *pDistance = BrVector3Length(&tv);
+    if (pCar != NULL) {
+        nearest_node_section_no += 15000;
+    }
+    return nearest_node_section_no;
 }
 
 #ifdef REC2_MATCHING
@@ -964,6 +1080,7 @@ void C2_HOOK_FASTCALL TeleportOpponentToNearestSafeLocation(tOpponent_spec* pOpp
 
 // FUNCTION: CARMA2_HW 0x004ace70
 // FUNCTION: CARMA2_SW 0x004a8fe0
+// FUNCTION: CARMA2_CHEAT 0x004ae360
 void C2_HOOK_FASTCALL ChooseNewObjective(tOpponent_spec* pOpponent_spec, int pMust_choose_one) {
     char str[256];
 
@@ -1146,7 +1263,112 @@ void C2_HOOK_FASTCALL ChooseNewObjective(tOpponent_spec* pOpponent_spec, int pMu
     }
 }
 
-// ProcessThisOpponent
+inline void C2_HOOK_FASTCALL DisplayOpponentRecoveringHeadup(tOpponent_spec* pOpponent_spec) {
+}
+
+inline void C2_HOOK_FASTCALL StartToCheat(tOpponent_spec* pOpponent_spec) {
+    tS16 section_no;
+    int i;
+    br_vector3 direction_v;
+    br_vector3 intersect;
+    br_scalar distance;
+
+    if (!CAR_SPEC_IS_ROZZER(pOpponent_spec->car_spec)) {
+        DoNotDprintf("%s: StartToCheat() - Starting to cheat", pOpponent_spec->car_spec->driver_name);
+        pOpponent_spec->cheating = 1;
+        if (pOpponent_spec->current_objective != eOOT_levitate
+            && pOpponent_spec->current_objective != eOOT_knackered_and_freewheeling
+            && pOpponent_spec->current_objective != eOOT_none
+            && !pOpponent_spec->car_spec->knackered
+            && ((pOpponent_spec->car_spec->collision_info->last_special_volume != NULL && pOpponent_spec->car_spec->collision_info->last_special_volume->gravity_multiplier < 1.0f)
+                || !pOpponent_spec->follow_path_data.has_moved_during_this_task
+                || (pOpponent_spec->follow_path_data.struggle_time != 0 && !TimeToStopStruggling(pOpponent_spec)))) {
+            DisplayOpponentRecoveringHeadup(pOpponent_spec);
+        }
+        if (pOpponent_spec->current_objective == eOOT_complete_race
+            || pOpponent_spec->current_objective == eOOT_pursue_and_twat
+            || pOpponent_spec->current_objective == eOOT_run_away
+            || pOpponent_spec->current_objective == eOOT_get_near_player
+            || pOpponent_spec->current_objective == eOOT_return_to_start) {
+            if (pOpponent_spec->follow_path_data.section_no >= 15000 && pOpponent_spec->follow_path_data.section_no < 20000) {
+                return;
+            }
+            i = pOpponent_spec->follow_path_data.section_no - 20000;
+            if (i < 0 || i >= pOpponent_spec->nnext_sections - 1) {
+                return;
+            }
+            section_no = FindNearestPathSection(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
+            if (section_no == GetOpponentsRealSection(pOpponent_spec, pOpponent_spec->follow_path_data.section_no)) {
+                return;
+            }
+            for (; i < pOpponent_spec->nnext_sections; i++) {
+                if (pOpponent_spec->next_sections[i].section_no == section_no) {
+                    break;
+                }
+            }
+            if (i < pOpponent_spec->nnext_sections) {
+                ShiftOpponentsProjectedRoute(pOpponent_spec, i);
+                pOpponent_spec->follow_path_data.section_no = 20000;
+            } else {
+                pOpponent_spec->follow_path_data.section_no = 20000;
+                pOpponent_spec->nnext_sections = 1;
+                pOpponent_spec->next_sections[0].section_no = section_no;
+                if ((intersect.v[2] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][2]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][2]
+                        + (intersect.v[0] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][0]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][0]
+                        + (intersect.v[1] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][1]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][1]
+                            >= 0.0f) {
+                    pOpponent_spec->next_sections[0].direction = 1;
+                } else {
+                    pOpponent_spec->next_sections[0].direction = 0;
+                }
+            }
+        }
+    } else {
+        DoNotDprintf("%s: StartToCheat() - Turning physics OFF", pOpponent_spec->car_spec->driver_name);
+        TurnOpponentPhysicsOff(pOpponent_spec);
+        RebuildActiveCarList();
+    }
+}
+
+inline void C2_HOOK_FASTCALL OiStopCheating(tOpponent_spec* pOpponent_spec) {
+
+    DoNotDprintf("%s: OiStopCheating() - End of cheating sesh", pOpponent_spec->car_spec->driver_name);
+    pOpponent_spec->cheating = 0;
+    if (CAR_SPEC_IS_ROZZER(pOpponent_spec->car_spec)) {
+        DoNotDprintf("%s: OiStopCheating() - Turning physics ON", pOpponent_spec->car_spec->driver_name);
+        TurnOpponentPhysicsOn(pOpponent_spec);
+        RebuildActiveCarList();
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004aa570
+// FUNCTION: CARMA2_SW 0x004a66e0
+// FUNCTION: CARMA2_CHEAT 0x004aba60
+void C2_HOOK_FASTCALL ProcessThisOpponent(tOpponent_spec* pOpponent_spec) {
+
+    if ((gMap_view != 2 || !gShow_opponents) && gTime_stamp_for_this_munging > pOpponent_spec->last_in_view + 3000) {
+        if (!pOpponent_spec->cheating) {
+            StartToCheat(pOpponent_spec);
+        }
+    } else {
+        if (pOpponent_spec->cheating) {
+            OiStopCheating(pOpponent_spec);
+        }
+    }
+    PossiblyRepairOpponent(pOpponent_spec);
+    ChooseNewObjective(pOpponent_spec, pOpponent_spec->new_objective_required || gTime_stamp_for_this_munging > pOpponent_spec->time_for_this_objective_to_finish);
+    pOpponent_spec->new_objective_required = 0;
+    if (gCountdown || gRace_finished) {
+        pOpponent_spec->car_spec->brake_force = 10.0f * pOpponent_spec->car_spec->collision_info->M;
+    }
+    if (!pOpponent_spec->finished_for_this_race && !gStop_opponents_moving && !gRace_finished && pOpponent_spec->stun_time_ends < gTime_stamp_for_this_munging) {
+        ProcessCurrentObjective(pOpponent_spec, ePOC_run);
+    }
+    if (pOpponent_spec->cheating) {
+        BrVector3Copy(&pOpponent_spec->car_spec->pos, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+    }
+}
+
 
 static inline int C2_HOOK_FASTCALL IsNetCarActive(br_vector3* pPoint) {
     br_vector3 tv;
@@ -1350,11 +1572,11 @@ void C2_HOOK_FASTCALL PossiblyRepairOpponent(tOpponent_spec* pOpponent_spec) {
     }
 }
 
-// DisplayOpponentRecoveringHeadup
+// DisplayOpponentRecoveringHeadup (moved above ProcessThisOpponent for inlining purposes)
 
-// StartToCheat
+// StartToCheat (moved above ProcessThisOpponent for inlining purposes)
 
-// OiStopCheating
+// OiStopCheating (moved above ProcessThisOpponent for inlining purposes)
 
 // TeleportCopToStart
 
@@ -1422,7 +1644,36 @@ int C2_HOOK_FASTCALL RematerialiseOpponent(tOpponent_spec* pOpponent_spec, br_sc
 #pragma auto_inline(on)
 #endif
 
-// CalcPlayerConspicuousness
+// FUNCTION: CARMA2_HW 0x004adae0
+// FUNCTION: CARMA2_SW 0x004a9c50
+// FUNCTION: CARMA2_CHEAT 0x004aeff0
+void C2_HOOK_FASTCALL CalcPlayerConspicuousness(tOpponent_spec* pOpponent_spec) {
+    br_vector3 pos_in_cop_space;
+    br_matrix34 inverse_transform;
+
+    if (gTime_stamp_for_this_munging <= pOpponent_spec->next_player_visibility_check) {
+        return;
+    }
+    pOpponent_spec->player_in_view_now = 0;
+    if (CAR_SPEC_IS_ROZZER(pOpponent_spec->car_spec)) {
+        pOpponent_spec->next_player_visibility_check = gTime_stamp_for_this_munging + IRandomBetween(0, 900) + 100;
+        if (pOpponent_spec->player_to_oppo_d < 20.0f) {
+            BrMatrix34LPInverse(&inverse_transform, &pOpponent_spec->car_spec->car_master_actor->t.t.mat);
+            BrMatrix34ApplyP(&pos_in_cop_space, &gProgram_state.current_car.car_master_actor->t.t.translate.t, &inverse_transform);
+            if (pos_in_cop_space.v[2] < 0.0f && PointVisibleFromHere(&gProgram_state.current_car.car_master_actor->t.t.translate.t, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t)) {
+                pOpponent_spec->player_in_view_now = 1;
+                pOpponent_spec->acknowledged_piv = 0;
+            }
+        }
+    } else {
+        pOpponent_spec->next_player_visibility_check = gTime_stamp_for_this_munging + IRandomBetween(0, 900) + 4000;
+        DoNotDprintf("%s: Time now: %9.2f; next vis check at %9.2f", pOpponent_spec->car_spec->driver_name, gTime_stamp_for_this_munging / 1000.0, pOpponent_spec->next_player_visibility_check / 1000.0);
+        if (pOpponent_spec->player_to_oppo_d < 30.0f && PointVisibleFromHere(&gProgram_state.current_car.car_master_actor->t.t.translate.t, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t)) {
+            pOpponent_spec->player_in_view_now = 1;
+            pOpponent_spec->acknowledged_piv = 0;
+        }
+    }
+}
 
 // CalcOpponentConspicuousnessWithAViewToCheatingLikeFuck
 
@@ -2272,6 +2523,10 @@ tCar_spec* C2_HOOK_FASTCALL GetCarSpecFromGlobalOppoIndex(int pIndex) {
     return NULL;
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x004ae9e0
 // FUNCTION: CARMA2_SW 0x004aab50
 // FUNCTION: CARMA2_CHEAT 0x004afef0
@@ -2285,6 +2540,10 @@ int C2_HOOK_FASTCALL GetOpponentsRealSection(tOpponent_spec* pOpponent_spec, int
         return pSection_no;
     }
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004aea00
 // FUNCTION: CARMA2_SW 0x004aab70
