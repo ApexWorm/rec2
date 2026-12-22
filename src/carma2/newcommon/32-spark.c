@@ -237,7 +237,14 @@ br_pixelmap* gFog_shade_table;
 // GLOBAL: CARMA2_CHEAT 0x007a62c4
 br_pixelmap* gAcid_shade_table;
 
-// DrawDot
+inline void C2_HOOK_FASTCALL DrawDot(br_scalar z, tU8* scr_ptr, tU16* depth_ptr, tU8* shade_ptr) {
+
+    z = (1.0f - z) * 32768.0f;
+    if (z < *depth_ptr) {
+        *depth_ptr = (tU16)z;
+        *scr_ptr = shade_ptr[*scr_ptr];
+    }
+}
 
 // SetWorldToScreen
 
@@ -297,10 +304,171 @@ int C2_HOOK_FASTCALL DrawLine3D(const br_vector3* pStart, const br_vector3* pEnd
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004f6de0
-// STUB: CARMA2_SW 0x004f2690
+// FUNCTION: CARMA2_HW 0x004f6de0
+// FUNCTION: CARMA2_SW 0x004f2690
+// FUNCTION: CARMA2_CHEAT 0x004fca80
 int C2_HOOK_FASTCALL DrawLine2D(br_vector3* pStart, br_vector3* pEnd, br_pixelmap* pScreen, br_pixelmap* pDepth, br_scalar pBrightness, br_pixelmap* pShade) {
-    NOT_IMPLEMENTED();
+    tU8* scr_ptr;
+    tU16* depth_ptr;
+    tU8* shade_ptr;
+    int x1;
+    int x2;
+    int y1;
+    int y2;
+    int d;
+    int dx;
+    int dy;
+    int ax;
+    int sx;
+    int ay;
+    int sy;
+    int x;
+    int y;
+    br_scalar zbuff;
+    br_scalar zbuff_inc;
+    int darken_count;
+    int darken_init;
+
+    scr_ptr = (tU8*)pScreen->pixels + pScreen->base_x + pScreen->base_y * pScreen->row_bytes;
+    depth_ptr = (tU16*)pDepth->pixels;
+    shade_ptr = (tU8*)pShade->pixels + pShade->base_y * pShade->row_bytes;
+    x1 = (int)pStart->v[0] + pScreen->width / 2;
+    x2 = (int)pEnd->v[0] + pScreen->width / 2;
+    y1 = pScreen->height / 2 - (int)pStart->v[1];
+    y2 = pScreen->height / 2 - (int)pEnd->v[1];
+    if (pBrightness < 0.001f || pBrightness > 1.0f) {
+        return 0;
+    }
+    if (x1 < 0 || x2 < 0) {
+        if (x1 < 0 && x2 < 0) {
+            return 0;
+        }
+        if (x1 < 0) {
+            y1 = y2 - (y2 - y1) * x2 / (x2 - x1);
+            pStart->v[2] = pEnd->v[2] - (pEnd->v[2] - pStart->v[2]) * (float)x2 / (float)(x2 - x1);
+            x1 = 0;
+        } else {
+            y2 = y1 - (y1 - y2) * x1 / (x1 - x2);
+            pEnd->v[2] = pStart->v[2] - (pStart->v[2] - pEnd->v[2]) * (float)x1 / (float)(x1 - x2);
+            x2 = 0;
+        }
+    }
+    if (x1 >= pScreen->width || x2 >= pScreen->width) {
+        if (x1 >= pScreen->width && x2 >= pScreen->width) {
+            return 0;
+        }
+        if (x1 >= pScreen->width) {
+            y1 = y2 - (y2 - y1) * (x2 - (pScreen->width - 1)) / (x2 - x1);
+            pStart->v[2] = pEnd->v[2] - (pEnd->v[2] - pStart->v[2]) * (x2 - (pScreen->width - 1)) / (float)(x2 - x1);
+            x1 = pScreen->width - 1;
+        } else {
+            y2 = y1 - (y1 - y2) * (x1 - (pScreen->width - 1)) / (x1 - x2);
+            pEnd->v[2] = pStart->v[2] - (pStart->v[2] - pEnd->v[2]) * (x1 - (pScreen->width - 1)) / (float)(x1 - x2);
+            x2 = pScreen->width - 1;
+        }
+    }
+    if (y1 < 0 || y2 < 0) {
+        if (y1 < 0 && y2 < 0) {
+            return 0;
+        }
+        if (y1 < 0) {
+            x1 = x2 - (x2 - x1) * y2 / (y2 - y1);
+            pStart->v[2] = pEnd->v[2] - (pEnd->v[2] - pStart->v[2]) * (float)y2 / (float)(y2 - y1);
+            y1 = 0;
+        } else {
+            x2 = x1 - (x1 - x2) * y1 / (y1 - y2);
+            pEnd->v[2] = pStart->v[2] - (pStart->v[2] - pEnd->v[2]) * (float)y1 / (float)(y1 - y2);
+            y2 = 0;
+        }
+    }
+    if (y1 >= pScreen->height || y2 >= pScreen->height) {
+        if (y1 >= pScreen->height && y2 >= pScreen->height) {
+            return 0;
+        }
+        if (y1 >= pScreen->height) {
+            x1 = x2 - (x2 - x1) * (y2 - (pScreen->height - 1)) / (y2 - y1);
+            pStart->v[2] = pEnd->v[2] - (pEnd->v[2] - pStart->v[2]) * (y2 - (pScreen->height - 1)) / (float)(y2 - y1);
+            y1 = pScreen->height - 1;
+        } else {
+            x2 = x1 - (x1 - x2) * (y1 - (pScreen->height - 1)) / (y1 - y2);
+            pEnd->v[2] = pStart->v[2] - (pStart->v[2] - pEnd->v[2]) * (y1 - (pScreen->height - 1)) / (float)(y1 - y2);
+            y2 = pScreen->height - 1;
+        }
+    }
+    zbuff = pStart->v[2];
+    dx = x2 - x1;
+    dy = y2 - y1;
+    ax = 2 * abs(dx);
+    if (dx < 0) {
+        sx = -1;
+    } else {
+        sx = 1;
+    }
+    ay = 2 * abs(dy);
+    if (dy < 0) {
+        sy = -1;
+    } else {
+        sy = 1;
+    }
+    x = x1;
+    y = y1;
+    scr_ptr += x + y * pScreen->row_bytes;
+    depth_ptr += x + y * (pDepth->row_bytes / 2);
+    darken_init = (int)((pBrightness - 0.001f) * pShade->height);
+    if (ax > ay) {
+        d = ay - ax / 2;
+        darken_init = 500 * ax / darken_init;
+        darken_count = darken_init;
+        zbuff_inc = (pEnd->v[2] - pStart->v[2]) * 2.0f / (float)ax;
+        while (1) {
+            DrawDot(zbuff, scr_ptr, depth_ptr, shade_ptr);
+            if (x == x2) {
+                break;
+            }
+            if (d >= 0) {
+                scr_ptr += sy * pScreen->row_bytes;
+                depth_ptr += sy * (pDepth->row_bytes / 2);
+                d -= ax;
+            }
+            x += sx;
+            scr_ptr += sx;
+            depth_ptr += sx;
+            d += ay;
+            zbuff = zbuff_inc + zbuff;
+            darken_count -= 1000;
+            while (darken_count <= 0) {
+                darken_count += darken_init;
+                shade_ptr += pShade->row_bytes;
+            }
+        }
+    } else {
+        d = ax - ay / 2;
+        darken_init = 500 * ay / darken_init;
+        darken_count = darken_init;
+        zbuff_inc = (pEnd->v[2] - pStart->v[2]) * 2.0f / (float)ay;
+        while (1) {
+            DrawDot(zbuff, scr_ptr, depth_ptr, shade_ptr);
+            if (y == y2) {
+                break;
+            }
+            if (d >= 0) {
+                scr_ptr += sx;
+                depth_ptr += sx;
+                d -= ay;
+            }
+            y += sy;
+            d += ax;
+            scr_ptr += sy * pScreen->row_bytes;
+            depth_ptr += sy * (pDepth->row_bytes / 2);
+            zbuff = zbuff_inc + zbuff;
+            darken_count -= 1000;
+            while (darken_count <= 0) {
+                darken_count += darken_init;
+                shade_ptr += pShade->row_bytes;
+            }
+        }
+    }
+    return 1;
 }
 
 #ifdef REC2_MATCHING
@@ -408,6 +576,7 @@ void C2_HOOK_FASTCALL ResetShrapnel(void) {
 
 // STUB: CARMA2_HW 0x004f8800
 // STUB: CARMA2_SW 0x004f3e80
+// STUB: CARMA2_CHEAT 0x004fe4a0
 void C2_HOOK_FASTCALL CreateShrapnelShower2(const br_vector3* pPosition, const br_vector3* pVelocity, const br_vector3* pDirection, br_scalar pStrength, tCar_spec* pCar1, tCar_spec* pCar2, int pMaterialCount, br_material** pMaterials) {
     NOT_IMPLEMENTED();
 }
@@ -423,7 +592,12 @@ void C2_HOOK_FASTCALL CreateShrapnelShowerWorld(const br_vector3* pPosition, con
     CreateShrapnelShower2(pPosition, pVelocity, pDirection, pStrength, NULL, NULL, pMaterialCount, pMaterials);
 }
 
-// CreateShrapnelShower
+// FUNCTION: CARMA2_HW 0x004f8b70
+// FUNCTION: CARMA2_SW 0x004f41f0
+// FUNCTION: CARMA2_CHEAT 0x004fe810
+void C2_HOOK_FASTCALL CreateShrapnelShower(const br_vector3* pPosition, const br_vector3* pVelocity, const br_vector3* pDirection, br_scalar pStrength, tCar_spec* pCar1, tCar_spec* pCar2) {
+    CreateShrapnelShower2(pPosition, pVelocity, pDirection, pStrength, pCar1, pCar2, 0, NULL);
+}
 
 // random
 
@@ -705,9 +879,49 @@ inline void C2_HOOK_FASTCALL SetupAlternateFoxEffect(tCar_spec* pCar_spec) {
 }
 #endif
 #ifdef REC2_SW
-// STUB: CARMA2_SW 0x004f9b00
+// FUNCTION: CARMA2_SW 0x004f9b00
 void C2_HOOK_CDECL DoModelThing(br_actor* pActor, br_model* pModel, br_material* pMaterial, void* pArg4, br_uint_8 pArg5, int pArg6) {
-    NOT_IMPLEMENTED();
+    int i;
+    int j;
+    int alpha;
+
+    GetRaceTime();
+    for (i = 0; i < pModel->prepared->ngroups; i++) {
+        for (j = 0; j < pModel->prepared->groups[i].nvertices; j++) {
+            if (pModel->prepared->groups[i].vertex_colours[j] & 0x1000000) {
+                if ((pModel->prepared->groups[i].vertex_colours[j] & 0xff000000) < 0x14000000) {
+                    pModel->prepared->groups[i].vertex_colours[j] = 0;
+                    if (pModel->flags & BR_MODF_UPDATEABLE) {
+                        pModel->vertices[pModel->prepared->groups[i].vertex_user[j]].index = 0;
+                    }
+                } else {
+                    alpha = BR_ALPHA(pModel->prepared->groups[i].vertex_colours[j]) - 2 * IRandomBetween(5, 10);
+                    pModel->prepared->groups[i].vertex_colours[j] = alpha << 24;
+                    if (pModel->flags & BR_MODF_UPDATEABLE) {
+                        pModel->vertices[pModel->prepared->groups[i].vertex_user[j]].index = alpha;
+                    }
+                }
+            } else {
+                if ((pModel->prepared->groups[i].vertex_colours[j] & 0xff000000) > 0xc8000000) {
+                    pModel->prepared->groups[i].vertex_colours[j] = 0xc9000000;
+                    if (pModel->flags & BR_MODF_UPDATEABLE) {
+                        pModel->vertices[pModel->prepared->groups[i].vertex_user[j]].index = 0xc9;
+                    }
+                } else {
+                    alpha = BR_ALPHA(pModel->prepared->groups[i].vertex_colours[j]) + 2 * IRandomBetween(5, 10);
+                    pModel->prepared->groups[i].vertex_colours[j] = alpha << 24;
+                    if (pModel->flags & BR_MODF_UPDATEABLE) {
+                        pModel->vertices[pModel->prepared->groups[i].vertex_user[j]].index = alpha;
+                    }
+                }
+            }
+        }
+    }
+    if ((pModel->flags & BR_MODF_UPDATEABLE) && pModel->user != NULL && ((tUser_detail_level_model*)pModel->user)->field_0x0) {
+        BrModelUpdate(pModel, BR_MODU_VERTEX_POSITIONS);
+        ((tUser_detail_level_model*)pModel->user)->field_0x0 = 0;
+    }
+    BrZsModelRender(pActor, pModel, pMaterial, pArg4, pArg5, BrOnScreenCheck(&pModel->bounds), 0);
 }
 
 inline void C2_HOOK_FASTCALL SetModelShade(br_model* pModel, br_pixelmap* pIndex_shade, int pArg3) {
@@ -753,9 +967,48 @@ void C2_HOOK_FASTCALL RestoreCarPixelmaps(tCar_spec* pCar_spec) {
     pCar_spec->field_0x1960 = NULL;
 }
 
-// MungeShrapnel
+// STUB: CARMA2_HW 0x004f9790
+// STUB: CARMA2_SW 0x004f4e10
+// STUB: CARMA2_CHEAT 0x004ff430
+void C2_HOOK_FASTCALL MungeShrapnel(tU32 pTime) {
 
-// DrMatrix34Rotate
+    NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_HW 0x004f9e80
+// FUNCTION: CARMA2_SW 0x004f5500
+// FUNCTION: CARMA2_CHEAT 0x004ffb20
+void C2_HOOK_FASTCALL DrMatrix34Rotate(br_matrix34* mat, br_angle r, const br_vector3* a) {
+    br_scalar t;
+    br_scalar s;
+    br_scalar c;
+    br_scalar txy;
+    br_scalar txz;
+    br_scalar tyz;
+    br_scalar sx;
+    br_scalar sy;
+    br_scalar sz;
+
+    s = FastScalarSinAngle(r);
+    c = FastScalarCosAngle(r);
+    t = 1.0f - c;
+    txy = t * a->v[0];
+    txz = txy * a->v[2];
+    txy = txy * a->v[1];
+    tyz = t * (a->v[1] * a->v[2]);
+    sx = s * a->v[0];
+    sy = s * a->v[1];
+    sz = s * a->v[2];
+    mat->m[0][0] = t * (a->v[0] * a->v[0]) + c;
+    mat->m[0][1] = txy + sz;
+    mat->m[0][2] = txz - sy;
+    mat->m[1][0] = txy - sz;
+    mat->m[1][1] = t * (a->v[1] * a->v[1]) + c;
+    mat->m[1][2] = tyz + sx;
+    mat->m[2][0] = txz + sy;
+    mat->m[2][1] = tyz - sx;
+    mat->m[2][2] = t * (a->v[2] * a->v[2]) + c;
+}
 
 // FUNCTION: CARMA2_HW 0x004fb2f0
 int C2_HOOK_CDECL CmpSmokeZ(const void* p1, const void* p2) {
@@ -872,7 +1125,7 @@ void C2_HOOK_FASTCALL InitSmokeStuff(void) {
 
 // FUNCTION: CARMA2_HW 0x004fa8d0
 // FUNCTION: CARMA2_SW 0x004f5960
-// FUNCTION: CARMA2_CHEAET 0x00500570
+// FUNCTION: CARMA2_CHEAT 0x00500570
 void C2_HOOK_FASTCALL DustRotate(void) {
 
     gDust_rotate += 1;
@@ -925,7 +1178,64 @@ void C2_HOOK_FASTCALL RenderRecordedSmokeCircles(void) {
 
 // ReplaySmoke
 
-// GenerateContinuousSmoke
+// FUNCTION: CARMA2_HW 0x004fa5b0
+// FUNCTION: CARMA2_SW 0x004f5640
+// FUNCTION: CARMA2_CHEAT 0x00500250
+void C2_HOOK_FASTCALL GenerateContinuousSmoke(tCar_spec* pCar, int pWheel, tU32 pTime) {
+    br_vector3 pos;
+    br_vector3 v;
+    br_vector3 vcs;
+    br_vector3 tv;
+    br_scalar decay_factor;
+    br_scalar ts;
+    br_scalar alpha;
+    br_scalar beta;
+    int colour;
+
+    if ((tU32)pCar->dust_time[pWheel] > pTime) {
+        pCar->dust_time[pWheel] -= pTime;
+        return;
+    }
+    pCar->dust_time[pWheel] += IRandomBetween(200, 400) - pTime;
+    if (pCar->dust_time[pWheel] < 0) {
+        pCar->dust_time[pWheel] = 0;
+    }
+    BrVector3Cross(&tv, &pCar->collision_info->omega, &pCar->wpos[pWheel]);
+    BrVector3Scale(&vcs, &pCar->collision_info->velocity_car_space, WORLD_SCALE);
+    BrVector3Accumulate(&vcs, &tv);
+    ts = BrVector3LengthSquared(&vcs);
+    if (ts < 25.0f) {
+        return;
+    }
+    decay_factor = (br_scalar)sqrt(ts) * 0.04f;
+    if (decay_factor > 1.0f) {
+        decay_factor = 1.0f;
+    }
+    BrVector3InvScale(&tv, &pCar->wpos[pWheel], WORLD_SCALE);
+    tv.v[1] -= (br_scalar)(pCar->oldd[pWheel] / WORLD_SCALE_D);
+    alpha = -1000.0f;
+    if (vcs.v[2] < 0.0f) {
+        alpha = (pCar->collision_info->bb2.max.v[2] - tv.v[2]) / vcs.v[2];
+    } else if (vcs.v[2] > 0.0f) {
+        alpha = (pCar->collision_info->bb2.min.v[2] - tv.v[2]) / vcs.v[2];
+    }
+    beta = -1000.0f;
+    if (vcs.v[0] < 0.0f) {
+        beta = (pCar->collision_info->bb2.max.v[0] - tv.v[0]) / vcs.v[0];
+    } else if (vcs.v[0] > 0.0f) {
+        beta = (pCar->collision_info->bb2.min.v[0] - tv.v[0]) / vcs.v[0];
+    }
+    ts = MAX(alpha, beta);
+    BrVector3Scale(&pos, &vcs, ts);
+    BrVector3Accumulate(&tv, &pos);
+    BrMatrix34ApplyP(&pos, &tv, &pCar->car_master_actor->t.t.mat);
+    BrMatrix34ApplyV(&v, &vcs, &pCar->car_master_actor->t.t.mat);
+    colour = gDust_rotate + gCurrent_race.material_modifiers[pCar->material_index[pWheel]].smoke_type - 2;
+    while (colour >= gNum_dust_tables) {
+        colour -= gNum_dust_tables;
+    }
+    CreatePuffOfSmoke(&pos, &v, decay_factor, 2 * decay_factor, colour + 8);
+}
 
 // RenderSmoke
 
@@ -1197,7 +1507,7 @@ void C2_HOOK_FASTCALL GenerateSmokeShades(void) {
 
 // FUNCTION: CARMA2_HW 0x004fb9c0
 // FUNCTION: CARMA2_SW 0x004f6f20
-// FUNCTION: CARMA2_cHEAT 0x00501660
+// FUNCTION: CARMA2_CHEAT 0x00501660
 void C2_HOOK_FASTCALL GenerateItFoxShadeTable(void) {
     if (gIt_shade_table == NULL) {
         gIt_shade_table = GenerateDarkenedShadeTable(16, gRender_palette, 0, 255, 254, .25f, .5f, .75f, .6f);
@@ -1473,15 +1783,37 @@ void C2_HOOK_FASTCALL InitSplash(FILE* pF) {
     }
 }
 
-// DisposeSplash
+inline void C2_HOOK_FASTCALL DisposeSplash(void) {
+    int i;
+
+    for (i = 0; i < gNum_splash_types; i++) {
+        BrMapRemove(gSplash_material[i]->colour_map);
+        BrPixelmapFree(gSplash_material[i]->colour_map);
+        BrMaterialRemove(gSplash_material[i]);
+        BrMaterialFree(gSplash_material[i]);
+    }
+    for (i = 0; i < (int)REC2_ASIZE(gSplash); i++) {
+        if ((gSplash_flags & (1 << i)) != 0 && gSplash[i].actor->parent != NULL) {
+            BrActorRemove(gSplash[i].actor);
+        }
+        BrActorFree(gSplash[i].actor);
+    }
+    BrModelRemove(gSplash_model);
+    BrModelFree(gSplash_model);
+}
 
 // DrawTheGlow
-
-// PipeInstantUnSmudge
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
+
+// STUB: CARMA2_HW 0x004fc740
+// STUB: CARMA2_SW 0x004f7ca0
+// STUB: CARMA2_CHEAT 0x005023e0
+void C2_HOOK_FASTCALL PipeInstantUnSmudge(tCar_spec* pCar_spec) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004fc9c0
 // FUNCTION: CARMA2_SW 0x004f7f20
@@ -1706,7 +2038,15 @@ void C2_HOOK_FASTCALL LoadInKevStuff(FILE* pF) {
     PackFileRerevertTiffLoading();
 }
 
-// DisposeKevStuff
+// FUNCTION: CARMA2_HW 0x004fe180
+// FUNCTION: CARMA2_SW 0x004f9720
+// FUNCTION: CARMA2_CHEAT 0x00503e20
+void C2_HOOK_FASTCALL DisposeKevStuff(void) {
+
+    DisposeShrapnel();
+    DisposeFlame();
+    DisposeSplash();
+}
 
 // FUNCTION: CARMA2_HW 0x004fe2c0
 // FUNCTION: CARMA2_SW 0x004f9860
