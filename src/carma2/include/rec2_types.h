@@ -603,14 +603,6 @@ typedef struct {
     tS16 field_0x4;
     tS16 field_0x6;
     br_model* model;
-} tPipe_single_ped_model_change;
-
-typedef struct {
-    undefined2 field_0x0;
-    undefined2 field_0x2;
-    undefined2 field_0x4;
-    undefined2 field_0x6;
-    br_model* model;
     undefined field_0xc[0x18 - 0x0c];
 } tPipe_chunk_ped_model_change;
 
