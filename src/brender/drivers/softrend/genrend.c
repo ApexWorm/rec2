@@ -15,13 +15,12 @@
 
 // FUNCTION: CARMA2_HW 0x00547810
 // FUNCTION: CARMA2_SW 0x00542eb0
+// FUNCTION: CARMA2_CHEAT 0x0054d400
 void C2_HOOK_CDECL Vertex_TransformProjectOutcodeBounds(br_geometry* self, br_soft_renderer* renderer) {
     int v;
-    brp_vertex* tvp;
+    brp_vertex* tvp = rend.temp_vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -46,13 +45,12 @@ void C2_HOOK_CDECL Vertex_TransformProjectOutcodeBounds(br_geometry* self, br_so
 
 // FUNCTION: CARMA2_HW 0x00547ae0
 // FUNCTION: CARMA2_SW 0x00543180
+// FUNCTION: CARMA2_CHEAT 0x0054d6d0
 void C2_HOOK_CDECL Vertex_TransformProjectOutcode(br_geometry *self, br_soft_renderer* renderer) {
     int v;
-    brp_vertex* tvp;
+    brp_vertex* tvp = rend.temp_vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -68,13 +66,12 @@ void C2_HOOK_CDECL Vertex_TransformProjectOutcode(br_geometry *self, br_soft_ren
 
 // FUNCTION: CARMA2_HW 0x00547d40
 // FUNCTION: CARMA2_SW 0x005433e0
+// FUNCTION: CARMA2_CHEAT 0x0054d930
 void C2_HOOK_CDECL Vertex_OS_TransformProjectBounds(br_geometry* self, br_soft_renderer* renderer) {
     int v;
-    brp_vertex* tvp;
+    brp_vertex* tvp = rend.temp_vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -87,13 +84,12 @@ void C2_HOOK_CDECL Vertex_OS_TransformProjectBounds(br_geometry* self, br_soft_r
 
 // FUNCTION: CARMA2_HW 0x00547f20
 // FUNCTION: CARMA2_SW 0x005435c0
+// FUNCTION: CARMA2_CHEAT 0x0054db10
 void C2_HOOK_CDECL Vertex_OS_TransformProject(br_geometry* self, br_soft_renderer* renderer) {
     int v;
-    brp_vertex* tvp;
+    brp_vertex* tvp = rend.temp_vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -105,16 +101,14 @@ void C2_HOOK_CDECL Vertex_OS_TransformProject(br_geometry* self, br_soft_rendere
 
 // FUNCTION: CARMA2_HW 0x005480a0
 // FUNCTION: CARMA2_SW 0x00543740
+// FUNCTION: CARMA2_CHEAT 0x0054dc90
 void C2_HOOK_CDECL Vertex_OS_TransformProjectBoundsSurf(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -131,16 +125,14 @@ void C2_HOOK_CDECL Vertex_OS_TransformProjectBoundsSurf(br_geometry* self, br_so
 
 // FUNCTION: CARMA2_HW 0x005482c0
 // FUNCTION: CARMA2_SW 0x00543960
+// FUNCTION: CARMA2_CHEAT 0x0054deb0
 void C2_HOOK_CDECL Vertex_OS_TransformProjectSurf(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -156,16 +148,14 @@ void C2_HOOK_CDECL Vertex_OS_TransformProjectSurf(br_geometry* self, br_soft_ren
 
 // FUNCTION: CARMA2_HW 0x00548470
 // FUNCTION: CARMA2_SW 0x00543b10
+// FUNCTION: CARMA2_CHEAT 0x0054e060
 void C2_HOOK_CDECL Vertex_OS_TransformProjectBoundsGeom(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -182,16 +172,14 @@ void C2_HOOK_CDECL Vertex_OS_TransformProjectBoundsGeom(br_geometry* self, br_so
 
 // FUNCTION: CARMA2_HW 0x00548690
 // FUNCTION: CARMA2_SW 0x00543d30
+// FUNCTION: CARMA2_CHEAT 0x0054e280
 void C2_HOOK_CDECL Vertex_OS_TransformProjectGeom(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -207,16 +195,14 @@ void C2_HOOK_CDECL Vertex_OS_TransformProjectGeom(br_geometry* self, br_soft_ren
 
 // FUNCTION: CARMA2_HW 0x00548850
 // FUNCTION: CARMA2_SW 0x00543ef0
+// FUNCTION: CARMA2_CHEAT 0x0054e440
 void C2_HOOK_CDECL Vertex_SurfaceComponentsSurf(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -229,17 +215,15 @@ void C2_HOOK_CDECL Vertex_SurfaceComponentsSurf(br_geometry* self, br_soft_rende
 
 // FUNCTION: CARMA2_HW 0x005488f0
 // FUNCTION: CARMA2_SW 0x00543f90
+// FUNCTION: CARMA2_CHEAT 0x0054e4e0
 void C2_HOOK_CDECL Vertex_SurfaceComponentsTwoSidedSurf(br_geometry* self, br_soft_renderer* renderer) {
     int v;
     int i;
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
     br_vector3 rev_normal;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -262,16 +246,14 @@ void C2_HOOK_CDECL Vertex_SurfaceComponentsTwoSidedSurf(br_geometry* self, br_so
 
 // FUNCTION: CARMA2_HW 0x00548a00
 // FUNCTION: CARMA2_SW 0x005440a0
+// FUNCTION: CARMA2_CHEAT 0x0054e5f0
 void C2_HOOK_CDECL Vertex_SurfaceComponentsGeom(br_geometry* self, br_soft_renderer* renderer) {
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
     int v;
     int i;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -284,17 +266,15 @@ void C2_HOOK_CDECL Vertex_SurfaceComponentsGeom(br_geometry* self, br_soft_rende
 
 // FUNCTION: CARMA2_HW 0x00548aa0
 // FUNCTION: CARMA2_SW 0x00544140
+// FUNCTION: CARMA2_CHEAT 0x0054e690
 void C2_HOOK_CDECL Vertex_SurfaceComponentsTwoSidedGeom(br_geometry* self, br_soft_renderer* renderer) {
-    brp_vertex* tvp;
-    fmt_vertex* vp;
+    brp_vertex* tvp = rend.temp_vertices;
+    fmt_vertex* vp = rend.vertices;
     int v;
     int i;
     br_vector3 rev_normal;
 
-    for (v = 0; v < rend.nvertices; v++) {
-        tvp = &rend.temp_vertices[v];
-        vp = &rend.vertices[v];
-
+    for (v = 0; v < rend.nvertices; v++, vp++, tvp++) {
         if (rend.vertex_counts[v] == 0) {
             continue;
         }
@@ -333,6 +313,7 @@ void C2_HOOK_CDECL Vertex_ForceFront(br_geometry* self, br_soft_renderer* render
 
 // FUNCTION: CARMA2_HW 0x005476a0
 // FUNCTION: CARMA2_SW 0x00542d40
+// FUNCTION: CARMA2_CHEAT 0x0054d290
 void C2_HOOK_CDECL ScratchFree(br_geometry* self, br_soft_renderer* renderer) {
 
     BrScratchFree(rend.scratch);
@@ -341,6 +322,7 @@ void C2_HOOK_CDECL ScratchFree(br_geometry* self, br_soft_renderer* renderer) {
 
 // FUNCTION: CARMA2_HW 0x005476c0
 // FUNCTION: CARMA2_SW 0x00542d60
+// FUNCTION: CARMA2_CHEAT 0x0054d2b0
 void C2_HOOK_CDECL Vertex_ClearFlags(br_geometry* self, br_soft_renderer* renderer) {
     int v;
 
@@ -351,6 +333,7 @@ void C2_HOOK_CDECL Vertex_ClearFlags(br_geometry* self, br_soft_renderer* render
 
 // FUNCTION: CARMA2_HW 0x005476f0
 // FUNCTION: CARMA2_SW 0x00542d90
+// FUNCTION: CARMA2_CHEAT 0x0054d2e0
 void C2_HOOK_STDCALL VertexGeometryFns(br_soft_renderer* renderer, geometry_fn* prim_outcode) {
 
     C2_HOOK_BUG_ON(ENBL_BOUNDS != 0x10);
