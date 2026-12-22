@@ -2167,7 +2167,8 @@ inline void C2_HOOK_FASTCALL ResetPredominantJobbies(void) {
 
 #ifdef REC2_CHEAT
 #ifdef REC2_MATCHING
-#pragma auto_inlin
+#pragma auto_inline(off)
+#endif
 
 // STUB: CARMA2_CHEAT 0x004b10c0
 void C2_HOOK_FASTCALL RebuildOppoPathModel(void) {
@@ -2699,7 +2700,7 @@ void C2_HOOK_FASTCALL MungeOpponents(tU32 pFrame_period) {
         return;
     }
     gAcme_frame_count++;
-    if (!gAcknowledged_start && !gCountdown) {
+    if (!gAcknowledged_start && gCountdown == 0) {
         gAcknowledged_start = 1;
         if (!gStart_jumped) {
             un_stun_flag = 1;

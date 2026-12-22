@@ -213,11 +213,11 @@ extern void C2_HOOK_FASTCALL RebuildOppoPathModel(void);
 
 extern void C2_HOOK_FASTCALL DeleteOrphanNodes(void);
 
+extern void C2_HOOK_FASTCALL TrackElasticateyPath(void);
+
 extern int C2_HOOK_FASTCALL ConsistencyCheck(void);
 
 extern void C2_HOOK_FASTCALL WriteOutOppoPaths(void);
-
-extern void C2_HOOK_FASTCALL TrackElasticateyPath(void);
 
 #endif
 
