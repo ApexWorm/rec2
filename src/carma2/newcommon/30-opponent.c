@@ -622,6 +622,7 @@ void C2_HOOK_CDECL NewObjective(tOpponent_spec* pOpponent_spec, tOpponent_object
 
 // FUNCTION: CARMA2_HW 0x004aae20
 // FUNCTION: CARMA2_SW 0x004a6f90
+// FUNCTION: CARMA2_CHEAT 0x004ac310
 void C2_HOOK_FASTCALL CalcRaceRoute(tOpponent_spec* pOpponent_spec) {
     tS16 section_no;
     tS16 section_no_index;
