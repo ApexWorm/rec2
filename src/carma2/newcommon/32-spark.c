@@ -2267,7 +2267,13 @@ inline void C2_HOOK_FASTCALL MungeSplash(tU32 pTime) {
         for (object = PHILGetFirstObject(); object != NULL; object = PHILGetNextObject(object)) {
             if (object->water_d != 10000.0f && object->last_special_volume != NULL && object->last_special_volume->gravity_multiplier < 1.0f) {
                 if (object != NULL && object->owner != NULL && object->flags_0x238 == 1 && object->owner != NULL && ((tCar_spec*)object->owner)->driver == eDriver_local_human) {
+#ifdef REC2_FIX_BUGS
+                    /* A fixed 100 gave the player's car the same chance of droplets every frame, so more frames
+                     * made more droplets. This is the same chance every 40 ms. */
+                    CreateSplash(object, MIN(100, pTime * 5 / 2));
+#else
                     CreateSplash(object, 100);
+#endif
                 } else {
                     CreateSplash(object, pTime);
                 }
