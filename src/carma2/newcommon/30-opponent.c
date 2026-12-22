@@ -226,11 +226,6 @@ int gStart_jumped;
 // GLOBAL: CARMA2_CHEAT 0x006990fc
 int gAcknowledged_start;
 
-#ifdef REC2_CHEAT
-// GLOBAL: CARMA2_CHEAT 0x00699100
-int gProcessing_opponents;
-#endif
-
 // GLOBAL: CARMA2_HW 0x0074c7c0
 // GLOBAL: CARMA2_SW 0x00742e80
 // GLOBAL: CARMA2_CHEAT 0x00753e60
