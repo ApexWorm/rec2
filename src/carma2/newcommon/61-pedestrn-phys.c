@@ -122,8 +122,6 @@ const char* gPedsFolder;
 // GLOBAL: CARMA2_CHEAT 0x0074be40
 int gGhost_pedestrians = 0;
 
-#define GET_PED_COLLISION_OBJECT(PED) (((PED)->character->field_0x14 & 0x1) ? (PED)->character->personality->form->simple_physicing[(tS8)(PED)->character->field_0x5].collision_info : GetRootObject((PED)->character))
-
 // FUNCTION: CARMA2_HW 0x004d5730
 // FUNCTION: CARMA2_SW 0x004d1e20
 // FUNCTION: CARMA2_CHEAT 0x004db2f0
@@ -2351,7 +2349,7 @@ void C2_HOOK_FASTCALL PedScanForObjects(tPedestrian* pPed, tU32 pTime) {
         BrVector3Copy(&pPed->field_0x0c->field_0x3c, &pos);
         BrVector3Sub(&offset, &pPed->pos, &pos);
         BrVector3Normalise(&pos, &offset);
-        BrMatrix34Rotate(&mat, IRandomPosNeg(0x2aa8), &y_unit_vector);
+        BrMatrix34Rotate(&mat, IRandomPosNeg(BR_ANGLE_DEG(60)), &y_unit_vector);
         BrVector3Copy(&pPed->field_0x0c->field_0xa4, &pos);
         if (BrVector3LengthSquared(&object->v) > 1.0
                 || (gProgram_state.current_car.keys.horn && object == gProgram_state.current_car.collision_info)) {
@@ -2764,12 +2762,12 @@ tPed_face_cache_0x34* C2_HOOK_FASTCALL RecacheAndSetFace(tPedestrian* pPed, int*
     pos = GetPedPos(pPed);
     face_cache = pPed->field_0x0c->field_0xb0;
     if (!pForce && face_cache != NULL
-            && pos->v[0] - face_cache->field_0x18.max.v[0] <= -.21739130434782608
-            && pos->v[1] - face_cache->field_0x18.max.v[1] <= -.21739130434782608
-            && pos->v[2] - face_cache->field_0x18.max.v[2] <= -.21739130434782608
-            && face_cache->field_0x18.min.v[0] - pos->v[0] <= -.21739130434782608
-            && face_cache->field_0x18.min.v[1] - pos->v[1] <= -.21739130434782608
-            && face_cache->field_0x18.min.v[2] - pos->v[2] <= -.21739130434782608) {
+            && pos->v[0] - face_cache->field_0x18.max.v[0] <= -1.5 / WORLD_SCALE_D
+            && pos->v[1] - face_cache->field_0x18.max.v[1] <= -1.5 / WORLD_SCALE_D
+            && pos->v[2] - face_cache->field_0x18.max.v[2] <= -1.5 / WORLD_SCALE_D
+            && face_cache->field_0x18.min.v[0] - pos->v[0] <= -1.5 / WORLD_SCALE_D
+            && face_cache->field_0x18.min.v[1] - pos->v[1] <= -1.5 / WORLD_SCALE_D
+            && face_cache->field_0x18.min.v[2] - pos->v[2] <= -1.5 / WORLD_SCALE_D) {
         if (OutsideFaceXZ(pos, face_cache->field_0x30)) {
             old_face = face_cache->field_0x30;
             SetPedCurrentFace(pPed, pPos);
@@ -3124,6 +3122,8 @@ void C2_HOOK_FASTCALL CBMovedByPhysics(tPed_character_instance* pCharacter, tPhy
     int frame_time;
     int move_id;
 
+#define GET_PED_COLLISION_OBJECT(PED) (((PED)->character->field_0x14 & 0x1) ? (PED)->character->personality->form->simple_physicing[(tS8)(PED)->character->field_0x5].collision_info : GetRootObject((PED)->character))
+
     ped = pCharacter->ped;
     BrVector3Copy(&ped->pos, (br_vector3*)pObject->actor->t.t.mat.m[3]);
     BrVector3Copy(&pCharacter->field_0xd8, &pObject->v);
@@ -3159,6 +3159,8 @@ void C2_HOOK_FASTCALL CBMovedByPhysics(tPed_character_instance* pCharacter, tPhy
     if (!gAction_replay_mode) {
         PipeSinglePedPhysics(((tS16)ped->field_0x06 << 16) | (ped - gPedestrian_array), GetCharacterMatrixPtr(pCharacter));
     }
+
+#undef GET_PED_COLLISION_OBJECT
 }
 
 // FUNCTION: CARMA2_HW 0x004d2c40
