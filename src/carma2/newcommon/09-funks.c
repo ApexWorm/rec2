@@ -101,6 +101,12 @@ int gGroovidelics_array_size;
 // GLOBAL: CARMA2_CHEAT 0x006930d8
 tFunk_temp_buffer* gFunk_temp_vertices;
 
+#ifdef REC2_FIX_BUGS
+#define FUNK_MAX_TEMP_FACES 8192
+#else
+#define FUNK_MAX_TEMP_FACES 500
+#endif
+
 // GLOBAL: CARMA2_HW 0x0068b838
 // GLOBAL: CARMA2_SW 0x00685d98
 // GLOBAL: CARMA2_CHEAT 0x006930e0
@@ -322,6 +328,12 @@ br_uint_32 C2_HOOK_FASTCALL AddProximities(br_actor* pActor, br_material* pMat, 
         the_face = pActor->model->faces;
         for (i = 0; i < pActor->model->nfaces; i++, the_face++) {
             if (the_face->material == the_funk->material) {
+#ifdef REC2_FIX_BUGS
+                /* The original writes past the end of gFunk_temp_vertices */
+                if (the_funk->proximity_count >= FUNK_MAX_TEMP_FACES) {
+                    return 0;
+                }
+#endif
                 for (j = 0; j < 3; j++) {
                     vertex = &pActor->model->vertices[the_face->vertices[j]];
                     the_funk->proximity_array[the_funk->proximity_count].v[j] = vertex->p;
@@ -412,7 +424,7 @@ void C2_HOOK_FASTCALL AddFunkotronics(FILE* pF, int pOwner, int pRef_offset, tCa
     float d_max;
     float s_max;
 
-    gFunk_temp_vertices = BrMemAllocate(500 * sizeof(tFunk_temp_buffer), BR_MEMORY_APPLICATION);
+    gFunk_temp_vertices = BrMemAllocate(FUNK_MAX_TEMP_FACES * sizeof(tFunk_temp_buffer), BR_MEMORY_APPLICATION);
     first_time = 1;
     while (!PFfeof(pF)) {
         PossibleService();
@@ -600,6 +612,12 @@ void C2_HOOK_FASTCALL AddFunkotronics(FILE* pF, int pOwner, int pRef_offset, tCa
                 the_funk->texture_animation_data.frames_info.rock_info.period = (float)SAFE_DIV(GetAScalar(pF));
             }
             the_funk->texture_animation_data.frames_info.texture_count = (int)GetAScalar(pF);
+#ifdef REC2_FIX_BUGS
+            /* The original writes past the end of textures and mat */
+            if (the_funk->texture_animation_data.frames_info.texture_count > FUNK_MAX_FRAMES) {
+                FatalError(kFatalError_FunkotronicFile);
+            }
+#endif
             the_funk->texture_animation_data.frames_info.current_frame = 0;
             the_funk->texture_animation_data.frames_info.has_matrix = 0;
             for (i = 0; i < the_funk->texture_animation_data.frames_info.texture_count; i++) {

@@ -2164,6 +2164,12 @@ typedef struct {
     tCar_spec* car;
 } tFunk_texturebits;
 
+#ifdef REC2_FIX_BUGS
+#define FUNK_MAX_FRAMES 64
+#else
+#define FUNK_MAX_FRAMES 8
+#endif
+
 typedef struct {
     int owner;
     tU32 flags;
@@ -2241,8 +2247,8 @@ typedef struct {
             int texture_count;
             int current_frame;
             int has_matrix;
-            br_pixelmap *textures[8];
-            br_matrix23 mat[8];
+            br_pixelmap *textures[FUNK_MAX_FRAMES];
+            br_matrix23 mat[FUNK_MAX_FRAMES];
         } frames_info;
         struct {
             tU8* flic_data;
