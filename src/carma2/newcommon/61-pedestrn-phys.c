@@ -1282,6 +1282,21 @@ void C2_HOOK_FASTCALL SetPedMove(tPedestrian* pPed, int pMove_action, int pWalk_
 #endif
 }
 
+#ifdef REC2_FIX_BUGS
+/* The ms not yet used for a step in AcceleratePed, for each pedestrian cache entry (the last is for any other cache) */
+static tU32* PedAccelerationTime(tPed_cache_006944c0* pCache) {
+    static tU32 times[REC2_ASIZE(gPed_cache_006944c0) + 1];
+    int i;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPed_cache_006944c0); i++) {
+        if (pCache == &gPed_cache_006944c0[i]) {
+            break;
+        }
+    }
+    return &times[i];
+}
+#endif
+
 // FUNCTION: CARMA2_HW 0x004cc660
 // FUNCTION: CARMA2_SW 0x004c8d60
 // FUNCTION: CARMA2_CHEAT 0x004d21d0
@@ -1292,6 +1307,9 @@ void C2_HOOK_FASTCALL StartPedRunning(tPedestrian* pPed, tU32 pTime, int pArg3) 
         && pPed->field_0x0c != NULL) {
         pPed->field_0x0c->field_0x80 = 100;
         pPed->field_0x0c->field_0xb8 = 0.09f;
+#ifdef REC2_FIX_BUGS
+        *PedAccelerationTime(pPed->field_0x0c) = 0;
+#endif
         SetPedMove(pPed, pArg3 ? 40 : 41, pPed->field_0x0c->field_0x80, 0, 0, pTime, ePed_action_running);
     } else {
         SetPedMove(pPed, pArg3 ? 40 : 41, -1, 0, 0, pTime, ePed_action_running);
@@ -1301,10 +1319,26 @@ void C2_HOOK_FASTCALL StartPedRunning(tPedestrian* pPed, tU32 pTime, int pArg3) 
 inline void C2_HOOK_FASTCALL AcceleratePed(tPedestrian* pPed, tU32 pTime) {
     tU32 acceleration;
     float speed;
+#ifdef REC2_FIX_BUGS
+    tU32* time;
+#endif
 
     if (pPed->field_0x0c != NULL && pPed->field_0x0c->field_0x80 != 0) {
         if (!gAction_replay_mode || ARGetReplayRate() >= 0.0f) {
+#ifdef REC2_FIX_BUGS
+            /* The original rounds every step up to a whole unit, so with frames shorter than 10 ms pedestrians break
+             * into a run too fast. Take steps of 10 ms: 100 units a second, the same as the original at 25 or 100
+             * frames per second. */
+            time = PedAccelerationTime(pPed->field_0x0c);
+            *time += gFrame_period;
+            while (*time >= 10 && pPed->field_0x0c->field_0x80 >= 31) {
+                *time -= 10;
+                pPed->field_0x0c->field_0x80 = (tU32)(pPed->field_0x0c->field_0x80 - 10 * pPed->field_0x0c->field_0xb8);
+            }
+            *time %= 10;
+#else
             pPed->field_0x0c->field_0x80 = (tU32)(pPed->field_0x0c->field_0x80 - gFrame_period * pPed->field_0x0c->field_0xb8);
+#endif
             acceleration = pPed->field_0x0c->field_0x80;
             if (acceleration < 31) {
                 acceleration = 30;
