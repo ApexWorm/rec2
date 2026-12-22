@@ -38,6 +38,7 @@ int gNext_oil_pixie = 0;
 
 // GLOBAL: CARMA2_HW 0x00691714
 // GLOBAL: CARMA2_SW 0x0068b76c
+// GLOBAL: CARMA2_CHEAT 0x00698fbc
 int gBig_bang = 0;
 
 // GLOBAL: CARMA2_HW 0x0074a68c
@@ -224,10 +225,17 @@ void C2_HOOK_FASTCALL SetInitialOilStuff(tOil_spill_info* pOil, br_model* pModel
     BrModelUpdate(pModel, BR_MODU_ALL);
 }
 
-// ProcessOilSpills
+// STUB: CARMA2_HW 0x004a6e50
+// STUB: CARMA2_SW 0x004a2fc0
+// STUB: CARMA2_CHEAT 0x004a8160
+void C2_HOOK_FASTCALL ProcessOilSpills(tU32 pFrame_period) {
+
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004a74e0
 // FUNCTION: CARMA2_SW 0x004a3650
+// FUNCTION: CARMA2_CHEAT 0x004a87f0
 int C2_HOOK_FASTCALL GetOilSpillCount(void) {
     return (int)REC2_ASIZE(gOily_spills);
 }
