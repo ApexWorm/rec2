@@ -213,6 +213,7 @@ void C2_HOOK_FASTCALL S3Disable(void) {
 
 // FUNCTION: CARMA2_HW 0x00564d0a
 // FUNCTION: CARMA2_SW 0x005603aa
+// FUNCTION: CARMA2_CHEAT 0x0056a8fa
 void C2_HOOK_FASTCALL S3Toggle(void) {
 
     if (gS3_enabled) {
@@ -1044,6 +1045,8 @@ void C2_HOOK_FASTCALL S3StopMidi(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0056a433
+// FUNCTION: CARMA2_SW 0x00565ad3
+// FUNCTION: CARMA2_CHEAT 0x00570023
 void C2_HOOK_FASTCALL S3ToggleMidi(void) {
 
     if (gS3_enable_midi) {
@@ -1055,6 +1058,8 @@ void C2_HOOK_FASTCALL S3ToggleMidi(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x0056a45c
+// FUNCTION: CARMA2_SW 0x00565afc
+// FUNCTION: CARMA2_CHEAT 0x0057004c
 int C2_HOOK_FASTCALL S3IsMidiEnabled(void) {
 
     if (gS3_enable_midi) {
@@ -1075,6 +1080,7 @@ void C2_HOOK_FASTCALL S3StopCDA(void) {
 
 // FUNCTION: CARMA2_HW 0x0056a7bd
 // FUNCTION: CARMA2_SW 0x00565e5d
+// FUNCTION: CARMA2_CHEAT 0x005703ad
 void C2_HOOK_FASTCALL S3StopMidiInternal(void) {
 
     if (gS3_enable_midi) {
@@ -1357,18 +1363,24 @@ int C2_HOOK_FASTCALL S3FreeUnboundChannels(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x005656ea
+// FUNCTION: CARMA2_SW 0x00560d8a
+// FUNCTION: CARMA2_CHEAT 0x0056b2da
 int C2_HOOK_FASTCALL S3GetTerminationReason(tS3_channel* pChannel) {
 
     return pChannel->termination_reason;
 }
 
 // FUNCTION: CARMA2_HW 0x005656fb
+// FUNCTION: CARMA2_SW 0x00560d9b
+// FUNCTION: CARMA2_CHEAT 0x0056b2eb
 int C2_HOOK_FASTCALL S3GetRepetitions(tS3_channel* pChannel) {
 
     return pChannel->repetitions;
 }
 
 // FUNCTION: CARMA2_HW 0x0056570c
+// FUNCTION: CARMA2_SW 0x00560dac
+// FUNCTION: CARMA2_CHEAT 0x0056b2fc
 int C2_HOOK_FASTCALL S3CountActiveChannels(tS3_outlet* pOutlet) {
     int count;
     tS3_channel* channel;
@@ -1413,6 +1425,7 @@ int C2_HOOK_FASTCALL S3SoundStillPlaying(int pTag) {
 
 // FUNCTION: CARMA2_HW 0x0056583f
 // FUNCTION: CARMA2_SW 0x00560edf
+// FUNCTION: CARMA2_CHEAT 0x0056b42f
 int C2_HOOK_FASTCALL S3GetLastError(void) {
 
     return gS3_last_error;
@@ -1420,6 +1433,7 @@ int C2_HOOK_FASTCALL S3GetLastError(void) {
 
 // FUNCTION: CARMA2_HW 0x005649c8
 // FUNCTION: CARMA2_SW 0x00560068
+// FUNCTION: CARMA2_CHEAT 0x0056a5b8
 int C2_HOOK_FASTCALL S3SetVolume(int pVolume) {
     tS3_outlet* outlet;
 
@@ -1440,6 +1454,8 @@ int C2_HOOK_FASTCALL S3SetVolume(int pVolume) {
 }
 
 // FUNCTION: CARMA2_HW 0x00564a56
+// FUNCTION: CARMA2_SW 0x005600f6
+// FUNCTION: CARMA2_CHEAT 0x0056a646
 tS3_error_codes C2_HOOK_FASTCALL S3UpdateFrequencySampleChannel(tS3_sound_tag pChannel_tag, int pPitch) {
     tS3_channel* channel;
 
@@ -1472,6 +1488,8 @@ int C2_HOOK_FASTCALL S3ServiceSpatialSound(tS3_channel* pChannel) {
 }
 
 // FUNCTION: CARMA2_HW 0x0056a410
+// FUNCTION: CARMA2_SW 0x00565ab0
+// FUNCTION: CARMA2_CHEAT 0x00570000
 void C2_HOOK_FASTCALL S3EnableMidi(void) {
 
     gS3_enable_midi = 1;
@@ -1532,6 +1550,8 @@ tS3_sound_source* C2_HOOK_FASTCALL S3CreateSoundSourceBR(br_vector3* pPosition, 
 }
 
 // FUNCTION: CARMA2_HW 0x00565bbc
+// FUNCTION: CARMA2_SW 0x0056125c
+// FUNCTION: CARMA2_CHEAT 0x0056b7ac
 int C2_HOOK_FASTCALL S3IsCDAEnabled(void) {
 
     if (gS3_CDA_enabled) {
@@ -1620,6 +1640,7 @@ tS3_channel* C2_HOOK_FASTCALL S3AllocateChannel(tS3_outlet* pOutlet, int pPriori
 
 // FUNCTION: CARMA2_HW 0x00569b86
 // FUNCTION: CARMA2_SW 0x00565226
+// FUNCTION: CARMA2_CHEAT 0x0056f777
 int C2_HOOK_FASTCALL S3MIDILoadSong2(tS3_channel* pChannel) {
     return 0;
 }
@@ -1818,6 +1839,7 @@ int C2_HOOK_FASTCALL S3StartSound(tS3_outlet* pOutlet, tS3_sound_id pSound) {
 
 // FUNCTION: CARMA2_HW 0x00564807
 // FUNCTION: CARMA2_SW 0x0055fea7
+// FUNCTION: CARMA2_CHEAT 0x0056a3f7
 int C2_HOOK_FASTCALL S3SetChannelVolume(int pChannel_tag, int pVolume) {
     tS3_channel* channel;
     if (gS3_enabled) {
@@ -1847,6 +1869,8 @@ int C2_HOOK_FASTCALL S3SetChannelVolume(int pChannel_tag, int pVolume) {
 }
 
 // FUNCTION: CARMA2_HW 0x005648c3
+// FUNCTION: CARMA2_SW 0x0055ff63
+// FUNCTION: CARMA2_CHEAT 0x0056a4b3
 tS3_error_codes C2_HOOK_FASTCALL S3SetChannelPitch(tS3_sound_tag pChannel_tag, int pPitch) {
     tS3_channel* channel;
 
@@ -1970,6 +1994,7 @@ int C2_HOOK_FASTCALL S3StartSound2(tS3_outlet* pOutlet, tS3_sound_id pSound, int
 
 // FUNCTION: CARMA2_HW 0x0056a687
 // FUNCTION: CARMA2_SW 0x00565d27
+// FUNCTION: CARMA2_CHEAT 0x00570277
 tS3_error_codes C2_HOOK_FASTCALL S3MIDITagHasStoppedPlaying(int pTag) {
     tS3_channel* channel;
 
@@ -2008,6 +2033,7 @@ int C2_HOOK_FASTCALL S3IsCDAPlaying(void) {
 
 // FUNCTION: CARMA2_HW 0x00565d24
 // FUNCTION: CARMA2_SW 0x005613c4
+// FUNCTION: CARMA2_CHEAT 0x0056b914
 int C2_HOOK_FASTCALL S3UpdateCDAVolume(tS3_channel* pChannel, int pVolume) {
 
     if (pVolume < 0) {
