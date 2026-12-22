@@ -122,6 +122,9 @@ tShrapnel gShrapnel[30] = { 0 };
 // GLOBAL: CARMA2_SW 0x006a30f8
 // GLOBAL: CARMA2_CHEAT 0x006b1220
 tSmoke_column gSmoke_column[10] = { 0 };
+#ifdef REC2_FIX_BUGS
+static tU32 gSmoke_column_puff_time[REC2_ASIZE(gSmoke_column)]; /* ms since the last puff */
+#endif
 
 // GLOBAL: CARMA2_HW 0x006a9b80
 // GLOBAL: CARMA2_SW 0x006a35d0
@@ -1385,6 +1388,9 @@ void C2_HOOK_FASTCALL CreateSmokeColumn2(int pType, br_actor* pActor, tCar_spec*
     gSmoke_column[gNext_column].colour = pColour;
     gSmoke_column[gNext_column].lifetime = pLifetime;
     gSmoke_column[gNext_column].time = 0;
+#ifdef REC2_FIX_BUGS
+    gSmoke_column_puff_time[gNext_column] = 0;
+#endif
     gSmoke_column[gNext_column].smudge_timer = 1000;
     gSmoke_column[gNext_column].vertex_index = pVertex_index;
     gSmoke_column[gNext_column].upright = 1;
@@ -1720,7 +1726,20 @@ void C2_HOOK_FASTCALL MungeSmokeColumn(tU32 pTime) {
             }
         }
         gSmoke_column[i].time += pTime;
+#ifdef REC2_FIX_BUGS
+        /* The original makes a puff every frame, so the more frames per second, the sooner the columns reuse the 25
+         * shared puffs and the shorter they get. Make one every 40 ms, as at 25 frames per second. */
         if (gSmoke_column[i].time > 200) {
+            gSmoke_column_puff_time[i] += pTime;
+        }
+        if (gSmoke_column_puff_time[i] >= 40) {
+            gSmoke_column_puff_time[i] -= 40;
+            if (gSmoke_column_puff_time[i] >= 40) {
+                gSmoke_column_puff_time[i] = 0; /* never more than one puff per frame */
+            }
+#else
+        if (gSmoke_column[i].time > 200) {
+#endif
             gSmoke_column[i].time -= pTime;
             gSmoke_column[i].count++;
             pos.v[0] = SRandomBetween(-0.03f, 0.03f) + gSmoke_column[i].pos.v[0];
