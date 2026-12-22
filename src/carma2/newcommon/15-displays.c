@@ -1619,7 +1619,11 @@ void C2_HOOK_FASTCALL DoInstruments(tU32 pThe_time) {
 
     if (gCar_to_view != NULL && gCar_to_view->driver >= eDriver_oppo) {
         speed_mph = gCar_to_view->speedo_speed * WORLD_SCALE * 2250.0;
+#ifdef REC2_FIX_BUGS
+        if (!(speed_mph >= 0.0 && speed_mph < 1000000.0)) { /* also when it is not a number */
+#else
         if (speed_mph < 0.0) {
+#endif
             speed_mph = 0.0;
         }
 #ifdef REC2_CHEAT
@@ -1761,7 +1765,11 @@ void C2_HOOK_FASTCALL DoInstruments(tU32 pThe_time) {
 
     if (gCar_to_view != NULL && gCar_to_view->driver >= eDriver_oppo) {
         speed_mph = gCar_to_view->speedo_speed * WORLD_SCALE * 2250.0;
+#ifdef REC2_FIX_BUGS
+        if (!(speed_mph >= 0.0 && speed_mph < 1000000.0)) { /* also when it is not a number */
+#else
         if (speed_mph < 0.0) {
+#endif
             speed_mph = 0.0;
         }
         if (gHeadup_detail_level == 0 || gHeadup_detail_level == 3) {

@@ -1241,6 +1241,11 @@ void C2_HOOK_FASTCALL DrawNumberAt(const br_pixelmap* pSrc, br_pixelmap* pDest, 
     int i;
     int digit;
 
+#ifdef REC2_FIX_BUGS
+    if (pValue < 0) {
+        pValue = 0; /* a negative digit reads outside the picture */
+    }
+#endif
     for (i = pDigit_count - 1; i >= 0; i--) {
         digit = pValue % 10;
         pValue /= 10;
@@ -1255,6 +1260,11 @@ void C2_HOOK_FASTCALL DrawNumberAt(const br_pixelmap* pSrc, int pX, int pY, int 
     int i;
     int digit;
 
+#ifdef REC2_FIX_BUGS
+    if (pValue < 0) {
+        pValue = 0; /* a negative digit reads outside the picture */
+    }
+#endif
     for (i = pDigit_count - 1; i >= 0; i--) {
         digit = pValue % 10;
         pValue /= 10;
