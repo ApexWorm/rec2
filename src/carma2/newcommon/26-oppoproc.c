@@ -346,7 +346,12 @@ int C2_HOOK_FASTCALL CalcSOCs(int pSection_no, int pCount_corners, tCorner* pCor
             pSocs[count_socs].field_0x0 = 0;
             pSocs[count_socs].field_0x4 = i;
             pCorners[i].field_0x18 = (int)sqrt((pCorners[i].field_0x08 * WORLD_SCALE * 7.5f) * (CornerFudge(pCar_spec) * CornerFudge(pCar_spec)));
+#ifdef REC2_FIX_BUGS
+            /* The original does not stop at the end of the route (-1): it loops forever when the route ends before the corner */
+            for (; pSection_no != -1 && pSection_no != pCorners[i].section; pSection_no = GetOpponentsNextSection(pOpponent_spec, pSection_no)) {
+#else
             for (; pSection_no != pCorners[i].section; pSection_no = GetOpponentsNextSection(pOpponent_spec, pSection_no)) {
+#endif
                 if (pCorners[i].field_0x18 > GetOpponentsSectionMaxSpeed(pOpponent_spec, pSection_no, 1)) {
                     pCorners[i].field_0x18 = GetOpponentsSectionMaxSpeed(pOpponent_spec, pSection_no, 1);
                 }
