@@ -124,7 +124,7 @@ inline int C2_HOOK_FASTCALL NearestSectionInStraight(const br_vector2* pPos2d, c
 
     BrVector2Sub(&dir, pFinish2d, pStart2d);
     BrVector2Sub(&rel_pos, pPos2d, pStart2d);
-    t = BrVector2Dot(&dir, &rel_pos) / BrVector2Dot(&dir, &dir);
+    t = BrVector2Dot(&dir, &rel_pos) / BrVector2Length(&dir);
     length = 0.0f;
     for (;;) {
         int smaller;
@@ -456,7 +456,7 @@ tFollow_path_result C2_HOOK_FASTCALL ProcessFollowPath(tOpponent_spec* pOpponent
                 curv = -car_spec->maxcurve;
             }
         }
-        if (VEHICLE_TYPE_FROM_ID((tU16)car_spec->car_ID) == eVehicle_rozzer) {
+        if (VEHICLE_TYPE_FROM_ID(car_spec->car_ID) == eVehicle_rozzer) {
             effective_speed_factor = gCop_speed_factor;
         } else {
             effective_speed_factor = gOpponent_speed_factor;
@@ -614,5 +614,3 @@ inline tFollow_path_result C2_HOOK_FASTCALL FollowCheatyPath(tOpponent_spec* pOp
     PointActorAlongThisBloodyVector(pOpponent_spec->car_spec->car_master_actor, &car_to_end);
     return eFPR_OK;
 }
-
-
