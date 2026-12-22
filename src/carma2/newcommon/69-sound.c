@@ -617,7 +617,13 @@ void C2_HOOK_FASTCALL SoundService(void) {
     gLast_sound_service = PDGetTotalTime();
     if (gCDA_started_playing) {
         tU32 now = PDGetTotalTime();
+#ifdef REC2_FIX_BUGS
+        /* StartMusic does nothing while the music is turned down, so don't retry (and log) every frame */
+        if (now > gNext_track_finished_check && !S3IsCDAPlaying()
+                && (!gINT_00595c44 || gProgram_state.music_volume >= 128)) {
+#else
         if (now > gNext_track_finished_check && !S3IsCDAPlaying()) {
+#endif
 #ifdef REC2_V101A
             dr_dprintf("CD: Stopping and starting for no apparent reason, playing? %d",0);
 #endif
