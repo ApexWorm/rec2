@@ -24,6 +24,20 @@ extern int gGrudge_reduction_per_period;
 extern br_scalar gMinimum_yness_before_knackerisation;
 extern tU32 gAcme_frame_count;
 extern int gActive_car_list_rebuild_required;
+extern br_material* gMat_dk_yel;
+extern br_material* gMat_md_yel;
+extern br_material* gMat_lt_yel;
+extern br_material* gMat_dk_red;
+extern br_material* gMat_md_red;
+extern br_material* gMat_lt_red;
+extern br_material* gMat_dk_grn;
+extern br_material* gMat_md_grn;
+extern br_material* gMat_lt_grn;
+extern br_material* gMat_dk_blu;
+extern br_material* gMat_lt_blu;
+extern br_material* gMat_dk_turq;
+extern br_material* gMat_lt_turq;
+extern br_material* gMat_dk_gry;
 extern int gNumber_of_cops_before_faffage;
 extern int gNum_of_opponents_completing_race;
 extern int gNum_of_opponents_getting_near;
@@ -52,6 +66,7 @@ extern float gHead_on_cos_value;
 extern int gProcessing_opponents;
 extern tU32 gNext_elastication;
 extern tU32 gNext_write_during_elastication;
+extern char gOppo_path_filename[256];
 #endif
 
 extern void C2_HOOK_CDECL DoNotDprintf(const char* pMessage, ...);
@@ -62,7 +77,7 @@ extern tS16 C2_HOOK_FASTCALL ReallocExtraPathNodes(int pHow_many_then);
 
 extern tS16 C2_HOOK_FASTCALL ReallocExtraPathSections(int pHow_many_then);
 
-extern int C2_HOOK_FASTCALL PointVisibleFromHere(br_vector3* pFrom, br_vector3* pTo);
+extern int C2_HOOK_FASTCALL PointVisibleFromHere(const br_vector3* pFrom, const br_vector3* pTo);
 
 extern void C2_HOOK_FASTCALL WeightedFindNearestNodeAndSection(tCar_spec* pCar, const br_vector3* pActor_coords, int* pNearest_node_section_no, int* pNearest_node, br_scalar* pT, br_scalar pWeight);
 
@@ -106,7 +121,7 @@ extern void C2_HOOK_FASTCALL StunTheBugger(tOpponent_spec* pOpponent, int pMilli
 
 extern void C2_HOOK_FASTCALL UnStunTheBugger(tOpponent_spec* pOpponent);
 
-// ProcessCompleteRace
+extern void C2_HOOK_FASTCALL ProcessCompleteRace(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
 extern void C2_HOOK_FASTCALL StartRecordingTrail(tCar_spec* pPursuee);
 
@@ -118,17 +133,17 @@ extern tS16 C2_HOOK_FASTCALL FindNearestTrailSection(tOpponent_spec* pOpponent_s
 
 extern void C2_HOOK_FASTCALL ProcessPursueAndTwat(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessRunAway
+extern void C2_HOOK_FASTCALL ProcessRunAway(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
 extern void C2_HOOK_FASTCALL ProcessWaitForSomeHaplessSod(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessReturnToStart
+extern void C2_HOOK_FASTCALL ProcessReturnToStart(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessLevitate
+extern void C2_HOOK_FASTCALL ProcessLevitate(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
 extern void C2_HOOK_FASTCALL ProcessGetNearPlayer(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
-// ProcessFrozen
+extern void C2_HOOK_FASTCALL ProcessFrozen(tOpponent_spec* pOpponent_spec, tProcess_objective_command pCommand);
 
 extern int C2_HOOK_FASTCALL HeadOnWithPlayerPossible(tOpponent_spec* pOpponent_spec);
 
@@ -184,12 +199,11 @@ extern void C2_HOOK_FASTCALL CalcPlayerConspicuousness(tOpponent_spec* pOpponent
 
 // CalcOpponentConspicuousnessWithAViewToCheatingLikeFuck
 
-// NumberOfOpponentsStillRunning
+extern int C2_HOOK_FASTCALL NumberOfOpponentsStillRunning(void);
 
 extern void C2_HOOK_FASTCALL ResetPredominantJobbies(void);
 
 #ifdef REC2_CHEAT
-extern char gOppo_path_filename[256];
 
 extern void C2_HOOK_FASTCALL DeleteSection(tS16 pSection_to_delete);
 
@@ -204,6 +218,7 @@ extern int C2_HOOK_FASTCALL ConsistencyCheck(void);
 extern void C2_HOOK_FASTCALL WriteOutOppoPaths(void);
 
 extern void C2_HOOK_FASTCALL TrackElasticateyPath(void);
+
 #endif
 
 extern void C2_HOOK_FASTCALL LoadCopCars(tRace_info* pRace_info);
