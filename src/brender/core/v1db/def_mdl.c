@@ -11,6 +11,8 @@
 #include "brender/br_types.h"
 
 // GLOBAL: CARMA2_HW 0x00665208
+// GLOBAL: CARMA2_SW 0x0065f9a0
+// GLOBAL: CARMA2_CHEAT 0x0066cac0
 br_face default_model_faces[] = {
     { { 0, 1, 2, }, 1, NULL, 0, 0, 0, 0, BR_MATF_SMOOTH, },
     { { 0, 2, 3, }, 1, NULL, 0, 0, 0, 0, BR_MATF_LIGHT, },
@@ -27,6 +29,8 @@ br_face default_model_faces[] = {
 };
 
 // GLOBAL: CARMA2_HW 0x006650c8
+// GLOBAL: CARMA2_SW 0x0065f860
+// GLOBAL: CARMA2_CHEAT 0x0066c980
 br_vertex default_model_vertices[] = {
     { { { -1.f, -1.f,  1.f }, }, { { .0f,  .99f, }, }, },
     { { {  1.f, -1.f,  1.f }, }, { { .99f, .99f, }, }, },
