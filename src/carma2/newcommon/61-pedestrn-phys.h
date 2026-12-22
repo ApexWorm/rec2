@@ -16,7 +16,6 @@ extern int gAnimalsOn;
 extern int gFlameThrowerOn;
 extern int gExplosives_on;
 extern int gGoreLevel;
-
 extern float gPed_tumble_spin;
 extern const char* gForm_non_humanoid_names[1];
 extern const float gFlamed_ped_flame_scales[7];
