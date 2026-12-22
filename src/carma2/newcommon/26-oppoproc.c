@@ -158,7 +158,7 @@ int C2_HOOK_FASTCALL TimeToStopStruggling(tOpponent_spec* pOpponent_spec) {
 
     if (gTime_stamp_for_this_munging >
         (float)(750 * (pOpponent_spec->follow_path_data.number_of_struggles - 1))
-            - pOpponent_spec->car_spec->collision_info->M * -30.f
+            - pOpponent_spec->car_spec->collision_info->M * -30.0f
             + (float)(pOpponent_spec->follow_path_data.struggle_time + 2750)) {
         return 1;
     } else {
@@ -244,7 +244,7 @@ inline int C2_HOOK_FASTCALL NearestSectionInStraight(const br_vector2* pPos2d, c
 
     BrVector2Sub(&dir, pFinish2d, pStart2d);
     BrVector2Sub(&rel_pos, pPos2d, pStart2d);
-    t = BrVector2Dot(&dir, &rel_pos) / BrVector2Dot(&dir, &dir);
+    t = BrVector2Dot(&dir, &rel_pos) / BrVector2Length(&dir);
     length = 0.0f;
     for (;;) {
         int smaller;
@@ -392,119 +392,6 @@ inline void C2_HOOK_FASTCALL SetCurvature(tCar_spec* pCar_spec, float pCurvature
     } else {
         pCar_spec->curvature = pCurvature;
     }
-}
-
-inline tFollow_path_result C2_HOOK_FASTCALL FollowCheatyPath(tOpponent_spec* pOpponent_spec) {
-    tFollow_path_data* data;
-    br_vector3 a;
-    br_vector3 p;
-    br_vector3 section_v;
-    br_vector3 car_to_end;
-    br_vector3 car_to_intersect;
-    const br_vector3* start;
-    const br_vector3* finish;
-    br_scalar t;
-    br_scalar frame_period_in_secs;
-    br_scalar distance_to_end;
-    br_scalar distance_to_intersect;
-    br_scalar desired_speed_BRU;
-
-    data = &pOpponent_spec->follow_path_data;
-    start = GetOpponentsSectionStartNodePoint(pOpponent_spec, data->section_no);
-    finish = GetOpponentsSectionFinishNodePoint(pOpponent_spec, data->section_no);
-    if (data->cheating != pOpponent_spec->cheating) {
-        data->cheating = pOpponent_spec->cheating;
-        if (data->cheating) {
-            DoNotDprintf_oppoproc("%s: Dematerialising", pOpponent_spec->car_spec->driver_name);
-            BrVector3Sub(&section_v, finish, start);
-            BrVector3Sub(&p, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, start);
-            t = BrVector3Dot(&section_v, &p) / BrVector3LengthSquared(&section_v);
-            if (t < 0.0f) {
-                BrVector3Copy(&data->cheaty_intersect, start);
-            } else if (t > 1.0f) {
-                BrVector3Copy(&data->cheaty_intersect, finish);
-            } else {
-                BrVector3Scale(&data->cheaty_intersect, &section_v, t);
-                BrVector3Accumulate(&data->cheaty_intersect, start);
-            }
-            frame_period_in_secs = (br_scalar)(gFrame_period_for_this_munging / 1000.0 * 6.0f);
-            BrVector3Sub(&car_to_intersect, &data->cheaty_intersect, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
-            TurnOpponentPhysicsOff(pOpponent_spec);
-            distance_to_intersect = BrVector3Length(&car_to_intersect);
-            if (distance_to_intersect < frame_period_in_secs) {
-                data->moving_to_intersect = 0;
-                BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &data->cheaty_intersect);
-            } else {
-                data->moving_to_intersect = 1;
-                BrVector3Normalise(&car_to_intersect, &car_to_intersect);
-                BrVector3Scale(&car_to_intersect, &car_to_intersect, frame_period_in_secs);
-                BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &car_to_intersect);
-            }
-            return eFPR_OK;
-        }
-        BrVector3Sub(&car_to_end, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
-        distance_to_end = BrVector3Length(&car_to_end);
-        DoNotDprintf_oppoproc("%s: Rematerialising from FollowCheatyPath()...", pOpponent_spec->car_spec->driver_name);
-        if (data->section_no < 0) {
-            PDFatalError("No useful section number in ProcessCheatyPath()");
-        }
-        if (GetOpponentsSectionMaxSpeed(pOpponent_spec, data->section_no, 1) < 255) {
-            desired_speed_BRU = (br_scalar)(GetOpponentsSectionMaxSpeed(pOpponent_spec, data->section_no, 1) / WORLD_SCALE_D);
-        } else if (GetOpponentsSectionMinSpeed(pOpponent_spec, data->section_no, 1) > 0) {
-            desired_speed_BRU = (br_scalar)(GetOpponentsSectionMinSpeed(pOpponent_spec, data->section_no, 1) / WORLD_SCALE_D);
-        } else {
-            desired_speed_BRU = MAX(MIN(7.0f, 2.0f * distance_to_end), 1.0f);
-        }
-        if (RematerialiseOpponentOnThisSection(pOpponent_spec, data->section_no, desired_speed_BRU)) {
-            pOpponent_spec->car_spec->brake_force = 0.0f;
-            pOpponent_spec->car_spec->acc_force = 0.0f;
-            return eFPR_OK;
-        }
-        data->cheating = 1;
-    }
-    frame_period_in_secs = (br_scalar)(gFrame_period_for_this_munging / 1000.0 * 6.0f);
-    BrVector3Set(&pOpponent_spec->car_spec->collision_info->v, 0.0f, 41.4f, 0.0f);
-    if (data->moving_to_intersect) {
-        BrVector3Sub(&car_to_intersect, &data->cheaty_intersect, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
-        distance_to_intersect = BrVector3Length(&car_to_intersect);
-        if (distance_to_intersect < frame_period_in_secs) {
-            data->moving_to_intersect = 0;
-            BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &data->cheaty_intersect);
-            BrVector3Sub(&car_to_end, finish, start);
-        } else {
-            BrVector3Normalise(&car_to_end, &car_to_intersect);
-            BrVector3Scale(&car_to_end, &car_to_end, frame_period_in_secs);
-            BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &car_to_end);
-        }
-        PointActorAlongThisBloodyVector(pOpponent_spec->car_spec->car_master_actor, &car_to_end);
-        return eFPR_OK;
-    }
-    while (frame_period_in_secs > 0.0f) {
-        BrVector3Sub(&a, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
-        distance_to_end = BrVector3Length(&a);
-        if (distance_to_end < frame_period_in_secs) {
-            frame_period_in_secs -= distance_to_end;
-            BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, finish);
-            DoNotDprintf_oppoproc("%s: ProcessFollowPath() - current section %d(#%d) (cheating)", pOpponent_spec->car_spec->driver_name, data->section_no, GetOpponentsRealSection(pOpponent_spec, data->section_no));
-            data->section_no = GetOpponentsNextSection(pOpponent_spec, data->section_no);
-            if (data->section_no == -1) {
-                pOpponent_spec->car_spec->acc_force = 0.0f;
-                pOpponent_spec->car_spec->brake_force = 0.0f;
-                DoNotDprintf_oppoproc("%s: ProcessFollowPath() - reached end of path while cheating", pOpponent_spec->car_spec->driver_name);
-                return eFPR_end_of_path;
-            }
-            DoNotDprintf_oppoproc("%s: ProcessFollowPath() - next section %d(#%d) (cheating)", pOpponent_spec->car_spec->driver_name, data->section_no, GetOpponentsRealSection(pOpponent_spec, data->section_no));
-            start = GetOpponentsSectionStartNodePoint(pOpponent_spec, data->section_no);
-            finish = GetOpponentsSectionFinishNodePoint(pOpponent_spec, data->section_no);
-        } else {
-            BrVector3Scale(&p, &a, frame_period_in_secs / distance_to_end);
-            BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &p);
-            frame_period_in_secs = 0.0f;
-        }
-    }
-    BrVector3Sub(&car_to_end, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
-    PointActorAlongThisBloodyVector(pOpponent_spec->car_spec->car_master_actor, &car_to_end);
-    return eFPR_OK;
 }
 
 // FUNCTION: CARMA2_HW 0x004af960
@@ -763,7 +650,7 @@ tFollow_path_result C2_HOOK_FASTCALL ProcessFollowPath(tOpponent_spec* pOpponent
                 curv = -car_spec->maxcurve;
             }
         }
-        if (VEHICLE_TYPE_FROM_ID((tU16)car_spec->car_ID) == eVehicle_rozzer) {
+        if (VEHICLE_TYPE_FROM_ID(car_spec->car_ID) == eVehicle_rozzer) {
             effective_speed_factor = gCop_speed_factor;
         } else {
             effective_speed_factor = gOpponent_speed_factor;
@@ -809,4 +696,115 @@ tFollow_path_result C2_HOOK_FASTCALL ProcessFollowPath(tOpponent_spec* pOpponent
     }
 }
 
+inline tFollow_path_result C2_HOOK_FASTCALL FollowCheatyPath(tOpponent_spec* pOpponent_spec) {
+    tFollow_path_data* data;
+    br_vector3 a;
+    br_vector3 p;
+    br_vector3 section_v;
+    br_vector3 car_to_end;
+    br_vector3 car_to_intersect;
+    const br_vector3* start;
+    const br_vector3* finish;
+    br_scalar t;
+    br_scalar frame_period_in_secs;
+    br_scalar distance_to_end;
+    br_scalar distance_to_intersect;
+    br_scalar desired_speed_BRU;
 
+    data = &pOpponent_spec->follow_path_data;
+    start = GetOpponentsSectionStartNodePoint(pOpponent_spec, data->section_no);
+    finish = GetOpponentsSectionFinishNodePoint(pOpponent_spec, data->section_no);
+    if (data->cheating != pOpponent_spec->cheating) {
+        data->cheating = pOpponent_spec->cheating;
+        if (data->cheating) {
+            DoNotDprintf_oppoproc("%s: Dematerialising", pOpponent_spec->car_spec->driver_name);
+            BrVector3Sub(&section_v, finish, start);
+            BrVector3Sub(&p, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, start);
+            t = BrVector3Dot(&section_v, &p) / BrVector3LengthSquared(&section_v);
+            if (t < 0.0f) {
+                BrVector3Copy(&data->cheaty_intersect, start);
+            } else if (t > 1.0f) {
+                BrVector3Copy(&data->cheaty_intersect, finish);
+            } else {
+                BrVector3Scale(&data->cheaty_intersect, &section_v, t);
+                BrVector3Accumulate(&data->cheaty_intersect, start);
+            }
+            frame_period_in_secs = (br_scalar)(gFrame_period_for_this_munging / 1000.0 * 6.0f);
+            BrVector3Sub(&car_to_intersect, &data->cheaty_intersect, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+            TurnOpponentPhysicsOff(pOpponent_spec);
+            distance_to_intersect = BrVector3Length(&car_to_intersect);
+            if (distance_to_intersect < frame_period_in_secs) {
+                data->moving_to_intersect = 0;
+                BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &data->cheaty_intersect);
+            } else {
+                data->moving_to_intersect = 1;
+                BrVector3Normalise(&car_to_intersect, &car_to_intersect);
+                BrVector3Scale(&car_to_intersect, &car_to_intersect, frame_period_in_secs);
+                BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &car_to_intersect);
+            }
+            return eFPR_OK;
+        }
+        BrVector3Sub(&car_to_end, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+        distance_to_end = BrVector3Length(&car_to_end);
+        DoNotDprintf_oppoproc("%s: Rematerialising from FollowCheatyPath()...", pOpponent_spec->car_spec->driver_name);
+        if (data->section_no < 0) {
+            PDFatalError("No useful section number in ProcessCheatyPath()");
+        }
+        if (GetOpponentsSectionMaxSpeed(pOpponent_spec, data->section_no, 1) < 255) {
+            desired_speed_BRU = (br_scalar)(GetOpponentsSectionMaxSpeed(pOpponent_spec, data->section_no, 1) / WORLD_SCALE_D);
+        } else if (GetOpponentsSectionMinSpeed(pOpponent_spec, data->section_no, 1) > 0) {
+            desired_speed_BRU = (br_scalar)(GetOpponentsSectionMinSpeed(pOpponent_spec, data->section_no, 1) / WORLD_SCALE_D);
+        } else {
+            desired_speed_BRU = MAX(MIN(7.0f, 2.0f * distance_to_end), 1.0f);
+        }
+        if (RematerialiseOpponentOnThisSection(pOpponent_spec, data->section_no, desired_speed_BRU)) {
+            pOpponent_spec->car_spec->brake_force = 0.0f;
+            pOpponent_spec->car_spec->acc_force = 0.0f;
+            return eFPR_OK;
+        }
+        data->cheating = 1;
+    }
+    frame_period_in_secs = (br_scalar)(gFrame_period_for_this_munging / 1000.0 * 6.0f);
+    BrVector3Set(&pOpponent_spec->car_spec->collision_info->v, 0.0f, 41.4f, 0.0f);
+    if (data->moving_to_intersect) {
+        BrVector3Sub(&car_to_intersect, &data->cheaty_intersect, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+        distance_to_intersect = BrVector3Length(&car_to_intersect);
+        if (distance_to_intersect < frame_period_in_secs) {
+            data->moving_to_intersect = 0;
+            BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &data->cheaty_intersect);
+            BrVector3Sub(&car_to_end, finish, start);
+        } else {
+            BrVector3Normalise(&car_to_end, &car_to_intersect);
+            BrVector3Scale(&car_to_end, &car_to_end, frame_period_in_secs);
+            BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &car_to_end);
+        }
+        PointActorAlongThisBloodyVector(pOpponent_spec->car_spec->car_master_actor, &car_to_end);
+        return eFPR_OK;
+    }
+    while (frame_period_in_secs > 0.0f) {
+        BrVector3Sub(&a, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+        distance_to_end = BrVector3Length(&a);
+        if (distance_to_end < frame_period_in_secs) {
+            frame_period_in_secs -= distance_to_end;
+            BrVector3Copy(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, finish);
+            DoNotDprintf_oppoproc("%s: ProcessFollowPath() - current section %d(#%d) (cheating)", pOpponent_spec->car_spec->driver_name, data->section_no, GetOpponentsRealSection(pOpponent_spec, data->section_no));
+            data->section_no = GetOpponentsNextSection(pOpponent_spec, data->section_no);
+            if (data->section_no == -1) {
+                pOpponent_spec->car_spec->acc_force = 0.0f;
+                pOpponent_spec->car_spec->brake_force = 0.0f;
+                DoNotDprintf_oppoproc("%s: ProcessFollowPath() - reached end of path while cheating", pOpponent_spec->car_spec->driver_name);
+                return eFPR_end_of_path;
+            }
+            DoNotDprintf_oppoproc("%s: ProcessFollowPath() - next section %d(#%d) (cheating)", pOpponent_spec->car_spec->driver_name, data->section_no, GetOpponentsRealSection(pOpponent_spec, data->section_no));
+            start = GetOpponentsSectionStartNodePoint(pOpponent_spec, data->section_no);
+            finish = GetOpponentsSectionFinishNodePoint(pOpponent_spec, data->section_no);
+        } else {
+            BrVector3Scale(&p, &a, frame_period_in_secs / distance_to_end);
+            BrVector3Accumulate(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &p);
+            frame_period_in_secs = 0.0f;
+        }
+    }
+    BrVector3Sub(&car_to_end, finish, &pOpponent_spec->car_spec->car_master_actor->t.t.translate.t);
+    PointActorAlongThisBloodyVector(pOpponent_spec->car_spec->car_master_actor, &car_to_end);
+    return eFPR_OK;
+}
