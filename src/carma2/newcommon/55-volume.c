@@ -34,6 +34,7 @@ tSpecial_volume* gDefault_water_spec_vol_real;
 
 // GLOBAL: CARMA2_HW 0x00660268
 // GLOBAL: CARMA2_SW 0x0065ab48
+// GLOBAL: CARMA2_CHEAT 0x00667ab0
 const char* gSoundType_choices[2] = {
     "SATURATED",
     "SCATTERED"
@@ -49,6 +50,8 @@ const char* gSpecial_effects_boundary_choices[4] = {
 };
 
 // FUNCTION: CARMA2_HW 0x004ff110
+// FUNCTION: CARMA2_SW 0x004fa9f0
+// FUNCTION: CARMA2_CHEAT 0x00504db0
 tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
     return gDefault_water_spec_vol_real;
 }
@@ -70,6 +73,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
 
 // FUNCTION: CARMA2_HW 0x004ff410
 // FUNCTION: CARMA2_SW 0x004facf0
+// FUNCTION: CARMA2_CHEAT 0x005050b0
 void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
     tSpecial_volume* new_special_volume;
     tCar_spec* car;
