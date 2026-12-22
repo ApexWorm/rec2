@@ -740,6 +740,18 @@ void C2_HOOK_FASTCALL DoPSPowerupHeadups(void) {
     DoTestPowerHeadup(gProgram_state.current_car.power_up_levels[2], "O");
 }
 
+#ifdef REC2_FIX_BUGS
+/* The original moves a fancy headup by a whole number of pixels per frame: 300 a second with 10 ms frames, 175 with 6 ms.
+ * Keep the remainder in field_0x108, which DoFancyHeadup clears, so that it is always 325 a second. */
+static int FancyHeadupStep(tHeadup* pHeadup) {
+    int step;
+
+    step = pHeadup->data.fancy_info.field_0x108 + 325 * gFrame_period;
+    pHeadup->data.fancy_info.field_0x108 = step % 1000;
+    return step / 1000;
+}
+#endif
+
 #ifdef REC2_HW
 // FUNCTION: CARMA2_HW 0x00449b10
 // FUNCTION: CARMA2_CHEAT 0x0044a020
@@ -844,7 +856,11 @@ void C2_HOOK_FASTCALL DoHeadups(tU32 pThe_time) {
                     case eHeadup_fancy:
                         switch (the_headup->data.fancy_info.fancy_stage) {
                         case 0:
+#ifdef REC2_FIX_BUGS
+                            the_headup->data.fancy_info.offset -= FancyHeadupStep(the_headup);
+#else
                             the_headup->data.fancy_info.offset -= 325 * gFrame_period / 1000;
+#endif
                             if (the_headup->data.fancy_info.offset <= 0) {
                                 the_headup->data.fancy_info.offset = 0;
                                 the_headup->data.fancy_info.fancy_stage = 1;
@@ -872,7 +888,11 @@ void C2_HOOK_FASTCALL DoHeadups(tU32 pThe_time) {
                                 0);
                             break;
                         case 2:
+#ifdef REC2_FIX_BUGS
+                            the_headup->data.fancy_info.offset -= FancyHeadupStep(the_headup);
+#else
                             the_headup->data.fancy_info.offset -= 325 * gFrame_period / 1000;
+#endif
                             if (the_headup->data.fancy_info.offset > the_headup->data.fancy_info.end_offset) {
                                 PolyFontText(
                                     the_headup->data.fancy_info.text,
@@ -1039,7 +1059,11 @@ void C2_HOOK_FASTCALL DoHeadups(tU32 pThe_time) {
                     case eHeadup_fancy:
                         switch (the_headup->data.fancy_info.fancy_stage) {
                         case 0:
+#ifdef REC2_FIX_BUGS
+                            the_headup->data.fancy_info.offset -= FancyHeadupStep(the_headup);
+#else
                             the_headup->data.fancy_info.offset -= 325 * gFrame_period / 1000;
+#endif
                             if (the_headup->data.fancy_info.offset <= 0) {
                                 the_headup->data.fancy_info.offset = 0;
                                 the_headup->data.fancy_info.fancy_stage = 1;
@@ -1069,7 +1093,11 @@ void C2_HOOK_FASTCALL DoHeadups(tU32 pThe_time) {
                                 0);
                             break;
                         case 2:
+#ifdef REC2_FIX_BUGS
+                            the_headup->data.fancy_info.offset -= FancyHeadupStep(the_headup);
+#else
                             the_headup->data.fancy_info.offset -= 325 * gFrame_period / 1000;
+#endif
                             if (the_headup->data.fancy_info.offset <= the_headup->data.fancy_info.end_offset) {
                                 ClearHeadup(i);
                             } else {
