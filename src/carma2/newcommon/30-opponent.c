@@ -1158,60 +1158,60 @@ inline void C2_HOOK_FASTCALL StartToCheat(tOpponent_spec* pOpponent_spec) {
     br_vector3 intersect;
     br_scalar distance;
 
-    if (CAR_SPEC_IS_ROZZER(pOpponent_spec->car_spec)) {
+    if (!CAR_SPEC_IS_ROZZER(pOpponent_spec->car_spec)) {
+        DoNotDprintf("%s: StartToCheat() - Starting to cheat", pOpponent_spec->car_spec->driver_name);
+        pOpponent_spec->cheating = 1;
+        if (pOpponent_spec->current_objective != eOOT_levitate
+            && pOpponent_spec->current_objective != eOOT_knackered_and_freewheeling
+            && pOpponent_spec->current_objective != eOOT_none
+            && !pOpponent_spec->car_spec->knackered
+            && ((pOpponent_spec->car_spec->collision_info->last_special_volume != NULL && pOpponent_spec->car_spec->collision_info->last_special_volume->gravity_multiplier < 1.0f)
+                || !pOpponent_spec->follow_path_data.has_moved_during_this_task
+                || (pOpponent_spec->follow_path_data.struggle_time != 0 && !TimeToStopStruggling(pOpponent_spec)))) {
+            DisplayOpponentRecoveringHeadup(pOpponent_spec);
+        }
+        if (pOpponent_spec->current_objective == eOOT_complete_race
+            || pOpponent_spec->current_objective == eOOT_pursue_and_twat
+            || pOpponent_spec->current_objective == eOOT_run_away
+            || pOpponent_spec->current_objective == eOOT_get_near_player
+            || pOpponent_spec->current_objective == eOOT_return_to_start) {
+            if (pOpponent_spec->follow_path_data.section_no >= 15000 && pOpponent_spec->follow_path_data.section_no < 20000) {
+                return;
+            }
+            i = pOpponent_spec->follow_path_data.section_no - 20000;
+            if (i < 0 || i >= pOpponent_spec->nnext_sections - 1) {
+                return;
+            }
+            section_no = FindNearestPathSection(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
+            if (section_no == GetOpponentsRealSection(pOpponent_spec, pOpponent_spec->follow_path_data.section_no)) {
+                return;
+            }
+            for (; i < pOpponent_spec->nnext_sections; i++) {
+                if (pOpponent_spec->next_sections[i].section_no == section_no) {
+                    break;
+                }
+            }
+            if (i < pOpponent_spec->nnext_sections) {
+                ShiftOpponentsProjectedRoute(pOpponent_spec, i);
+                pOpponent_spec->follow_path_data.section_no = 20000;
+            } else {
+                pOpponent_spec->follow_path_data.section_no = 20000;
+                pOpponent_spec->nnext_sections = 1;
+                pOpponent_spec->next_sections[0].section_no = section_no;
+                if ((intersect.v[2] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][2]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][2]
+                        + (intersect.v[0] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][0]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][0]
+                        + (intersect.v[1] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][1]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][1]
+                            >= 0.0f) {
+                    pOpponent_spec->next_sections[0].direction = 1;
+                } else {
+                    pOpponent_spec->next_sections[0].direction = 0;
+                }
+            }
+        }
+    } else {
         DoNotDprintf("%s: StartToCheat() - Turning physics OFF", pOpponent_spec->car_spec->driver_name);
         TurnOpponentPhysicsOff(pOpponent_spec);
         RebuildActiveCarList();
-        return;
-    }
-    DoNotDprintf("%s: StartToCheat() - Starting to cheat", pOpponent_spec->car_spec->driver_name);
-    pOpponent_spec->cheating = 1;
-    if (pOpponent_spec->current_objective != eOOT_levitate
-        && pOpponent_spec->current_objective != eOOT_knackered_and_freewheeling
-        && pOpponent_spec->current_objective != eOOT_none
-        && !pOpponent_spec->car_spec->knackered
-        && ((pOpponent_spec->car_spec->collision_info->last_special_volume != NULL && pOpponent_spec->car_spec->collision_info->last_special_volume->gravity_multiplier < 1.0f)
-            || !pOpponent_spec->follow_path_data.has_moved_during_this_task
-            || (pOpponent_spec->follow_path_data.struggle_time != 0 && !TimeToStopStruggling(pOpponent_spec)))) {
-        DisplayOpponentRecoveringHeadup(pOpponent_spec);
-    }
-    if (pOpponent_spec->current_objective == eOOT_complete_race
-        || pOpponent_spec->current_objective == eOOT_pursue_and_twat
-        || pOpponent_spec->current_objective == eOOT_run_away
-        || pOpponent_spec->current_objective == eOOT_get_near_player
-        || pOpponent_spec->current_objective == eOOT_return_to_start) {
-        if (pOpponent_spec->follow_path_data.section_no >= 15000 && pOpponent_spec->follow_path_data.section_no < 20000) {
-            return;
-        }
-        i = pOpponent_spec->follow_path_data.section_no - 20000;
-        if (i < 0 || i >= pOpponent_spec->nnext_sections - 1) {
-            return;
-        }
-        section_no = FindNearestPathSection(&pOpponent_spec->car_spec->car_master_actor->t.t.translate.t, &direction_v, &intersect, &distance);
-        if (section_no == GetOpponentsRealSection(pOpponent_spec, pOpponent_spec->follow_path_data.section_no)) {
-            return;
-        }
-        for (; i < pOpponent_spec->nnext_sections; i++) {
-            if (pOpponent_spec->next_sections[i].section_no == section_no) {
-                break;
-            }
-        }
-        if (i < pOpponent_spec->nnext_sections) {
-            ShiftOpponentsProjectedRoute(pOpponent_spec, i);
-            pOpponent_spec->follow_path_data.section_no = 20000;
-        } else {
-            pOpponent_spec->follow_path_data.section_no = 20000;
-            pOpponent_spec->nnext_sections = 1;
-            pOpponent_spec->next_sections[0].section_no = section_no;
-            if ((intersect.v[2] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][2]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][2]
-                    + (intersect.v[0] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][0]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][0]
-                    + (intersect.v[1] - pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[3][1]) * pOpponent_spec->car_spec->car_master_actor->t.t.mat.m[2][1]
-                >= 0.0f) {
-                pOpponent_spec->next_sections[0].direction = 1;
-            } else {
-                pOpponent_spec->next_sections[0].direction = 0;
-            }
-        }
     }
 }
 
