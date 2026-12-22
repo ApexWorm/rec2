@@ -19,6 +19,7 @@
 
 // FUNCTION: CARMA2_HW 0x005417f0
 // FUNCTION: CARMA2_SW 0x0053ce90
+// FUNCTION: CARMA2_CHEAT 0x005473e0
 br_error C2_HOOK_STDCALL CheckPrimitiveState(br_soft_renderer* self) {
     br_error r;
 
@@ -41,16 +42,14 @@ br_error C2_HOOK_STDCALL CheckPrimitiveState(br_soft_renderer* self) {
 // FUNCTION: CARMA2_CHEAT 0x00547420
 br_error C2_HOOK_CDECL _M_br_soft_renderer_partSet(br_soft_renderer* self, br_token part, br_int_32 index, br_token t, br_uint_32 value) {
     br_error r;
-    soft_state_all *sp = &self->state;
-    struct br_tv_template *tp;
+    soft_state_all* sp = &self->state;
+    br_tv_template* tp = FindStateTemplate(self, &sp, part, index);
     br_uint_32 m = 0;
-
-    tp = FindStateTemplate(self, &sp, part, index);
 
     if (tp != NULL) {
         r = BrTokenValueSet(sp, &m, t, value, tp);
         if (m != 0) {
-            TemplateActions(sp, part, index, m);
+            TemplateActions(&self->state, part, index, m);
         }
     } else {
         r = CheckPrimitiveState(self);
@@ -70,16 +69,14 @@ br_error C2_HOOK_CDECL _M_br_soft_renderer_partSet(br_soft_renderer* self, br_to
 br_error C2_HOOK_CDECL _M_br_soft_renderer_partSetMany(br_soft_renderer* self, br_token part, br_int_32 index, br_token_value* tv, br_int_32* pcount) {
     br_error r;
     soft_state_all* sp = &self->state;
-    br_tv_template* tp;
+    br_tv_template* tp = FindStateTemplate(self, &sp, part, index);
     br_uint_32 m = 0;
     br_int_32 c;
-
-    tp = FindStateTemplate(self, &sp, part, index);
 
     if (tp != NULL) {
         r = BrTokenValueSetMany(sp, pcount, &m, tv, tp);
         if (m != 0) {
-            TemplateActions(sp, part, index, m);
+            TemplateActions(&self->state, part, index, m);
         }
     } else {
         r = CheckPrimitiveState(self);
@@ -266,11 +263,12 @@ br_error C2_HOOK_CDECL _M_br_soft_renderer_partIndexQuery(br_soft_renderer* self
         }
     }
 
-    if (pnindex == NULL) {
+    if (pnindex != NULL) {
+        *pnindex = n;
+        return 0;
+    } else {
         return 0x1002;
     }
-    *pnindex = n;
-    return 0;
 }
 
 // FUNCTION: CARMA2_HW 0x00542060
@@ -365,6 +363,7 @@ br_error C2_HOOK_CDECL _M_br_soft_renderer_modelInvert(br_soft_renderer* self) {
 
 // FUNCTION: CARMA2_HW 0x00541e70
 // FUNCTION: CARMA2_SW 0x0053d510
+// FUNCTION: CARMA2_CHEAT 0x00547a60
 br_error C2_HOOK_STDCALL StateCopy(soft_state_all* dest, soft_state_all* src, br_uint_32 copy_mask, void* res) {
     int i;
 
