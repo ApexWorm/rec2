@@ -118,6 +118,8 @@ extern tNet_message* C2_HOOK_FASTCALL PDNetGetNextMessage(tNet_game_details* pDe
 
 extern int C2_HOOK_FASTCALL PDNetSendMessageToAddress(tNet_game_details* pDetails, tNet_message* pMessage, void* pAddress);
 
+extern void C2_HOOK_FASTCALL PDNetDisposePlayer(tNet_game_player_info* pPlayer);
+
 extern int C2_HOOK_FASTCALL PDNetHostGame(tNet_game_details* pDetails, char* pHost_name, void** pHost_address);
 
 extern tU32 C2_HOOK_FASTCALL PDNetExtractGameID(const tNet_game_details* pDetails);
@@ -161,6 +163,12 @@ extern tU32 C2_HOOK_FASTCALL PDGetJoy1Button4(void);
 extern int C2_HOOK_FASTCALL PDGetJoy1X(void);
 
 extern int C2_HOOK_FASTCALL PDGetJoy1Y(void);
+
+#ifdef REC2_CHEAT
+extern int C2_HOOK_FASTCALL  PDGetJoy2X_004594d0(void);
+
+extern int C2_HOOK_FASTCALL  PDGetJoy2Y_004597f0(void);
+#endif
 
 extern tU32 C2_HOOK_FASTCALL PDGetJoy2Button1(void);
 
@@ -228,6 +236,8 @@ extern int C2_HOOK_FASTCALL PDIsJoystickDPadEnabled(void);
 extern void C2_HOOK_FASTCALL PDReallyAllocateActionReplayBuffer(void);
 
 extern int C2_HOOK_FASTCALL PDmemicmp(const char* str1, const char* str2, size_t count);
+
+extern int C2_HOOK_FASTCALL PDNetInitClient(void);
 
 #ifdef REC2_SW
 extern void C2_HOOK_FASTCALL PDSwitchToHiresMode(void);
