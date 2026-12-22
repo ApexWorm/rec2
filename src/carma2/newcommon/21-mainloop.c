@@ -622,6 +622,22 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
         *pCamera_period = gFrame_period;
         gActual_last_tick_count = new_tick_count;
     }
+#ifdef REC2_FIX_BUGS
+    /* The original counts a frame as at least 10 ms, so above 100 frames per second the race runs too fast
+     * (1.65 times at 165). Count shorter frames as they are, down to REC2_MIN_FRAME_MS. */
+    if (gFrame_period < REC2_MIN_FRAME_MS) {
+        gFrame_period = REC2_MIN_FRAME_MS;
+        gLast_tick_count = new_tick_count;
+    } else if (gFrame_period > 1000) {
+        gFrame_period = 1000;
+        gLast_tick_count = new_tick_count;
+    }
+    if (*pCamera_period < REC2_MIN_FRAME_MS) {
+        *pCamera_period = REC2_MIN_FRAME_MS;
+    } else if (*pCamera_period > 1000) {
+        *pCamera_period = 1000;
+    }
+#else
     if (gFrame_period < 10) {
         gFrame_period = 10;
         gLast_tick_count = new_tick_count;
@@ -634,6 +650,7 @@ void C2_HOOK_FASTCALL UpdateFramePeriod(tU32* pCamera_period) {
     } else if (*pCamera_period > 1000) {
         *pCamera_period = 1000;
     }
+#endif
 }
 
 #ifdef REC2_MATCHING

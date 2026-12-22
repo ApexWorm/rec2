@@ -1147,14 +1147,23 @@ inline void C2_HOOK_FASTCALL RecoverCar(void) {
 }
 
 inline void C2_HOOK_FASTCALL CheckMapRenderMove(void) {
+#ifdef REC2_FIX_BUGS
+    /* As a whole number of pixels, this is 0 for frames shorter than 10 ms and the map does not move */
+    float amount;
+#else
     int amount;
+#endif
     float old_x;
     float old_y;
 
     old_x = gMap_render_x;
     old_y = gMap_render_y;
     if (gMap_view == 2) {
+#ifdef REC2_FIX_BUGS
+        amount = gFrame_period * 0.1f;
+#else
         amount = (int)(gFrame_period * 0.1);
+#endif
         KeyIsDown(8);
         if (KeyIsDown(31)) {
             gMap_render_y -= (float)amount;
@@ -1264,6 +1273,9 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
     // GLOBAL: CARMA2_SW 0x00676c08
     // GLOBAL: CARMA2_CHEAT 0x00683d38
     static int stopped_repairing;
+#ifdef REC2_FIX_BUGS
+    static tU32 repair_period; /* ms since the last repair step */
+#endif
 
     (void)total_difference;
     car = GetCarSpec(eVehicle_self, 0);
@@ -1290,8 +1302,19 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
         }
         gLast_repair_time = GetTotalTime();
         gRepair_last_time = 1;
+#ifdef REC2_FIX_BUGS
+        /* A repair step rounds the damage levels and the cost down, so many short steps repair less for less money.
+         * Do a step only when at least 10 ms have passed, the shortest frame the original has. */
+        if (!NeedToExpandBoundingBox) {
+            repair_period += gFrame_period;
+        }
+        if (repair_period >= 10) {
+            bodywork_repair_amount = RepairCar(gProgram_state.current_car.car_ID, repair_period, &amount);
+            repair_period = 0;
+#else
         if (!NeedToExpandBoundingBox) {
             bodywork_repair_amount = RepairCar(gProgram_state.current_car.car_ID, gFrame_period, &amount);
+#endif
             if (bodywork_repair_amount > 0.0f) {
                 NeedToExpandBoundingBox = 1;
             } else {
@@ -1350,6 +1373,9 @@ void C2_HOOK_FASTCALL CheckOtherRacingKeys(void) {
         (void)stopped_repairing;
         gRepair_last_time = 0;
         stopped_repairing = 0;
+#ifdef REC2_FIX_BUGS
+        repair_period = 0;
+#endif
         total_repair_cost = 0;
         total_difference = 0;
         if (sound_tag != 0) {

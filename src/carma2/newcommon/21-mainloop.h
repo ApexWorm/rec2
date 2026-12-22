@@ -75,4 +75,9 @@ extern tRace_result C2_HOOK_FASTCALL MainGameLoop(void);
 
 extern tRace_result C2_HOOK_FASTCALL DoRace(void);
 
+#ifdef REC2_FIX_BUGS
+/* The shortest frame the game counts, in ms. The original uses 10. */
+#define REC2_MIN_FRAME_MS 4
+#endif
+
 #endif // GUARD_21_MAINLOOP_H

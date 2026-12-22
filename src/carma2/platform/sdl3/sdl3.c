@@ -158,7 +158,12 @@ void SDL3ServiceMessages(void) {
 }
 
 void PDReallyAllocateActionReplayBuffer(void) {
+#ifdef REC2_FIX_BUGS
+    /* Every frame takes about the same space, so at 250 frames per second 8 MB hold 2.5 times less than at 100 */
+    gPDActionReplayBufferSize = 20000000;
+#else
     gPDActionReplayBufferSize = 8000000;
+#endif
     gPDActionReplayBuffer = SDL_malloc(gPDActionReplayBufferSize);
     if (gPDActionReplayBuffer == NULL) {
         gPDActionReplayBufferSize = 0;

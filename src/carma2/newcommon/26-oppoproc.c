@@ -364,7 +364,13 @@ tFollow_path_result C2_HOOK_FASTCALL ProcessFollowPath(tOpponent_spec* pOpponent
         } else {
             count_corners = CalcCorners(corners, straight_section_no, width, &start2d, pOpponent_spec);
             count_socs = CalcSOCs(NearestSectionInStraight(&oppo_pos2d, &start2d, &finish2d, data->section_no, straight_section_no, pOpponent_spec), count_corners, corners, pOpponent_spec, socs, car_spec);
+#ifdef REC2_FIX_BUGS
+            /* The corner starts within half a frame's travel of its entry point. With short frames that is a few
+             * centimetres, which a car that is not exactly on the line can miss: use at least a 40 ms frame. */
+            if (count_corners != 0 && MAX(gFrame_period_for_this_munging, 40) * speed * 0.0005f > WORLD_SCALE * (BrVector2Length(&oppo_pos_rel_next) - corners[0].field_0x0c)) {
+#else
             if (count_corners != 0 && gFrame_period_for_this_munging * speed * 0.0005f > WORLD_SCALE * (BrVector2Length(&oppo_pos_rel_next) - corners[0].field_0x0c)) {
+#endif
                 StuffDataFromCorner(data, corners);
                 data->corner_width = GetOpponentsSectionWidth(pOpponent_spec, corners[0].section);
             } else {
