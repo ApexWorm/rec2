@@ -916,7 +916,7 @@ void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics
 // STUB: CARMA2_HW 0x004b6630
 // STUB: CARMA2_SW 0x004b2d50
 // STUB: CARMA2_CHEAT 0x004bc110
-void C2_HOOK_FASTCALL PHILDoPhysics(tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period) {
+void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period) {
     NOT_IMPLEMENTED();
 }
 

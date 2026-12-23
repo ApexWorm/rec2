@@ -32,7 +32,7 @@ extern int gIn_the_sea;
 extern int gFace_num__car;
 extern tFace_ref gFace_list__car[300];
 extern br_scalar gMin_world_y;
-extern const tControl_car_cbfn* ControlCar[6];
+extern tControl_car_cbfn* const ControlCar[6];
 extern int gControl__car;
 
 extern void C2_HOOK_FASTCALL DamageUnit(tCar_spec* pCar, tDamage_type pUnit_type, int pDamage_amount);

@@ -63,7 +63,7 @@ int gNum_cars_and_non_cars;
 // GLOBAL: CARMA2_HW 0x0058f660
 // GLOBAL: CARMA2_SW 0x0058a660
 // GLOBAL: CARMA2_CHEAT 0x005946f0
-const tControl_car_cbfn* ControlCar[6] = {
+tControl_car_cbfn* const ControlCar[6] = {
     ControlCar1,
     ControlCar2,
     ControlCar3,
@@ -100,7 +100,7 @@ int gLast_crunch_vol;
 // GLOBAL: CARMA2_HW 0x0058f680
 // GLOBAL: CARMA2_SW 0x0058a680
 // GLOBAL: CARMA2_CHEAT 0x00594710
-int gMetal_crunch_sound_id[5] = {
+const int gMetal_crunch_sound_id[5] = {
     eSoundId_Smash1,
     eSoundId_Smash2,
     eSoundId_Smash3,
@@ -111,7 +111,7 @@ int gMetal_crunch_sound_id[5] = {
 // GLOBAL: CARMA2_HW 0x0058f6e0
 // GLOBAL: CARMA2_SW 0x0058a6e0
 // GLOBAL: CARMA2_CHEAT 0x00594770
-tPhysics_callbacks gCar_physics_callbacks = {
+const tPhysics_callbacks gCar_physics_callbacks = {
     &gWorld_callbacks,
     APTCPreCollision,
     APTCPostCollision,
