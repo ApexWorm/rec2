@@ -29,6 +29,7 @@ tSpecial_volume gDefault_default_water_spec_vol;
 
 // GLOBAL: CARMA2_HW 0x00761f44
 // GLOBAL: CARMA2_SW 0x007584a4
+// GLOBAL: CARMA2_CHEAT 0x007695e4
 tSpecial_volume* gDefault_water_spec_vol_real;
 
 // GLOBAL: CARMA2_HW 0x00660268
@@ -49,6 +50,8 @@ const char* gSpecial_effects_boundary_choices[4] = {
 };
 
 // FUNCTION: CARMA2_HW 0x004ff110
+// FUNCTION: CARMA2_SW 0x004fa9f0
+// FUNCTION: CARMA2_CHEAT 0x00504db0
 tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
     return gDefault_water_spec_vol_real;
 }
@@ -70,6 +73,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
 
 // FUNCTION: CARMA2_HW 0x004ff410
 // FUNCTION: CARMA2_SW 0x004facf0
+// FUNCTION: CARMA2_CHEAT 0x005050b0
 void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
     tSpecial_volume* new_special_volume;
     tCar_spec* car;
@@ -134,6 +138,7 @@ void C2_HOOK_FASTCALL ResetCarSpecialVolume(tPhysics_object* pObject) {
 
 // STUB: CARMA2_HW 0x004ff5d0
 // STUB: CARMA2_SW 0x004faeb0
+// STUB: CARMA2_CHEAT 0x00505270
 void C2_HOOK_FASTCALL TestAutoSpecialVolume(tPhysics_object* pObject) {
     NOT_IMPLEMENTED();
 }
