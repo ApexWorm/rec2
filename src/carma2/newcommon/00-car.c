@@ -1299,7 +1299,7 @@ void C2_HOOK_FASTCALL APTCPostCollision(void) {
         if (gActive_car_list[i]->field_0x4c8 != 1.0) {
             MungeCarsMass(gActive_car_list[i], (br_scalar)(1.0 / gActive_car_list[i]->field_0x4c8));
         }
-        if (gActive_car_list[i]->number_of_wheels_on_ground) {
+        if (gActive_car_list[i]->number_of_wheels_on_ground != 0) {
             SetHierarchyDoingNothingFlag(gActive_car_list[i]->collision_info, 0);
         }
     }
