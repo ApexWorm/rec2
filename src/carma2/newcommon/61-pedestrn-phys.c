@@ -3546,9 +3546,9 @@ inline void C2_HOOK_FASTCALL RandomWander(tPedestrian* pPed, tU32 pTime) {
     if (pPed->field_0x0c->next_turn_time != 0 && pPed->field_0x0c->next_turn_time <= pTime) {
         SetNextRandomTurn(pPed, pTime);
         if (PercentageChance(50)) {
-            BrMatrix34Rotate(&mat, IRandomBetween(1820, pPed->movement_spec->max_random_angle), &y_unit_vector);
+            BrMatrix34Rotate(&mat, IRandomBetween(BR_ANGLE_DEG(10), pPed->movement_spec->max_random_angle), &y_unit_vector);
         } else {
-            BrMatrix34Rotate(&mat, -IRandomBetween(1820, pPed->movement_spec->max_random_angle), &y_unit_vector);
+            BrMatrix34Rotate(&mat, -IRandomBetween(BR_ANGLE_DEG(10), pPed->movement_spec->max_random_angle), &y_unit_vector);
         }
         dir.v[0] = pPed->character->field_0xc0.v[0];
         dir.v[1] = 0.0f;
