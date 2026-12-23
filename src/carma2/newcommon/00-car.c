@@ -83,7 +83,13 @@ int gLast_crunch_vol;
 // GLOBAL: CARMA2_HW 0x0058f680
 // GLOBAL: CARMA2_SW 0x0058a680
 // GLOBAL: CARMA2_CHEAT 0x00594710
-int gMetal_crunch_sound_id[5] = { 5000, 5001, 5002, 5003, 5004 };
+int gMetal_crunch_sound_id[5] = {
+    eSoundId_Smash1,
+    eSoundId_Smash2,
+    eSoundId_Smash3,
+    eSoundId_Smash4,
+    eSoundId_SmCrash2,
+};
 
 // GLOBAL: CARMA2_HW 0x0079ef40
 // GLOBAL: CARMA2_SW 0x007954e0
@@ -1567,7 +1573,7 @@ void C2_HOOK_FASTCALL CrashNoise(br_vector3* pForce, br_vector3* pPosition, int 
             BrVector3Set(&velocity, 0.0f, 0.0f, 0.0f);
             crunch_tag = DRS3StartSound3D(gCar_outlet,
                 gMetal_crunch_sound_id[IRandomBetween(0, REC2_ASIZE(gMetal_crunch_sound_id) - 1)],
-                pPosition, &velocity, 1, vol, IRandomBetween(0xc000, 0x14000), 0x10000);
+                pPosition, &velocity, 1, vol, IRandomBetween(S3_FIXED_INT(0.75f), S3_FIXED_INT(1.25f)), S3_FIXED_INT(1));
         }
     }
 }
