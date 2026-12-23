@@ -19,6 +19,7 @@
 #include "23-piping.h"
 #include "27-powerup.h"
 #include "28-world3.h"
+#include "29-raycast.h"
 #include "30-opponent.h"
 #include "32-spark.h"
 #include "34-finteray.h"
@@ -29,6 +30,7 @@
 #include "51-smash.h"
 #include "52-errors.h"
 #include "54-runtime.h"
+#include "57-drone.h"
 #include "60-phil.h"
 #include "61-pedestrn.h"
 #include "62-graphics3.h"
@@ -44,6 +46,8 @@
 
 #include <stdarg.h>
 #include <string.h>
+
+#define GET_CHARACTER_COLLISION_OBJECT(C) (((C)->field_0x14 & 0x1) ? (C)->personality->form->simple_physicing[(tS8)(C)->field_0x5].collision_info : GetRootObject(C))
 
 // GLOBAL: CARMA2_HW 0x0065d7c8
 // GLOBAL: CARMA2_SW 0x00658100
@@ -64,6 +68,11 @@ int gExplosives_on = 1;
 // GLOBAL: CARMA2_SW 0x0065810c
 // GLOBAL: CARMA2_CHEAT 0x00664e8c
 int gGoreLevel = 2;
+
+// GLOBAL: CARMA2_HW 0x0065d7d8
+// GLOBAL: CARMA2_SW 0x00658110
+// GLOBAL: CARMA2_CHEAT 0x00664e90
+float gPed_tumble_spin = 8.0f;
 
 // GLOBAL: CARMA2_HW 0x0065e4d8
 // GLOBAL: CARMA2_SW 0x00658e10
@@ -86,6 +95,21 @@ const tPed_anim_seq gCalm_ped_anim_sequence = {
     2, { 0, 99 },
 };
 
+// GLOBAL: CARMA2_HW 0x0065e4f4
+// GLOBAL: CARMA2_SW 0x00658e2c
+// GLOBAL: CARMA2_CHEAT 0x00665bac
+const br_vector3 gPed_bone_look_vecs[9] = {
+    { { 0.0f, 1.0f, 0.0f } },
+    { { 0.0f, -1.0f, 0.0f } },
+    { { 0.0f, -1.0f, 0.0f } },
+    { { 0.0f, -1.0f, 0.0f } },
+    { { 0.0f, -1.0f, 0.0f } },
+    { { 1.0f, 0.0f, 0.0f } },
+    { { 1.0f, 0.0f, 0.0f } },
+    { { -1.0f, 0.0f, 0.0f } },
+    { { -1.0f, 0.0f, 0.0f } },
+};
+
 // GLOBAL: CARMA2_HW 0x0065e560
 // GLOBAL: CARMA2_SW 0x00658e98
 // GLOBAL: CARMA2_CHEAT 0x00665c18
@@ -105,8 +129,6 @@ const float gFlamed_ped_flame_scales[7] = {
     0.075f,
     0.050f,
 };
-
-#define GET_PED_COLLISION_OBJECT(PED) (((PED)->character->field_0x14 & 0x1) ? (PED)->character->personality->form->simple_physicing[(tS8)(PED)->character->field_0x5].collision_info : GetRootObject((PED)->character))
 
 // GLOBAL: CARMA2_HW 0x006a0414
 // GLOBAL: CARMA2_SW 0x0069a46c
@@ -472,7 +494,18 @@ void C2_HOOK_FASTCALL PedApplyVanishDismembered(tPedestrian* pPedestrian, tU32 p
     pPedestrian->character->field_0x10 = pValue;
 }
 
-// SetCharacterPositionAR
+inline void C2_HOOK_FASTCALL SetCharacterPositionAR(tPed_character_instance* pCharacter, br_vector3* pPos, int pArg3) {
+    br_matrix34* mat;
+    br_vector3 old_pos;
+
+    mat = GetCharacterMatrixPtr(pCharacter);
+    BrVector3Copy(&old_pos, (br_vector3*)mat->m[3]);
+    SetCharacterPosition(pCharacter, pPos, pArg3);
+    if (!(pCharacter->field_0x14 & 0x4)) {
+        mat = GetCharacterMatrixPtr(pCharacter);
+        PipeSinglePedPos(pCharacter->ped, &old_pos, (br_vector3*)mat->m[3]);
+    }
+}
 
 inline void C2_HOOK_FASTCALL SetCharacterBoneModelAR(tPed_character_instance* pCharacter, int pBone_index, int pModel_index, int pModel_set) {
 
@@ -1263,9 +1296,56 @@ void C2_HOOK_FASTCALL StartPedRunning(tPedestrian* pPed, tU32 pTime, int pArg3) 
     }
 }
 
-// AcceleratePed
+inline void C2_HOOK_FASTCALL AcceleratePed(tPedestrian* pPed, tU32 pTime) {
+    tU32 acceleration;
+    float speed;
 
-// MungePedHeadAnim
+    if (pPed->field_0x0c != NULL && pPed->field_0x0c->field_0x80 != 0) {
+        if (!gAction_replay_mode || ARGetReplayRate() >= 0.0f) {
+            pPed->field_0x0c->field_0x80 = (tU32)(pPed->field_0x0c->field_0x80 - gFrame_period * pPed->field_0x0c->field_0xb8);
+            acceleration = pPed->field_0x0c->field_0x80;
+            if (acceleration < 31) {
+                acceleration = 30;
+                pPed->field_0x0c->field_0x80 = 0;
+            }
+        } else {
+            pPed->field_0x0c->field_0x80 = (tU32)(gFrame_period * pPed->field_0x0c->field_0xb8 + pPed->field_0x0c->field_0x80);
+            acceleration = pPed->field_0x0c->field_0x80;
+            if (acceleration > 99) {
+                acceleration = 100;
+                pPed->field_0x0c->field_0x80 = 0;
+            }
+        }
+        if (gPedestrian_speed_factor == 0.0f) {
+            speed = (float)acceleration;
+        } else {
+            speed = (float)acceleration / gPedestrian_speed_factor;
+        }
+        SetCharacterMoveAR(pPed->character, -1, speed, 0, 0, pTime);
+    }
+}
+
+inline void C2_HOOK_FASTCALL MungePedHeadAnim(tPedestrian* pPed, tU32 pTime) {
+    tPed_cache_006944c0* cache;
+
+    cache = pPed->field_0x0c;
+    if (cache != NULL && cache->field_0x1c != NULL && pTime > cache->field_0x78 + 125) {
+        cache->field_0x1a++;
+        if (cache->field_0x1a >= cache->field_0x1c->count) {
+            pPed->field_0x0c->field_0x1a = 1;
+        }
+        cache = pPed->field_0x0c;
+        if (cache->field_0x1c->poses[cache->field_0x1a] == 99) {
+            cache->field_0x1c = NULL;
+        } else {
+            cache->field_0x78 = pTime;
+            SetCharacterBoneModelAR(pPed->character,
+                pPed->character->personality->form->index_head_bone,
+                pPed->field_0x0c->field_0x1c->poses[pPed->field_0x0c->field_0x1a],
+                pPed->hit_points <= 0);
+        }
+    }
+}
 
 inline void C2_HOOK_FASTCALL SetPedHeadAnim(tPedestrian* pPed, const tPed_anim_seq* pSeq, tU32 pTime) {
 
@@ -1293,9 +1373,15 @@ inline void C2_HOOK_FASTCALL ScarePedestrian(tPedestrian* pPed, tU32 pTime, int 
     pPed->field_0x28 = pTime;
 }
 
-// PedAnimCausesMovement
+inline int C2_HOOK_FASTCALL PedAnimCausesMovement(tPedestrian* pPed) {
 
-// StopSmoothTurning
+    return pPed->character->personality->form->moves[pPed->character->field_0x7].move->field_0x2a == 0;
+}
+
+inline void C2_HOOK_FASTCALL StopSmoothTurning(tPedestrian* pPed) {
+
+    pPed->field_0x0c->field_0x6c = 0;
+}
 
 inline void C2_HOOK_FASTCALL SetKnockedOverMove(tPedestrian* pPed, tU32 pTime) {
 
@@ -1587,7 +1673,20 @@ void C2_HOOK_FASTCALL DoBloodSpurt(tU32 pId, tU32 pTime, unsigned int pSeed, br_
     srand(seed);
 }
 
-// DoSpurt
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x004d5820
+// STUB: CARMA2_SW 0x004d1f10
+// STUB: CARMA2_CHEAT 0x004db3e0
+void C2_HOOK_FASTCALL DoSpurt(br_matrix34* pMat, br_vector3* pPos, br_vector3* pNormal, br_vector3* pVelocity) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x004cccc0
 // FUNCTION: CARMA2_SW 0x004c93c0
@@ -1931,7 +2030,18 @@ void C2_HOOK_FASTCALL SetLastHitter(tPedestrian* pPed, tPhysics_object* pObject)
     }
 }
 
-// MakePedVanish
+inline void C2_HOOK_FASTCALL MakePedVanish(tPedestrian* pPed) {
+
+    if (!(pPed->flags & 0x80)) {
+        PipeSinglePedPos(pPed, &pPed->pos, &gZero_v__car);
+        pPed->flags |= 0x80;
+        gPipe_halted_ped_status = 1;
+        SetCharacterPhysicsLevelAR(pPed->character, 0);
+        CharacterNoLongerRenderable(pPed->character);
+        gPipe_halted_ped_status = 0;
+        OneLessPed(pPed);
+    }
+}
 
 // STUB: CARMA2_HW 0x004cdc00
 // STUB: CARMA2_SW 0x004ca300
@@ -1970,7 +2080,18 @@ int C2_HOOK_FASTCALL BastardIt(tPedestrian* pPed, tCar_spec* pCar, float pDistan
     return 0;
 }
 
-// MungeProxRay
+inline int C2_HOOK_FASTCALL MungeProxRay(tPedestrian* pPed, tPhysics_object* pObject, float pDistance_squared, tU32 pTime) {
+    tCar_spec* car;
+
+    if (!gGhost_pedestrians && pObject != NULL && pObject->owner != NULL && pObject->flags_0x238 == 1) {
+        car = pObject->owner;
+        if (car != NULL && car->driver > eDriver_5 && pDistance_squared < car->proxy_ray_distance) {
+            BastardIt(pPed, car, pDistance_squared, pTime, NULL);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // FUNCTION: CARMA2_HW 0x004ce140
 // FUNCTION: CARMA2_SW 0x004ca840
@@ -2186,7 +2307,90 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
     AREndPipingSession();
 }
 
-// PedHeadingTowardsCollisionObject
+inline int C2_HOOK_FASTCALL PedHeadingTowardsCollisionObject(tPedestrian* pPed, tPhysics_object** pObject, float* pDistance_squared, br_vector3* pPos, tU32 pTime) {
+    tPhysics_object* object;
+    br_vector3* ped_velocity;
+    br_actor* car_actor;
+    float max_t;
+    float distance_squared;
+    float t;
+    br_vector3 offset;
+    br_vector3 relative_velocity;
+
+    ped_velocity = &pPed->character->field_0xd8;
+    srand((unsigned int)pPed);
+    max_t = (float)(SRandomBetween(0.8f, 1.2f) * 7.0);
+    object = PHILGetFirstObject();
+    *pDistance_squared = BR_SCALAR_MAX;
+    if (gProgram_state.current_car.keys.horn) {
+        car_actor = gProgram_state.current_car.collision_info->actor;
+        if ((float)fabs(car_actor->t.t.translate.t.v[0] - pPed->pos.v[0]) < 5.0f
+                && (float)fabs(car_actor->t.t.translate.t.v[1] - pPed->pos.v[1]) < 5.0f
+                && (float)fabs(car_actor->t.t.translate.t.v[2] - pPed->pos.v[2]) < 5.0f) {
+            *pObject = gProgram_state.current_car.collision_info;
+            *pDistance_squared = 0.0f;
+            BrVector3Copy(pPos, &(*pObject)->actor->t.t.translate.t);
+            return 1;
+        }
+    }
+    for (; object != NULL; object = PHILGetNextObject(object)) {
+        if (!(object != NULL && object->owner != NULL && object->flags_0x238 >= 2 && object->flags_0x238 <= 4)
+                && !(object != NULL && object->owner != NULL && object->flags_0x238 == 5)) {
+            BrVector3Sub(&offset, &object->actor->t.t.translate.t, &pPed->pos);
+            if ((float)fabs(offset.v[0]) < 5.0f && (float)fabs(offset.v[1]) < 5.0f && (float)fabs(offset.v[2]) < 5.0f) {
+                if (gPeds_suicidal) {
+                    distance_squared = BrVector3LengthSquared(&offset);
+                    if (MungeProxRay(pPed, object, distance_squared, pTime)) {
+                        return 0;
+                    }
+                    if (distance_squared < *pDistance_squared) {
+                        *pDistance_squared = distance_squared;
+                        *pObject = object;
+                        BrVector3Copy(pPos, &object->actor->t.t.translate.t);
+                    }
+                } else {
+                    relative_velocity.v[0] = object->v.v[0] - ped_velocity->v[0];
+                    relative_velocity.v[2] = object->v.v[2] - ped_velocity->v[2];
+                    if (relative_velocity.v[0] != 0.0f || relative_velocity.v[2] != 0.0f
+                            || (object != NULL && object->owner != NULL && object->flags_0x238 == 1
+                                && ((tCar_spec*)object->owner)->driver > eDriver_5
+                                && ((tCar_spec*)object->owner)->proxy_ray_distance != 0.0f)) {
+                        if (relative_velocity.v[0] == 0.0f && relative_velocity.v[2] == 0.0f) {
+                            distance_squared = offset.v[0] * offset.v[0] + offset.v[2] * offset.v[2];
+                        } else {
+                            distance_squared = offset.v[0] * relative_velocity.v[2] - relative_velocity.v[0] * offset.v[2];
+                            distance_squared = distance_squared * distance_squared
+                                / (relative_velocity.v[0] * relative_velocity.v[0] + relative_velocity.v[2] * relative_velocity.v[2]);
+                        }
+                        if (MungeProxRay(pPed, object, distance_squared, pTime)) {
+                            return 0;
+                        }
+                        if (distance_squared < 2.0f * object->radius_squared) {
+                            t = -(offset.v[0] * relative_velocity.v[0] + offset.v[2] * relative_velocity.v[2])
+                                / (relative_velocity.v[0] * relative_velocity.v[0] + relative_velocity.v[2] * relative_velocity.v[2]);
+                            if (t >= 0.0f && t < max_t) {
+                                *pObject = object;
+                                *pDistance_squared = distance_squared;
+                                BrVector3Copy(pPos, &object->actor->t.t.translate.t);
+                                if (object != NULL && object->flags_0x238 == 0x10) {
+                                    DroneLookWhereYoureGoingYouBlindCunt();
+                                }
+                                srand((unsigned int)pPed ^ pTime);
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    srand((unsigned int)pPed ^ pTime);
+    if (!gPeds_suicidal || *pDistance_squared == BR_SCALAR_MAX) {
+        return 0;
+    } else {
+        return 1;
+    }
+}
 
 inline int C2_HOOK_FASTCALL OutsideFaceXZ(const br_vector3* pPos, const tFace_ref* pFace) {
     int result;
@@ -2220,7 +2424,436 @@ inline int C2_HOOK_FASTCALL OutsideFaceXZ(const br_vector3* pPos, const tFace_re
     return result;
 }
 
-// RescanPedProximity
+// FUNCTION: CARMA2_HW 0x004cef80
+// FUNCTION: CARMA2_SW 0x004cb680
+// FUNCTION: CARMA2_CHEAT 0x004d4b10
+void C2_HOOK_FASTCALL PedScanForObjects(tPedestrian* pPed, tU32 pTime) {
+    tPhysics_object* object;
+    float distance_squared;
+    br_vector3 pos;
+    br_vector3 dir;
+    br_vector3 offset;
+    br_matrix34 mat;
+    int move;
+    tPed_action action;
+
+    if (pPed->field_0x0c == NULL) {
+        return;
+    }
+    pPed->field_0x0c->field_0x18 &= ~0x4;
+    if (PedHeadingTowardsCollisionObject(pPed, &object, &distance_squared, &pos, pTime)
+            && ((!gBlind_pedestrians && !gPed_valium_left) || gProgram_state.current_car.keys.horn)
+            && (!(pPed->field_0x0c->field_0x18 & 0x2) || distance_squared / pPed->field_0x0c->field_0xbc < 0.25)) {
+        pPed->field_0x0c->field_0x18 |= 0x4;
+        if (gPeds_suicidal) {
+            BrVector3Sub(&dir, &pos, &pPed->pos);
+            SetPedXZDirection(pPed, &dir, 0.0f, pTime);
+            RescanPedProximity(pPed, NULL);
+            return;
+        }
+        BrVector3Copy(&pPed->field_0x0c->field_0x30, &object->v);
+        BrVector3Copy(&pPed->field_0x0c->field_0x3c, &pos);
+        BrVector3Sub(&offset, &pPed->pos, &pos);
+        BrVector3Normalise(&pos, &offset);
+        BrMatrix34Rotate(&mat, IRandomPosNeg(BR_ANGLE_DEG(60)), &y_unit_vector);
+        BrVector3Copy(&pPed->field_0x0c->field_0xa4, &pos);
+        if (BrVector3LengthSquared(&object->v) > 1.0
+                || (gProgram_state.current_car.keys.horn && object == gProgram_state.current_car.collision_info)) {
+            if (pPed->action == ePed_action_walking) {
+                BrVector3Scale(&dir, &pPed->field_0x0c->field_0xa4, -1.0f);
+                SetPedXZDirection(pPed, &dir, 0.0f, pTime);
+                RescanPedProximity(pPed, NULL);
+                ScarePedestrian(pPed, pTime, 1, 0);
+                pPed->field_0x2c = pTime;
+            } else {
+                if (pTime - pPed->field_0x2c > 9999 && pPed->field_0x0c->field_0x98 <= 0) {
+                    SetPedHeadAnim(pPed, &gKnocked_over_ped_anim_sequence, pTime);
+                    /* FIXME: rows 114 and up of gPed_move_fsm are probably separate tables */
+                    move = gPed_move_fsm[115][1 + IRandomBetween(0, 8)];
+                    if (move < 0) {
+                        move = -move;
+                        action = ePed_action_running;
+                    } else {
+                        action = ePed_action_panicking;
+                    }
+                    if (move != 0xd && move != 0x28 && move != 0x29) {
+                        BrVector3Scale(&dir, &pPed->field_0x0c->field_0xa4, -1.0f);
+                        SetPedXZDirection(pPed, &dir, 0.0f, pTime);
+                        RescanPedProximity(pPed, NULL);
+                    }
+                    SetPedMove(pPed, move, -1, 0, 1, pTime, action);
+                    switch (move) {
+                    case 2:
+                        MakePedNoise(pPed, 6, 0, NULL);
+                        break;
+                    case 10:
+                    case 11:
+                        MakePedNoise(pPed, 8, 0, NULL);
+                        break;
+                    case 13:
+                        MakePedNoise(pPed, 10, 1, NULL);
+                        break;
+                    }
+                }
+                ScarePedestrian(pPed, pTime, 1, 0);
+            }
+        }
+        return;
+    }
+    if (pPed->hit_points > 0
+            && pPed->action == ePed_action_running
+            && pPed->field_0x0c->field_0x18 == 0
+            && pTime - pPed->field_0x28 > 9999
+            && pPed->character->field_0xc == 0
+            && pPed->field_0x0c->field_0x98 <= 0) {
+        SetPedMove(pPed, 0x1e, IRandomBetween(pPed->movement_spec->min_walk_speed_factor, pPed->movement_spec->max_walk_speed_factor), 0, 1, pTime, ePed_action_walking);
+        SetPedHeadAnim(pPed, &gCalm_ped_anim_sequence, pTime);
+    }
+}
+
+inline void C2_HOOK_FASTCALL CatAndMouseBonus(tPedestrian* pPed) {
+
+    if (pPed->field_0x0c != NULL && pPed->field_0x0c->field_0xc0 == &gProgram_state.current_car && !(pPed->field_0x0c->field_0x2e & 0x4)) {
+        pPed->field_0x0c->field_0x2e |= 0x4;
+        EarnCredits(gPed_points[gProgram_state.skill_level]);
+        DoFancyHeadup(4);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004cfab0
+// FUNCTION: CARMA2_SW 0x004cc1b0
+// FUNCTION: CARMA2_CHEAT 0x004d5640
+br_scalar C2_HOOK_FASTCALL RescanPedProximity(tPedestrian* pPed, const br_vector3* pDir) {
+    tPed_face_cache_0x34* face_cache;
+    tFace_ref* face;
+    tRace_ped_exclusion_spec* exclusion_spec;
+    tPed_vertex_side_cache* vertex_cache;
+    br_model* model;
+    br_vector3* pos;
+    br_uint_16* vertices;
+    fmt_vertex* model_vertices;
+    br_vector3* p0;
+    br_vector3* p1;
+    br_vector3* p2;
+    int i;
+    int j;
+    int group;
+    int v0;
+    int v1;
+    int v2;
+    int count_vertex_caches;
+    int planes_set;
+    int scared;
+    int walkable;
+    int cached;
+    int side;
+    int facing;
+    br_scalar best_t;
+    br_scalar t;
+    br_scalar t1;
+    br_scalar t2;
+    br_scalar t3;
+    br_scalar d;
+    br_scalar dot;
+    br_scalar xz_length;
+    br_scalar dir_x;
+    br_scalar dir_z;
+    br_scalar e1x;
+    br_scalar e1z;
+    br_scalar e2x;
+    br_scalar e2z;
+    br_scalar e3x;
+    br_scalar e3z;
+    double half_width;
+    br_vector3 dir;
+    br_vector3 tv;
+    tPed_proximity_plane planes[5];
+
+    face_cache = pPed->field_0x0c->field_0xb0;
+    if (face_cache == NULL || face_cache->field_0x30 == NULL) {
+        return 10000.0f;
+    }
+    BrVector3Copy(&pPed->field_0x0c->field_0x00, &face_cache->field_0x30->normal);
+    if (pDir != NULL) {
+        BrVector3Normalise(&dir, pDir);
+    } else {
+        BrVector3Normalise(&dir, &pPed->character->field_0xc0);
+    }
+    BrVector3Copy(&pPed->field_0x0c->field_0x0c, &dir);
+    best_t = 10000.0f;
+    count_vertex_caches = 0;
+    planes_set = 0;
+    xz_length = (br_scalar)sqrt(dir.v[0] * dir.v[0] + dir.v[2] * dir.v[2]);
+    if (pPed->action == ePed_action_running) {
+        scared = 1;
+    } else {
+        scared = 0;
+    }
+    pPed->field_0x0c->field_0x18 &= ~0xb;
+    dir_x = dir.v[0] / xz_length;
+    dir_z = dir.v[2] / xz_length;
+    pos = GetPedPos(pPed);
+
+#define VERTEX_SIDE(RESULT, VERTEX, INDEX, PLANE)                                                              \
+    do {                                                                                                       \
+        if (vertex_cache != NULL && (VERTEX) < (int)REC2_ASIZE(vertex_cache->vertex_sides)) {                   \
+            cached = 1;                                                                                        \
+        } else {                                                                                               \
+            cached = 0;                                                                                        \
+        }                                                                                                      \
+        if (cached && (vertex_cache->vertex_sides[VERTEX] & gPed_plane_tested_bits[PLANE])) {                  \
+            RESULT = vertex_cache->vertex_sides[VERTEX] & gPed_plane_side_bits[PLANE];                         \
+        } else {                                                                                               \
+            RESULT = NormalSideOfPlane(&face->v[INDEX], &planes[PLANE].normal, planes[PLANE].d);               \
+            if (cached) {                                                                                      \
+                vertex_cache->vertex_sides[VERTEX] |= gPed_plane_tested_bits[PLANE];                           \
+                if (RESULT) {                                                                                  \
+                    vertex_cache->vertex_sides[VERTEX] |= gPed_plane_side_bits[PLANE];                         \
+                }                                                                                              \
+            }                                                                                                  \
+        }                                                                                                      \
+    } while (0)
+#define FACE_SIDE(RESULT, PLANE)                   \
+    do {                                           \
+        VERTEX_SIDE(RESULT, v0, 0, PLANE);         \
+        if (!(RESULT)) {                           \
+            VERTEX_SIDE(RESULT, v1, 1, PLANE);     \
+            if (!(RESULT)) {                       \
+                VERTEX_SIDE(RESULT, v2, 2, PLANE); \
+            }                                      \
+        }                                          \
+    } while (0)
+
+    for (i = 0, face = face_cache->field_0x0; i < face_cache->field_0x4; i++, face++) {
+        walkable = 0;
+        if (face->normal.v[1] > gPed_cos_max_slope) {
+            if (gPeds_suicidal) {
+                continue;
+            }
+            exclusion_spec = pPed->exclusion_spec;
+            if (exclusion_spec == NULL) {
+                continue;
+            }
+            if (scared && exclusion_spec->exclusions_ok_when_scared) {
+                continue;
+            }
+            for (j = 0; j < exclusion_spec->count_exclusion_materials; j++) {
+                if (exclusion_spec->exclusion_materials[j].material == face->material
+                        && (!scared || exclusion_spec->exclusion_materials[j].flags == 0)) {
+                    walkable = 1;
+                    break;
+                }
+            }
+            if (j == exclusion_spec->count_exclusion_materials) {
+                continue;
+            }
+        } else {
+            exclusion_spec = pPed->exclusion_spec;
+            if (exclusion_spec != NULL) {
+                for (j = 0; j < exclusion_spec->count_exception_materials; j++) {
+                    if (exclusion_spec->exception_materials[j] == face->material) {
+                        break;
+                    }
+                }
+                if (j != exclusion_spec->count_exception_materials) {
+                    continue;
+                }
+            }
+        }
+        if (!walkable) {
+            dot = BrVector3Dot(&dir, &face->normal);
+            if (fabs(dot) < 0.001) {
+                t = 20.0f;
+            } else {
+                t = (face->d - pos->v[0] * face->normal.v[0] - pos->v[1] * face->normal.v[1] - pos->v[2] * face->normal.v[2]) / dot;
+            }
+            if (t < 0.0f || t > 20.0f || t > best_t) {
+                continue;
+            }
+        }
+        if (!planes_set) {
+            BrVector3Copy(&planes[0].normal, &face_cache->field_0x30->normal);
+            planes[0].d = face_cache->field_0x30->d;
+            DRVector3SafeCross(&planes[1].normal, &y_unit_vector, &dir);
+            BrVector3Normalise(&planes[1].normal, &planes[1].normal);
+            BrVector3Negate(&planes[2].normal, &planes[1].normal);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+            half_width = pPed->character->personality->bb.max.v[0] * 1.3;
+            BrVector3Scale(&tv, &planes[2].normal, half_width);
+            BrVector3Accumulate(&tv, pos);
+            planes[1].d = BrVector3Dot(&tv, &planes[1].normal);
+            half_width = pPed->character->personality->bb.max.v[0] * 1.3;
+            BrVector3Scale(&tv, &planes[1].normal, half_width);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+            BrVector3Accumulate(&tv, pos);
+            planes[2].d = BrVector3Dot(&tv, &planes[2].normal);
+            BrVector3Copy(&planes[3].normal, &dir);
+            planes[3].d = BrVector3Dot(pos, &planes[3].normal);
+            planes_set = 1;
+            BrVector3Negate(&planes[4].normal, &face_cache->field_0x30->normal);
+            planes[4].d = BrVector3Dot(pos, &planes[4].normal);
+        }
+        model = face->a->model;
+        group = face->g;
+        if (group < 0) {
+            if (face->f >= model->nfaces) {
+                continue;
+            }
+            vertices = model->faces[face->f].vertices;
+        } else {
+            if (group >= model->prepared->ngroups) {
+                continue;
+            }
+            if (face->f >= model->prepared->groups[group].nfaces) {
+                continue;
+            }
+            vertices = model->prepared->groups[group].faces[face->f].vertices;
+        }
+        v0 = vertices[0];
+        v1 = vertices[1];
+        v2 = vertices[2];
+        vertex_cache = NULL;
+        for (j = 0; j < count_vertex_caches; j++) {
+            if (gPed_vertex_side_caches[j].model == model && gPed_vertex_side_caches[j].group == group) {
+                vertex_cache = &gPed_vertex_side_caches[j];
+                break;
+            }
+        }
+        if (vertex_cache == NULL && count_vertex_caches < (int)REC2_ASIZE(gPed_vertex_side_caches)) {
+            vertex_cache = &gPed_vertex_side_caches[count_vertex_caches];
+            count_vertex_caches++;
+            memset(vertex_cache->vertex_sides, 0, sizeof(vertex_cache->vertex_sides));
+            vertex_cache->model = model;
+            vertex_cache->group = group;
+        }
+        FACE_SIDE(side, 3);
+        if (!side) {
+            continue;
+        }
+        FACE_SIDE(side, 1);
+        if (!side) {
+            continue;
+        }
+        FACE_SIDE(side, 2);
+        if (!side) {
+            continue;
+        }
+        if (walkable) {
+            /* FIXME: the original takes the vertices from the prepared group, also when the face has no group */
+            model_vertices = model->prepared->groups[group].vertices;
+            p0 = &model_vertices[v0].p;
+            p1 = &model_vertices[v1].p;
+            p2 = &model_vertices[v2].p;
+            e1x = p1->v[0] - p0->v[0];
+            e1z = p1->v[2] - p0->v[2];
+            e2x = p2->v[0] - p1->v[0];
+            e2z = p2->v[2] - p1->v[2];
+            e3x = p0->v[0] - p2->v[0];
+            e3z = p0->v[2] - p2->v[2];
+            /* FIXME: the original uses the first edge's end points for all three edges */
+            d = dir_x * e1z - dir_z * e1x;
+            if (fabs(d) > 0.0001) {
+                t1 = (e1x * pos->v[2] - e1z * pos->v[0] + p0->v[0] * p1->v[2] - p1->v[0] * p0->v[2]) / d;
+                if (t1 < 0.0f) {
+                    t1 = BR_SCALAR_MAX;
+                }
+            } else {
+                t1 = BR_SCALAR_MAX;
+            }
+            d = dir_x * e2z - dir_z * e2x;
+            if (fabs(d) > 0.0001) {
+                t2 = (e2x * pos->v[2] - e2z * pos->v[0] + p0->v[0] * p1->v[2] - p1->v[0] * p0->v[2]) / d;
+                if (t2 < 0.0f) {
+                    t2 = BR_SCALAR_MAX;
+                }
+            } else {
+                t2 = BR_SCALAR_MAX;
+            }
+            d = dir_x * e3z - dir_z * e3x;
+            if (fabs(d) > 0.0001) {
+                t3 = (e3x * pos->v[2] - e3z * pos->v[0] + p0->v[0] * p1->v[2] - p1->v[0] * p0->v[2]) / d;
+                if (t3 < 0.0f) {
+                    t3 = BR_SCALAR_MAX;
+                }
+            } else {
+                t3 = BR_SCALAR_MAX;
+            }
+            if (t1 < t2 && t1 < t3) {
+                if (t1 >= best_t) {
+                    continue;
+                }
+                best_t = t1;
+                pPed->field_0x0c->field_0xa4.v[0] = e1x;
+                pPed->field_0x0c->field_0xa4.v[1] = 0.0f;
+                pPed->field_0x0c->field_0xa4.v[2] = -e1z;
+            } else if (t2 < t1 && t2 < t3) {
+                if (t2 >= best_t) {
+                    continue;
+                }
+                best_t = t2;
+                pPed->field_0x0c->field_0xa4.v[0] = e2x;
+                pPed->field_0x0c->field_0xa4.v[1] = 0.0f;
+                pPed->field_0x0c->field_0xa4.v[2] = -e2z;
+            } else {
+                if (t3 >= best_t) {
+                    continue;
+                }
+                best_t = t3;
+                pPed->field_0x0c->field_0xa4.v[0] = e3x;
+                pPed->field_0x0c->field_0xa4.v[1] = 0.0f;
+                pPed->field_0x0c->field_0xa4.v[2] = -e3z;
+            }
+            if (best_t <= 20.0f) {
+                pPed->field_0x0c->field_0xbc = best_t * best_t;
+                BrVector3Set(&pPed->field_0x0c->field_0x30, 0.0f, 0.0f, 0.0f);
+                pPed->field_0x0c->field_0x3c.v[0] = dir_x * best_t + pos->v[0];
+                pPed->field_0x0c->field_0x3c.v[1] = pos->v[1];
+                pPed->field_0x0c->field_0x3c.v[2] = dir_z * best_t + pos->v[2];
+                BrVector3Normalise(&pPed->field_0x0c->field_0xa4, &pPed->field_0x0c->field_0xa4);
+                pPed->field_0x0c->field_0x18 |= 0x8;
+            }
+        } else {
+            if (BrVector3Dot(&face->normal, &dir) > 0.0f) {
+                facing = 1;
+            } else {
+                facing = 0;
+            }
+            if (facing && (face->material->flags & BR_MATF_TWO_SIDED)) {
+                BrVector3Scale(&face->normal, &face->normal, -1.0f);
+                face->d = -face->d;
+                facing = 0;
+            }
+            if (facing) {
+                FACE_SIDE(side, 4);
+                if (side) {
+                    pPed->field_0x0c->field_0x18 |= 0x1;
+                }
+            } else {
+                FACE_SIDE(side, 0);
+                if (side) {
+                    pPed->field_0x0c->field_0x18 |= 0x2;
+                }
+            }
+            if (pPed->field_0x0c->field_0x18 != 0) {
+                pPed->field_0x0c->field_0xbc = t * t;
+                BrVector3Set(&pPed->field_0x0c->field_0x30, 0.0f, 0.0f, 0.0f);
+                pPed->field_0x0c->field_0x3c.v[0] = dir.v[0] * t + pos->v[0];
+                pPed->field_0x0c->field_0x3c.v[1] = dir.v[1] * t + pos->v[1];
+                pPed->field_0x0c->field_0x3c.v[2] = dir.v[2] * t + pos->v[2];
+                best_t = t;
+                BrVector3Copy(&pPed->field_0x0c->field_0xa4, &face->normal);
+            }
+        }
+    }
+#undef FACE_SIDE
+#undef VERTEX_SIDE
+    return best_t;
+}
 
 // FUNCTION: CARMA2_HW 0x004d1d70
 // FUNCTION: CARMA2_SW 0x004ce470
@@ -2262,30 +2895,194 @@ tPed_face_cache_0x34* C2_HOOK_FASTCALL RecacheAndSetFace(tPedestrian* pPed, int*
     return face_cache;
 }
 
-// PedScanForObjects
+inline void C2_HOOK_FASTCALL StillifyCorpse(tPedestrian* pPed, tU32 pTime, int pArg3) {
 
-inline void C2_HOOK_FASTCALL CatAndMouseBonus(tPedestrian* pPed) {
-
-    if (pPed->field_0x0c != NULL && pPed->field_0x0c->field_0xc0 == &gProgram_state.current_car && !(pPed->field_0x0c->field_0x2e & 0x4)) {
-        pPed->field_0x0c->field_0x2e |= 0x4;
-        EarnCredits(gPed_points[gProgram_state.skill_level]);
-        DoFancyHeadup(4);
+    if (gMutant_speed == 0.0f) {
+        SetCharacterMoveAR(pPed->character, -1, 0.0f, pArg3, 0, pTime);
+    } else {
+        SetCharacterMoveAR(pPed->character, -1, -gMutant_speed, pArg3, 0, pTime);
     }
 }
 
-// StillifyCorpse
+inline void C2_HOOK_FASTCALL StraightenOutPed(tPedestrian* pPed, tU32 pTime) {
 
-// StraightenOutPed
+    EnableRetainRootMode();
+    switch (pPed->character->personality->form->moves[pPed->character->field_0x7].id) {
+    case 0x5a:
+    case 0x5b:
+    case 0x5c:
+    case 0x61:
+    case 0x71:
+        SetKnockedOverMove(pPed, pTime);
+        break;
+    }
+    DisableRetainRootMode();
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004d1030
-// STUB: CARMA2_SW 0x004cd730
-// STUB: CARMA2_CHEAT 0x004d6bd0
+// FUNCTION: CARMA2_HW 0x004d1030
+// FUNCTION: CARMA2_SW 0x004cd730
+// FUNCTION: CARMA2_CHEAT 0x004d6bd0
 int C2_HOOK_FASTCALL ActiveHalted(tPed_character_instance* pCharacter, tPhysics_object* pObject, tFace_ref* pFace) {
-    NOT_IMPLEMENTED();
+    tPedestrian* ped;
+    tU32 time;
+    int i;
+    int flat;
+    int upright;
+    int max_tumbles;
+    int axis_index;
+    int on_face;
+    int face_changed;
+    br_scalar max_up;
+    br_scalar dot;
+    br_vector3 normal;
+    br_vector3 axis;
+    br_vector3 tumble_v;
+    br_vector3 pos;
+
+    if (gAction_replay_mode) {
+        return 1;
+    }
+    if (gPipe_halted_ped_status) {
+        PipeSinglePedStatus(pCharacter->ped, -1, -1, 5, 1, pCharacter->field_0x4, pCharacter->field_0x4, pCharacter->field_0x5, pCharacter->field_0x5,
+            &pCharacter->field_0xc0, &pCharacter->field_0xcc, &pCharacter->field_0x8c);
+        return 1;
+    }
+    ped = pCharacter->ped;
+    BrVector3Copy(&ped->pos, &pObject->actor->t.t.translate.t);
+    time = GetTotalTime();
+    if ((pCharacter->field_0x14 & 0x1) || pFace != NULL) {
+        if (pFace != NULL) {
+            BrVector3Copy(&normal, &pFace->normal);
+            max_up = pFace->normal.v[1];
+        } else {
+#ifdef REC2_FIX_BUGS
+            BrVector3Set(&normal, 0.0f, 0.0f, 0.0f);
+#endif
+            max_up = 0.0f;
+            for (i = pObject->box_face_start; i < pObject->box_face_end; i++) {
+                if (max_up < gFace_list__car[i].normal.v[1]) {
+                    BrVector3Copy(&normal, &gFace_list__car[i].normal);
+                    max_up = gFace_list__car[i].normal.v[1];
+                }
+            }
+        }
+        if (pCharacter->field_0x8c.m[1][1] <= 0.93 || ped->hit_points <= 0) {
+            upright = 0;
+            if (pObject->I.v[0] > pObject->I.v[1] && pObject->I.v[0] > pObject->I.v[2]) {
+                BrVector3Scale(&axis, (br_vector3*)pObject->actor->t.t.mat.m[0], -1.0f);
+            } else if (pObject->I.v[1] > pObject->I.v[2] && pObject->I.v[1] > pObject->I.v[0]) {
+                BrVector3Scale(&axis, (br_vector3*)pObject->actor->t.t.mat.m[1], -1.0f);
+            } else {
+                BrVector3Scale(&axis, (br_vector3*)pObject->actor->t.t.mat.m[2], -1.0f);
+            }
+            dot = BrVector3Dot(&normal, &axis);
+            if (max_up != 0.0f && (float)fabs(dot) < 0.706) {
+                flat = 1;
+            } else {
+                flat = 0;
+            }
+        } else {
+            flat = 0;
+            upright = 1;
+        }
+        if (flat && ped->field_0x0c != NULL) {
+            if (ped->hit_points > 0) {
+                max_tumbles = 3;
+            } else {
+                max_tumbles = 2;
+            }
+            if (ped->field_0x0c->field_0x19 < max_tumbles) {
+                StraightenOutPed(ped, time);
+                if (!(pCharacter->field_0x14 & 0x1)) {
+                    SetCharacterPhysicsLevelAR(pCharacter, 5);
+                }
+                if (PercentageChance(50)) {
+                    gPed_tumble_spin = -gPed_tumble_spin;
+                }
+                MakePedNoise(ped, 3, 0, NULL);
+                BrVector3Scale(&tumble_v, &axis, gPed_tumble_spin);
+                TumbleObjectWithV(pObject, &tumble_v, 1.39f, 0.0f);
+                if (ped->field_0x0c != NULL) {
+                    ped->field_0x0c->field_0x19++;
+                }
+                pObject->disable_move_rotate = 0;
+                AssertRootObjectsMatrix(pCharacter);
+                return 0;
+            }
+        }
+        PipeSinglePedStatus(pCharacter->ped, -1, -1, 5, 1, pCharacter->field_0x4, pCharacter->field_0x4, pCharacter->field_0x5, pCharacter->field_0x5,
+            &pCharacter->field_0xc0, &pCharacter->field_0xcc, &pCharacter->field_0x8c);
+        pCharacter->ped->field_0x06++;
+        StraightenOutPed(ped, time);
+        if (ped->field_0x0c != NULL) {
+            ped->field_0x0c->field_0x19 = 0;
+        }
+        if (ped->hit_points > 0) {
+            RecacheAndSetFace(ped, &on_face, &face_changed, &pos, 1, time);
+            if ((flat || (upright && gPeds_suicidal)) && !gImmortal_peds) {
+                MakePedNoise(ped, 5, 0, NULL);
+                KillPedestrian(ped, NULL);
+                SetKnockedOverMove(ped, time);
+                StillifyCorpse(ped, time, 0);
+            } else if (!(pCharacter->field_0xc & gPow2_array[3]) || !(pCharacter->field_0xc & gPow2_array[5])) {
+                if (ped->character->field_0xc != 0) {
+                    CatAndMouseBonus(ped);
+                }
+                ped->flags &= ~0x8;
+                if (upright) {
+                    SetPedXZDirection(ped, (br_vector3*)pCharacter->field_0x8c.m[2], 0.0f, time);
+                    ped->action = ePed_action_walking;
+                    ScarePedestrian(ped, time, 0, 0);
+                } else {
+                    if (dot > 0.0f) {
+                        axis_index = pCharacter->personality->form->axis_when_lying_down_A;
+                    } else {
+                        axis_index = pCharacter->personality->form->axis_when_lying_down_B;
+                    }
+                    if (axis_index < 0) {
+                        BrVector3Scale(&axis, (br_vector3*)pCharacter->field_0x8c.m[-axis_index], -1.0f);
+                    } else {
+                        BrVector3Copy(&axis, (br_vector3*)pCharacter->field_0x8c.m[axis_index]);
+                    }
+                    SetPedXZDirection(ped, &axis, 0.0f, time);
+                    if (dot > 0.0f) {
+                        SetPedMove(ped, 0x50, -1, 0, 1, time, ePed_action_getting_up);
+                    } else {
+                        SetPedMove(ped, 0x51, -1, 0, 1, time, ePed_action_getting_up);
+                    }
+                }
+                RescanPedProximity(ped, NULL);
+                PedScanForObjects(ped, time);
+            } else {
+                SetKnockedOverMove(ped, time);
+                CatAndMouseBonus(ped);
+            }
+        } else {
+            StillifyCorpse(ped, time, 0);
+#define PED_ROOT_OBJECT(C) (((C)->field_0x14 & 0x1) ? (C)->personality->form->simple_physicing[(tS8)(C)->field_0x5].collision_info : GetRootObject(C))
+            if (PED_ROOT_OBJECT(ped->character)->last_special_volume == NULL
+                    || PED_ROOT_OBJECT(ped->character)->last_special_volume->gravity_multiplier >= 1.0f) {
+                if (!gAction_replay_mode && PercentageChance(75) && !(ped->flags & 0x10) && gGoreLevel > 0) {
+                    ped->flags |= 0x10;
+                    DoSpillage(&gPed_slick, GetCharacterActorPtr(ped->character));
+                }
+            }
+#undef PED_ROOT_OBJECT
+        }
+        AssertRootObjectsMatrix(pCharacter);
+    }
+    if (pObject->flags_0x238 == 5) {
+        pObject->field_0x1a0 = 0x40000;
+    } else {
+        pObject->field_0x1a0 = 0x10000;
+    }
+    pObject->field_0x1a4 = 0x50000;
+    ClearSplashes(pObject);
+    return 1;
 }
 
 #ifdef REC2_MATCHING
@@ -2431,6 +3228,8 @@ void C2_HOOK_FASTCALL CBMovedByPhysics(tPed_character_instance* pCharacter, tPhy
     int frame_time;
     int move_id;
 
+#define GET_PED_COLLISION_OBJECT(PED) (((PED)->character->field_0x14 & 0x1) ? (PED)->character->personality->form->simple_physicing[(tS8)(PED)->character->field_0x5].collision_info : GetRootObject((PED)->character))
+
     ped = pCharacter->ped;
     BrVector3Copy(&ped->pos, (br_vector3*)pObject->actor->t.t.mat.m[3]);
     BrVector3Copy(&pCharacter->field_0xd8, &pObject->v);
@@ -2466,6 +3265,8 @@ void C2_HOOK_FASTCALL CBMovedByPhysics(tPed_character_instance* pCharacter, tPhy
     if (!gAction_replay_mode) {
         PipeSinglePedPhysics(((tS16)ped->field_0x06 << 16) | (ped - gPedestrian_array), GetCharacterMatrixPtr(pCharacter));
     }
+
+#undef GET_PED_COLLISION_OBJECT
 }
 
 // FUNCTION: CARMA2_HW 0x004d2c40
@@ -2726,15 +3527,138 @@ void C2_HOOK_FASTCALL MakeFlagWavingBastardWaveHisFlagWhichIsTheProbablyTheLastT
 
 }
 
-// SetNextRandomTurn
+inline void C2_HOOK_FASTCALL SetNextRandomTurn(tPedestrian* pPed, tU32 pTime) {
 
-// RandomWander
+    if (pPed->movement_spec->max_time_between != 0) {
+        pPed->field_0x0c->next_turn_time = IRandomBetween(pPed->movement_spec->min_time_between, pPed->movement_spec->max_time_between) + pTime;
+    } else {
+        pPed->field_0x0c->next_turn_time = 0;
+    }
+}
 
-// ResetScanDirection
+inline void C2_HOOK_FASTCALL RandomWander(tPedestrian* pPed, tU32 pTime) {
+    br_matrix34 mat;
+    br_vector3 dir;
+    br_vector3 new_dir;
+    br_vector3 old_dir;
+    tPed_cache_006944c0 saved_cache;
 
-// CheckForAvoidingAction
+    if (pPed->field_0x0c->next_turn_time != 0 && pPed->field_0x0c->next_turn_time <= pTime) {
+        SetNextRandomTurn(pPed, pTime);
+        if (PercentageChance(50)) {
+            BrMatrix34Rotate(&mat, IRandomBetween(BR_ANGLE_DEG(10), pPed->movement_spec->max_random_angle), &y_unit_vector);
+        } else {
+            BrMatrix34Rotate(&mat, -IRandomBetween(BR_ANGLE_DEG(10), pPed->movement_spec->max_random_angle), &y_unit_vector);
+        }
+        dir.v[0] = pPed->character->field_0xc0.v[0];
+        dir.v[1] = 0.0f;
+        dir.v[2] = pPed->character->field_0xc0.v[2];
+        BrMatrix34ApplyV(&new_dir, &dir, &mat);
+        saved_cache = *pPed->field_0x0c;
+        BrVector3Copy(&old_dir, &pPed->character->field_0xc0);
+        SetPedXZDirection(pPed, &new_dir, 1.0f, pTime);
+        RescanPedProximity(pPed, &new_dir);
+        if (pPed->field_0x0c->field_0x18 != 0) {
+            *pPed->field_0x0c = saved_cache;
+            SetPedXZDirection(pPed, &old_dir, 0.0f, pTime);
+        }
+    }
+}
 
-// SmoothTurnPedestrian
+inline void C2_HOOK_FASTCALL ResetScanDirection(tPedestrian* pPed) {
+
+    BrVector3Set(&pPed->field_0x0c->field_0x0c, 0.0f, 0.0f, 0.0f);
+}
+
+inline void C2_HOOK_FASTCALL CheckForAvoidingAction(tPedestrian* pPed, tU32 pTime) {
+    br_vector3* pos;
+    float dist_squared;
+    float speed;
+    float proximity;
+    int check_side;
+    br_vector3 side;
+    br_vector3 dir;
+    br_vector3 other_dir;
+    br_vector3 old_scan;
+    tPed_cache_006944c0 saved_cache;
+
+    pos = GetPedPos(pPed);
+    dist_squared = Vector3DistanceSquared(pos, &pPed->field_0x0c->field_0x3c);
+    if (dist_squared < gPed_min_dist_avoid_collisions_squared) {
+        if (dist_squared > gPed_reach_squared) {
+            speed = FRandomBetween(0.7f, 1.0f) * ((br_scalar)sqrt(dist_squared) - (br_scalar)sqrt(gPed_reach_squared));
+            if (speed > 0.5) {
+                speed = 0.5f;
+            }
+        } else {
+            speed = 0.0f;
+        }
+        if (pPed->field_0x0c->field_0x18 == 1
+            && (gPeds_suicidal || gBlind_pedestrians || (speed == 0.0f && pPed->action == ePed_action_running && PercentageChance(100)))) {
+            pPed->field_0x0c->field_0x18 = 0;
+        } else if (!gPeds_suicidal || !(pPed->field_0x0c->field_0x18 & 0x4)) {
+            if (pPed->field_0x0c->field_0x18 == 4) {
+                if (pTime < pPed->field_0x0c->field_0x90) {
+                    return;
+                }
+                pPed->field_0x0c->field_0x90 = pTime + IRandomBetween(200, 500);
+            }
+            check_side = !Vector3IsZero(&pPed->field_0x0c->field_0x30);
+            if (dist_squared == 0.0f) {
+                BrVector3Copy(&dir, &pPed->field_0x0c->field_0xa4);
+            } else {
+                if (fabs(BrVector3Dot(&pPed->field_0x0c->field_0xa4, &pPed->character->field_0xc0)) > 0.985) {
+                    side.v[0] = 0.0f;
+                    side.v[1] = (float)(PercentageChance(50) ? -1 : 1);
+                    side.v[2] = 0.0f;
+                } else {
+                    DRVector3SafeCross(&side, &pPed->field_0x0c->field_0xa4, &pPed->character->field_0xc0);
+                }
+                DRVector3SafeCross(&dir, &side, &pPed->field_0x0c->field_0xa4);
+                if (check_side && BrVector3Dot(&dir, &pPed->field_0x0c->field_0x30) < 0.0f) {
+                    BrVector3Scale(&side, &side, -1.0f);
+                    DRVector3SafeCross(&dir, &side, &pPed->field_0x0c->field_0xa4);
+                }
+            }
+            SetPedXZDirection(pPed, &dir, speed, pTime);
+            BrVector3Copy(&old_scan, &pPed->field_0x0c->field_0xa4);
+            proximity = RescanPedProximity(pPed, &dir);
+            if (pPed->field_0x0c->field_0x18 != 0 && dist_squared != 0.0f) {
+                BrVector3Scale(&side, &side, -1.0f);
+                DRVector3SafeCross(&other_dir, &side, &old_scan);
+                SetPedXZDirection(pPed, &other_dir, speed, pTime);
+                saved_cache = *pPed->field_0x0c;
+                if (RescanPedProximity(pPed, &other_dir) <= proximity) {
+                    *pPed->field_0x0c = saved_cache;
+                    SetPedXZDirection(pPed, &dir, speed, pTime);
+                    ResetScanDirection(pPed);
+                }
+            }
+        }
+    } else {
+        ResetScanDirection(pPed);
+    }
+}
+
+inline void C2_HOOK_FASTCALL SmoothTurnPedestrian(tPedestrian* pPed, tU32 pTime) {
+    tPed_cache_006944c0* cache;
+    float t;
+    float s;
+    br_vector3 dir;
+
+    cache = pPed->field_0x0c;
+    if (pTime >= cache->field_0x70) {
+        StopSmoothTurning(pPed);
+        SetCharacterDirectionAR(pPed->character, &pPed->field_0x0c->field_0x48, &pPed->character->field_0xcc);
+    } else {
+        t = (float)(pTime - cache->field_0x6c) / (float)(cache->field_0x70 - cache->field_0x6c);
+        s = 1.0f - t;
+        dir.v[0] = cache->field_0x60.v[0] * s + cache->field_0x54.v[0] * t;
+        dir.v[1] = pPed->field_0x0c->field_0x60.v[1] * s + pPed->field_0x0c->field_0x54.v[1] * t;
+        dir.v[2] = pPed->field_0x0c->field_0x60.v[2] * s + pPed->field_0x0c->field_0x54.v[2] * t;
+        SetCharacterDirectionAR(pPed->character, &dir, &pPed->character->field_0xcc);
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004d35e0
 // FUNCTION: CARMA2_SW 0x004cfcd0
@@ -2752,15 +3676,160 @@ void C2_HOOK_FASTCALL FUN_004d3600(void) {
 }
 #endif
 
-// InitProcessData
+inline void C2_HOOK_FASTCALL InitProcessData(tPedestrian* pPed, tU32 pTime) {
+    tPed_cache_006944c0* cache;
 
-// PedFallingForever
+    cache = pPed->field_0x0c;
+    if (cache->field_0xb0 != NULL) {
+        cache->field_0xb0->field_0x14 = NULL;
+        cache->field_0xb0 = NULL;
+    }
+    SetNextRandomTurn(pPed, pTime);
+    cache->field_0x18 = 0;
+    cache->field_0x6c = 0;
+    cache->field_0x80 = 0;
+    cache->field_0x19 = 0;
+    cache->field_0xc0 = NULL;
+    cache->field_0x1c = NULL;
+    cache->field_0x2e = 0;
+    cache->field_0x21 = 0;
+    cache->field_0xa0 = -1;
+    cache->field_0x9c = 0;
+    cache->field_0x88 = 0;
+    cache->field_0x8c = 0;
+    cache->field_0x84 = gPed_spurting_period;
+    cache->field_0xc4 &= ~0x1;
+    cache->field_0x94 = 0;
+    cache->field_0x90 = 0;
+    cache->field_0x98 = 0;
+    memset(cache->field_0x23, 0, sizeof(cache->field_0x23));
+}
 
-// MakeEmBleed
+inline int C2_HOOK_FASTCALL PedFallingForever(tPedestrian* pPed) {
 
-// CheckPowerupMoveSubstitution
+    if (!(pPed->flags & 0x80)) {
+        MakePedVanish(pPed);
+        if (pPed->hit_points > 0) {
+            ScoreForKilledPedestrian(pPed, pPed->pos.v[1] - FindYVerticallyBelow(&pPed->pos));
+        }
+        return 1;
+    } else {
+        return 0;
+    }
+}
 
-// SetRandomOmega
+inline void C2_HOOK_FASTCALL MakeEmBleed(tPedestrian* pPed, tU32 pTime) {
+    int i;
+    int parent;
+    tPed_cache_006944c0* cache;
+    tPed_personality* personality;
+    tPed_form* form;
+    tPhysics_object* object;
+    tU8* lumps;
+    br_matrix34* mat;
+    br_vector3* v;
+    br_vector3 dir;
+
+    if (GET_CHARACTER_COLLISION_OBJECT(pPed->character)->last_special_volume != NULL
+        && GET_CHARACTER_COLLISION_OBJECT(pPed->character)->last_special_volume->gravity_multiplier < 1.0f) {
+        return;
+    }
+    if (gGoreLevel > 0) {
+        if (gMutant_speed != 0.0f && pPed->hit_points <= 0 && pPed->action == ePed_action_dead
+            && pTime - gLast_bleed_giblet_time > 300 && PercentageChance(40)) {
+            gLast_bleed_giblet_time = pTime;
+            DoGiblets(pPed, GET_CHARACTER_COLLISION_OBJECT(pPed->character), NULL, 0.06f, &pPed->pos, (int)gGiblet_scrape_start);
+        }
+        if (pPed->character->field_0xc != 0 && pPed->field_0x0c != NULL) {
+            cache = pPed->field_0x0c;
+            if (pTime - cache->field_0x88 > cache->field_0x84) {
+                if (pPed->hit_points <= 0) {
+                    cache->field_0x84 = (tU32)(cache->field_0x84 * 1.2);
+                    if (pPed->field_0x0c->field_0x84 > 1000) {
+                        pPed->field_0x0c->field_0x84 = 0;
+                    }
+                }
+                pPed->field_0x0c->field_0x88 = pTime;
+                personality = pPed->character->personality;
+                form = personality->form;
+                for (i = 1; i < form->count_bones; i++) {
+                    if ((pPed->character->field_0xc & gPow2_array[i]) && !(pPed->character->field_0x10 & gPow2_array[i])) {
+                        object = pPed->character->personality->form->boned_physicing[pPed->character->field_0x6].collision_infos[i];
+                        lumps = &pPed->field_0x0c->field_0x23[i];
+                        if (*lumps < gPed_spurty_lumps_count && BrVector3LengthSquared(&object->v) == 0.0f) {
+                            *lumps = 0;
+                        } else {
+                            if (*lumps != 0) {
+                                *lumps -= gPed_spurty_lumps_count;
+                            }
+                            mat = GetBoneMatrixPtr(pPed->character, i);
+                            BrVector3Copy(&dir, (br_vector3*)mat->m[0]);
+                            DoSpurt(mat, &personality->bones[i].field_0x20, &dir, &object->v);
+                        }
+                        parent = form->bones[i].indices[0];
+                        if (pPed->character->field_0xc & gPow2_array[parent]) {
+                            v = &pPed->character->personality->form->boned_physicing[pPed->character->field_0x6].collision_infos[parent]->v;
+                            if (pPed->field_0x0c->field_0x23[i] == 0) {
+                                continue;
+                            }
+                        } else {
+                            v = &pPed->character->field_0xd8;
+                        }
+                        if (BrVector3LengthSquared(v) != 0.0f || pPed->field_0x0c->field_0x84 != 0) {
+                            mat = GetBoneMatrixPtr(pPed->character, parent);
+                            if (parent != 0) {
+                                BrVector3Copy(&dir, (br_vector3*)mat->m[0]);
+                            } else {
+#ifdef REC2_FIX_BUGS
+                                /* Some skeletons have bones without a root-side direction. */
+                                if (i - 1 >= (int)REC2_ASIZE(gPed_bone_look_vecs)) {
+                                    continue;
+                                }
+#endif
+                                BrMatrix34ApplyV(&dir, &gPed_bone_look_vecs[i - 1], mat);
+                            }
+                            DoSpurt(mat, &personality->bones[i].field_0x2c, &dir, v);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+inline void C2_HOOK_FASTCALL CheckPowerupMoveSubstitution(tPedestrian* pPed, tU32 pTime) {
+    int move_id;
+    int new_move_lut_id;
+    int new_move_id;
+
+    move_id = pPed->character->personality->form->moves[pPed->character->field_0x7].id;
+    if (gDrunk_pedestrians) {
+        new_move_lut_id = 4;
+    } else if (gDancing_peds) {
+        new_move_lut_id = 3;
+    } else if (gPanicking_peds) {
+        new_move_lut_id = 5;
+    } else {
+        if (move_id == 112 || move_id == 31 || move_id == 111) {
+            SetPedMove(pPed, 30, -1, 0, 0, pTime, -1);
+        }
+        return;
+    }
+    new_move_id = gPed_move_fsm[move_id][new_move_lut_id + 1];
+    if (move_id != new_move_id) {
+        SetPedMove(pPed, new_move_id, -1, 0, 0, pTime, -1);
+    }
+}
+
+inline void C2_HOOK_FASTCALL SetRandomOmega(tPhysics_object* pObject, float pMax) {
+
+    pObject->omega.v[0] = SRandomPosNeg(1.0f);
+    pObject->omega.v[1] = SRandomPosNeg(1.0f);
+    pObject->omega.v[2] = SRandomPosNeg(1.0f);
+    pObject->omega.v[0] *= pMax / BrVector3Length(&pObject->omega);
+    pObject->omega.v[1] *= pMax / BrVector3Length(&pObject->omega);
+    pObject->omega.v[2] *= pMax / BrVector3Length(&pObject->omega);
+}
 
 // FUNCTION: CARMA2_HW 0x004d3610
 // FUNCTION: CARMA2_SW 0x004cfd00
@@ -2793,12 +3862,338 @@ void C2_HOOK_FASTCALL RenderLimbs(void) {
     gPed_count_limbed_actors = 0;
 }
 
-// STUB: CARMA2_HW 0x004d3740
-// STUB: CARMA2_SW 0x004cfe30
-// STUB: CARMA2_CHEAT 0x004d9300
+// FUNCTION: CARMA2_HW 0x004d3740
+// FUNCTION: CARMA2_SW 0x004cfe30
+// FUNCTION: CARMA2_CHEAT 0x004d9300
 void C2_HOOK_FASTCALL MungePedestrians(tU32 pFrame_period) {
+    tU32 the_time;
+    int count_scared_pedestrians;
+    tPedestrian* scared_pedestrians[10];
+    int scare_now;
+    int i;
+    int j;
+    tPedestrian* ped;
+    tPed_cache_006944c0* ped_cache;
+    br_vector3* ped_pos;
 
-    NOT_IMPLEMENTED();
+    the_time = GetTotalTime();
+    if (gPed_valium_left != 0) {
+        gPed_valium_left -= gFrame_period;
+        if (gPed_valium_left < 0) {
+            gPed_valium_left = 0;
+        }
+    }
+    gCount_active_peds = 0;
+    gPedestrians_in_sight = NULL;
+    gPeds_already_munged = GetTotalTime() == gPed_last_munging;
+    gPed_last_munging = GetTotalTime();
+    count_scared_pedestrians = 0;
+    if (the_time > gLast_scare_time + 300 && !gBlind_pedestrians && gPed_valium_left == 0) {
+        scare_now = 1;
+        gLast_scare_time = the_time;
+    } else {
+        scare_now = 0;
+    }
+    if (!gAction_replay_mode) {
+        ped = gPedestrian_array;
+        for (i = 0; i < gPed_count; i++, ped++) {
+            if ((ped->flags & 0x80)
+                || (((float)fabs(ped->pos.v[0] - gCamera_to_world.m[3][0]) >= gPed_process_distance
+                        || (float)fabs(ped->pos.v[1] - gCamera_to_world.m[3][1]) >= gPed_process_distance_inner
+                        || (float)fabs(ped->pos.v[2] - gCamera_to_world.m[3][2]) >= gPed_process_distance)
+                    && (ped->field_0x0c == NULL || ped->field_0x0c->field_0x8c == 0 || the_time - ped->field_0x0c->field_0x8c >= 7500))
+                || (!(ped->flags & 0x1)
+                    && !gPed_nearness
+                    && (float)fabs(ped->pos.v[0] - gCamera_to_world.m[3][0]) <= gPed_popup_distance
+                    && (float)fabs(ped->pos.v[1] - gCamera_to_world.m[3][1]) <= gPed_popup_distance_inner
+                    && (float)fabs(ped->pos.v[2] - gCamera_to_world.m[3][2]) <= gPed_popup_distance)) {
+                ped->flags &= ~0x1;
+            } else {
+                ped->flags |= 0x1;
+                if (scare_now && (ped->flags & 0x1) && ped->action == ePed_action_walking && count_scared_pedestrians < (int)REC2_ASIZE(scared_pedestrians)) {
+                    scared_pedestrians[count_scared_pedestrians] = ped;
+                    count_scared_pedestrians++;
+                }
+            }
+        }
+    }
+    ped = gPedestrian_array;
+    for (i = 0; i < gPed_count; i++, ped++) {
+        if (ped->flags & 0x1) {
+            if (ped->character->field_0x4 < 0 && !gAction_replay_mode) {
+                if (MakeCharacterRenderable(ped->character) == 1) {
+                    ped->flags &= ~0x1;
+                    continue;
+                }
+                if (MakeCharacterCollideworthy(ped->character, 0, 0) == 21) {
+                    CharacterNoLongerRenderable(ped->character);
+                    ped->flags &= ~0x1;
+                    continue;
+                }
+                PipeSinglePedStatus(ped,
+                    0, 1, 0, 1,
+                    -1, ped->character->field_0x4,
+                    -1, ped->character->field_0x5,
+                    &ped->character->field_0xc0,
+                    &ped->character->field_0xcc,
+                    &ped->character->field_0x8c);
+            }
+            ped->next = gPedestrians_in_sight;
+            gPedestrians_in_sight = ped;
+            if (!gAction_replay_mode) {
+                if (ped->flags & 0x20) {
+                    ped->flags |= 0x40;
+                } else {
+                    ped->flags |= 0x20;
+                }
+            }
+            if (ped->speed_factor != gPedestrian_speed_factor && ped->hit_points > 0) {
+                SetCharacterMove(ped->character, -1, -1.0f, 0, 0, 0);
+                if (ped->speed_factor == 0.0f) {
+                    EnableOverallMovement();
+                }
+                if (gPedestrian_speed_factor != 0.0f) {
+                    SetCharacterMove(ped->character, -1, (float)(tS16)ped->character->field_0x1e / gPedestrian_speed_factor, 0, 0, 0);
+                } else {
+                    DisableOverallMovement();
+                }
+                ped->speed_factor = gPedestrian_speed_factor;
+            }
+            gCount_active_peds++;
+            if (ped->field_0x0c == NULL || ped->field_0x0c == &gPed_cache_00694328) {
+                if (gAction_replay_mode) {
+                    ped->field_0x0c = &gPed_cache_00694328;
+                } else {
+                    tU32 oldest_time;
+                    int oldest_index;
+
+                    oldest_index = 0;
+                    oldest_time = the_time + 1;
+                    for (j = 0; j < (int)REC2_ASIZE(gPed_cache_006944c0); j++) {
+                        if (gPed_cache_006944c0[j].field_0xb4 == NULL) {
+                            ped->field_0x0c = &gPed_cache_006944c0[j];
+                            break;
+                        }
+                        if (gPed_cache_006944c0[j].field_0x74 < oldest_time) {
+                            oldest_time = gPed_cache_006944c0[j].field_0x74;
+                            oldest_index = j;
+                        }
+                    }
+                    if (j == (int)REC2_ASIZE(gPed_cache_006944c0)) {
+                        ped->field_0x0c = &gPed_cache_006944c0[oldest_index];
+                        ped->field_0x0c->field_0xb4->field_0x0c = NULL;
+                    }
+                }
+                InitProcessData(ped, the_time);
+            }
+            ped_cache = ped->field_0x0c;
+            ped_cache->field_0xb4 = ped;
+            ped_cache->field_0x74 = the_time;
+            ped_cache->field_0xc4 &= ~0x2;
+            ped_pos = GetPedPos(ped);
+            if (!gAction_replay_mode) {
+                if (ped->character->field_0x14 != 0) {
+                    if (PHILGetObjectProperty(GET_CHARACTER_COLLISION_OBJECT(ped->character), 0) != gPed_gravity_multiplier) {
+                        PHILSetObjectProperty(GET_CHARACTER_COLLISION_OBJECT(ped->character), 0, gPed_gravity_multiplier);
+                        if (ped->character->field_0x6 >= 0) {
+                            for (j = 0; j < ped->character->personality->form->count_bones; j++) {
+                                PHILSetObjectProperty(ped->character->personality->form->boned_physicing[ped->character->field_0x6].collision_infos[j], 0, gPed_gravity_multiplier);
+                            }
+                        }
+                    }
+                }
+            }
+            if (!gAction_replay_mode) {
+                if (GET_CHARACTER_COLLISION_OBJECT(ped->character)->last_special_volume != NULL
+                    && GET_CHARACTER_COLLISION_OBJECT(ped->character)->last_special_volume->gravity_multiplier < 1.0f) {
+                    if (ped->field_0x0c->field_0x98 < 0) {
+                        ped->field_0x0c->field_0x98 = 0;
+                        KillNapalmBolt(&gNapalm_bolts[1 - ped->field_0x0c->field_0x98]);
+                    } else if (ped->field_0x0c->field_0x98 > 0) {
+                        StopObjectSmokingInstantly(ped->character->personality->form->simple_physicing[(tS8)ped->character->field_0x5].collision_info);
+                        ped->field_0x0c->field_0x98 = 0;
+                    }
+                    if (ped_cache->field_0x94 == 0) {
+                        ped_cache->field_0x94 = the_time;
+                    }
+                    if (ped->hit_points > 0) {
+                        if (ped->character->personality->form->moves[ped->character->field_0x7].id != 110) {
+                            SetPedMove(ped, 110, -1, 0, 0, the_time, ePed_action_impacting);
+                        }
+                        if (the_time - ped_cache->field_0x94 > 30000) {
+                            KillPedestrian(ped, NULL);
+                        }
+                    } else {
+                        if (ped->character->personality->form->moves[ped->character->field_0x7].id != 94) {
+                            SetPedMove(ped, 94, -1, 0, 0, the_time, ePed_action_impacting);
+                        }
+                    }
+                } else {
+                    ped_cache->field_0x94 = 0;
+                }
+                if (ped->field_0x0c->field_0x98 > 0 && ped->hit_points > 0) {
+                    if (the_time >= (tU32)ped->field_0x0c->field_0x98 && !gImmortal_peds) {
+                        KillPedestrian(ped, NULL);
+                        DoPostElectricution(ped, the_time, 0.0f, 0.5f);
+                        ped->field_0x0c->field_0x98 = 0;
+                    } else {
+                        MakePedNoise(ped, 6, 0, NULL);
+                    }
+                }
+            }
+            if (!(ped->character->field_0x14 & 0x4)
+                && (ped->action == ePed_action_walking || ped->action == ePed_action_running)
+                && (!gAction_replay_mode || gBOOL_00744804)) {
+                int nearby_changed_point;
+                int on_face;
+                int face_changed;
+                br_vector3 face_pos;
+                float height;
+                tPed_face_cache_0x34* face_cache;
+
+                AcceleratePed(ped, the_time);
+                ped->flags &= ~0x6;
+                nearby_changed_point = 0;
+                if (gCount_changed_points != 0) {
+                    for (j = 0; j < gCount_changed_points; j++) {
+                        if (Vector3DistanceSquared(&ped->pos, &gChanged_points[j]) < 400.0) {
+                            nearby_changed_point = 1;
+                            break;
+                        }
+                    }
+                }
+                face_cache = RecacheAndSetFace(ped, &on_face, &face_changed, &face_pos, gBOOL_00744804 | nearby_changed_point, the_time);
+                if (face_cache == NULL) {
+                    face_cache = RecacheAndSetFace(ped, &on_face, &face_changed, &face_pos, gBOOL_00744804 | nearby_changed_point, the_time);
+                }
+                if (on_face && ped->action != ePed_action_falling && ped->action != ePed_action_dead && ped->action != ePed_action_impacting) {
+                    height = ped_pos->v[1] - face_pos.v[1] - GetClearanceFromCharacterInstance(ped->character, 0);
+                    if (ped->action == ePed_action_falling
+                        || (face_cache->field_0x30 != NULL
+                            && height <= ped->character->personality->jump_height - (-3.0 / WORLD_SCALE_D)
+                            && face_cache->field_0x30->normal.v[1] > gPed_cos_max_slope)) {
+                        SetCharacterPositionAR(ped->character, &face_pos, 1);
+                        if (ped->field_0x0c->field_0x6c != 0) {
+                            StopSmoothTurning(ped);
+                            SetPedXZDirection(ped, &ped->field_0x0c->field_0x54, 0.0f, the_time);
+                        } else {
+                            SetPedXZDirection(ped, &ped->character->field_0xc0, 0.0f, the_time);
+                        }
+                        face_changed = 1;
+                    } else {
+                        if (!(ped->flags & 0x40)) {
+                            MakePedVanish(ped);
+                            continue;
+                        }
+                        face_cache->field_0x30 = NULL;
+                        dr_dprintf("!!!!!! %0x turned on physics due to falling (%s)", ped, ped->character->personality->name);
+                        SetThisPedPhysicing(ped);
+                        SetPedMove(ped, 72, -1, 0, 0, the_time, ePed_action_falling);
+                        ped->action = ePed_action_falling;
+                    }
+                }
+                if (!(ped->character->field_0x14 & 0x4) && ped->hit_points > 0) {
+                    if (gBOOL_00744804) {
+                        face_changed = 1;
+                    }
+                    if (!face_changed) {
+                        face_changed = BrVector3Dot(&ped->character->field_0xc0, &ped->field_0x0c->field_0x0c) < 0.9998;
+                    }
+                    if (face_changed && face_cache->field_0x30 != NULL && ped->field_0x0c->field_0x6c == 0) {
+                        RescanPedProximity(ped, NULL);
+                    }
+                    if (face_cache->field_0x30 != NULL && PedAnimCausesMovement(ped)) {
+                        if (ped->field_0x0c->field_0x6c != 0) {
+                            SmoothTurnPedestrian(ped, the_time);
+                            RescanPedProximity(ped, NULL);
+                        } else {
+                            RandomWander(ped, the_time);
+                        }
+                        PedScanForObjects(ped, the_time);
+                        if (ped->field_0x0c->field_0x18 != 0) {
+                            CheckForAvoidingAction(ped, the_time);
+                        }
+                    }
+                }
+            }
+            if (!gAction_replay_mode
+                && !(ped->character->field_0x14 & 0x4)
+                && GET_CHARACTER_COLLISION_OBJECT(ped->character)->last_special_volume != NULL
+                && GET_CHARACTER_COLLISION_OBJECT(ped->character)->last_special_volume->gravity_multiplier < 1.0f
+                && gGravity_multiplier == 1.0
+                && GET_CHARACTER_COLLISION_OBJECT(ped->character)->water_depth_factor == 1.0) {
+                SetThisPedPhysicing(ped);
+                SetRandomOmega(GET_CHARACTER_COLLISION_OBJECT(ped->character), 2.0f);
+            }
+            CheckPowerupMoveSubstitution(ped, the_time);
+            MungeCharacterAnimation(ped->character, the_time, 0);
+            if (!(ped->character->field_0x14 & 0x4)) {
+                tPhysics_object* object;
+
+                object = ped->character->personality->form->simple_physicing[(tS8)ped->character->field_0x5].collision_info;
+                if (object != NULL) {
+                    BrVector3Copy(&object->v, &ped->character->field_0xd8);
+                    if (ped->hit_points <= 0
+                        && ped->action == ePed_action_dead
+                        && ped->character->personality->form->moves[ped->character->field_0x7].id != 113
+                        && ((gMutant_speed != 0.0f && ped->character->field_0x1e == 0) || (gMutant_speed == 0.0f && ped->character->field_0x1e != 0))) {
+                        StillifyCorpse(ped, the_time, 0);
+                    }
+                }
+            }
+            BrVector3Copy(&ped->pos, ped_pos);
+            if (!gAction_replay_mode) {
+                MungePedHeadAnim(ped, the_time);
+                MakeEmBleed(ped, the_time);
+                if (scare_now && (ped->action == ePed_action_running || ped->hit_points <= 0 || ped->action == ePed_action_impacting)) {
+                    for (j = 0; j < count_scared_pedestrians; j++) {
+                        if (scared_pedestrians[j]->action == ePed_action_walking && Vector3DistanceSquared(ped_pos, &scared_pedestrians[j]->pos) < 9.0f) {
+                            ScarePedestrian(scared_pedestrians[j], the_time, 1, 0);
+                        }
+                    }
+                }
+            }
+        } else {
+            if (ped->character->field_0x4 >= 0 && !gAction_replay_mode) {
+                tU32 old_dismembered;
+
+                PipeSinglePedStatus(ped,
+                    1, 0, 1, 0,
+                    ped->character->field_0x4, 255,
+                    ped->character->field_0x5, 255,
+                    &ped->character->field_0xc0,
+                    &ped->character->field_0xcc,
+                    &ped->character->field_0x8c);
+                if (ped->character->field_0xbc != NULL) {
+                    StopCharacterMorphing(ped->character);
+                }
+                if (ped->character->field_0x14 & 0x4) {
+                    PedFallingForever(ped);
+                }
+                old_dismembered = ped->character->field_0x10;
+                SetCharacterPhysicsLevel(ped->character, 0);
+                CharacterNoLongerRenderable(ped->character);
+                if (ped->character->field_0x10 != old_dismembered) {
+                    PipeSingleVanishedDismembered(ped, old_dismembered, ped->character->field_0x10);
+                }
+                if (ped->field_0x0c != NULL && ped->field_0x0c->field_0x98 != 0) {
+                    if (ped->field_0x0c->field_0x98 < 0) {
+                        ped->field_0x0c->field_0x98 = 0;
+                        KillNapalmBolt(&gNapalm_bolts[1 - ped->field_0x0c->field_0x98]);
+                    } else {
+                        if (ped->hit_points > 0) {
+                            ScoreForKilledPedestrian(ped, 0.0f);
+                        }
+                        StopObjectSmokingInstantly(ped->character->personality->form->simple_physicing[(tS8)ped->character->field_0x5].collision_info);
+                        ped->field_0x0c->field_0x98 = 0;
+                        MakePedVanish(ped);
+                    }
+                }
+            }
+        }
+    }
+    gPed_nearness = 0;
+    gCount_changed_points = 0;
 }
 
 // FUN_1011cb0c
