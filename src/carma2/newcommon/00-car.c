@@ -2467,11 +2467,11 @@ void C2_HOOK_FASTCALL CheckForDeAttachmentOfNonCars(tU32 pTime) {
                     BrMatrix34Mul(&mat, &non_car_actor->t.t.mat, &car->collision_info->field_0x144);
                     GetNewBoundingBox(&bb, &non_car_actor->model->bounds, &mat);
                     if (bb.min.v[0] <= car->collision_info->field_0x124.max.v[0]
-                        && bb.min.v[1] <= car->collision_info->field_0x124.max.v[1]
-                        && bb.min.v[2] <= car->collision_info->field_0x124.max.v[2]
-                        && bb.max.v[0] >= car->collision_info->field_0x124.min.v[0]
-                        && bb.max.v[1] >= car->collision_info->field_0x124.min.v[1]
-                        && bb.max.v[2] >= car->collision_info->field_0x124.min.v[2]) {
+                            && bb.min.v[1] <= car->collision_info->field_0x124.max.v[1]
+                            && bb.min.v[2] <= car->collision_info->field_0x124.max.v[2]
+                            && bb.max.v[0] >= car->collision_info->field_0x124.min.v[0]
+                            && bb.max.v[1] >= car->collision_info->field_0x124.min.v[1]
+                            && bb.max.v[2] >= car->collision_info->field_0x124.min.v[2]) {
                         drop = 0;
                         break;
                     }
