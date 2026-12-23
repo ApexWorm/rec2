@@ -239,9 +239,9 @@ extern tNon_car_spec* C2_HOOK_FASTCALL DoPullActorFromWorld(br_actor* pActor);
 
 extern int C2_HOOK_FASTCALL PipeNonCarObject(tPhysics_object* pObject, void* pContext);
 
-// PipeNonCars
+extern void C2_HOOK_FASTCALL PipeNonCars(void);
 
-// CheckForDeAttachmentOfNonCars
+extern void C2_HOOK_FASTCALL CheckForDeAttachmentOfNonCars(tU32 pTime);
 
 extern void C2_HOOK_FASTCALL AdjustNonCar(br_actor* pActor, const br_matrix34* pMatrix);
 
