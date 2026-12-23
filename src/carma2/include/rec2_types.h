@@ -124,6 +124,7 @@ typedef void C2_HOOK_FASTCALL tAfter_AR_callback(void);
 typedef void C2_HOOK_FASTCALL tZappy_AR_callback(void);
 typedef void C2_HOOK_FASTCALL tPreprocess_AR_callback(int pFrame_period);
 typedef void C2_HOOK_FASTCALL tPostProcess_AR_callback(int pFrame_period);
+typedef void C2_HOOK_FASTCALL tControl_car_cbfn(tCar_spec* pCar_spec, float pT);
 
 typedef union {
     float f;
@@ -304,7 +305,7 @@ typedef struct tPedestrian {
     tRace_ped_exclusion_spec* exclusion_spec;
     br_vector3 pos;
     tU32 field_0x28;
-    undefined field_0x2c[0x30 - 0x2c];
+    tU32 field_0x2c;
     tU32 field_0x30;
     undefined field_0x34[0x4c - 0x34];
     float speed_factor;
@@ -379,7 +380,7 @@ typedef struct tPed_cache_006944c0 {
     tPed_face_cache_0x34* field_0xb0;
     tPedestrian* field_0xb4;
     float field_0xb8;
-    undefined field_0xbc[0x4];
+    float field_0xbc;
     tCar_spec* field_0xc0;
     int field_0xc4;
     tS16 field_0xc8;
@@ -3050,7 +3051,7 @@ typedef struct tCar_spec {
     float damage_magnitude_accumulator;
     float revs;
     float target_revs;
-    undefined field_0x1348[12];
+    br_vector3 road_normal;
     float max_force_front;
     float max_force_rear;
     int gear;
@@ -4964,6 +4965,17 @@ typedef struct tPed_face_cache_0x34 {
 } tPed_face_cache_0x34;
 
 typedef struct {
+    br_vector3 normal;
+    br_scalar d;
+} tPed_proximity_plane;
+
+typedef struct {
+    br_model* model;
+    int group;
+    tU16 vertex_sides[512];
+} tPed_vertex_side_cache;
+
+typedef struct {
     tU8 flags;
     tU8 max_count;
     tU8 model_count;
@@ -6435,6 +6447,7 @@ enum {
     eSoundId_Smash2 = 5001,
     eSoundId_Smash3 = 5002,
     eSoundId_Smash4 = 5003,
+    eSoundId_SmCrash2 = 5004,
     eSoundId_BendCar = 5099,
     eSoundId_DamageRepair = 5200,
     eSoundId_Horn = 5209,
@@ -6458,10 +6471,16 @@ enum {
     eSoundId_FinalLap = 8014,
     eSoundId_Clap = 8015,
     eSoundId_HeyYou = 8016,
-    eSoundId_TyreScreeching = 9000,
+    eSoundId_TyreScreeching1 = 9000,
+    eSoundId_TyreScreeching2 = 9001,
+    eSoundId_TyreScreeching3 = 9002,
+    eSoundId_TyreScreeching4 = 9003,
+    eSoundId_TyreScreeching5 = 9004,
+    eSoundId_TyreScreeching_last = eSoundId_TyreScreeching5,
     eSoundId_Boing = 9010,
 
     eSoundId_Countdown_Start = eSoundId_Countdown_Go,
+    eSoundId_TyreScreeching = eSoundId_TyreScreeching1,
 };
 
 enum {

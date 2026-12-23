@@ -76,7 +76,6 @@ extern int gExploding_pedestrians;
 extern tPedestrian* gPedestrians_in_sight;
 extern tNapalm_bolt gNapalm_bolts[5];
 extern int gPed_severing_chance;
-
 extern int gPed_severing_damage;
 extern float gPed_max_survivable_impact;
 extern br_pixelmap* gProx_ray_shade_table;
@@ -84,6 +83,8 @@ extern br_material* gPed_slick_material;
 extern br_material* gNapalm_bolt_materials[7];
 extern br_model* gNapalm_bolt_models[7];
 extern const char* gNapalm_bolt_texture_names[7];
+extern const tU16 gPed_plane_tested_bits[8];
+extern const tU16 gPed_plane_side_bits[8];
 extern int gCount_changed_points;
 extern br_vector3 gChanged_points[10];
 extern int gPed_dismember_spurting_member_count;
@@ -92,6 +93,7 @@ extern tTWTVFS gTwtPeds;
 extern tU32 gDAT_006a0418;
 extern tPedestrian* gPTR_00694120;
 extern int gPed_points[3];
+extern tPed_vertex_side_cache gPed_vertex_side_caches[16];
 extern int gPed_score_multiplier;
 extern int gPed_recent_points;
 extern float gMutant_speed;
@@ -118,6 +120,10 @@ extern tPed_face_cache_0x34* gPed_face_caches[4];
 extern tFace_ref* gPed_face_cache;
 extern int gPipe_halted_ped_status;
 extern int gPed_valium_left;
+extern tU32 gPed_last_munging;
+extern tU32 gLast_scare_time;
+extern tU32 gLast_bleed_giblet_time;
+extern tPed_cache_006944c0 gPed_cache_00694328;
 
 extern void C2_HOOK_FASTCALL ClearOutMorphs(void);
 
@@ -237,7 +243,7 @@ extern int C2_HOOK_FASTCALL MorphCharacterBonePositions(tPed_character_instance*
 
 extern int C2_HOOK_FASTCALL StopCharacterMove(tPed_character_instance* pCharacter, tU32 pTime);
 
-// MungeCharacterAnimation
+extern void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacter, tU32 pTime, int pArg3);
 
 extern void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharacter, br_vector3* pPos, br_vector3* pNew_pos);
 
