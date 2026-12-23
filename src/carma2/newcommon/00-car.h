@@ -32,7 +32,7 @@ extern int gIn_the_sea;
 extern int gFace_num__car;
 extern tFace_ref gFace_list__car[300];
 extern br_scalar gMin_world_y;
-extern tControl_car_cbfn* ControlCar[6];
+extern tControl_car_cbfn* const ControlCar[6];
 extern int gControl__car;
 
 extern void C2_HOOK_FASTCALL DamageUnit(tCar_spec* pCar, tDamage_type pUnit_type, int pDamage_amount);
@@ -87,13 +87,13 @@ extern void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference);
 
 // CalcEngineForce
 
-// PrepareCars
+extern void C2_HOOK_FASTCALL PrepareCars(tU32 pFrame_start_time);
 
 extern void C2_HOOK_FASTCALL CalcGraphicalWheelStuff(tCar_spec* pCar);
 
 // FinishCars
 
-// GetNonCars
+extern void C2_HOOK_FASTCALL GetNonCars(void);
 
 extern void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar);
 
@@ -119,11 +119,11 @@ extern void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject)
 
 extern void C2_HOOK_FASTCALL APTCPostCollision(void);
 
-// APTCActiveHalted
+extern int C2_HOOK_FASTCALL APTCActiveHalted(tPhysics_object* pObject);
 
-// APTCPassiveActivated
+extern int C2_HOOK_FASTCALL APTCPassiveActivated(tPhysics_object* pObject, tPhysics_object* pOther);
 
-// APTCChangedObjects
+extern void C2_HOOK_FASTCALL APTCChangedObjects(tPhysics_object* pObject, undefined4 pArg2);
 
 extern void C2_HOOK_FASTCALL ApplyPhysicsToCars(tU32 pLast_tick_time, tU32 pFrame_period);
 
@@ -171,7 +171,7 @@ extern void C2_HOOK_FASTCALL NonCarCalcForce(tNon_car_spec* pNon_car, br_scalar 
 
 // SkidNoise
 
-// StopSkid
+extern void C2_HOOK_FASTCALL StopSkid(tCar_spec* pC);
 
 // CrashNoise
 
