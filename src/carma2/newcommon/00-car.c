@@ -33,6 +33,7 @@
 #include "41-utility.h"
 #include "43-pratcam.h"
 #include "49-physics.h"
+#include "51-smash.h"
 #include "53-controls.h"
 #include "55-volume.h"
 #include "57-drone.h"
@@ -227,6 +228,7 @@ int gDrivable_on_count;
 tPhysics_object* gDrivable_on_list[50];
 
 // GLOBAL: CARMA2_HW 0x00679390
+// GLOBAL: CARMA2_SW 0x00673b00
 // GLOBAL: CARMA2_CHEAT 0x00680c40
 br_vector3 gCar_to_view_original_v;
 
@@ -1078,10 +1080,17 @@ void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar) {
 #pragma auto_inline(on)
 #endif
 
-void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, br_scalar pFactor) {
+void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, double pFactor) {
 
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '*=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     pCar->collision_info->M *= pFactor;
     BrVector3Scale(&pCar->collision_info->I, &pCar->collision_info->I, pFactor);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00415ef0
@@ -1198,7 +1207,13 @@ void C2_HOOK_FASTCALL RemoveFlyingCar(tCar_spec* pCar) {
     SetHierarchyDoingNothingFlag(pCar->collision_info, 0x1);
 }
 
-// RestoreFlyingCar
+void C2_HOOK_FASTCALL RestoreFlyingCar(tCar_spec* pCar) {
+
+    pCar->collision_info->transform_matrix.m[3][1] -= 1000.0f;
+    BrMatrix34Copy(&pCar->car_master_actor->t.t.mat, &pCar->collision_info->transform_matrix);
+    PositionChildren(pCar->collision_info);
+    SetHierarchyDoingNothingFlag(pCar->collision_info, 0);
+}
 
 void C2_HOOK_FASTCALL GetDrivableOnList(tPhysics_object *pObjects) {
     tPhysics_object* object;
@@ -1271,7 +1286,32 @@ void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject) {
     }
 }
 
-// APTCPostCollision
+// FUNCTION: CARMA2_HW 0x00416070
+// FUNCTION: CARMA2_SW 0x004160a0
+// FUNCTION: CARMA2_CHEAT 0x004162d0
+void C2_HOOK_FASTCALL APTCPostCollision(void) {
+    int i;
+
+    if (gCar_flying) {
+        RestoreFlyingCar(gCar_to_view);
+    }
+    for (i = 0; i < gNum_active_cars; i++) {
+        if (gActive_car_list[i]->field_0x4c8 != 1.0) {
+            MungeCarsMass(gActive_car_list[i], (br_scalar)(1.0 / gActive_car_list[i]->field_0x4c8));
+        }
+        if (gActive_car_list[i]->number_of_wheels_on_ground != 0) {
+            SetHierarchyDoingNothingFlag(gActive_car_list[i]->collision_info, 0);
+        }
+    }
+    for (i = 0; i < gNum_cars_and_non_cars; i++) {
+        gActive_car_list[i]->frame_collision_flag |= (tS8)gActive_car_list[i]->collision_info->collision_flag;
+    }
+    DoQueuedNetSmashes();
+    if (gNet_mode != eNet_mode_none) {
+        DoQueuedNetDetaching();
+    }
+    SetCollisionFlagsAndStuff(gPHIL_list_collision_infos);
+}
 
 // APTCActiveHalted
 
