@@ -6447,6 +6447,7 @@ enum {
     eSoundId_Smash2 = 5001,
     eSoundId_Smash3 = 5002,
     eSoundId_Smash4 = 5003,
+    eSoundId_SmCrash2 = 5004,
     eSoundId_BendCar = 5099,
     eSoundId_DamageRepair = 5200,
     eSoundId_Horn = 5209,
