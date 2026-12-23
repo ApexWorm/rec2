@@ -1591,7 +1591,7 @@ void C2_HOOK_FASTCALL SkidNoise(tCar_spec* pC, int pWheel_num, br_scalar pV, int
     BrMatrix34ApplyP(&world_pos, &pos, &pC->car_master_actor->t.t.mat);
     BrVector3Scale(&world_pos, &world_pos, 1.0f / WORLD_SCALE);
     if (!DRS3SoundStillPlaying(gSkid_tag[i]) || (pC != NULL && pC->driver == eDriver_local_human && gLast_car_to_skid[i] != pC)) {
-        gSkid_tag[i] = DRS3StartSound3D(gCar_outlet, IRandomBetween(0, 4) + 9000, &world_pos, &pC->vel, 1, last_skid_vol[i], IRandomBetween(0xc000, 0x14000), 0x10000);
+        gSkid_tag[i] = DRS3StartSound3D(gCar_outlet, IRandomBetween(0, eSoundId_TyreScreeching_last - eSoundId_TyreScreeching) + eSoundId_TyreScreeching1, &world_pos, &pC->vel, 1, last_skid_vol[i], IRandomBetween(S3_FIXED_INT(0.75f), S3_FIXED_INT(1.25f)), S3_FIXED_INT(1));
         gLast_car_to_skid[i] = pC;
     }
     if (gCurrent_race.material_modifiers[pMaterial].smoke_type == 1) {
@@ -1602,7 +1602,7 @@ void C2_HOOK_FASTCALL SkidNoise(tCar_spec* pC, int pWheel_num, br_scalar pV, int
         BrVector3Scale(&wvw, &pC->road_normal, ts);
         BrVector3Accumulate(&wv, &wvw);
         BrMatrix34ApplyV(&wvw, &wv, &pC->car_master_actor->t.t.mat);
-        CreatePuffOfSmoke(&world_pos, &wvw, pV * 0.04f, 1.0f, 4);
+        CreatePuffOfSmoke(&world_pos, &wvw, pV / 25.0f, 1.0f, 4);
     }
 }
 

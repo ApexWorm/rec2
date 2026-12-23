@@ -6471,10 +6471,16 @@ enum {
     eSoundId_FinalLap = 8014,
     eSoundId_Clap = 8015,
     eSoundId_HeyYou = 8016,
-    eSoundId_TyreScreeching = 9000,
+    eSoundId_TyreScreeching1 = 9000,
+    eSoundId_TyreScreeching2 = 9001,
+    eSoundId_TyreScreeching3 = 9002,
+    eSoundId_TyreScreeching4 = 9003,
+    eSoundId_TyreScreeching5 = 9004,
+    eSoundId_TyreScreeching_last = eSoundId_TyreScreeching5,
     eSoundId_Boing = 9010,
 
     eSoundId_Countdown_Start = eSoundId_Countdown_Go,
+    eSoundId_TyreScreeching = eSoundId_TyreScreeching1,
 };
 
 enum {
