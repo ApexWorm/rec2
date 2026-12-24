@@ -10,12 +10,16 @@
 
 #include "00-car.h"
 #include "18-graphics2.h"
+#include "41-utility.h"
 #include "49-physics.h"
+#include "52-errors.h"
 #include "55-volume.h"
+#include "globvars.h"
 #include "platform.h"
 #include "rec2_macros.h"
 
 #include <stdarg.h>
+#include <string.h>
 
 // GLOBAL: CARMA2_HW 0x0065d004
 // GLOBAL: CARMA2_SW 0x0065793c
@@ -42,6 +46,11 @@ int gPHIL_count_list_collision_infos;
 // GLOBAL: CARMA2_CHEAT 0x00699dcc
 int gPHIL_object_added;
 
+// GLOBAL: CARMA2_HW 0x006923e8
+// GLOBAL: CARMA2_SW 0x0068c440
+// GLOBAL: CARMA2_CHEAT 0x00699dd0
+tPhysics_callbacks* gPHIL_callbacks;
+
 // GLOBAL: CARMA2_HW 0x006923ec
 // GLOBAL: CARMA2_SW 0x0068c444
 // GLOBAL: CARMA2_CHEAT 0x00699dd4
@@ -64,7 +73,7 @@ int gPHIL_count_queued_objects_for_removal;
 
 // GLOBAL: CARMA2_HW 0x00692dc0
 // GLOBAL: CARMA2_SW 0x0068ce18
-// GLOBAL: CARMA2_cHEAT 0x0069a938
+// GLOBAL: CARMA2_CHEAT 0x0069a938
 int gPHIL_count_queued_objects;
 
 // FUNCTION: CARMA2_HW 0x0049c5e0
@@ -333,11 +342,69 @@ void C2_HOOK_FASTCALL PHILDisable(void) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004b5d40
-// STUB: CARMA2_SW 0x004b2460
-// STUB: CARMA2_CHEAT 0x004bb610
+// FUNCTION: CARMA2_HW 0x004b5d40
+// FUNCTION: CARMA2_SW 0x004b2460
+// FUNCTION: CARMA2_CHEAT 0x004bb610
 int C2_HOOK_FASTCALL PHILAddObject(tPhysics_object* pObject) {
-    NOT_IMPLEMENTED();
+    int i;
+    tPHIL_queued_header* free_header;
+
+    free_header = NULL;
+    if (gPHIL_disabled) {
+        return 0;
+    }
+    PHILVerify();
+    if (gPHIL_munging_objects && !gPHIL_object_added) {
+#ifdef REC2_CHEAT
+        PDFatalError("Queued PHIL actions are not currently supported");
+#endif
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].collision_info = pObject;
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].field_0x8 = 1;
+        gPhil_queued_objects.objects[gPHIL_count_queued_objects].flags = 0;
+        pObject->field_0x240 = &gPhil_queued_objects.objects[gPHIL_count_queued_objects];
+        pObject->field_0x239 = 2;
+        gPHIL_count_queued_objects++;
+        PHILVerify();
+        return 0;
+    }
+    for (i = 0; i < (int)REC2_ASIZE(gPhil_queued_objects.headers); i++) {
+        if (gPhil_queued_objects.headers[i].collision_info == NULL) {
+            if (free_header == NULL) {
+                free_header = &gPhil_queued_objects.headers[i];
+            }
+        } else if (pObject == gPhil_queued_objects.headers[i].collision_info) {
+            PHILVerify();
+            return 2;
+        }
+    }
+    if (free_header != NULL) {
+        memset(free_header, 0, sizeof(*free_header));
+        free_header->collision_info = pObject;
+        free_header->field_0x8 = 1;
+        pObject->flags |= 0x20;
+        pObject->field_0x240 = free_header;
+        pObject->field_0x239 = 1;
+        gPHIL_count_list_collision_infos++;
+        if (gPHIL_list_collision_infos != NULL) {
+            pObject->next = gPHIL_list_collision_infos->next;
+            gPHIL_list_collision_infos->next = pObject;
+            pObject->prev = gPHIL_list_collision_infos;
+            if (pObject->next != NULL) {
+                pObject->next->prev = pObject;
+            }
+        } else {
+            gPHIL_list_collision_infos = pObject;
+            pObject->next = NULL;
+            pObject->prev = NULL;
+        }
+        if (gPHIL_doing_physics) {
+            PrepareObject(pObject, &gPHIL_list_collision_infos);
+        }
+        PHILVerify();
+        return 0;
+    }
+    PHILVerify();
+    return 1;
 }
 #ifdef REC2_MATCHING
 #pragma auto_inline(on)
@@ -348,9 +415,47 @@ int C2_HOOK_FASTCALL PHILAddObject(tPhysics_object* pObject) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_CHEAT 0x004bb790
+// FUNCTION: CARMA2_CHEAT 0x004bb790
 void C2_HOOK_FASTCALL PHILVerify(void) {
-    NOT_IMPLEMENTED();
+    int i;
+    int count;
+    tPhysics_object* obj;
+    tPHIL_queued_header* header;
+
+    for (i = 0; i < (int)REC2_ASIZE(gPhil_queued_objects.headers); i++) {
+        gPhil_queued_objects.headers[i].cheat_variable = 0;
+    }
+    count = 0;
+    for (i = 0; i < (int)REC2_ASIZE(gPhil_queued_objects.headers); i++) {
+        header = &gPhil_queued_objects.headers[i];
+        if (header->collision_info != NULL) {
+            count++;
+            if (header->collision_info->field_0x240 != header) {
+                FatalError(kFatalError_PHILIntegrityFailure_S, "PHIL/Kev cross-pointers mismatch");
+            }
+            if (header->field_0x8 != 1 && header->field_0x8 != 2) {
+                FatalError(kFatalError_PHILIntegrityFailure_S, "Status mismatch");
+            }
+        }
+    }
+    if (count != gPHIL_count_list_collision_infos) {
+        FatalError(kFatalError_PHILIntegrityFailure_S, "Count is wrong (1)");
+    }
+    count = 0;
+    for (obj = gPHIL_list_collision_infos; obj != NULL; obj = obj->next) {
+        header = obj->field_0x240;
+        if (header->cheat_variable != 0) {
+            FatalError(kFatalError_PHILIntegrityFailure_S, "List is cyclic");
+        }
+        header->cheat_variable = 1;
+        if (obj == obj->next) {
+            FatalError(kFatalError_PHILIntegrityFailure_S, "Object's next pointer points to itself");
+        }
+        count++;
+    }
+    if (count != gPHIL_count_list_collision_infos) {
+        FatalError(kFatalError_PHILIntegrityFailure_S, "Count is wrong (2)");
+    }
 }
 
 #ifdef REC2_MATCHING
@@ -757,7 +862,42 @@ float C2_HOOK_FASTCALL PHILGetObjectProperty(tPhysics_object* pObject, int pProp
 
 // ChangedObjectsCallbacks
 
-// ProcessDrag2
+// FUNCTION: CARMA2_HW 0x004b6ce0
+// FUNCTION: CARMA2_SW 0x004b3400
+// FUNCTION: CARMA2_CHEAT 0x004bc810
+void C2_HOOK_FASTCALL ProcessDrag2(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pDrag, int pFlags, tSpecial_volume* pVolume) {
+    br_scalar drag;
+    tSpecial_volume* volume;
+    br_vector3 damping;
+    tPhysics_object* child;
+
+    drag = (br_scalar)(2e-05 * pDrag);
+    volume = NULL;
+    if (pFlags & 0x8) {
+        volume = pVolume;
+    }
+    if (volume != NULL) {
+        if (pObject_info->field_0x14 == 0.0f || volume == NULL || volume->viscosity_multiplier <= 2.0) {
+            drag = drag * (volume->viscosity_multiplier * pObject->water_depth_factor);
+        } else {
+            drag = (br_scalar)(drag * 0.5 * (volume->viscosity_multiplier * pObject->water_depth_factor));
+        }
+    }
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'br_scalar ', possible loss of data
+#endif
+    BrVector3Scale(&damping, &pObject->v, drag * 6.9 * BrVector3Length(&pObject->v) / pObject->M);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
+    DRVector3Diminish(&pObject->v, &damping);
+    BrVector3Scale(&damping, &pObject->omega, drag * BrVector3Length(&pObject->omega));
+    ApplyDiminishingTorque(pObject, &damping);
+    for (child = pObject->child; child != NULL; child = child->next) {
+        ProcessDrag2(pObject_info, child, pDrag, pFlags, pVolume);
+    }
+}
 
 // ProcessDrag
 
@@ -773,19 +913,74 @@ void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject) {
     }
 }
 
-// SetStandardGravity
+inline void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity) {
 
-// ProcessGravity
+    pV->v[0] = 0.0f;
+    pV->v[1] = (br_scalar)(pGravity * gGravity_multiplier * (-GRAVITY_D / WORLD_SCALE_D * 0.04));
+    pV->v[2] = 0.0f;
+}
+
+// FUNCTION: CARMA2_HW 0x004b6ec0
+// FUNCTION: CARMA2_SW 0x004b35e0
+// FUNCTION: CARMA2_CHEAT 0x004bc9f0
+void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity) {
+    tSpecial_volume* volume;
+    br_vector3 gravity;
+
+    volume = NULL;
+    if (pObject_info->field_0x4 & 0x8) {
+        volume = pObject->last_special_volume;
+    }
+    if (volume != NULL) {
+        if (pObject_info->field_0x14 == 0.0f || volume == NULL || volume->viscosity_multiplier <= 2.0) {
+            SetStandardGravity(&gravity, volume->gravity_multiplier * pObject->water_depth_factor * pGravity);
+        } else {
+            gravity.v[0] = 0.0f;
+            gravity.v[1] = (br_scalar)(0.04 * (-GRAVITY_D / WORLD_SCALE_D * gGravity_multiplier * pGravity + pObject->water_depth_factor * pObject_info->field_0x14 * (1.0f - volume->gravity_multiplier)));
+            gravity.v[2] = 0.0f;
+        }
+    } else {
+        SetStandardGravity(&gravity, pGravity);
+    }
+    SetGravityDeltaV(pObject, &gravity);
+    ApplyGravitySingleObject(pObject);
+}
 
 // LevelOutOnSurface
 
 // PHILMungeObjects
 
-// PHILActivatePassive
+// FUNCTION: CARMA2_HW 0x004b71b0
+// FUNCTION: CARMA2_SW 0x004b38d0
+// FUNCTION: CARMA2_CHEAT 0x004bcce0
+void C2_HOOK_FASTCALL PHILActivatePassive(tPhysics_object* pObject, void* pContext) {
+    tPHIL_queued_header* info;
+
+    info = pObject->field_0x240;
+    if (info != NULL && info->field_0x8 == 1) {
+        if (gPHIL_original_activate_passive != NULL) {
+            gPHIL_original_activate_passive(pObject, pContext);
+        }
+        if (gPHIL_callbacks->passive_activated != NULL) {
+            if (gPHIL_callbacks->passive_activated(pObject, pContext)) {
+                PHILMakeObjectActive(pObject, NULL, NULL, 1);
+            }
+        } else {
+            PHILMakeObjectActive(pObject, NULL, NULL, 1);
+        }
+    } else {
+        pObject->flags |= 0x1000;
+    }
+}
 
 // PHILInterpolateObjects
 
-// PHILDoPhysics
+// STUB: CARMA2_HW 0x004b6630
+// STUB: CARMA2_SW 0x004b2d50
+// STUB: CARMA2_CHEAT 0x004bc110
+void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004b7220
 // FUNCTION: CARMA2_SW 0x004b3940
