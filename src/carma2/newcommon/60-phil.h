@@ -19,6 +19,7 @@ extern tPhysics_object* gPHIL_list_collision_infos;
 extern tU32 gPHIL_last_physics_tick;
 extern int gPHIL_count_list_collision_infos;
 extern int gPHIL_object_added;
+extern tPhysics_callbacks* gPHIL_callbacks;
 extern tPHIL_queued_objects gPhil_queued_objects;
 extern int gPHIL_count_queued_objects_for_removal;
 extern int gPHIL_count_queued_objects;
@@ -99,25 +100,25 @@ extern float C2_HOOK_FASTCALL PHILGetObjectProperty(tPhysics_object* pObject, in
 
 extern void C2_HOOK_FASTCALL ChangedObjectsCallbacks(tPhysics_object* pObjects, tPhysics_callbacks* pCallbacks, tU32 pPeriod);
 
-// ProcessDrag2
+extern void C2_HOOK_FASTCALL ProcessDrag2(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pDrag, int pFlags, tSpecial_volume* pVolume);
 
 // ProcessDrag
 
 extern void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject);
 
-// SetStandardGravity
+extern void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity);
 
-// ProcessGravity
+extern void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity);
 
 // LevelOutOnSurface
 
 // PHILMungeObjects
 
-// PHILActivatePassive
+extern void C2_HOOK_FASTCALL PHILActivatePassive(tPhysics_object* pObject, void* pContext);
 
 // PHILInterpolateObjects
 
-// PHILDoPhysics
+extern void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL PHILApplyPHILObject(tPhysics_object* pObject, const br_matrix34* pMatrix);
 

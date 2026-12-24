@@ -277,7 +277,7 @@ void C2_HOOK_FASTCALL AutoSaveAdditionalStuff(void) {
     size_t len_model_path;
 
     len_actor_path = strlen(gAdditional_actor_path);
-    len_model_path = strlen(gAdditional_model_path);
+    len_model_path = strlen(gAdditional_actor_path);
     strcat(gAdditional_actor_path, " autosave");
     strcat(gAdditional_model_path, " autosave");
     DoSaveAdditionalStuff();
@@ -498,3 +498,36 @@ void C2_HOOK_FASTCALL HideSpecialVolumes(void) {
         }
     }
 }
+
+// STUB: CARMA2_HW 0x00511200
+// STUB: CARMA2_SW 0x0050c650
+// STUB: CARMA2_CHEAT 0x00516bf0
+void C2_HOOK_FASTCALL FUN_00511200(void) {
+    NOT_IMPLEMENTED();
+}
+
+// STUB: CARMA2_HW 0x00511210
+// STUB: CARMA2_SW 0x0050c660
+// STUB: CARMA2_CHEAT 0x00516c00
+void C2_HOOK_FASTCALL FUN_00511210(void) {
+    NOT_IMPLEMENTED();
+}
+
+// STUB: CARMA2_HW 0x00511240
+// STUB: CARMA2_SW 0x0050c690
+// STUB: CARMA2_CHEAT 0x00516c30
+void C2_HOOK_FASTCALL ToggleJoystickHeadup(void) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00516c10
+void C2_HOOK_FASTCALL FUN_00516c10(void) {
+    NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_CHEAT 0x00516c20
+void C2_HOOK_FASTCALL FUN_00516c20(void) {
+    NOT_IMPLEMENTED();
+}
+#endif
