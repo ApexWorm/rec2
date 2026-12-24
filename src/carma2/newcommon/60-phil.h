@@ -106,9 +106,9 @@ extern float C2_HOOK_FASTCALL PHILGetObjectProperty(tPhysics_object* pObject, in
 
 extern void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject);
 
-// SetStandardGravity
+extern void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity);
 
-// ProcessGravity
+extern void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity);
 
 // LevelOutOnSurface
 
@@ -118,7 +118,7 @@ extern void C2_HOOK_FASTCALL PHILActivatePassive(tPhysics_object* pObject, void*
 
 // PHILInterpolateObjects
 
-// PHILDoPhysics
+extern void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL PHILApplyPHILObject(tPhysics_object* pObject, const br_matrix34* pMatrix);
 
