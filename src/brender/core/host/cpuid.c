@@ -20,6 +20,7 @@
 
 // GLOBAL: CARMA2_HW 0x0054053f
 // GLOBAL: CARMA2_SW 0x0053bbdf
+// GLOBAL: CARMA2_CHEAT 0x0054612f
 const br_token cpu_types[] = {
     BRT_INTEL_386,
     BRT_INTEL_386,
