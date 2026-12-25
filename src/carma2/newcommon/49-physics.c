@@ -17,6 +17,7 @@
 #include "34-finteray.h"
 #include "37-brucetrk.h"
 #include "52-errors.h"
+#include "57-drone.h"
 #include "65-hull.h"
 #include "globvars.h"
 #include "platform.h"
@@ -873,6 +874,7 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
         pObject->field_0x230 = pObject->parent;
         BrVector3Sub(&offset, (br_vector3*)pObject->actor->t.t.mat.m[3], (br_vector3*)pObject->transform_matrix.m[3]);
         if (BrVector3LengthSquared(&offset) > 1.0) {
+            DumpDronePhysicsState(pObject);
             PhysicsWarning("Stupid trial position");
             BrMatrix34Copy(&pObject->transform_matrix, &pObject->actor->t.t.mat);
         }
