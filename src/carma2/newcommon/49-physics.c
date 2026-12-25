@@ -742,7 +742,18 @@ void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_i
     gINT_00692dc8 = 1;
 }
 
-// CombineBounds
+static inline void C2_HOOK_FASTCALL CombineBounds(br_bounds* pDest, const br_bounds* pBounds) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        if (pBounds->min.v[i] < pDest->min.v[i]) {
+            pDest->min.v[i] = pBounds->min.v[i];
+        }
+        if (pBounds->max.v[i] > pDest->max.v[i]) {
+            pDest->max.v[i] = pBounds->max.v[i];
+        }
+    }
+}
 
 // GetWorldBoundingBoxForObjects
 
@@ -769,7 +780,7 @@ void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_
 #pragma warning(disable : 4305) // '-=' : truncation from 'double ' to 'br_scalar '
 #endif
         pObject->field_0xf4.min.v[i] -= 0.0025;
-        pObject->field_0xf4.max.v[i] -= -0.0025;
+        pObject->field_0xf4.max.v[i] += 0.0025;
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
@@ -779,14 +790,7 @@ void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_
         GetWorldBoundingBoxForObject(child, &pObject->field_0x10c);
     }
     if (pBounds != NULL) {
-        for (i = 0; i < 3; i++) {
-            if (pObject->field_0x10c.min.v[i] < pBounds->min.v[i]) {
-                pBounds->min.v[i] = pObject->field_0x10c.min.v[i];
-            }
-            if (pObject->field_0x10c.max.v[i] > pBounds->max.v[i]) {
-                pBounds->max.v[i] = pObject->field_0x10c.max.v[i];
-            }
-        }
+        CombineBounds(pBounds, &pObject->field_0x10c);
     } else {
         extent = pObject->field_0x10c.max.v[0] - pObject->transform_matrix.m[3][0];
         if (gPhysics_bounds_max_x <= extent) {

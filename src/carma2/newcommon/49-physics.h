@@ -177,7 +177,7 @@ extern void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float p
 
 extern void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info);
 
-// CombineBounds
+// static inline void C2_HOOK_FASTCALL CombineBounds(br_bounds* pDest, const br_bounds* pBounds)
 
 // GetWorldBoundingBoxForObjects
 
