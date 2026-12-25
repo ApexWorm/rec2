@@ -1072,14 +1072,17 @@ void C2_HOOK_FASTCALL DoJointFriction(tPhysics_object* pObject) {
             pObject->omega.v[i] -= impulse.v[i] / pObject->I.v[i];
         }
     }
-    for (child = pObject->child; child != NULL; child = child->next) {
-        if (!child->disable_move_rotate) {
-            DoJointFriction(child);
+    ListDoJointFriction(pObject->child);
+}
+
+inline void C2_HOOK_FASTCALL ListDoJointFriction(tPhysics_object* pObject_list) {
+
+    for (; pObject_list != NULL; pObject_list = pObject_list->next) {
+        if (!pObject_list->disable_move_rotate) {
+            DoJointFriction(pObject_list);
         }
     }
 }
-
-// ListDoJointFriction
 
 // PostAddFriction
 
