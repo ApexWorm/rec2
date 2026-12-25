@@ -1030,7 +1030,6 @@ void C2_HOOK_FASTCALL DoJointFriction(tPhysics_object* pObject) {
     int i;
     br_scalar max_impulse_sq;
     br_scalar s;
-    tPhysics_object* child;
     br_vector3 rel[3];
 
     if (pObject->physics_joint1 != NULL && pObject->physics_joint1->friction != 0.0f && pObject->field_0x230 != NULL) {
