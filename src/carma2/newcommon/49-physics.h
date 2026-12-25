@@ -179,17 +179,17 @@ extern void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pColl
 
 // static inline void C2_HOOK_FASTCALL CombineBounds(br_bounds* pDest, const br_bounds* pBounds)
 
-// GetWorldBoundingBoxForObjects
+extern void C2_HOOK_FASTCALL GetWorldBoundingBoxForObjects(tPhysics_object* pObject, br_bounds* pBounds);
 
 extern void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_bounds* pBounds);
 
-// MatricesAreIdentical
+extern int C2_HOOK_FASTCALL MatricesAreIdentical(br_matrix34* pMat1, br_matrix34* pMat2);
 
-// InternalPrepareObject
+extern void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** pList);
 
-// PrepareForCollisions
+extern void C2_HOOK_FASTCALL PrepareForCollisions(tPhysics_object* pObject);
 
 // CheckPointVelocities
 
