@@ -281,7 +281,7 @@ extern void C2_HOOK_FASTCALL RestoreListOmega(tPhysics_object* pObject);
 
 // DoJointFriction
 
-// ListDoJointFriction
+extern void C2_HOOK_FASTCALL ListDoJointFriction(tPhysics_object* pObject_list);
 
 // PostAddFriction
 
