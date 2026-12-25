@@ -779,7 +779,7 @@ void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_
     tPhysics_object* child;
     br_scalar extent;
     int i;
-    MatricesAreIdentical
+
     GetNewBoundingBox(&pObject->field_0xf4, &pObject->bb1, &pObject->transform_matrix);
     GetNewBoundingBox(&bounds, &pObject->bb1, &pObject->actor->t.t.mat);
     for (i = 0; i < 3; i++) {
@@ -845,7 +845,8 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
     pObject->collision_flag = 0;
     pObject->field_0x1dc = 0;
     pObject->field_0x1e4 = 0;
-    pObject->flags &= ~0x1200;
+    pObject->flags &= ~0x0200;
+    pObject->flags &= ~0x1000;
     pObject->field_0x21c = 1.0f;
     pObject->field183_0x1d8 = pObject;
     pObject->field_0x218 = 0;
@@ -862,7 +863,9 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
     }
     if (pObject->disable_move_rotate & (pObject->field_0xf0 != 2)) {
         BrMatrix34Copy(&pObject->actor->t.t.mat, &pObject->transform_matrix);
-        PrepareForCollisions(pObject->child);
+        if (pObject->child != NULL) {
+            PrepareForCollisions(pObject->child);
+        }
         if (pObject->parent == NULL) {
             GetWorldBoundingBoxForObject(pObject, NULL);
         }
@@ -876,7 +879,9 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
         if (!MatricesAreIdentical(&pObject->transform_matrix, &pObject->actor->t.t.mat)) {
             pObject->disable_move_rotate = 0;
         }
-        PrepareForCollisions(pObject->child);
+        if (pObject->child != NULL) {
+            PrepareForCollisions(pObject->child);
+        }
         GetWorldBoundingBoxForObject(pObject, NULL);
     } else {
         if (pObject->field_0xf0 != 1) {
@@ -884,7 +889,9 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
         } else {
             BrMatrix34Copy(&pObject->field_0xbc, &pObject->actor->t.t.mat);
         }
-        PrepareForCollisions(pObject->child);
+        if (pObject->child != NULL) {
+            PrepareForCollisions(pObject->child);
+        }
         if (pObject->parent == NULL) {
             MoveJointedObject(pObject, 0.04f);
             GetWorldBoundingBoxForObject(pObject, NULL);
