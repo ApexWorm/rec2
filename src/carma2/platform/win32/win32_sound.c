@@ -8,6 +8,7 @@
 
 #include "win32_sound.h"
 
+#include "win32_ssdx.h"
 #include "platform.h"
 #include "s3/internal/audio.h"
 #include "s3/internal/resource.h"
@@ -101,20 +102,6 @@ MCI_STATUS_PARMS gPDS3_mci_midi_status_parms;
 // GLOBAL: CARMA2_SW 0x006ac54c
 // GLOBAL: CARMA2_CHEAT 0x006ba454
 tU32 gPDS3_last_cda_status_update;
-
-#ifdef REC2_SW
-
-// FUNCTION: CARMA2_SW 0x00583271
-MCIERROR C2_HOOK_STDCALL mciSendCommandA_impl(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) {
-    return 0;
-}
-
-// GLOBAL: CARMA2_SW 0x0058423c
-MCIERROR (C2_HOOK_STDCALL * mciSendCommandA_ptr)(MCIDEVICEID mciId, UINT uMsg, DWORD_PTR dwParam1, DWORD_PTR dwParam2) = mciSendCommandA_impl;
-
-#define mciSendCommandA mciSendCommandA_ptr
-
-#endif
 
 // FUNCTION: CARMA2_HW 0x0056992f
 // FUNCTION: CARMA2_SW 0x00564fcf
@@ -579,6 +566,7 @@ int C2_HOOK_FASTCALL PDS3StopMidiChannel2(tS3_channel* pChannel, undefined4 pArg
 
 // FUNCTION: CARMA2_HW 0x00569f85
 // FUNCTION: CARMA2_SW 0x00565625
+// FUNCTION: CARMA2_CHEAT 0x0056fb76
 int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
     return 0;
 }
@@ -588,7 +576,11 @@ int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
 // FUNCTION: CARMA2_CHEAT 0x0056fe51
 int C2_HOOK_FASTCALL PDS3IsCDAPlaying(void) {
 
+#ifdef REC2_CHEAT
+    if (gPDS3_cda_media_present) {
+#else
     if (gS3_CDA_enabled && gPDS3_cda_media_present) {
+#endif
         return gPDS3_cda_is_playing;
     }
     return 0;
