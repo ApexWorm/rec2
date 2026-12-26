@@ -38,7 +38,7 @@ extern int gNumber_of_lollipops;
 extern br_scalar gYon_squared;
 extern int gHud_tinted4;
 
-// MungeClipPlane
+extern void C2_HOOK_FASTCALL MungeClipPlane(const br_vector3* pLight, const tCar_spec* pCar, const br_vector3* p1, const br_vector3* p2, const br_vector3* pOffset);
 
 // TryThisEdge
 

@@ -38,6 +38,7 @@ extern float gPed_gravity_multiplier;
 extern int gCount_mutant_tail_parts;
 extern tPhysics_joint* gMutant_tail_first_joint;
 extern int gMutant_tail_state;
+extern tU32 gMutant_tail_cut_off_time;
 extern tPhysics_object* gMutant_tail_object;
 extern tRespawn_powerup gRespawn_powerups[100];
 extern tU8* gRace_powerup_respawn_bools;
@@ -82,7 +83,7 @@ extern void C2_HOOK_FASTCALL GotPowerupEarwig(tCar_spec* pCar, int pIndex, int p
 
 extern void C2_HOOK_FASTCALL AutoGoody(tU32 pTime);
 
-extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, int pIndex);
+extern void C2_HOOK_FASTCALL GotPowerup(tCar_spec* pCar, tU32 pIndex);
 
 extern br_pixelmap* C2_HOOK_FASTCALL DRMapFindMeAPixie(const char* pName);
 
@@ -114,7 +115,7 @@ extern void C2_HOOK_FASTCALL CloseDownPowerUps(void);
 
 extern void C2_HOOK_FASTCALL NewRepulseRay(tU32 pTime, tCar_spec* pCar, tCar_spec* pVictim_car, br_vector3* pPos_origin, br_vector3* pPos_victim, float pRadius1, float pRadius2);
 
-// RemoveRepulsiveReferences
+extern void C2_HOOK_FASTCALL RemoveRepulsiveReferences(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL MungeRepulseRays(tU32 pTime);
 
