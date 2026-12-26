@@ -15,15 +15,13 @@
 #define NET_OBJECT_HIERARCHY_DEFAULT_SIZE 72
 
 extern int gPHIL_disabled;
-
 extern br_scalar gPHIL_enter_water_drag;
-
 extern br_scalar gPHIL_leave_water_drag;
 extern tPhysics_object* gPHIL_list_collision_infos;
 extern tU32 gPHIL_last_physics_tick;
 extern int gPHIL_count_list_collision_infos;
 extern int gPHIL_object_added;
-extern tPhysics_callbacks* gPHIL_callbacks;
+extern const tPhysics_callbacks* gPHIL_callbacks;
 extern tPHIL_queued_objects gPhil_queued_objects;
 extern int gPHIL_count_queued_objects_for_removal;
 extern int gPHIL_count_queued_objects;
@@ -102,7 +100,7 @@ extern float C2_HOOK_FASTCALL PHILGetObjectProperty(tPhysics_object* pObject, in
 
 extern void C2_HOOK_FASTCALL FlushQueuedAddsAndRemoves(void);
 
-extern void C2_HOOK_FASTCALL ChangedObjectsCallbacks(tPhysics_object* pObjects, tPhysics_callbacks* pCallbacks, tU32 pPeriod);
+extern void C2_HOOK_FASTCALL ChangedObjectsCallbacks(tPhysics_object* pObjects, const tPhysics_callbacks* pCallbacks, tU32 pPeriod);
 
 extern void C2_HOOK_FASTCALL ProcessDrag2(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pDrag, int pFlags, tSpecial_volume* pVolume);
 
@@ -122,7 +120,7 @@ extern void C2_HOOK_FASTCALL PHILActivatePassive(tPhysics_object* pObject, void*
 
 extern void C2_HOOK_FASTCALL PHILInterpolateObjects(tPhysics_object* pObjects, tU32 pTime);
 
-extern void C2_HOOK_FASTCALL PHILDoPhysics(tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period);
+extern void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL PHILApplyPHILObject(tPhysics_object* pObject, const br_matrix34* pMatrix);
 
