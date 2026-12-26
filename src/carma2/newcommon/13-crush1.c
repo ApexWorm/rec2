@@ -2787,7 +2787,7 @@ intptr_t C2_HOOK_FASTCALL FlapBit(br_actor* pActor, br_matrix34* pMat, void* pCo
                 BrVector3Normalise(&arm, &arm);
                 BrMatrix34ApplyV(&arm_world, &arm, pMat);
                 BrVector3Cross(&tv, &arm_world, &axis);
-                angle = BrRadianToAngle(atan2(BrVector3Dot(&arg->force, &tv) * gFlap_inertia_fudge_biscuit, crush_data->field_0x24));
+                angle = BR_ATAN2(BrVector3Dot(&arg->force, &tv) * gFlap_inertia_fudge_biscuit, crush_data->field_0x24);
                 if (angle != 0) {
                     old_angle = flap_data->field_0x4;
                     flap_data->field_0x4 += angle;
