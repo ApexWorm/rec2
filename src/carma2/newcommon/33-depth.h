@@ -21,13 +21,16 @@ extern int gAcid_shade_table_power;
 extern br_pixelmap* gWater_shade_table;
 extern int gWater_shade_table_power;
 extern br_actor* gForward_sky_actor;
+extern int gTrack_depth_colour_red;
+extern int gTrack_depth_colour_green;
+extern int gTrack_depth_colour_blue;
 extern tSpecial_volume* gLast_camera_special_volume;
 extern br_pixelmap* gSwap_sky_texture;
 extern tDepth_effect_type gSwap_depth_effect_type;
 
 extern int C2_HOOK_CDECL Log2(int pNumber);
 
-// CalculateWrappingMultiplier
+extern br_scalar C2_HOOK_FASTCALL CalculateWrappingMultiplier(br_scalar pValue, br_scalar pYon);
 
 extern br_scalar C2_HOOK_FASTCALL DepthCueingShiftToDistance(int pDistance);
 
@@ -41,9 +44,9 @@ extern void C2_HOOK_FASTCALL MungeSkyVs(br_model* pModel, br_material* pMaterial
 
 extern void C2_HOOK_FASTCALL InstantDepthChange(tDepth_effect_type pType, br_pixelmap* pSky_texture, int pStart, int pEnd, int pRed, int pGreen, int pBlue, int pParam_8);
 
-// Tan
+extern br_scalar C2_HOOK_FASTCALL Tan(br_scalar pAngle);
 
-// EdgeU
+extern br_scalar C2_HOOK_FASTCALL EdgeU(br_angle pSky, br_angle pView, br_angle pPerfect);
 
 extern void C2_HOOK_FASTCALL MungeSkyModel(br_actor* pCamera, br_model* pModel);
 
@@ -53,17 +56,23 @@ extern void C2_HOOK_FASTCALL LoadDepthTable(char* pName, br_pixelmap** pTable, i
 
 extern void C2_HOOK_FASTCALL InitDepthEffects(void);
 
-// DoHorizon
+extern void C2_HOOK_FASTCALL DoHorizon(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
-// DoDepthCue
+extern void C2_HOOK_FASTCALL ExternalSky(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
-// DoFog
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL DoDepthCue(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer);
 
-// DepthEffect
+extern void C2_HOOK_FASTCALL DoFog(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer);
+
+extern void C2_HOOK_FASTCALL DepthEffect(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
+
+extern void C2_HOOK_FASTCALL DoDepthByShadeTable(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_pixelmap* pShade_table, int pShade_table_power, int pStart, int pEnd);
+#endif
 
 extern void C2_HOOK_FASTCALL RenderLollipops(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
-// DepthEffectSky
+extern void C2_HOOK_FASTCALL DepthEffectSky(br_pixelmap* pRender_buffer, br_pixelmap* pDepth_buffer, br_actor* pCamera, br_matrix34* pCamera_to_world);
 
 extern void C2_HOOK_FASTCALL DoWobbleCamera(br_actor* pCamera);
 
@@ -94,6 +103,8 @@ extern br_scalar C2_HOOK_STDCALL GetYon(void);
 extern void C2_HOOK_STDCALL IncreaseAngle(void);
 
 extern void C2_HOOK_STDCALL DecreaseAngle(void);
+
+extern void C2_HOOK_FASTCALL ToggleDepthMode(void);
 
 extern int C2_HOOK_FASTCALL GetSkyTextureOn(void);
 

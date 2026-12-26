@@ -253,21 +253,21 @@ void C2_HOOK_FASTCALL UsePathFileToDetermineIfFullInstallation(void) {
 
     if (PDCheckDriveExists(path_file)) {
         fp = PFfopen(path_file, "rt");
-        if (fp == NULL) {
-            return;
+        if (fp != NULL) {
+            line1[0] = '\0';
+            line2[0] = '\0';
+            line3[0] = '\0';
+            GetALineWithNoPossibleService(fp, line1);
+            GetALineWithNoPossibleService(fp, line2);
+            GetALineWithNoPossibleService(fp, line3);
+            PFfclose(fp);
+            if (strcmp(line3, "Full") == 0) {
+                gCD_fully_installed = 1;
+            }
         }
-        line1[0] = '\0';
-        line2[0] = '\0';
-        line3[0] = '\0';
-        GetALineWithNoPossibleService(fp, line1);
-        GetALineWithNoPossibleService(fp, line2);
-        GetALineWithNoPossibleService(fp, line3);
-        PFfclose(fp);
-        if (strcmp(line3, "Full") != 0) {
-            return;
-        }
+    } else {
+        gCD_fully_installed = 1;
     }
-    gCD_fully_installed = 1;
 }
 
 // FUNCTION: CARMA2_HW 0x00455080
@@ -324,7 +324,7 @@ void C2_HOOK_FASTCALL InitSound(void) {
         gMusic_available = gMusic_outlet != NULL;
         DRS3SetOutletVolume(gMusic_outlet, gProgram_state.music_volume);
     }
-    if (gSound_detail_level != gOld_sound_detail_level) {
+    if (gOld_sound_detail_level != gSound_detail_level) {
         if (gCar_outlet != NULL) {
             S3ReleaseOutlet(gCar_outlet);
             gCar_outlet = NULL;
@@ -1106,7 +1106,13 @@ void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpe
 
 // MungeSoundGenerators
 
-// MungeEnvironmentalSound
+// STUB: CARMA2_HW 0x00456e20
+// STUB: CARMA2_SW 0x00456bb0
+// STUB: CARMA2_CHEAT 0x004572a0
+void C2_HOOK_FASTCALL MungeEnvironmentalSound(void) {
+
+    NOT_IMPLEMENTED();
+}
 
 void C2_HOOK_FASTCALL BuggerModelName(tTrack_spec* pTrack_spec, const char* pName, int pIndex) {
     br_model* model;
