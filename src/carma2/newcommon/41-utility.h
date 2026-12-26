@@ -15,6 +15,7 @@
 
 extern char* gMisc_strings[300];
 extern char gCurrent_load_directory[256];
+extern tMaterial_exception* gMaterial_exceptions;
 
 extern br_error C2_HOOK_FASTCALL DRBrEnd(void);
 
@@ -204,7 +205,9 @@ extern void C2_HOOK_FASTCALL Copy8BitTo16Bit(br_pixelmap* pDst, br_pixelmap* pSr
 
 extern void C2_HOOK_FASTCALL DRPixelmapCopy(br_pixelmap* dst, br_pixelmap* src);
 
-// tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList)
+#ifdef REC2_HW
+extern tMaterial_exception* C2_HOOK_FASTCALL FindExceptionInList(const char* pIdentifier, tMaterial_exception* pList);
+#endif
 
 extern void C2_HOOK_FASTCALL NobbleNonzeroBlacks(br_pixelmap* pPalette);
 

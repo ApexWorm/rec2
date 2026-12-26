@@ -16,7 +16,7 @@
 
 extern int gASCII_table[151];
 extern int gASCII_shift_table[151];
-extern int gScan_code[256];
+extern int gScan_code[151];
 extern int gJoystick_deadzone;
 extern int gForceFeedbackAvailable;
 
@@ -89,5 +89,7 @@ extern void C2_HOOK_FASTCALL UnloadDinputFFBEffectAtIndex(int index);
 extern tJoystick_force_effect* C2_HOOK_FASTCALL GetJoystickEffect(int pIndex);
 
 extern void C2_HOOK_FASTCALL DownloadDinputFFBEffectAtIndex(int index);
+
+extern int C2_HOOK_FASTCALL AcquireDInputJoystickDevice(int pIndex);
 
 #endif // C2_WIN32_INPUT_H

@@ -197,6 +197,7 @@ void C2_HOOK_CDECL BrMatrix34PostTransform(br_matrix34* mat, const br_transform*
 
 // FUNCTION: CARMA2_HW 0x00531be0
 // FUNCTION: CARMA2_SW 0x0052d280
+// FUNCTION: CARMA2_CHEAT 0x005377d0
 void C2_HOOK_CDECL BrMatrix4PreTransform(br_matrix4* mat, const br_transform* xform) {
     br_matrix34 tmp;
 

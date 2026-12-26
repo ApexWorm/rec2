@@ -118,7 +118,7 @@ int gSSDXPitch;
 
 // GLOBAL: CARMA2_HW 0x006ac860
 // GLOBAL: CARMA2_SW 0x006a5db0
-// GLOBAL: CARMA2_CHEAT 0x006b3eec
+// GLOBAL: CARMA2_CHEAT 0x006b3ef0
 PALETTEENTRY gPD_palette_entries[256];
 
 #ifdef REC2_SW
@@ -269,9 +269,11 @@ int C2_HOOK_FASTCALL SSDXStart(void *p_hWnd, int p_windowed, int p_EnumerateDDX,
                 }
             }
         }
-    } else
-#endif
+    }
+    if (hRes == DD_OK && (p_flags & 0x2)) {
+#else
     if (p_flags & 0x2) {
+#endif
         dr_dprintf("SSDXStart(): Calling DirectSoundCreate()...");
 #ifdef DSOUND_ENABLED
         hRes = DirectSoundCreate(0, &gDirectSound, NULL);

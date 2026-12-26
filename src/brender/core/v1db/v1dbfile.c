@@ -748,16 +748,18 @@ int C2_HOOK_STDCALL FopRead_OLD_FACES(br_datafile* df, br_uint_32 id, br_uint_32
 
 inline int C2_HOOK_STDCALL FopWrite_FACE_MATERIAL(br_datafile* df, br_face* faces, int nfaces, br_material** mindex, int nmaterials) {
     br_uint_16* block;
+    br_uint_16* ip;
+    br_face* fp;
     int i;
     int j;
 
     block = BrResAllocate(v1db.res, nfaces * sizeof(br_uint_16), BR_MEMORY_MATERIAL_INDEX);
-    for (i = 0; i < nfaces; i++) {
-        block[i] = 0;
-        if (faces[i].material != NULL) {
+    for (i = 0, fp = faces, ip = block; i < nfaces; i++, fp++, ip++) {
+        *ip = 0;
+        if (fp->material != NULL) {
             for (j = 0; j < nmaterials; j++) {
-                if (mindex[j] == faces[i].material) {
-                    block[i] = j + 1;
+                if (mindex[j] == fp->material) {
+                    *ip = j + 1;
                     break;
                 }
             }

@@ -11,7 +11,7 @@
 #include "rend.h"
 #include "setup.h"
 
-int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br_vector4* plane, int cmask) {
+inline int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br_vector4* plane, int cmask) {
     brp_vertex* wp = verts_out;
     int num_out = 0;
 
@@ -22,20 +22,18 @@ int ClipFaceToPlane(brp_vertex* vp, brp_vertex* verts_out, int num_in, br_vector
     br_scalar* vsp;
     br_scalar* wsp;
 
-    up = &vp[num_in - 1];
+    up = vp + num_in - 1;
 
-    tu = -BR_MAC4(
-        plane->v[0], up->comp[C_X],
-        plane->v[1], up->comp[C_Y],
-        plane->v[2], up->comp[C_Z],
-        plane->v[3], up->comp[C_W]);
+    tu = -(BR_MUL(up->comp[C_X], plane->v[0])
+        + (BR_MAC2(up->comp[C_Y], plane->v[1], up->comp[C_Z], plane->v[2])
+        + BR_MUL(up->comp[C_W], plane->v[3])));
 
     for ( ; num_in-- ; up = vp, tu = tv, vp++) {
         tv = -BR_MAC4(
-            plane->v[0], vp->comp[C_X],
-            plane->v[1], vp->comp[C_Y],
-            plane->v[2], vp->comp[C_Z],
-            plane->v[3], vp->comp[C_W]);
+            vp->comp[C_X], plane->v[0],
+            vp->comp[C_Y], plane->v[1],
+            vp->comp[C_Z], plane->v[2],
+            vp->comp[C_W], plane->v[3]);
         if (tv <= 0.f) {
             if (tu <= 0.f) {
                 *wp++ = *vp;
@@ -238,11 +236,16 @@ int C2_HOOK_STDCALL ClipFaceToMinus1(brp_vertex* vp, brp_vertex* verts_out, int 
     } while (0)
 
 // FUNCTION: CARMA2_HW 0x0054b730
+// FUNCTION: CARMA2_SW 0x00546dd0
 // FUNCTION: CARMA2_CHEAT 0x00551320
 brp_vertex* C2_HOOK_STDCALL FaceClip(br_soft_renderer* self, brp_vertex* clip_in, br_uint_32 mask, br_uint_32 codes, int n, int* n_out) {
     // GLOBAL: CARMA2_HW 0x006b0a60
+    // GLOBAL: CARMA2_SW 0x006aa1e8
+    // GLOBAL: CARMA2_CHEAT 0x006b80f0
     static  brp_vertex clip_poly_1[16];
     // GLOBAL: CARMA2_HW 0x006b0e60
+    // GLOBAL: CARMA2_SW 0x006aa5e8
+    // GLOBAL: CARMA2_CHEAT 0x006b84f0
     static  brp_vertex clip_poly_2[16];
     brp_vertex* cp_in = clip_in;
     brp_vertex* cp_out = clip_poly_1;
@@ -321,6 +324,7 @@ brp_vertex* C2_HOOK_STDCALL FaceClip(br_soft_renderer* self, brp_vertex* clip_in
 }
 
 // FUNCTION: CARMA2_HW 0x0054bea0
+// FUNCTION: CARMA2_SW 0x00547540
 // FUNCTION: CARMA2_CHEAT 0x00551a90
 void C2_HOOK_STDCALL ClippedRenderTriangles(br_soft_renderer* renderer, brp_block* block, brp_vertex* cp_in, int n, br_uint_16 *fp_vertices, br_uint_16 *fp_edges) {
     int i;
@@ -497,6 +501,8 @@ br_boolean C2_HOOK_STDCALL ClipLine(br_soft_renderer* self, brp_vertex* out, brp
 }
 
 // FUNCTION: CARMA2_HW 0x0054c320
+// FUNCTION: CARMA2_SW 0x005479c0
+// FUNCTION: CARMA2_CHEAT 0x00551f10
 void C2_HOOK_STDCALL ClippedRenderLine(br_soft_renderer* renderer, brp_block* block, brp_vertex* cp_in) {
     int i;
     brp_vertex* tvp;

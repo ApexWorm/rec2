@@ -130,6 +130,7 @@ br_tv_template* C2_HOOK_CDECL _M_br_geometry_v1_model_soft_templateQuery(br_geom
 }
 
 // FUNCTION: CARMA2_HW 0x00540e10
+// FUNCTION: CARMA2_SW 0x0053c4b0
 // FUNCTION: CARMA2_CHEAT 0x00546a00
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_renderFixedToFloat(br_geometry_v1_model_soft* self, br_renderer* renderer, v11model* model, br_token type) {
 
@@ -137,6 +138,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_renderFixedToFloat(br_geomet
 }
 
 // FUNCTION: CARMA2_HW 0x00540e20
+// FUNCTION: CARMA2_SW 0x0053c4c0
 // FUNCTION: CARMA2_CHEAT 0x00546a10
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_renderOnScreenFixedToFloat(br_geometry* self, br_renderer* renderer, v11model* model, br_token type) {
 
@@ -144,6 +146,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_renderOnScreenFixedToFloat(b
 }
 
 // FUNCTION: CARMA2_HW 0x00540e00
+// FUNCTION: CARMA2_SW 0x0053c4a0
 // FUNCTION: CARMA2_CHEAT 0x005469f0
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_storedNew(br_geometry* self, br_renderer* renderer, br_geometry_stored** psg, v11model* model, br_token type, br_token_value* tv) {
 
@@ -151,6 +154,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_storedNew(br_geometry* self,
 }
 
 // FUNCTION: CARMA2_HW 0x00540df0
+// FUNCTION: CARMA2_SW 0x0053c490
 // FUNCTION: CARMA2_CHEAT 0x005469e0
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_storedNewFixedToFloat(br_geometry* self, br_renderer* renderer, br_geometry_stored** psg, v11model* model, br_token type, br_token_value* tv) {
 
@@ -158,6 +162,7 @@ br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_storedNewFixedToFloat(br_geo
 }
 
 // FUNCTION: CARMA2_HW 0x00540de0
+// FUNCTION: CARMA2_SW 0x0053c480
 // FUNCTION: CARMA2_CHEAT 0x005469d0
 br_error C2_HOOK_CDECL _M_br_geometry_v1_model_soft_storedAvail(br_geometry* self, br_int_32* psize, br_token_value* tv) {
 
