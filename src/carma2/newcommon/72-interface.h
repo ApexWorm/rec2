@@ -111,9 +111,9 @@ extern int C2_HOOK_FASTCALL temp(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL MungeButtonModels(tFrontend_spec* pFrontend, int pIndex);
 
-// ScrollUp
+extern void C2_HOOK_FASTCALL ScrollUp(tFrontend_spec* pFrontend, int pScroller);
 
-// ScrollDn
+extern void C2_HOOK_FASTCALL ScrollDn(tFrontend_spec* pFrontend, int pScroller);
 
 extern int C2_HOOK_FASTCALL GetItemAtMousePos(tFrontend_spec *pFrontend, int pX, int pY);
 
@@ -145,15 +145,15 @@ extern int C2_HOOK_FASTCALL FuckingMakeTheFuckingRaceAndGroupsDisplayHaveTheRigh
 
 extern void C2_HOOK_FASTCALL RefreshRacesScroller(tFrontend_spec* pFrontend);
 
-// NetworkUpdateSelectedGameInfo
+extern void C2_HOOK_FASTCALL NetworkUpdateSelectedGameInfo(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL UpdateNetTrackScroller(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL RefreshNetRacesScroller(tFrontend_spec* pFrontend);
 
-// NetRaceUp
+extern int C2_HOOK_FASTCALL NetRaceUp(tFrontend_spec* pFrontend);
 
-// NetRaceDn
+extern int C2_HOOK_FASTCALL NetRaceDn(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL SaveSinglePlayerState(void);
 
@@ -161,7 +161,7 @@ extern void C2_HOOK_FASTCALL RestoreSinglePlayerState(void);
 
 extern void C2_HOOK_FASTCALL MaybeRestoreSavedGame(void);
 
-// NetworkJoinUpdateScroller
+extern void C2_HOOK_FASTCALL NetworkJoinUpdateScroller(tFrontend_spec* pFrontend);
 
 extern void C2_HOOK_FASTCALL UpdateScrollPositions(tFrontend_spec* pFrontend);
 
@@ -183,9 +183,9 @@ extern int C2_HOOK_FASTCALL FRONTEND_NewGameMenuHandler(tFrontend_spec* pFronten
 
 extern void C2_HOOK_FASTCALL UpdateNetGameTypeScroller(tFrontend_spec* pFrontend);
 
-// NetGameTypeUp
+extern int C2_HOOK_FASTCALL NetGameTypeUp(tFrontend_spec* pFrontend);
 
-// NetGameTypeDn
+extern int C2_HOOK_FASTCALL NetGameTypeDn(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL MultiplayerSetup(tFrontend_spec* pFrontend);
 
@@ -197,7 +197,7 @@ extern void C2_HOOK_FASTCALL StopAllThatJoinyStuffThisInstant(void);
 
 extern int C2_HOOK_FASTCALL NetworkJoinMenuOutfunc(tFrontend_spec* pFrontend);
 
-// NetJoinChooseThisGame
+extern int C2_HOOK_FASTCALL NetJoinChooseThisGame(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL ChooseNetCar(tNet_game_details* pNet_game, tNet_game_options* pOptions, int* pCar_index, int pIm_the_host_so_fuck_off);
 
@@ -217,11 +217,11 @@ extern int C2_HOOK_FASTCALL NetworkStartJoin(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetworkStartHost(tFrontend_spec* pFrontend);
 
-// NetHostChooseThisRace
+extern int C2_HOOK_FASTCALL NetHostChooseThisRace(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL NetCancel(tFrontend_spec* pFrontend);
 
-// FRONTEND_NetworkJoinMenuHandler
+extern int C2_HOOK_FASTCALL FRONTEND_NetworkJoinMenuHandler(tFrontend_spec* pFrontend);
 
 extern int C2_HOOK_FASTCALL OnePlayerSetup(tFrontend_spec* pFrontend);
 
