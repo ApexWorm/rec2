@@ -2701,8 +2701,8 @@ void C2_HOOK_FASTCALL DoDetaching(void) {
             keep = 0;
             if (gCrush_detach_list[i].car->car_crush_spec->field_0x144
                 && BitIsInBentPartOfCar(gCrush_detach_list[i].actor,
-                    gCrush_detach_list[i].car->car_crush_spec->field_0x174,
-                    gCrush_detach_list[i].car->car_crush_spec->field_0x180)) {
+                    gCrush_detach_list[i].car->car_crush_spec->field_0x154.field_0x18.v[2],
+                    gCrush_detach_list[i].car->car_crush_spec->field_0x154.field_0x24.v[2])) {
                 continue;
             }
             if (gCrush_detach_list[i].car->car_crush_spec->field_0x4b8) {
@@ -3448,7 +3448,7 @@ void C2_HOOK_FASTCALL BendPoint(br_vector3* pPoint, const tBend_point_context* p
     int flag;
 
     flag = pContext->field_0x34->field_0x74;
-    z = pPoint->v[2] - pContext->field_0x34->field_0x20;
+    z = pPoint->v[2] - pContext->field_0x34->field_0x18.v[2];
     if ((flag && z <= 0.0f) || (!flag && z >= 0.0f)) {
         br_vector3 tv;
         BrMatrix34ApplyP(&tv, pPoint, &pContext->field_0x4);
@@ -3507,7 +3507,7 @@ void C2_HOOK_FASTCALL BendCollisionShape(tCar_crush_shape_info* pShape, const tB
     }
     count = 0;
     data = &pShape->field_0x0->polyhedron;
-    z = pContext->field_0x34->field_0x20;
+    z = pContext->field_0x34->field_0x18.v[2];
     for (i = 0; i < data->count_edges; i++) {
         if (EdgeCrossesZPlane(z, &data->points[data->edges[i].index2], &data->points[data->edges[i].index1])) {
             p1 = &data->points[data->edges[i].index1];
@@ -3653,7 +3653,7 @@ void C2_HOOK_FASTCALL BendWheels(tCar_spec* pCar, const tBend_point_context* pCo
         pCar->wpos[i].v[2] = (br_scalar)(p.v[2] * WORLD_SCALE_D);
     }
     SetCarSuspGiveAndHeight(pCar, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
-    if (pContext->field_0x34->field_0x20 == pCar->car_crush_spec->bend_z_min) {
+    if (pContext->field_0x34->field_0x18.v[2] == pCar->car_crush_spec->bend_z_min) {
         pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3c[1]) * 0.03f;
     }
     CalcGraphicalWheelStuff(pCar);
@@ -3705,9 +3705,7 @@ void C2_HOOK_FASTCALL BendActor(tCar_spec* pCar, br_actor* pActor, br_angle pAng
         flag = 0;
     }
     pSpec->field_0x74 = flag;
-    pSpec->field_0x18 = pPivot->v[0];
-    pSpec->field_0x1c = pPivot->v[1];
-    pSpec->field_0x20 = pPivot->v[2];
+    BrVector3Copy(&pSpec->field_0x18, pPivot);
     context.car = pCar;
     gBend_counter = 0;
     ARStartPipingSession(ePipe_chunk_model_mash);
@@ -3723,7 +3721,7 @@ inline void C2_HOOK_FASTCALL BendOtherThings(tCar_spec* pCar, tBend_point_spec* 
 
     context.car = pCar;
     context.field_0x34 = pSpec;
-    BrMatrix34Translate(&context.field_0x4, -pSpec->field_0x18, -pSpec->field_0x1c, -pSpec->field_0x20);
+    BrMatrix34Translate(&context.field_0x4, -pSpec->field_0x18.v[0], -pSpec->field_0x18.v[1], -pSpec->field_0x18.v[2]);
     if (pSpec->field_0x3c[1] != 0) {
         BrMatrix34PostRotateY(&context.field_0x4, pSpec->field_0x3c[1]);
     }
@@ -3733,7 +3731,7 @@ inline void C2_HOOK_FASTCALL BendOtherThings(tCar_spec* pCar, tBend_point_spec* 
     if (pSpec->field_0x3c[2] != 0) {
         BrMatrix34PostRotateZ(&context.field_0x4, pSpec->field_0x3c[2]);
     }
-    BrMatrix34PostTranslate(&context.field_0x4, pSpec->field_0x18, pSpec->field_0x1c, pSpec->field_0x20);
+    BrMatrix34PostTranslate(&context.field_0x4, pSpec->field_0x18.v[0], pSpec->field_0x18.v[1], pSpec->field_0x18.v[2]);
     LoseDodgyPowerups(pCar);
     BendCollisionShapes(pCar, &context);
     BendWheels(pCar, &context);
@@ -3882,13 +3880,8 @@ inline int C2_HOOK_FASTCALL BendCarOneForce(tCar_spec* pCar, tCar_crush* pCar_cr
             }
         }
     }
-<<<<<<< HEAD
-    quantized_x = QuantizeAngle(angle_x, 0xce3c, 0x31c4, 0xe38);
-    quantized_y = QuantizeAngle(angle_y, 0xdc74, 0x238c, 0xe38);
-=======
     quantized_x = QuantizeAngle(angle_x, BR_ANGLE_DEG(-70), BR_ANGLE_DEG(70), BR_ANGLE_DEG(20));
     quantized_y = QuantizeAngle(angle_y, BR_ANGLE_DEG(-50), BR_ANGLE_DEG(50), BR_ANGLE_DEG(20));
->>>>>>> origin/master
     BendCar(pCar, quantized_x, quantized_y, 0, &bend_v, z, 1);
     DRS3StartSound3D(gCar_outlet, eSoundId_BendCar,
         &pCar->collision_info->actor->t.t.translate.t, &gZero_v__car,
@@ -4496,7 +4489,7 @@ void C2_HOOK_FASTCALL UnBendWheels(tCar_spec* pCar, const tBend_point_context* p
         pCar->wpos[i].v[2] = (br_scalar)(p.v[2] * WORLD_SCALE_D);
     }
     SetCarSuspGiveAndHeight(pCar, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f);
-    if (pContext->field_0x34->field_0x20 == pCar->car_crush_spec->bend_z_min) {
+    if (pContext->field_0x34->field_0x18.v[2] == pCar->car_crush_spec->bend_z_min) {
         pCar->field_0x1260 = BrAngleToSignedDegree(pContext->field_0x34->field_0x3c[1]) * 0.03f;
     }
 }

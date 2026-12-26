@@ -4374,9 +4374,7 @@ typedef struct tCar_bit_spec {
 
 typedef struct {
     br_bounds3 bounds;
-    float field_0x18;
-    float field_0x1c;
-    float field_0x20;
+    br_vector3 field_0x18;
     br_vector3 field_0x24;
     br_vector3 field_0x30;
     br_angle field_0x3c[3];
