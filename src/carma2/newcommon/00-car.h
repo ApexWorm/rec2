@@ -11,6 +11,7 @@
 
 #include "rec2_types.h"
 
+extern int gStop_opponents_moving;
 extern int gTesting_car_for_sensible_place;
 extern int gCunning_stunt_bonus[3];
 extern float gArmour_starting_value[100];
@@ -21,13 +22,18 @@ extern tFloat_bunch_info gCar_softness;
 extern tFloat_bunch_info gCar_car_damage_multiplier;
 extern br_vector3 gZero_v__car;
 extern int gFreeze_mechanics;
+extern tU32 gLast_cunning_stunt;
 extern int gNum_active_non_cars;
+extern int gCamera_has_collided;
 extern tNon_car_spec* gActive_non_car_list[99];
+extern tS8 gNon_car_spec_indices[100];
 extern int gEliminate_faces;
 extern int gIn_the_sea;
 extern int gFace_num__car;
 extern tFace_ref gFace_list__car[300];
 extern br_scalar gMin_world_y;
+extern tControl_car_cbfn* const ControlCar[6];
+extern int gControl__car;
 
 extern void C2_HOOK_FASTCALL DamageUnit(tCar_spec* pCar, tDamage_type pUnit_type, int pDamage_amount);
 
@@ -73,25 +79,25 @@ extern void C2_HOOK_FASTCALL NewFaceListCallBack(tPhysics_object* pObject, tFace
 
 extern int C2_HOOK_FASTCALL IsCarInTheSea(void);
 
-// RememberSafePosition
+extern void C2_HOOK_FASTCALL RememberSafePosition(tCar_spec* car, tU32 pTime_difference);
 
 // ControlNetCars
 
-// ControlOurCar
+extern void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference);
 
 // CalcEngineForce
 
-// PrepareCars
+extern void C2_HOOK_FASTCALL PrepareCars(tU32 pFrame_start_time);
 
 extern void C2_HOOK_FASTCALL CalcGraphicalWheelStuff(tCar_spec* pCar);
 
 // FinishCars
 
-// GetNonCars
+extern void C2_HOOK_FASTCALL GetNonCars(void);
 
 extern void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar);
 
-extern void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, br_scalar pFactor);
+extern void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, double pFactor);
 
 extern void C2_HOOK_FASTCALL AddDrag(const tCar_spec* pCar, tPhysics_object* pObject, br_scalar pDelta_time);
 
@@ -103,7 +109,7 @@ extern void C2_HOOK_FASTCALL DoNonCarStuff(tNon_car_spec* pNon_car);
 
 extern void C2_HOOK_FASTCALL RemoveFlyingCar(tCar_spec* pCar);
 
-// RestoreFlyingCar
+extern void C2_HOOK_FASTCALL RestoreFlyingCar(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL GetDrivableOnList(tPhysics_object *pObjects);
 
@@ -111,15 +117,15 @@ extern void C2_HOOK_FASTCALL APTCPreCollision(void);
 
 extern void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject);
 
-// APTCPostCollision
+extern void C2_HOOK_FASTCALL APTCPostCollision(void);
 
-// APTCActiveHalted
+extern int C2_HOOK_FASTCALL APTCActiveHalted(tPhysics_object* pObject);
 
-// APTCPassiveActivated
+extern int C2_HOOK_FASTCALL APTCPassiveActivated(tPhysics_object* pObject, tPhysics_object* pOther);
 
-// APTCChangedObjects
+extern void C2_HOOK_FASTCALL APTCChangedObjects(tPhysics_object* pObject, undefined4 pArg2);
 
-// ApplyPhysicsToCars
+extern void C2_HOOK_FASTCALL ApplyPhysicsToCars(tU32 pLast_tick_time, tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL MoveAndCollideCar(tCar_spec* pCar, br_scalar pDt);
 
@@ -141,7 +147,7 @@ extern void C2_HOOK_FASTCALL ControlCar1(tCar_spec* pCar, br_scalar pDt);
 
 // TestNonCarSnapOff
 
-// TumbleObjectWithV
+extern void C2_HOOK_FASTCALL TumbleObjectWithV(tPhysics_object* pObject, br_vector3* pV, float pArg3, float pArg4);
 
 // TumbleObject
 
@@ -165,7 +171,7 @@ extern void C2_HOOK_FASTCALL NonCarCalcForce(tNon_car_spec* pNon_car, br_scalar 
 
 // SkidNoise
 
-// StopSkid
+extern void C2_HOOK_FASTCALL StopSkid(tCar_spec* pC);
 
 // CrashNoise
 
@@ -191,13 +197,15 @@ extern void C2_HOOK_FASTCALL FindFace(br_vector3* pPosition, br_vector3* pDir, b
 
 extern int C2_HOOK_FASTCALL FindFloorInBoxBU(br_vector3* pPosition, br_vector3* pDirection, br_vector3* pNormal, br_scalar* pDistance, tPhysics_object* pObject);
 
+extern void C2_HOOK_FASTCALL FUN_0041e570(void);
+
 extern void C2_HOOK_FASTCALL CancelPendingCunningStunt(void);
 
-// SetAmbientPratCam
+extern void C2_HOOK_FASTCALL SetAmbientPratCam(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL SetTextureBits(tCar_spec* pCar);
 
-extern void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(void);
+extern void C2_HOOK_FASTCALL MungeSomeOtherCarGraphics(tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL MungeCarGraphics(tU32 pFrame_period);
 
@@ -217,7 +225,7 @@ extern void C2_HOOK_FASTCALL AdjustDownForce(void);
 
 extern void C2_HOOK_FASTCALL FreezeMechanics(void);
 
-// FlyCar
+extern void C2_HOOK_FASTCALL FlyCar(tCar_spec* pCar, float pDelta_time);
 
 extern float C2_HOOK_FASTCALL GetCarOverallBoundsMinY(const tCar_spec* pCar_spec);
 
@@ -229,11 +237,11 @@ extern tNon_car_spec* C2_HOOK_FASTCALL PullActorFromWorld(br_actor* pActor);
 
 extern tNon_car_spec* C2_HOOK_FASTCALL DoPullActorFromWorld(br_actor* pActor);
 
-// PipeNonCarObject
+extern int C2_HOOK_FASTCALL PipeNonCarObject(tPhysics_object* pObject, void* pContext);
 
-// PipeNonCars
+extern void C2_HOOK_FASTCALL PipeNonCars(void);
 
-// CheckForDeAttachmentOfNonCars
+extern void C2_HOOK_FASTCALL CheckForDeAttachmentOfNonCars(tU32 pTime);
 
 extern void C2_HOOK_FASTCALL AdjustNonCar(br_actor* pActor, const br_matrix34* pMatrix);
 
