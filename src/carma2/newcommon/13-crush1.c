@@ -2065,10 +2065,14 @@ inline void C2_HOOK_FASTCALL ClipPointToLimits(br_vector3* pPoint, tU16 pLimit_b
     }
 }
 
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
 // FUNCTION: CARMA2_HW 0x00432e70
 // FUNCTION: CARMA2_SW 0x00432ea0
 // FUNCTION: CARMA2_CHEAT 0x00433040
-inline void C2_HOOK_FASTCALL CrushCollisionShapes(tCar_spec* pCar, tCrush_context* pContext) {
+void C2_HOOK_FASTCALL CrushCollisionShapes(tCar_spec* pCar, tCrush_context* pContext) {
     tCar_crush_spec* crush_spec;
     tCar_crush_shape_info* shape_info;
     tCar_crush_reordered_shape_info* point;
@@ -2125,6 +2129,10 @@ inline void C2_HOOK_FASTCALL CrushCollisionShapes(tCar_spec* pCar, tCrush_contex
     }
     crush_spec->expand_bounding_box = 7;
 }
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x00433260
 // FUNCTION: CARMA2_SW 0x00433290
