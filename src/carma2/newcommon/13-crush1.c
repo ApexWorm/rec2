@@ -3698,8 +3698,8 @@ inline int C2_HOOK_FASTCALL BendCarOneForce(tCar_spec* pCar, tCar_crush* pCar_cr
             }
         }
     }
-    quantized_x = QuantizeAngle(angle_x, 0xce3c, 0x31c4, 0xe38);
-    quantized_y = QuantizeAngle(angle_y, 0xdc74, 0x238c, 0xe38);
+    quantized_x = QuantizeAngle(angle_x, BR_ANGLE_DEG(-70), BR_ANGLE_DEG(70), BR_ANGLE_DEG(20));
+    quantized_y = QuantizeAngle(angle_y, BR_ANGLE_DEG(-50), BR_ANGLE_DEG(50), BR_ANGLE_DEG(20));
     BendCar(pCar, quantized_x, quantized_y, 0, &bend_v, z, 1);
     DRS3StartSound3D(gCar_outlet, eSoundId_BendCar,
         &pCar->collision_info->actor->t.t.translate.t, &gZero_v__car,
