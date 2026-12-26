@@ -1069,7 +1069,7 @@ inline void C2_HOOK_FASTCALL PHILMungeObjects(tPhysics_object* pObjects) {
 
     for (; pObjects != NULL; pObjects = pObjects->next) {
         info = pObjects->field_0x240;
-        if (pObjects->disable_move_rotate == 0 && info != NULL && info->field_0x8 == 2) {
+        if (!pObjects->disable_move_rotate && info != NULL && info->field_0x8 == 2) {
             if (info->field_0x4 & 0x8) {
                 original_water_depth_factor = pObjects->water_depth_factor;
                 original_volume = pObjects->last_special_volume;
@@ -1168,7 +1168,7 @@ void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 p
     int loops;
 
     loops = 0;
-    if (gPHIL_disabled == 0) {
+    if (!gPHIL_disabled) {
         now = pLast_tick_time + pFrame_period;
         gPHIL_callbacks = pCallbacks;
         gPHIL_original_activate_passive = pCallbacks->world_callbacks->activate_passive;
