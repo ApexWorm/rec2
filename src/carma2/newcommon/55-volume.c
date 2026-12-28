@@ -63,7 +63,7 @@ tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
 // FUNCTION: CARMA2_HW 0x004ff120
 // FUNCTION: CARMA2_SW 0x004faa00
 // FUNCTION: CARMA2_CHEAT 0x00504dc0
-tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_volume* pLast_vol, int pArg3) {
+tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_volume* pLast_vol, int pDo_sound) {
     int i;
     int j;
     tSpecial_volume* v;
@@ -80,7 +80,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
     br_vector3 pnt_norm;
 
     result = NULL;
-    for (i = 0, v = gProgram_state.special_volumes; i < gProgram_state.special_volume_count && (result == NULL || pArg3); i++, v++) {
+    for (i = 0, v = gProgram_state.special_volumes; i < gProgram_state.special_volume_count && (result == NULL || pDo_sound); i++, v++) {
         containing_volume = NULL;
         sound_volume = NULL;
         sound_dist = 1e7f;
@@ -145,7 +145,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
                 result = containing_volume;
             }
         }
-        if (pArg3 && sound_volume != NULL && sound_dist < 10.0f) {
+        if (pDo_sound && sound_volume != NULL && sound_dist < 10.0f) {
             DoEnvSound(sound_volume, pP, sound_volume->soundfx_type, &sound_volume->soundfx_data, sound_dist, &sound_dir);
         }
     }
