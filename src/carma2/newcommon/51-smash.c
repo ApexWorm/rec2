@@ -3217,26 +3217,68 @@ int C2_HOOK_FASTCALL FindFaceWithPoint(tFace_ref* pFace, br_vector3* pPoint, tFa
 
 // ProcessMesh
 
-// ProcessModel
+inline void C2_HOOK_FASTCALL ProcessModel(tPhysics_object* pObject, tSmashable_item_spec* pSpec, br_actor* pActor, float pMagnitude, int* pSmashed) {
+    br_actor* child;
 
-#ifdef REC2_MATCHING
-#pragma auto_inline(off)
-#endif
+    *pSmashed = 0;
+    gINT_006a3334 = 0;
+    switch (pSpec->mode) {
+    case kSmashableMode_NoChange:
+        *pSmashed = pSpec->field_0x10 == 0;
+        pSpec->field_0x10 = GetTotalTime();
+        break;
+    case kSmashableMode_Remove:
+        if (pActor->render_style != BR_RSTYLE_NONE) {
+            *pSmashed = 1;
+            pActor->render_style = BR_RSTYLE_NONE;
+            PipeSingleSmashModelChange(pActor, pActor->model, NULL);
+            if (pActor != NULL
+                && pActor->identifier != NULL
+                && pActor->identifier[0] == '&'
+                && gSmashable_track_indexable_triggers[(pActor->identifier[1] - '0') * 10 + (pActor->identifier[2] - '0')] != NULL
+                && pActor == pObject->actor) {
+                pActor->t.t.translate.t.v[1] = -1000.0f;
+                pObject->transform_matrix.m[3][1] = -1000.0f;
+            }
+        }
+        pObject->box_face_ref = gFace_num__car - 2;
+        pObject->box_face_end = 0;
+        pObject->box_face_start = 0;
+        break;
+    case kSmashableMode_ReplaceModel:
+        if (pActor->model != pSpec->replace.model) {
+            *pSmashed = 1;
+            PipeSingleSmashModelChange(pActor, pActor->model, pSpec->replace.model);
+            pActor->model = pSpec->replace.model;
+            MungeSmokeFire(pActor, NULL, &pSpec->replace.smoke_fire_chance);
+            for (child = pActor->children; child != NULL; child = child->next) {
+                PipeSingleSmashModelChange(child, child->model, NULL);
+                child->render_style = BR_RSTYLE_NONE;
+            }
+            AddChangedPoint(&pActor->t.t.translate.t);
+        }
+        pObject->box_face_ref = gFace_num__car - 2;
+        pObject->box_face_end = 0;
+        pObject->box_face_start = 0;
+        break;
+    default:
+        break;
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004f4e20
 // FUNCTION: CARMA2_SW 0x004f0a80
 // FUNCTION: CARMA2_CHEAT 0x004faac0
 float C2_HOOK_FASTCALL BashModel(tSmashable_item_spec* pSpec, tPhysics_object* pObject, br_actor* pActor, float pMagnitude, br_vector3* pPosition, br_vector3* pNormal, br_vector3* pForce, int* pSmashed, int pNetwork) {
-    int i;
     int do_connotations;
     int seed;
     float result;
     tU32 the_time;
-    br_actor* child;
     br_vector3 velocity;
     br_bounds3 bounds;
     br_matrix34 mat;
 
+    do_connotations = 0;
     result = -1.0f;
     the_time = GetTotalTime();
     gINT_006a3334 = 0;
@@ -3252,63 +3294,9 @@ float C2_HOOK_FASTCALL BashModel(tSmashable_item_spec* pSpec, tPhysics_object* p
 #if defined(_MSC_VER) && _MSC_VER >= 1400
 #pragma warning(pop)
 #endif
-    seed = (int)pPosition->v[1] ^ (int)pPosition->v[2] ^ (int)pPosition->v[0];
+    seed = (int)pForce->v[0] ^ (int)pForce->v[1] ^ (int)pForce->v[2];
     bounds = pActor->model->bounds;
-    gINT_006a3334 = 0;
-    do_connotations = 0;
-    switch (pSpec->mode) {
-    case kSmashableMode_NoChange:
-        if (pSpec->field_0x10 == 0) {
-            do_connotations = 1;
-        } else {
-            do_connotations = 0;
-        }
-        pSpec->field_0x10 = GetTotalTime();
-        break;
-    case kSmashableMode_Remove:
-        if (pActor->render_style != BR_RSTYLE_NONE) {
-            do_connotations = 1;
-            pActor->render_style = BR_RSTYLE_NONE;
-            PipeSingleSmashModelChange(pActor, pActor->model, NULL);
-            if (pActor != NULL
-                && pActor->identifier != NULL
-                && pActor->identifier[0] == '&'
-                && gSmashable_track_indexable_triggers[(pActor->identifier[1] - '0') * 10 + (pActor->identifier[2] - '0')] != NULL
-                && pActor == pObject->actor) {
-                pActor->t.t.translate.t.v[1] = -1000.0f;
-                pObject->transform_matrix.m[3][1] = -1000.0f;
-            }
-        }
-        pObject->box_face_end = 0;
-        pObject->box_face_start = 0;
-        pObject->box_face_ref = gFace_num__car - 2;
-        break;
-    case kSmashableMode_ReplaceModel:
-        if (pActor->model != pSpec->replace.model) {
-            do_connotations = 1;
-            PipeSingleSmashModelChange(pActor, pActor->model, pSpec->replace.model);
-            pActor->model = pSpec->replace.model;
-            if (PercentageChance(pSpec->replace.smoke_fire_chance.probability_fire)) {
-                for (i = 0; i < pSpec->replace.smoke_fire_chance.count_fire_columns; i++) {
-                    CreateSmokeColumn2(0, pActor, NULL, NULL,
-                        IRandomBetween(pSpec->replace.smoke_fire_chance.min_smokiness, pSpec->replace.smoke_fire_chance.max_smokiness),
-                        IRandomBetween(0, V11MODEL(pActor->model)->groups->nvertices),
-                        10000000);
-                }
-            }
-            for (child = pActor->children; child != NULL; child = child->next) {
-                PipeSingleSmashModelChange(child, child->model, NULL);
-                child->render_style = BR_RSTYLE_NONE;
-            }
-            AddChangedPoint(&pActor->t.t.translate.t);
-        }
-        pObject->box_face_ref = gFace_num__car - 2;
-        pObject->box_face_end = 0;
-        pObject->box_face_start = 0;
-        break;
-    default:
-        break;
-    }
+    ProcessModel(pObject, pSpec, pActor, pMagnitude, &do_connotations);
     if (do_connotations) {
         result = pSpec->mode_data.shrapnel.removal_threshold;
         *pSmashed = 1;
