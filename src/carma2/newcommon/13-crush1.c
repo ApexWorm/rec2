@@ -2657,8 +2657,8 @@ int C2_HOOK_FASTCALL GetSDBJointPosAndBounds(br_vector3* pP1, br_vector3* pP2, b
         BrVector3Copy(pP3, &model->vertices[flap_data->hinge2].p);
     } else {
         BrVector3Copy(pP1, &model->vertices[detach_data->field_0x30].p);
-        BrVector3Set(pP2, 0.f, 0.f, 0.f);
-        BrVector3Set(pP3, 0.f, 0.f, 0.f);
+        BrVector3Set(pP2, 0.0f, 0.0f, 0.0f);
+        BrVector3Set(pP3, 0.0f, 0.0f, 0.0f);
     }
     return 0;
 }
