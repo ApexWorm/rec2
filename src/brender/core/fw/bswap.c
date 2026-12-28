@@ -8,7 +8,7 @@
 
 #include "bswap.h"
 
-#define SWAP(A, B) do { (A) ^= (B); (B) ^= (A); (A) ^= (B); } while (0)
+#define SWAP(A, B) { (A) ^= (B); (B) ^= (A); (A) ^= (B); }
 
 // FUNCTION: CARMA2_HW 0x00528190
 // FUNCTION: CARMA2_SW 0x00523830
