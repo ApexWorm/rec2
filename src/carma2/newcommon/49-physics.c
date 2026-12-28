@@ -1649,7 +1649,7 @@ void C2_HOOK_FASTCALL TranslateObject(tPhysics_object* pObject, br_scalar pDelta
 // FUNCTION: CARMA2_HW 0x004c2060
 // FUNCTION: CARMA2_SW 0x004be790
 // FUNCTION: CARMA2_CHEAT 0x004c7b80
-void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callbacks *pCallbacks) {
+void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, const tWorld_callbacks *pCallbacks) {
     br_bounds3 bb;
     tBounds bnds;
     br_bounds3 bb2;
@@ -2623,7 +2623,7 @@ void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize) {
 // FUNCTION: CARMA2_HW 0x004b57d0
 // FUNCTION: CARMA2_SW 0x004b1ef0
 // FUNCTION: CARMA2_CHEAT 0x004bb0a0
-int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, tWorld_callbacks* pWorld_callbacks) {
+int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, const tWorld_callbacks* pWorld_callbacks) {
     tU8 cx_min;
     tU8 cz_min;
     tU8 cx_max;
