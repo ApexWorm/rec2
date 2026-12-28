@@ -3185,8 +3185,7 @@ int C2_HOOK_FASTCALL FindFaceWithPoint(tFace_ref* pFace, br_vector3* pPoint, tFa
         nfaces = model->nfaces;
         for (i = 0; i < nfaces; i++, face++) {
             if (pInclude_same_face || i != (tU16)pFace->f) {
-                /* FIXME: br_face::n is a br_fvector3 */
-                if (PointInFace(pPoint, (br_vector3*)&face->n, face->d, &vertices[face->vertices[0]].p, &vertices[face->vertices[1]].p, &vertices[face->vertices[2]].p)) {
+                if (PointInFace(pPoint, &face->n, face->d, &vertices[face->vertices[0]].p, &vertices[face->vertices[1]].p, &vertices[face->vertices[2]].p)) {
                     pNew_face->f = i;
                     memcpy(&pNew_face->normal, &face->n, sizeof(br_vector3));
                     pNew_face->d = face->d;
