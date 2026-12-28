@@ -344,13 +344,10 @@ br_token C2_HOOK_STDCALL CameraToScreenMatrix4(br_matrix4* mat, br_actor* camera
         }
 
 		BrMatrix34Scale(&mat34,
-            (br_scalar)((1.0 / (camera_type->width * camera_type->aspect)) * 2.0),
-            (br_scalar)((1.0 / camera_type->height) * 2.0),
-            (br_scalar)((1.0 / (camera_type->yon_z - camera_type->hither_z)) * 2.0));
-		BrMatrix34PreTranslate(&mat34,
-            0.0f,
-            0.0f,
-            (camera_type->hither_z + camera_type->yon_z) / 2.0f);
+            BR_CONST_MUL(BR_RCP(BR_MUL(camera_type->width, camera_type->aspect)), 2),
+            BR_CONST_MUL(BR_RCP(camera_type->height), 2),
+            BR_CONST_MUL(BR_RCP(BR_SUB(camera_type->yon_z, camera_type->hither_z)), 2));
+		BrMatrix34PreTranslate(&mat34, 0.0f, 0.0f, BR_CONST_DIV(BR_ADD(camera_type->hither_z, camera_type->yon_z), 2));
 		BrMatrix34PostTranslate(&mat34,
             v1db.origin.v[0],
             v1db.origin.v[1],
@@ -368,13 +365,10 @@ br_token C2_HOOK_STDCALL CameraToScreenMatrix4(br_matrix4* mat, br_actor* camera
             BrFailure("Parallel camera has invalid yon and hither");
         }
 		BrMatrix34Scale(&mat34,
-			(br_scalar)(1.0 / camera_type->width),
-			(br_scalar)(1.0 / camera_type->height),
-			(br_scalar)(1.0 / (camera_type->yon_z - camera_type->hither_z)));
-		BrMatrix34PreTranslate(&mat34,
-            0.0f,
-            0.0f,
-            camera_type->hither_z);
+            BR_RCP(camera_type->width),
+            BR_RCP(camera_type->height),
+            BR_RCP(camera_type->yon_z - camera_type->hither_z));
+		BrMatrix34PreTranslate(&mat34, 0.0f, 0.0f, camera_type->hither_z);
 		BrMatrix4Copy34(mat, &mat34);
 		return BRT_PARALLEL;
 	}
@@ -488,7 +482,7 @@ void C2_HOOK_CDECL BrActorToScreenMatrix4(br_matrix4* m, br_actor* a, br_actor* 
     }
 }
 
-void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* A, br_bounds* B, br_matrix34* C) {
+inline void C2_HOOK_CDECL BrMatrix34ApplyBounds(br_bounds* A, br_bounds* B, br_matrix34* C) {
     int i;
     int j;
     br_scalar a;
