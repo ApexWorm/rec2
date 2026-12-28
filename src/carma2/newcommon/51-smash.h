@@ -18,6 +18,7 @@ extern tSmashable_item_spec gUnknown_smashable_006a3660;
 extern tSmashable_item_spec gPowerup_pickup_smashable;
 extern int gMaterials_to_adapt_count;
 extern int gShrapnel_child_count;
+extern br_vector3 gVector3_006b78a0[4];
 
 extern tSmashable_item_spec* gTrack_smashable_environment_specs;
 extern tSmashable_item_spec* gSmashable_track_indexable_triggers[100];
@@ -110,9 +111,9 @@ extern void C2_HOOK_FASTCALL ActuallySmashPart(tCar_spec* pCar_spec, tCar_crush_
 
 extern void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vector3* pPos);
 
-// MungeSmokeFire
+extern void C2_HOOK_FASTCALL MungeSmokeFire(br_actor* pActor, tNon_car_spec* pNon_car, tSmoke_fire_chance* pSmoke_fire_chance);
 
-// Random34Matrix
+extern void C2_HOOK_FASTCALL Random34Matrix(br_matrix34* pMatrix);
 
 extern br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_position_spec* pInitial_position, br_actor* pSource_actor, br_vector3* pPosition, br_vector3* pAlternate_position, br_actor* pReference_actor, br_bounds3* pBounds, br_matrix34* pMatrix);
 
@@ -220,7 +221,7 @@ extern void C2_HOOK_FASTCALL ReadSmashableData(FILE* pF, tCar_crush_buffer_entry
 
 extern void C2_HOOK_FASTCALL ActuallyRepairSmash(tCar_spec* pCar_spec, tCar_crush_smashable_part* pSmashable, int pLevel);
 
-// KillFragment
+extern void C2_HOOK_FASTCALL KillFragment(tSmash_vertex* pFragment);
 
 extern void C2_HOOK_FASTCALL AddRepairAnimationToQueue(tCar_spec* pCar_spec, tCar_crush_smashable_part* pSmashable);
 
@@ -246,7 +247,7 @@ extern void C2_HOOK_FASTCALL MungeGlassFragments2(int pEnd_race);
 
 extern void C2_HOOK_FASTCALL MungeAnimationRepairs(void);
 
-// MungeGlassFragments
+extern void C2_HOOK_FASTCALL MungeGlassFragments(void);
 
 // KillAllGlassFragments
 
@@ -258,7 +259,7 @@ extern void C2_HOOK_FASTCALL DoBackwardShrapnel(tU32 pTime_now, tCar_crush_smash
 
 extern void C2_HOOK_FASTCALL InitRepairAnimations(void);
 
-extern void C2_HOOK_FASTCALL SplondificatalizeIdentifier(br_actor* pActor, char **pIdentifier, int pIndex);
+extern void C2_HOOK_FASTCALL SplondificatalizeIdentifier(void* pOwner, char **pIdentifier, int pIndex);
 
 extern void C2_HOOK_FASTCALL ReadSmashReplace(tSmashReplace* pReplace, FILE* pF);
 
@@ -278,7 +279,7 @@ extern void C2_HOOK_FASTCALL FreeEnvSmash(tSmashable_item_spec* pSmash);
 
 extern void C2_HOOK_FASTCALL FreeConnotations(tConnotations* pConnotations, int pKeep_actors);
 
-// MungeSmashMaterialNames
+extern void C2_HOOK_FASTCALL MungeSmashMaterialNames(void);
 
 // ExtrapolateTextureCoordinates
 
@@ -296,9 +297,9 @@ extern int C2_HOOK_FASTCALL InsertQuad(tSmash_quad_mapping* pMapping, br_actor* 
 
 // DistanceFromFaceND
 
-extern int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal, br_scalar pD, br_vector3* pV0, br_vector3* pV1, br_vector3* pV2);
+extern int C2_HOOK_FASTCALL PointInFace(const br_vector3* pPoint, const br_vector3* pNormal, br_scalar pD, const br_vector3* pV0, const br_vector3* pV1, const br_vector3* pV2);
 
-// FindFaceWithPoint
+extern int C2_HOOK_FASTCALL FindFaceWithPoint(tFace_ref* pFace, br_vector3* pPoint, tFace_ref* pNew_face, int pInclude_same_face);
 
 // ProcessTexture
 
@@ -308,9 +309,13 @@ extern int C2_HOOK_FASTCALL PointInFace(br_vector3* pPoint, br_vector3* pNormal,
 
 extern float C2_HOOK_FASTCALL BashModel(tSmashable_item_spec* pSpec, tPhysics_object* pObject, br_actor* pActor, float pMagnitude, br_vector3* pPosition, br_vector3* pNormal, br_vector3* pForce, int* pSmashed, int pNetwork);
 
-extern void C2_HOOK_FASTCALL SendNetSmash(tPhysics_object* pObject, undefined4 pArg2, float pMagnitude, br_vector3* pPosition, br_vector3* pNormal, br_vector3* pForce, int pArg7);
+extern int C2_HOOK_FASTCALL CalcCollObjIDFromCarSpec(tCar_spec* pCar);
 
-// SendAllSmashes
+extern int C2_HOOK_FASTCALL CalcCollObjID(tPhysics_object* pObject);
+
+extern void C2_HOOK_FASTCALL SendNetSmash(tPhysics_object* pObject, tFace_ref* pFace, float pMagnitude, br_vector3* pPosition, br_vector3* pNormal, br_vector3* pForce, int pSnap);
+
+extern void C2_HOOK_FASTCALL SendAllSmashes(tNet_game_player_info* pPlayer);
 
 extern void C2_HOOK_FASTCALL HitPowerup(tPhysics_object* pObject, int pIndex, int pArg3);
 
@@ -320,7 +325,7 @@ extern float C2_HOOK_FASTCALL BashObject(tPhysics_object* pObject, br_actor* pAc
 
 extern void C2_HOOK_FASTCALL NonCarSnapSmashCallback(tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_vector3* pForce);
 
-extern int C2_HOOK_FASTCALL SmashFaceMustBeUpdateable(br_material* pMaterial);
+extern int C2_HOOK_FASTCALL SmashFaceMustBeUpdateable(br_material* pMaterial, br_model*);
 
 extern intptr_t C2_HOOK_CDECL MungeMaterialCB(br_actor* pActor, void* pData);
 
@@ -372,10 +377,10 @@ extern void C2_HOOK_FASTCALL ReceivedSmashEnvironment(tQueued_net_smash* pSmash)
 
 extern void C2_HOOK_FASTCALL DoQueuedNetSmashes(void);
 
-// FindTheBastard
+extern br_actor* C2_HOOK_FASTCALL FindTheBastard(const char* pShrapnel_id);
 
-// ReceivedSmashShraps
+extern void C2_HOOK_FASTCALL ReceivedSmashShraps(tNet_message_chunk_smash_shraps* pContents);
 
-// MungeSmashEdgeTriggers
+extern void C2_HOOK_FASTCALL MungeSmashEdgeTriggers(tU32 pTime);
 
 #endif // GUARD_51_SMASH_H
