@@ -643,7 +643,7 @@ void C2_HOOK_FASTCALL ActuallySmashPart(tCar_spec* pCar_spec, tCar_crush_smashab
     }
 }
 
-inline void C2_HOOK_FASTCALL MakeSmashSound(tConnotations* pConnotations, br_vector3* pPos) {
+inline void C2_HOOK_FASTCALL MakeSmashSound(const tConnotations* pConnotations, const br_vector3* pPos) {
 
     if (pConnotations->count_sounds != 0) {
         DRS3StartSound3D(gCar_outlet, pConnotations->sounds[IRandomBetween(0, pConnotations->count_sounds - 1)], pPos, &gZero_v__car, 1, 255, IRandomBetween(S3_FIXED_INT(0.875f), S3_FIXED_INT(1.125f)), S3_FIXED_INT(1));
@@ -758,7 +758,7 @@ br_scalar C2_HOOK_FASTCALL SetInitPosition(br_actor* pActor, tSmashable_initial_
 // STUB: CARMA2_HW 0x004eb8f0
 // STUB: CARMA2_SW 0x004e75c0
 // STUB: CARMA2_CHEAT 0x004f1590
-void C2_HOOK_FASTCALL DoShrapnel(tCar_crush_smashable_part* pSmashable, tShrapnel_spec* pShrapnel, int pArg3, br_vector3* pArg4, br_vector3* pArg5, br_vector3* pArg6, br_actor* pActor, tU32 pTime, uintptr_t pId, br_matrix34* pMat, br_bounds3* pBounds, br_vector3* pArg12, float pArg13, br_vector3* pArg14, int pArg15) {
+void C2_HOOK_FASTCALL DoShrapnel(tCar_crush_smashable_part* pSmashable, const tShrapnel_spec* pShrapnel, int pArg3, const br_vector3* pArg4, const br_vector3* pArg5, const br_vector3* pArg6, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_matrix34* pMat, const br_bounds3* pBounds, const br_vector3* pArg12, float pArg13, const br_vector3* pArg14, int pArg15) {
     NOT_IMPLEMENTED();
 }
 
@@ -808,7 +808,7 @@ void C2_HOOK_FASTCALL DoSpillage(tSlick_spec* pSlick, br_actor* pActor) {
         pSlick->field_0x1c, pSlick->material, pSlick->material2);
 }
 
-inline void C2_HOOK_FASTCALL DoSpecial(tSpecial_effects_spec* pSpecial, br_actor* pActor, br_bounds3* pBounds) {
+inline void C2_HOOK_FASTCALL DoSpecial(tSpecial_effects_spec* pSpecial, br_actor* pActor, const br_bounds3* pBounds) {
 
     if (!PointOutOfSightNotAR(&pActor->t.t.translate.t, gYon_squared) && pSpecial->explosion_animation.count_groups != 0) {
         Explode(&pSpecial->explosion_animation, pActor, pBounds, NULL);
@@ -953,7 +953,7 @@ void C2_HOOK_FASTCALL MungeDelayedSideEffects(void) {
 // FUNCTION: CARMA2_HW 0x004ed860
 // FUNCTION: CARMA2_SW 0x004e9530
 // FUNCTION: CARMA2_CHEAT 0x004f3500
-void C2_HOOK_FASTCALL ActivateNonCarSideEffects(br_actor* pActor, tNon_car_cuboid_activations* pActivations, tPhysics_object* pObject) {
+void C2_HOOK_FASTCALL ActivateNonCarSideEffects(br_actor* pActor, const tNon_car_cuboid_activations* pActivations, tPhysics_object* pObject) {
     int i;
     int j;
     int x;
@@ -1018,7 +1018,7 @@ void C2_HOOK_FASTCALL ActivateNonCarSideEffects(br_actor* pActor, tNon_car_cuboi
 // FUNCTION: CARMA2_HW 0x004edbe0
 // FUNCTION: CARMA2_SW 0x004e98b0
 // FUNCTION: CARMA2_CHEAT 0x004f3880
-void C2_HOOK_FASTCALL ActivateSmashSideEffects(tSmashable_item_spec* pSpec, tPhysics_object* pObject, tShrapnel_side_effects* pSide_effects, br_vector3* pForce, float pForce_magnitude) {
+void C2_HOOK_FASTCALL ActivateSmashSideEffects(tSmashable_item_spec* pSpec, tPhysics_object* pObject, const tShrapnel_side_effects* pSide_effects, const br_vector3* pForce, float pForce_magnitude) {
     int i;
     int j;
     int k;
@@ -1156,7 +1156,7 @@ void C2_HOOK_FASTCALL ActivateSmashSideEffects(tSmashable_item_spec* pSpec, tPhy
 #pragma auto_inline(on)
 #endif
 
-inline void C2_HOOK_FASTCALL DoSideEffects(br_actor* pActor, tSmashable_item_spec* pSpec, tPhysics_object* pObject, tSide_effects* pSide_effects, br_vector3* pPosition, float pForce_magnitude, br_vector3* pForce) {
+inline void C2_HOOK_FASTCALL DoSideEffects(br_actor* pActor, tSmashable_item_spec* pSpec, tPhysics_object* pObject, const tSide_effects* pSide_effects, const br_vector3* pPosition, float pForce_magnitude, const br_vector3* pForce) {
 
     if (pSide_effects->activations.count_activations != 0) {
         ActivateNonCarSideEffects(pActor, &pSide_effects->activations, pObject);
@@ -1201,7 +1201,7 @@ inline void C2_HOOK_FASTCALL DoVariableEffects(tVariable_changes* pChanges) {
 // FUNCTION: CARMA2_HW 0x004ed490
 // FUNCTION: CARMA2_SW 0x004e9160
 // FUNCTION: CARMA2_CHEAT 0x004f3130
-void C2_HOOK_FASTCALL DoConnotations(tPhysics_object* pObject, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, tConnotations* pConnotations, int pSeed, br_vector3* pVelocity, br_vector3* pPosition, br_vector3* pSound_position, br_actor* pActor, tU32 pTime, uintptr_t pId, br_matrix34* pMat, br_bounds3* pBounds, br_vector3* pArg14, float pForce_magnitude, br_vector3* pForce, int pNo_side_effects) {
+void C2_HOOK_FASTCALL DoConnotations(tPhysics_object* pObject, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, tConnotations* pConnotations, int pSeed, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pSound_position, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_matrix34* pMat, const br_bounds3* pBounds, const br_vector3* pArg14, float pForce_magnitude, const br_vector3* pForce, int pNo_side_effects) {
     int i;
 
     MakeSmashSound(pConnotations, pSound_position);
@@ -1232,7 +1232,7 @@ void C2_HOOK_FASTCALL DoPowerupRespawnSmash(br_actor* pActor) {
     DoSpecial(&gPowerup_respawn_smashable.mode_data.shrapnel.connotations.special_effects, pActor, &pActor->model->bounds);
 }
 
-inline void C2_HOOK_FASTCALL DoConnotationsMultiLevel(tPhysics_object* pObject, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, tConnotations* pConnotations, int pSeed, br_vector3* pVelocity, br_vector3* pPosition, br_vector3* pSound_position, br_actor* pActor, tU32 pTime, uintptr_t pId, br_matrix34* pMat, int pFrom_level, int pTo_level, br_vector3* pForce, int pNo_side_effects) {
+inline void C2_HOOK_FASTCALL DoConnotationsMultiLevel(tPhysics_object* pObject, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, tConnotations* pConnotations, int pSeed, const br_vector3* pVelocity, const br_vector3* pPosition, const br_vector3* pSound_position, br_actor* pActor, tU32 pTime, uintptr_t pId, const br_matrix34* pMat, int pFrom_level, int pTo_level, const br_vector3* pForce, int pNo_side_effects) {
     int i;
     tSmashable_level* level;
 
@@ -1243,7 +1243,7 @@ inline void C2_HOOK_FASTCALL DoConnotationsMultiLevel(tPhysics_object* pObject, 
     }
 }
 
-inline void C2_HOOK_FASTCALL SmashItIntoVerySmallPiecesIndeed(tCar_spec* pCar, tPhysics_object* pObject, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, br_vector3* pVelocity, br_vector3* pPosition, int pLevel, br_vector3* pForce, int pNo_side_effects) {
+inline void C2_HOOK_FASTCALL SmashItIntoVerySmallPiecesIndeed(tCar_spec* pCar, tPhysics_object* pObject, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, const br_vector3* pVelocity, const br_vector3* pPosition, int pLevel, const br_vector3* pForce, int pNo_side_effects) {
     tU32 the_time;
     int old_level;
     int seed;
@@ -1349,7 +1349,7 @@ void C2_HOOK_FASTCALL FlushSmashQueue(int pFlush_powerups) {
 // FUNCTION: CARMA2_HW 0x004ee290
 // FUNCTION: CARMA2_SW 0x004e9f60
 // FUNCTION: CARMA2_CHEAT 0x004f3f30
-tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10) {
+tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhysics_object* pObject, const br_vector3* pPosition, const br_vector3* pNormal, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9, int pArg10) {
     int i;
     int level;
     tSmashable_level* smash_level;
@@ -1422,7 +1422,7 @@ tSmashable_level* C2_HOOK_FASTCALL QueueSmashIfNecessary3(tCar_spec* pCar, tPhys
 // FUNCTION: CARMA2_HW 0x004ee250
 // FUNCTION: CARMA2_SW 0x004e9f20
 // FUNCTION: CARMA2_CHEAT 0x004f3ef0
-inline void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, br_vector3* pPosition, br_vector3* pNormal, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9) {
+inline void C2_HOOK_FASTCALL QueueSmashIfNecessary2(tCar_spec* pCar, tPhysics_object* pObject, const br_vector3* pPosition, const br_vector3* pNormal, br_actor* pActor, tSmashable_item_spec* pSpec, tCar_crush_smashable_part* pSmashable, float pMagnitude, int pArg9) {
     gINT_006a3334 = 0;
     QueueSmashIfNecessary3(pCar, pObject, pPosition, pNormal, pActor, pSpec, pSmashable, pMagnitude, pArg9, 0);
 }
