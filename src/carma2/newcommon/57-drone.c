@@ -272,7 +272,7 @@ void C2_HOOK_CDECL DoNotDprintf_drone(const char* pMessage, ...) {
 // FUNCTION: CARMA2_HW 0x00451620
 // FUNCTION: CARMA2_SW 0x004513b0
 // FUNCTION: CARMA2_CHEAT 0x00451b70
-inline void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_vector3* pVector) {
+inline void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, const br_vector3* pVector) {
     DoNotDprintf_drone("%d: %s: %3.3f, %3.3f, %3.3f", gFrame, pName, pVector->v[0], pVector->v[1], pVector->v[2]);
 }
 
@@ -1861,6 +1861,31 @@ void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone) {
 // MyDroneHathHalteth
 
 // MoveMyDroneBaby
+
+#ifdef REC2_CHEAT
+// FUNCTION: CARMA2_CHEAT 0x00452980
+void C2_HOOK_FASTCALL DumpDronePhysicsState(const tPhysics_object* pObject) {
+    tDrone_spec* drone;
+    br_vector3 tv;
+    br_vector3 tv2;
+
+    drone = pObject->owner;
+    BrVector3Sub(&tv, &pObject->actor->t.t.translate.t, (br_vector3*)pObject->transform_matrix.m[3]);
+    DoNotDprintf_drone("************");
+    DoNotDprintf_drone("%d: DRONE PHYSICS WARNING - Drone index %d", gFrame, drone->id);
+    DoNotDprintf_drone("guilty length %f", BrVector3Length(&tv));
+    DoNotDprintf_drone("State %d, last state %d, last last state %d", drone->current_state, drone->prev_states[0], drone->prev_states[1]);
+    if (pObject->actor == drone->actor) {
+        DoNotDprintf_drone("Object and drone actors are the same thing. OK.");
+    } else {
+        DoNotDprintf_drone("FUCKING HELL! Object and drone actors differ!");
+    }
+    BrVector3Sub(&tv2, &pObject->actor->t.t.translate.t, &drone->pos);
+    CrappyLittleVector3DPrintf("Object matrix-to-actor v", &tv);
+    CrappyLittleVector3DPrintf("Alleged current_v", &tv2);
+    CrappyLittleVector3DPrintf("Drone spec current_v", &drone->field_0x18);
+}
+#endif
 
 // FUNCTION: CARMA2_HW 0x004525c0
 // FUNCTION: CARMA2_SW 0x00452350

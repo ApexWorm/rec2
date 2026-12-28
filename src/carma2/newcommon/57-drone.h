@@ -53,7 +53,7 @@ extern int gCurrent_selected_drone;
 
 extern void C2_HOOK_CDECL DoNotDprintf_drone(const char* pMessage, ...);
 
-extern void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, br_vector3* pVector);
+extern void C2_HOOK_FASTCALL CrappyLittleVector3DPrintf(const char* pName, const br_vector3* pVector);
 
 extern void C2_HOOK_FASTCALL CrappyLittleDrivingStateInfoDprintf(void);
 
@@ -204,6 +204,12 @@ extern void C2_HOOK_FASTCALL DoDroneFunkyGroovyThings(tDrone_spec* pDrone);
 // MyDroneHathHalteth
 
 // MoveMyDroneBaby
+
+#ifdef REC2_CHEAT
+extern void C2_HOOK_FASTCALL DumpDronePhysicsState(const tPhysics_object* pObject);
+#else
+#define DumpDronePhysicsState(OBJECT)
+#endif
 
 extern void C2_HOOK_FASTCALL DroneLookWhereYoureGoingYouBlindCunt(void);
 

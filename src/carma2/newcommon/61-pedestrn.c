@@ -539,6 +539,20 @@ const char* gNapalm_bolt_texture_names[7] = {
     "Ex00006",
 };
 
+// GLOBAL: CARMA2_HW 0x0065e5d8
+// GLOBAL: CARMA2_SW 0x00658f10
+// GLOBAL: CARMA2_CHEAT 0x00665c90
+const tU16 gPed_plane_tested_bits[8] = {
+    0x1, 0x2, 0x4, 0x8, 0x10, 0x20, 0x40, 0x80,
+};
+
+// GLOBAL: CARMA2_HW 0x0065e5e8
+// GLOBAL: CARMA2_SW 0x00658f20
+// GLOBAL: CARMA2_CHEAT 0x00665ca0
+const tU16 gPed_plane_side_bits[8] = {
+    0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000,
+};
+
 // GLOBAL: CARMA2_HW 0x0069412c
 // GLOBAL: CARMA2_SW 0x0068e184
 // GLOBAL: CARMA2_CHEAT 0x0069bca4
@@ -598,6 +612,11 @@ int gPed_score_multiplier;
 // GLOBAL: CARMA2_SW 0x00695d50
 // GLOBAL: CARMA2_CHEAT 0x006a3870
 int gPed_points[3];
+
+// GLOBAL: CARMA2_HW 0x0069bd08
+// GLOBAL: CARMA2_SW 0x00695d60
+// GLOBAL: CARMA2_CHEAT 0x006a3880
+tPed_vertex_side_cache gPed_vertex_side_caches[16];
 
 // GLOBAL: CARMA2_HW 0x006a0418
 // GLOBAL: CARMA2_SW 0x0069a470
@@ -699,6 +718,26 @@ int gPed_movements_count;
 // GLOBAL: CARMA2_CHEAT 0x006a3868
 tPed_movement_spec* gPed_movements;
 
+
+// GLOBAL: CARMA2_HW 0x00694130
+// GLOBAL: CARMA2_SW 0x0068e188
+// GLOBAL: CARMA2_CHEAT 0x0069bca8
+tU32 gPed_last_munging;
+
+// GLOBAL: CARMA2_HW 0x006a042c
+// GLOBAL: CARMA2_SW 0x0069a484
+// GLOBAL: CARMA2_CHEAT 0x006a7fa4
+tU32 gLast_scare_time;
+
+// GLOBAL: CARMA2_HW 0x006a0428
+// GLOBAL: CARMA2_SW 0x0069a480
+// GLOBAL: CARMA2_CHEAT 0x006a7fa0
+tU32 gLast_bleed_giblet_time;
+
+// GLOBAL: CARMA2_HW 0x00694328
+// GLOBAL: CARMA2_SW 0x0068e380
+// GLOBAL: CARMA2_CHEAT 0x0069bea0
+tPed_cache_006944c0 gPed_cache_00694328;
 
 inline void C2_HOOK_FASTCALL ClearOutMorphs(void) {
     int i;
@@ -2891,7 +2930,12 @@ inline int C2_HOOK_FASTCALL StopCharacterMove(tPed_character_instance* pCharacte
     }
 }
 
-// MungeCharacterAnimation
+// STUB: CARMA2_HW 0x00409ca0
+// STUB: CARMA2_SW 0x00409ca0
+// STUB: CARMA2_CHEAT 0x00409d10
+void C2_HOOK_FASTCALL MungeCharacterAnimation(tPed_character_instance* pCharacter, tU32 pTime, int pArg3) {
+    NOT_IMPLEMENTED();
+}
 
 inline void C2_HOOK_FASTCALL SetOnGroundVector(tPed_character_instance* pCharacter, br_vector3* pPos, br_vector3* pNew_pos) {
     br_scalar y;

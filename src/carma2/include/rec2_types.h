@@ -115,7 +115,7 @@ typedef intptr_t C2_HOOK_FASTCALL tDRActorEnumRecurseWithSnart_cbfn(br_actor*, b
 typedef int C2_HOOK_FASTCALL tDrone_form_within_rendering_distance_cbfn(const br_vector3 *pPos);
 typedef int C2_HOOK_FASTCALL tDrone_form_within_processing_distance_cbfn(const br_vector3 *pPos);
 typedef void C2_HOOK_FASTCALL tFunk_index_cbfn(int pFunk_index);
-typedef void C2_HOOK_FASTCALL tWorld_callback_active_passive_cbfn(tPhysics_object*);
+typedef void C2_HOOK_FASTCALL tWorld_callback_active_passive_cbfn(tPhysics_object*, void*);
 typedef intptr_t C2_HOOK_FASTCALL tNearbyActors_cbfn(br_actor*, void*);
 typedef void C2_HOOK_FASTCALL tDoSomethingsToCheckpoints_cbfn(br_pixelmap* pMap, int pCheckPoint, tU32 pTime, int pEnable);
 typedef void C2_HOOK_FASTCALL tTurn_on_AR_callback(void);
@@ -124,6 +124,7 @@ typedef void C2_HOOK_FASTCALL tAfter_AR_callback(void);
 typedef void C2_HOOK_FASTCALL tZappy_AR_callback(void);
 typedef void C2_HOOK_FASTCALL tPreprocess_AR_callback(int pFrame_period);
 typedef void C2_HOOK_FASTCALL tPostProcess_AR_callback(int pFrame_period);
+typedef void C2_HOOK_FASTCALL tControl_car_cbfn(tCar_spec* pCar_spec, float pT);
 
 typedef union {
     float f;
@@ -304,7 +305,7 @@ typedef struct tPedestrian {
     tRace_ped_exclusion_spec* exclusion_spec;
     br_vector3 pos;
     tU32 field_0x28;
-    undefined field_0x2c[0x30 - 0x2c];
+    tU32 field_0x2c;
     tU32 field_0x30;
     undefined field_0x34[0x4c - 0x34];
     float speed_factor;
@@ -379,7 +380,7 @@ typedef struct tPed_cache_006944c0 {
     tPed_face_cache_0x34* field_0xb0;
     tPedestrian* field_0xb4;
     float field_0xb8;
-    undefined field_0xbc[0x4];
+    float field_0xbc;
     tCar_spec* field_0xc0;
     int field_0xc4;
     tS16 field_0xc8;
@@ -3050,7 +3051,7 @@ typedef struct tCar_spec {
     float damage_magnitude_accumulator;
     float revs;
     float target_revs;
-    undefined field_0x1348[12];
+    br_vector3 road_normal;
     float max_force_front;
     float max_force_rear;
     int gear;
@@ -4372,13 +4373,12 @@ typedef struct tCar_bit_spec {
 } tCar_bit_spec;
 
 typedef struct {
-    undefined field_0x0[0x20];
-    float field_0x20;
+    br_bounds3 bounds;
+    br_vector3 field_0x18;
     br_vector3 field_0x24;
     br_vector3 field_0x30;
-    undefined field_0x3c[2];
-    br_angle field_0x3e;
-    undefined field_0x40[0x44 - 0x40];
+    br_angle field_0x3c[3];
+    undefined field_0x42[2];
     br_vector3 field_0x44;
     br_vector3 field_0x50;
     br_vector3 field_0x5c;
@@ -4387,7 +4387,7 @@ typedef struct {
 } tBend_point_spec;
 
 typedef struct tBend_point_context {
-    undefined4 field_0x0;
+    tCar_spec* car;
     br_matrix34 field_0x4;
     tBend_point_spec* field_0x34;
 } tBend_point_context;
@@ -4416,13 +4416,10 @@ typedef struct tCar_crush_spec {
     float bendability_factor;
     float bend_z_min;
     float bend_z_max;
-    undefined field_0x154[0x174 - 0x154];
-    float field_0x174;
-    undefined field_0x178[0x180 - 0x178];
-    float field_0x180;
-    undefined field_0x184[0x1cc - 0x184];
+    tBend_point_spec field_0x154;
     tCar_crush_vertex_data* field_0x1cc;
-    undefined field_0x1d0[28];
+    int field_0x1d0;
+    undefined field_0x1d4[24];
     br_vector3 field_0x1ec[6];
     br_vector3 field_0x234[4];
     br_vector3 field_0x264;
@@ -4755,13 +4752,15 @@ typedef struct tPhysics_object {
     br_vector3 velocity_car_space;
     br_vector3 field_0x1b4;
     br_vector3 rotate_omega;
-    undefined field_0x1cc[12];
+    br_vector3 field_0x1cc;
     tPhysics_object* field183_0x1d8;
     undefined field_0x1dc;
     undefined collision_flag;
     undefined field_0x1de;
     undefined field_0x1df;
-    undefined field_0x1e0[8];
+    tU8 field_0x1e0;
+    undefined field_0x1e1[3];
+    undefined4 field_0x1e4;
     br_matrix34 field_0x1e8;
     undefined4 field_0x218;
     float field_0x21c;
@@ -4918,7 +4917,7 @@ typedef struct {
 } tQueued_drone_crush_item;
 
 typedef struct {
-    undefined4* field_0x0;
+    tPhysics_object* object; /* FIXME: type is a guess, passed on to GetDroneCrushData */
     int count;
     tQueued_drone_crush_item items[2];
 } tQueued_drone_crush;
@@ -4962,6 +4961,17 @@ typedef struct tPed_face_cache_0x34 {
     br_bounds3 field_0x18;
     tFace_ref* field_0x30;
 } tPed_face_cache_0x34;
+
+typedef struct {
+    br_vector3 normal;
+    br_scalar d;
+} tPed_proximity_plane;
+
+typedef struct {
+    br_model* model;
+    int group;
+    tU16 vertex_sides[512];
+} tPed_vertex_side_cache;
 
 typedef struct {
     tU8 flags;
@@ -5769,7 +5779,7 @@ typedef struct tWorld_callbacks {
     tNon_car_spec* (C2_HOOK_FASTCALL * pull_actor_from_world)(br_actor*);
     void (C2_HOOK_FASTCALL * stop_groovidelic)(br_actor*);
     float (C2_HOOK_FASTCALL * get_friction_from_face)(const tFace_ref*);
-    void (C2_HOOK_FASTCALL * activate_passive)(tPhysics_object*);
+    void (C2_HOOK_FASTCALL * activate_passive)(tPhysics_object*, void*);
 } tWorld_callbacks;
 
 typedef struct {
@@ -5778,7 +5788,7 @@ typedef struct {
     void (C2_HOOK_FASTCALL *post_collision)(void);
     void (C2_HOOK_FASTCALL *changed_objects)(tPhysics_object*, undefined4);
     int (C2_HOOK_FASTCALL *active_halted)(tPhysics_object*);
-    int (C2_HOOK_FASTCALL *passive_activated)(tPhysics_object*);
+    int (C2_HOOK_FASTCALL *passive_activated)(tPhysics_object*, tPhysics_object*);
     void* callback_0x18;
 } tPhysics_callbacks;
 
@@ -6435,6 +6445,7 @@ enum {
     eSoundId_Smash2 = 5001,
     eSoundId_Smash3 = 5002,
     eSoundId_Smash4 = 5003,
+    eSoundId_SmCrash2 = 5004,
     eSoundId_BendCar = 5099,
     eSoundId_DamageRepair = 5200,
     eSoundId_Horn = 5209,
@@ -6458,10 +6469,16 @@ enum {
     eSoundId_FinalLap = 8014,
     eSoundId_Clap = 8015,
     eSoundId_HeyYou = 8016,
-    eSoundId_TyreScreeching = 9000,
+    eSoundId_TyreScreeching1 = 9000,
+    eSoundId_TyreScreeching2 = 9001,
+    eSoundId_TyreScreeching3 = 9002,
+    eSoundId_TyreScreeching4 = 9003,
+    eSoundId_TyreScreeching5 = 9004,
+    eSoundId_TyreScreeching_last = eSoundId_TyreScreeching5,
     eSoundId_Boing = 9010,
 
     eSoundId_Countdown_Start = eSoundId_Countdown_Go,
+    eSoundId_TyreScreeching = eSoundId_TyreScreeching1,
 };
 
 enum {

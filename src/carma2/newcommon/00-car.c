@@ -22,6 +22,7 @@
 #include "22-replay.h"
 #include "23-piping.h"
 #include "27-powerup.h"
+#include "28-world3.h"
 #include "29-raycast.h"
 #include "30-opponent.h"
 #include "32-spark.h"
@@ -32,6 +33,7 @@
 #include "41-utility.h"
 #include "43-pratcam.h"
 #include "49-physics.h"
+#include "51-smash.h"
 #include "53-controls.h"
 #include "55-volume.h"
 #include "57-drone.h"
@@ -39,6 +41,7 @@
 #include "59-camera.h"
 #include "60-phil.h"
 #include "61-pedestrn-phys.h"
+#include "69-sound.h"
 #include "brender/brender.h"
 #include "globvars.h"
 #include "globvrkm.h"
@@ -52,10 +55,76 @@
 #include <limits.h>
 #include <math.h>
 
+// GLOBAL: CARMA2_HW 0x0079ef2c
+// GLOBAL: CARMA2_SW 0x007954cc
+// GLOBAL: CARMA2_CHEAT 0x007a65cc
+int gNum_cars_and_non_cars;
+
+// GLOBAL: CARMA2_HW 0x0058f660
+// GLOBAL: CARMA2_SW 0x0058a660
+// GLOBAL: CARMA2_CHEAT 0x005946f0
+tControl_car_cbfn* const ControlCar[6] = {
+    ControlCar1,
+    ControlCar2,
+    ControlCar3,
+    ControlCar4,
+    ControlCar5,
+    NULL,
+};
+
+// GLOBAL: CARMA2_HW 0x0058f678
+// GLOBAL: CARMA2_SW 0x0058a678
+// GLOBAL: CARMA2_CHEAT 0x00594708
+int gControl__car = 3;
+
 // GLOBAL: CARMA2_HW 0x0079eda0
 // GLOBAL: CARMA2_SW 0x00795340
 // GLOBAL: CARMA2_CHEAT 0x007a6440
 tNon_car_spec* gActive_non_car_list[99];
+
+// GLOBAL: CARMA2_HW 0x006793c0
+// GLOBAL: CARMA2_SW 0x00673b30
+// GLOBAL: CARMA2_CHEAT 0x00680c70
+int gSkid_tag[2];
+
+// GLOBAL: CARMA2_HW 0x006793c8
+// GLOBAL: CARMA2_SW 0x00673b38
+// GLOBAL: CARMA2_CHEAT 0x00680c78
+tCar_spec* gLast_car_to_skid[2];
+
+// GLOBAL: CARMA2_HW 0x0067935c
+// GLOBAL: CARMA2_SW 0x00673acc
+// GLOBAL: CARMA2_CHEAT 0x00680c0c
+int gLast_crunch_vol;
+
+// GLOBAL: CARMA2_HW 0x0058f680
+// GLOBAL: CARMA2_SW 0x0058a680
+// GLOBAL: CARMA2_CHEAT 0x00594710
+const int gMetal_crunch_sound_id[5] = {
+    eSoundId_Smash1,
+    eSoundId_Smash2,
+    eSoundId_Smash3,
+    eSoundId_Smash4,
+    eSoundId_SmCrash2,
+};
+
+// GLOBAL: CARMA2_HW 0x0058f6e0
+// GLOBAL: CARMA2_SW 0x0058a6e0
+// GLOBAL: CARMA2_CHEAT 0x00594770
+const tPhysics_callbacks gCar_physics_callbacks = {
+    &gWorld_callbacks,
+    APTCPreCollision,
+    APTCPostCollision,
+    APTCChangedObjects,
+    APTCActiveHalted,
+    APTCPassiveActivated,
+    NULL,
+};
+
+// GLOBAL: CARMA2_HW 0x0074a5f4
+// GLOBAL: CARMA2_SW 0x007410b4
+// GLOBAL: CARMA2_CHEAT 0x00751c94
+int gOver_shoot;
 
 // GLOBAL: CARMA2_HW 0x0079ef40
 // GLOBAL: CARMA2_SW 0x007954e0
@@ -177,6 +246,7 @@ int gDrivable_on_count;
 tPhysics_object* gDrivable_on_list[50];
 
 // GLOBAL: CARMA2_HW 0x00679390
+// GLOBAL: CARMA2_SW 0x00673b00
 // GLOBAL: CARMA2_CHEAT 0x00680c40
 br_vector3 gCar_to_view_original_v;
 
@@ -717,21 +787,202 @@ int C2_HOOK_FASTCALL IsCarInTheSea(void) {
     return gIn_the_sea;
 }
 
-// RememberSafePosition
+inline void C2_HOOK_FASTCALL RememberSafePosition(tCar_spec* car, tU32 pTime_difference) {
+    // GLOBAL: CARMA2_HW 0x006793ec
+    // GLOBAL: CARMA2_SW 0x00673b5c
+    // GLOBAL: CARMA2_CHEAT 0x00680c9c
+    static tU32 time_count;
+    int i;
+    br_vector3 r;
+
+    time_count += pTime_difference;
+    if (time_count < 5000) {
+        return;
+    }
+    time_count = 4000;
+    if (car->disabled) {
+        return;
+    }
+    if (car->car_crush_spec != NULL && car->car_crush_spec->field_0x4b8) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        if (car->oldd[i] >= car->susp_height[i >> 1]) {
+            return;
+        }
+    }
+    if ((car->collision_info->last_special_volume == NULL || car->collision_info->last_special_volume->gravity_multiplier == 1.0)
+        && gCurrent_race.material_modifiers[car->material_index[0]].tyre_road_friction >= 0.1
+        && gCurrent_race.material_modifiers[car->material_index[1]].tyre_road_friction >= 0.1
+        && gCurrent_race.material_modifiers[car->material_index[2]].tyre_road_friction >= 0.1
+        && gCurrent_race.material_modifiers[car->material_index[3]].tyre_road_friction >= 0.1
+        && !car->field_0x195c
+        && car->car_master_actor->t.t.mat.m[1][1] >= 0.8f) {
+
+        for (i = 0; i < 4; i++) {
+            BrVector3Sub(&r, &car->car_master_actor->t.t.translate.t, (br_vector3*)car->last_safe_positions[i].m[3]);
+
+            if (BrVector3LengthSquared(&r) < 8.4015961f) {
+                return;
+            }
+        }
+        for (i = 18; i > 0; i--) {
+            BrMatrix34Copy(&car->last_safe_positions[i], &car->last_safe_positions[i - 1]);
+        }
+        BrMatrix34Copy(&car->last_safe_positions[0], &car->car_master_actor->t.t.mat);
+        time_count = 0;
+    }
+}
 
 // ControlNetCars
 
-// STUB: CARMA2_HW 0x00414cb0
-// STUB: CARMA2_SW 0x00414ce0
-// STUB: CARMA2_CHEAT 0x00414f10
+// FUNCTION: CARMA2_HW 0x00414cb0
+// FUNCTION: CARMA2_SW 0x00414ce0
+// FUNCTION: CARMA2_CHEAT 0x00414f10
 void C2_HOOK_FASTCALL ControlOurCar(tU32 pTime_difference) {
+    // GLOBAL: CARMA2_HW 0x0058f6d8
+    // GLOBAL: CARMA2_SW 0x0058a6d8
+    // GLOBAL: CARMA2_CHEAT 0x00594768
+    static int last_key_down = 1;
+    tCar_spec* car;
+    tU32 time;
+    br_vector3 minus_k;
+    br_vector3 tmp;
+    br_vector3 delta_omega;
+    br_vector3 up;
 
-    NOT_IMPLEMENTED();
+    car = &gProgram_state.current_car;
+
+    if (car->keys.change_down) {
+        if (!last_key_down) {
+            last_key_down = 1;
+
+            if (car->number_of_wheels_on_ground <= 2
+                    && BrVector3LengthSquared(&car->collision_info->v) < REC2_SQR(0.2)
+                    && car->oldd[0] == car->susp_height[0]
+                    && car->oldd[1] == car->susp_height[0]
+                    && (car->frame_collision_flag || car->collision_info->disable_move_rotate)) {
+
+                BrVector3Set(&up, 0.f, 1.f, 0.f);
+                BrVector3Cross(&tmp, (br_vector3*)car->collision_info->transform_matrix.m[1], &up);
+                BrVector3Normalise(&tmp, &tmp);
+                BrMatrix34TApplyV(&delta_omega, &tmp, &car->collision_info->transform_matrix);
+                BrVector3Accumulate(&car->collision_info->omega, &delta_omega);
+                car->collision_info->disable_move_rotate = 0;
+            }
+        }
+    } else {
+        last_key_down = 0;
+    }
+    if (gNet_mode != eNet_mode_none) {
+        int i;
+
+        for (i = 0; i < gNumber_of_net_players; i++) {
+
+            if (i != gThis_net_player_index) {
+                ControlCar[gControl__car](gNet_players[i].car, 0.001f * pTime_difference);
+            }
+        }
+    }
+    if (gCar_flying) {
+        FlyCar(gCar_to_view, 0.001f * pTime_difference);
+        return;
+    }
+
+    time = GetTotalTime();
+    if (car->damage_units[eDamage_steering].damage_level > 40) {
+        if (car->end_steering_damage_effect != 0) {
+            if (car->end_steering_damage_effect > time || car->damage_units[eDamage_steering].damage_level == 99) {
+                car->keys.left = car->false_key_left;
+                car->keys.right = car->false_key_right;
+            } else {
+                car->end_steering_damage_effect = 0;
+            }
+        } else {
+            if (PercentageChance((int)(pTime_difference * (car->damage_units[eDamage_steering].damage_level - 40) * 0.0045)) && fabs(car->collision_info->velocity_car_space.v[2]) > 1. / (10000. * WORLD_SCALE_D)) {
+                if (car->keys.left || car->keys.right) {
+                    car->false_key_left = !car->keys.left;
+                    car->false_key_right = !car->keys.right;
+                } else {
+                    if (PercentageChance(50)) {
+                        car->false_key_left = 1;
+                    } else {
+                        car->false_key_right = 1;
+                    }
+                }
+                car->end_steering_damage_effect = (tU32)(time + FRandomBetween(0.0f, (float)(25 * (car->damage_units[eDamage_steering].damage_level - 40))));
+            }
+        }
+    }
+    if (car->damage_units[eDamage_transmission].damage_level > 40) {
+        if (car->end_trans_damage_effect != 0) {
+            if (car->end_trans_damage_effect > time || car->damage_units[eDamage_transmission].damage_level == 99) {
+                car->gear = 0;
+                car->just_changed_gear = 1;
+            } else {
+                car->end_trans_damage_effect = 0;
+            }
+        } else {
+            if (PercentageChance((int)(pTime_difference * (car->damage_units[eDamage_transmission].damage_level - 40) * 0.006))) {
+                car->end_trans_damage_effect = (tU32)(time + FRandomBetween(0.0f, (float)(50 * (car->damage_units[eDamage_transmission].damage_level - 40))));
+            }
+        }
+    }
+    ControlCar[gControl__car](car, 0.001f * pTime_difference);
+    RememberSafePosition(car, pTime_difference);
+    if (gCamera_reset) {
+        BrVector3SetFloat(&minus_k, 0.0f, 0.0f, -1.0f);
+        gCamera_sign = 0;
+        BrMatrix34ApplyV(&car->direction, &minus_k, &car->car_master_actor->t.t.mat);
+    }
 }
 
 // CalcEngineForce
 
-// PrepareCars
+inline void C2_HOOK_FASTCALL PrepareCars(tU32 pFrame_start_time) {
+    int i;
+    tCar_spec* car;
+    int flag;
+    // GLOBAL: CARMA2_HW 0x006793f4
+    // GLOBAL: CARMA2_SW 0x00673b64
+    // GLOBAL: CARMA2_CHEAT 0x00680ca4
+    static tU32 last_frame_start;
+
+    (void)last_frame_start;
+
+    last_frame_start = pFrame_start_time;
+    for (i = 0; i < gNum_cars_and_non_cars; i++) {
+        car = gActive_car_list[i];
+        if (gOver_shoot && car->collision_info->collision_flag) {
+            flag = 1;
+        } else {
+            flag = 0;
+        }
+        car->frame_collision_flag = flag;
+        if (car != NULL && car->driver > eDriver_5) {
+            RecordLastDamage(car);
+            if (car->driver == eDriver_oppo && gStop_opponents_moving) {
+                car->acc_force = 0.0f;
+                car->brake_force = 0.0f;
+                car->keys.acc = 0;
+                car->keys.dec = 0;
+                car->joystick.acc = -1;
+                car->joystick.dec = -1;
+            }
+            if (!car->wheel_slip) {
+                StopSkid(car);
+            }
+            if (car->driver == eDriver_net_human && car->collision_info->message_time < pFrame_start_time - 1000) {
+                car->keys.acc = 0;
+                car->keys.dec = 0;
+                car->joystick.acc = -1;
+                car->joystick.dec = -1;
+                car->keys.horn = 0;
+            }
+            SetSmokeLastDamageLevel(car);
+        }
+    }
+}
 
 // FUNCTION: CARMA2_HW 0x004157e0
 // FUNCTION: CARMA2_SW 0x00415810
@@ -746,9 +997,72 @@ void C2_HOOK_FASTCALL CalcGraphicalWheelStuff(tCar_spec* pCar) {
     PipeSingleGraphicalWheelStuff(pCar);
 }
 
-// FinishCars
+// FUNCTION: CARMA2_HW 0x00416500
+// FUNCTION: CARMA2_SW 0x00416530
+// FUNCTION: CARMA2_CHEAT 0x00416760
+void C2_HOOK_FASTCALL FinishCars(tU32 pLast_frame_time, tU32 pTime) {
+    tCar_spec* car;
+    br_vector3 minus_k;
+    br_vector3 tv;
+    int i;
+    int wheel;
+    float old_speed;
+    float ts;
 
-// GetNonCars
+    if (gCar_flying) {
+        BrMatrix34Copy(&gCar_to_view->collision_info->actor->t.t.mat, &gCar_to_view->collision_info->transform_matrix);
+    }
+    for (i = 0; i < gNum_cars_and_non_cars; i++) {
+        car = gActive_car_list[i];
+        BrMatrix34ApplyP(&car->pos, &car->collision_info->cmpos, &car->car_master_actor->t.t.mat);
+        old_speed = car->speed;
+        car->speed = BR_LENGTH2(car->collision_info->v.v[0], car->collision_info->v.v[2]) * 0.001f;
+        BrVector3Negate(&minus_k, (br_vector3*)car->car_master_actor->t.t.mat.m[2]);
+        if (old_speed < 0.0001f && car->speed > 0.0001f) {
+            car->speed = 0.0001f;
+        }
+        if (car->speed > 0.0001f) {
+            BrVector3Normalise(&car->direction, &car->collision_info->v);
+        } else {
+            if (BrVector3Dot(&car->direction, &minus_k) >= 0.0f) {
+                BrVector3SetFloat(&minus_k, 0.0f, 0.0f, -1.0f);
+            } else {
+                BrVector3SetFloat(&minus_k, 0.0f, 0.0f, 1.0f);
+            }
+            BrMatrix34ApplyV(&car->direction, &minus_k, &car->car_master_actor->t.t.mat);
+        }
+        if (car != NULL && car->driver > eDriver_5) {
+            car->speedo_speed = BrVector3Dot(&minus_k, &car->collision_info->v) * 0.001f;
+            CalcGraphicalWheelStuff(car);
+            for (wheel = 0; wheel < 4; wheel++) {
+                if (car->oldd[wheel] < car->susp_height[wheel >> 1]
+                        && gCurrent_race.material_modifiers[car->material_index[wheel]].smoke_type >= 2
+                        && !car->collision_info->disable_move_rotate) {
+                    GenerateContinuousSmoke(car, wheel, pTime);
+                }
+            }
+        }
+    }
+    if (gPHIL_last_physics_tick > pLast_frame_time && gCar_to_view->speed > 0.0001f) {
+        ts = (float)(gPHIL_last_physics_tick - pLast_frame_time) * 0.025f;
+        BrVector3Sub(&tv, &gCar_to_view_original_v, &gCar_to_view->collision_info->v);
+        BrVector3Scale(&tv, &tv, ts);
+        BrVector3Accumulate(&tv, &gCar_to_view->collision_info->v);
+        BrVector3Normalise(&gCar_to_view->direction, &tv);
+    }
+}
+
+inline void C2_HOOK_FASTCALL GetNonCars(void) {
+    int i;
+    int j;
+
+    gNum_cars_and_non_cars = gNum_active_cars + gNum_active_non_cars;
+    j = 0;
+    for (i = gNum_active_cars; i < gNum_cars_and_non_cars; i++) {
+        gActive_car_list[i] = (tCar_spec*)gActive_non_car_list[j];
+        j++;
+    }
+}
 
 #ifdef REC2_MATCHING
 #pragma auto_inline(off)
@@ -837,10 +1151,17 @@ void C2_HOOK_FASTCALL GetNetPos(tCar_spec* pCar) {
 #pragma auto_inline(on)
 #endif
 
-void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, br_scalar pFactor) {
+void C2_HOOK_FASTCALL MungeCarsMass(tCar_spec* pCar, double pFactor) {
 
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(push)
+#pragma warning(disable : 4244) // '*=' : conversion from 'double ' to 'float ', possible loss of data
+#endif
     pCar->collision_info->M *= pFactor;
     BrVector3Scale(&pCar->collision_info->I, &pCar->collision_info->I, pFactor);
+#if defined(_MSC_VER) && _MSC_VER >= 1400
+#pragma warning(pop)
+#endif
 }
 
 // FUNCTION: CARMA2_HW 0x00415ef0
@@ -957,7 +1278,13 @@ void C2_HOOK_FASTCALL RemoveFlyingCar(tCar_spec* pCar) {
     SetHierarchyDoingNothingFlag(pCar->collision_info, 0x1);
 }
 
-// RestoreFlyingCar
+void C2_HOOK_FASTCALL RestoreFlyingCar(tCar_spec* pCar) {
+
+    pCar->collision_info->transform_matrix.m[3][1] -= 1000.0f;
+    BrMatrix34Copy(&pCar->car_master_actor->t.t.mat, &pCar->collision_info->transform_matrix);
+    PositionChildren(pCar->collision_info);
+    SetHierarchyDoingNothingFlag(pCar->collision_info, 0);
+}
 
 void C2_HOOK_FASTCALL GetDrivableOnList(tPhysics_object *pObjects) {
     tPhysics_object* object;
@@ -1030,20 +1357,74 @@ void C2_HOOK_FASTCALL SetCollisionFlagsAndStuff(tPhysics_object* pObject) {
     }
 }
 
-// APTCPostCollision
+// FUNCTION: CARMA2_HW 0x00416070
+// FUNCTION: CARMA2_SW 0x004160a0
+// FUNCTION: CARMA2_CHEAT 0x004162d0
+void C2_HOOK_FASTCALL APTCPostCollision(void) {
+    int i;
 
-// APTCActiveHalted
+    if (gCar_flying) {
+        RestoreFlyingCar(gCar_to_view);
+    }
+    for (i = 0; i < gNum_active_cars; i++) {
+        if (gActive_car_list[i]->field_0x4c8 != 1.0) {
+            MungeCarsMass(gActive_car_list[i], (br_scalar)(1.0 / gActive_car_list[i]->field_0x4c8));
+        }
+        if (gActive_car_list[i]->number_of_wheels_on_ground != 0) {
+            SetHierarchyDoingNothingFlag(gActive_car_list[i]->collision_info, 0);
+        }
+    }
+    for (i = 0; i < gNum_cars_and_non_cars; i++) {
+        gActive_car_list[i]->frame_collision_flag |= (tS8)gActive_car_list[i]->collision_info->collision_flag;
+    }
+    DoQueuedNetSmashes();
+    if (gNet_mode != eNet_mode_none) {
+        DoQueuedNetDetaching();
+    }
+    SetCollisionFlagsAndStuff(gPHIL_list_collision_infos);
+}
 
-// APTCPassiveActivated
+// STUB: CARMA2_HW 0x00416270
+// STUB: CARMA2_SW 0x004162a0
+// STUB: CARMA2_CHEAT 0x004164d0
+int C2_HOOK_FASTCALL APTCActiveHalted(tPhysics_object* pObject) {
+    NOT_IMPLEMENTED();
+}
 
-// APTCChangedObjects
+// STUB: CARMA2_HW 0x004162b0
+// STUB: CARMA2_SW 0x004162e0
+// STUB: CARMA2_CHEAT 0x00416510
+int C2_HOOK_FASTCALL APTCPassiveActivated(tPhysics_object* pObject, tPhysics_object* pOther) {
+    NOT_IMPLEMENTED();
+}
 
-// STUB: CARMA2_HW 0x00416340
-// STUB: CARMA2_SW 0x00416370
-// STUB: CARMA2_CHEAT 0x004165a0
+// STUB: CARMA2_HW 0x00416300
+// STUB: CARMA2_SW 0x00416330
+// STUB: CARMA2_CHEAT 0x00416560
+void C2_HOOK_FASTCALL APTCChangedObjects(tPhysics_object* pObject, undefined4 pArg2) {
+    NOT_IMPLEMENTED();
+}
+
+// FUNCTION: CARMA2_HW 0x00416340
+// FUNCTION: CARMA2_SW 0x00416370
+// FUNCTION: CARMA2_CHEAT 0x004165a0
 void C2_HOOK_FASTCALL ApplyPhysicsToCars(tU32 pLast_tick_time, tU32 pFrame_period) {
 
-    NOT_IMPLEMENTED();
+    if (gFreeze_mechanics) {
+        return;
+    }
+    if (gNet_mode == eNet_mode_client) {
+        ForceRebuildActiveCarList();
+    }
+    GetNonCars();
+    PrepareCars(pLast_tick_time);
+    PHILDoPhysics(&gCar_physics_callbacks, pLast_tick_time, pFrame_period);
+    if (TimeToSendData()) {
+        SendCarData(gPHIL_last_physics_tick);
+        SendMines(gPHIL_last_physics_tick);
+    }
+    FinishCars(pLast_tick_time + pFrame_period, pFrame_period);
+    CheckForDeAttachmentOfNonCars(pFrame_period);
 }
 
 #ifdef REC2_MATCHING
@@ -1376,11 +1757,89 @@ void C2_HOOK_FASTCALL NonCarCalcForce(tNon_car_spec* pNon_car, br_scalar pDt) {
 
 // ScrapeNoise
 
-// SkidNoise
+// FUNCTION: CARMA2_HW 0x0041bed0
+// FUNCTION: CARMA2_SW 0x0041bf00
+// FUNCTION: CARMA2_CHEAT 0x0041c130
+void C2_HOOK_FASTCALL SkidNoise(tCar_spec* pC, int pWheel_num, br_scalar pV, int pMaterial) {
+    br_vector3 pos;
+    br_vector3 world_pos;
+    br_vector3 wv;
+    br_vector3 wvw;
+    br_scalar ts;
+    br_vector3 tv;
+    // GLOBAL: CARMA2_HW 0x00679408
+    // GLOBAL: CARMA2_SW 0x00673b78
+    // GLOBAL: CARMA2_CHEAT 0x00680cb8
+    static int last_skid_vol[2];
+    int i;
 
-// StopSkid
+    i = IRandomBetween(0, 1);
+    if (pV < 5.0f) {
+        return;
+    }
+    if (gCurrent_race.material_modifiers[pMaterial].tyre_noise_index == -1) {
+        return;
+    }
+    if (IRandomBetween(0, 4) != 0) {
+        return;
+    }
+    last_skid_vol[i] = (int)(pV * 10.0f);
+    pos.v[0] = pC->wpos[pWheel_num].v[0];
+    pos.v[1] = pC->wpos[pWheel_num].v[1] - pC->oldd[pWheel_num];
+    pos.v[2] = pC->wpos[pWheel_num].v[2];
+    BrMatrix34ApplyP(&world_pos, &pos, &pC->car_master_actor->t.t.mat);
+    BrVector3Scale(&world_pos, &world_pos, 1.0f / WORLD_SCALE);
+    if (!DRS3SoundStillPlaying(gSkid_tag[i]) || (pC != NULL && pC->driver == eDriver_local_human && gLast_car_to_skid[i] != pC)) {
+        gSkid_tag[i] = DRS3StartSound3D(gCar_outlet, IRandomBetween(0, eSoundId_TyreScreeching_last - eSoundId_TyreScreeching) + eSoundId_TyreScreeching1, &world_pos, &pC->vel, 1, last_skid_vol[i], IRandomBetween(S3_FIXED_INT(0.75f), S3_FIXED_INT(1.25f)), S3_FIXED_INT(1));
+        gLast_car_to_skid[i] = pC;
+    }
+    if (gCurrent_race.material_modifiers[pMaterial].smoke_type == 1) {
+        BrVector3Cross(&wv, &pC->collision_info->omega, &pos);
+        BrVector3Scale(&tv, &pC->collision_info->velocity_car_space, WORLD_SCALE);
+        BrVector3Accumulate(&wv, &tv);
+        ts = -BrVector3Dot(&wv, &pC->road_normal);
+        BrVector3Scale(&wvw, &pC->road_normal, ts);
+        BrVector3Accumulate(&wv, &wvw);
+        BrMatrix34ApplyV(&wvw, &wv, &pC->car_master_actor->t.t.mat);
+        CreatePuffOfSmoke(&world_pos, &wvw, pV / 25.0f, 1.0f, 4);
+    }
+}
 
-// CrashNoise
+inline void C2_HOOK_FASTCALL StopSkid(tCar_spec* pC) {
+
+    if (gLast_car_to_skid[0] == pC) {
+        DRS3StopSound(gSkid_tag[0]);
+    }
+    if (gLast_car_to_skid[1] == pC) {
+        DRS3StopSound(gSkid_tag[1]);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x0041ddc0
+// FUNCTION: CARMA2_SW 0x0041ddf0
+// FUNCTION: CARMA2_CHEAT 0x0041e020
+void C2_HOOK_FASTCALL CrashNoise(br_vector3* pForce, br_vector3* pPosition, int pMaterial) {
+    // GLOBAL: CARMA2_HW 0x00679410
+    // GLOBAL: CARMA2_SW 0x00673b80
+    // GLOBAL: CARMA2_CHEAT 0x00680cc0
+    static int crunch_tag;
+    int vol;
+    br_vector3 velocity;
+
+    vol = (int)(60.0 * BrVector3Length(pForce));
+    if (gCurrent_race.material_modifiers[pMaterial].crash_noise_index != -1) {
+        if (vol > 255) {
+            vol = 255;
+        }
+        if ((crunch_tag == 0 || !DRS3SoundStillPlaying(crunch_tag)) && vol > 30) {
+            gLast_crunch_vol = vol;
+            BrVector3Set(&velocity, 0.0f, 0.0f, 0.0f);
+            crunch_tag = DRS3StartSound3D(gCar_outlet,
+                gMetal_crunch_sound_id[IRandomBetween(0, REC2_ASIZE(gMetal_crunch_sound_id) - 1)],
+                pPosition, &velocity, 1, vol, IRandomBetween(S3_FIXED_INT(0.75f), S3_FIXED_INT(1.25f)), S3_FIXED_INT(1));
+        }
+    }
+}
 
 // CrushAndDamageCar
 
@@ -1948,7 +2407,20 @@ void C2_HOOK_FASTCALL FreezeMechanics(void) {
     }
 }
 
-// FlyCar
+#ifdef REC2_MATCHING
+#pragma auto_inline(off)
+#endif
+
+// STUB: CARMA2_HW 0x0041f4f0
+// STUB: CARMA2_SW 0x0041f570
+// STUB: CARMA2_CHEAT 0x0041f750
+void C2_HOOK_FASTCALL FlyCar(tCar_spec* pCar, float pDelta_time) {
+    NOT_IMPLEMENTED();
+}
+
+#ifdef REC2_MATCHING
+#pragma auto_inline(on)
+#endif
 
 // FUNCTION: CARMA2_HW 0x0041fbe0
 // FUNCTION: CARMA2_SW 0x0041fc60
@@ -2063,11 +2535,129 @@ tNon_car_spec* C2_HOOK_FASTCALL DoPullActorFromWorld(br_actor* pActor) {
 #pragma auto_inline(on)
 #endif
 
-// PipeNonCarObject
+// FUNCTION: CARMA2_HW 0x004207a0
+// FUNCTION: CARMA2_SW 0x00420820
+// FUNCTION: CARMA2_CHEAT 0x00420a00
+int C2_HOOK_FASTCALL PipeNonCarObject(tPhysics_object* pObject, void* pContext) {
+    tNon_car_spec* non_car;
 
-// PipeNonCars
+    if (!pObject->disable_move_rotate && pObject->actor != NULL && pObject->actor->type_data != NULL) {
+        non_car = pObject->actor->type_data;
+        AddNonCarToPipingSession((tU16)non_car->car_ID, pObject->actor);
+    }
+    non_car = pObject->owner;
+    non_car->field_0xfc = pObject->disable_move_rotate;
+    return 0;
+}
 
-// CheckForDeAttachmentOfNonCars
+inline void C2_HOOK_FASTCALL PipeNonCars(void) {
+    int i;
+
+    ARStartPipingSession(ePipe_chunk_non_car);
+    for (i = 0; i < gNum_active_non_cars; i++) {
+        if (gActive_non_car_list[i]->car_ID != -1) {
+            PhysicsObjectRecurse(gActive_non_car_list[i]->collision_info, PipeNonCarObject, NULL);
+        }
+    }
+    AREndPipingSession();
+}
+
+// FUNCTION: CARMA2_HW 0x004203c0
+// FUNCTION: CARMA2_SW 0x00420440
+// FUNCTION: CARMA2_CHEAT 0x00420620
+void C2_HOOK_FASTCALL CheckForDeAttachmentOfNonCars(tU32 pTime) {
+    // GLOBAL: CARMA2_HW 0x00679418
+    // GLOBAL: CARMA2_SW 0x00673b88
+    // GLOBAL: CARMA2_CHEAT 0x00680cc8
+    static tU32 total_time;
+    int new_count;
+    int i;
+    int j;
+    int drop;
+    tNon_car_spec* non_car;
+    tCar_spec* car;
+    br_actor* non_car_actor;
+    br_actor* parent;
+    br_matrix34 mat;
+    br_bounds3 bb;
+    br_vector3 tv;
+    tU8 col_x;
+    tU8 col_z;
+
+    new_count = 0;
+    if (gNum_active_non_cars == 0) {
+        return;
+    }
+    PipeNonCars();
+    total_time += pTime;
+    if (total_time < 1000) {
+        return;
+    }
+    total_time = 0;
+    for (i = 0; i < gNum_active_non_cars; i++) {
+        non_car = gActive_non_car_list[i];
+        if (gMin_world_y - 10.0f > non_car->car_master_actor->t.t.translate.t.v[1]) {
+            non_car->collision_info->disable_move_rotate = 1;
+        }
+        if (TestForNan(&non_car->car_master_actor->t.t.translate.t.v[1])) {
+            BrVector3Set(&non_car->collision_info->omega, 0.0f, 0.0f, 0.0f);
+            BrMatrix34Identity(&non_car->car_master_actor->t.t.mat);
+            BrVector3Set(&non_car->car_master_actor->t.t.translate.t, 2000.0f, 0.0f, 0.0f);
+            non_car->collision_info->disable_move_rotate = 1;
+        }
+        non_car_actor = non_car->car_master_actor;
+        gActive_non_car_list[new_count] = gActive_non_car_list[i];
+        if (non_car->collision_info->disable_move_rotate && non_car->driver == eDriver_4) {
+            drop = 1;
+            for (j = 0; j < gNum_cars_and_non_cars; j++) {
+                car = gActive_car_list[j];
+                if ((tNon_car_spec*)car != non_car && !car->collision_info->disable_move_rotate) {
+                    BrMatrix34Mul(&mat, &non_car_actor->t.t.mat, &car->collision_info->field_0x144);
+                    GetNewBoundingBox(&bb, &non_car_actor->model->bounds, &mat);
+                    if (bb.min.v[0] <= car->collision_info->field_0x124.max.v[0]
+                            && bb.min.v[1] <= car->collision_info->field_0x124.max.v[1]
+                            && bb.min.v[2] <= car->collision_info->field_0x124.max.v[2]
+                            && bb.max.v[0] >= car->collision_info->field_0x124.min.v[0]
+                            && bb.max.v[1] >= car->collision_info->field_0x124.min.v[1]
+                            && bb.max.v[2] >= car->collision_info->field_0x124.min.v[2]) {
+                        drop = 0;
+                        break;
+                    }
+                }
+            }
+            if (drop) {
+                if (non_car->flags & 0x10000) {
+                    BrVector3Sub(&tv, &non_car->collision_info->field_0x17c, (br_vector3*)non_car->collision_info->transform_matrix.m[3]);
+                    if (BrVector3LengthSquared(&tv) > REC2_SQR(0.005f)) {
+                        drop = 0;
+                    } else {
+                        BrVector3Copy((br_vector3*)non_car->collision_info->transform_matrix.m[3], &non_car->collision_info->field_0x17c);
+                    }
+                }
+                if (drop && (tCar_spec*)non_car != gCar_to_view) {
+                    BrActorRemove(non_car_actor);
+                    ClearSplashes(non_car->collision_info);
+                    new_count -= 1;
+                    non_car->driver = eDriver_non_car_unused_slot;
+                    if (non_car->car_ID != -1) {
+                        XZToColumnXZ(&col_x, &col_z, non_car_actor->t.t.mat.m[3][0], non_car_actor->t.t.mat.m[3][2], &gProgram_state.track_spec);
+                        parent = gTrack_actor;
+                        if (gProgram_state.track_spec.columns[col_z][col_x].actor_0x0 != NULL) {
+                            parent = gProgram_state.track_spec.columns[col_z][col_x].actor_0x0;
+                        }
+                        BrActorAdd(parent, non_car_actor);
+                    } else if (gAdditional_actors != NULL) {
+                        BrActorAdd(gAdditional_actors, non_car_actor);
+                    }
+                    non_car_actor->type_data = NULL;
+                    PHILRemoveObject(non_car->collision_info);
+                }
+            }
+        }
+        new_count += 1;
+    }
+    gNum_active_non_cars = new_count;
+}
 
 // FUNCTION: CARMA2_HW 0x004207e0
 // FUNCTION: CARMA2_SW 0x00420860
