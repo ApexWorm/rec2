@@ -69,6 +69,7 @@ void C2_HOOK_CDECL ZlibFsClose(void* context) {
 
 // FUNCTION: CARMA2_HW 0x0051dbb0
 // FUNCTION: CARMA2_SW 0x00519250
+// FUNCTION: CARMA2_CHEAT 0x005237a0
 int C2_HOOK_CDECL ZlibFsEof(void* context) {
 
     return 0;
