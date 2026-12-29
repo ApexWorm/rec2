@@ -1094,7 +1094,7 @@ void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpe
             break;
 #endif
         }
-        pSpec->max_deviation = BR_FIXED_INT(GetAnInt(pF)) / 100;
+        pSpec->max_deviation = S3_FIXED_INT(GetAnInt(pF)) / 100;
         pSpec->count_sound_alternatives = GetAnInt(pF);
 
         C2_HOOK_BUG_ON(REC2_ASIZE(pSpec->sound_alternatives) != 5);
@@ -1126,7 +1126,7 @@ inline void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, 
     if (i == REC2_ASIZE(gEnvironment_sound_sources)) {
         if (free_index >= 0) {
             source = &gEnvironment_sound_sources[free_index];
-            source->field_0x10 = 1;
+            source->field_0x10 = pArg2;
             source->field_0x14 = pSrc_object;
         } else {
             source = NULL;
@@ -1134,7 +1134,7 @@ inline void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, 
     }
     if (source != NULL) {
         source->position = *pPos;
-        source->field_0x18 = pArg2;
+        source->field_0x18 = 1;
         S3UpdateSoundSource(gXXX_outlet,
             (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)],
             source->source, -1.0f, -1, -1, pVolume,
@@ -1178,9 +1178,9 @@ void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sou
         break;
     }
     if (start_sound) {
-        pitch = IRandomPosNeg(pEnv_info->soundfx.max_deviation) + 0x10000;
+        pitch = IRandomPosNeg(pEnv_info->soundfx.max_deviation) + S3_FIXED_INT(1);
         sound_id = (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)];
-        DRS3StartSound3D(gXXX_outlet, sound_id, pPos, &gZero_v__car, 1, pVolume, pitch, 0x10000);
+        DRS3StartSound3D(gXXX_outlet, sound_id, pPos, &gZero_v__car, 1, pVolume, pitch, S3_FIXED_INT(1));
     }
 }
 
