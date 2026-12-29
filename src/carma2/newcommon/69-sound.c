@@ -1208,7 +1208,7 @@ void C2_HOOK_FASTCALL DoEnvSound(tSpecial_volume* pVolume, br_vector3* pP, tSpec
             pos.v[1] = SRandomPosNeg(10.0f) + pP->v[1];
             pos.v[2] = SRandomPosNeg(10.0f) + pP->v[2];
         }
-        DoAnEnvironmentalSound(pVolume, pSound_data, (int)((float)((10.0f - pSound_dist) * 255.0f) * 0.1f), &pos);
+        DoAnEnvironmentalSound(pVolume, pSound_data, (int)((float)((10.0f - pSound_dist) * 255.0f) / 10.0f), &pos);
     }
 }
 
