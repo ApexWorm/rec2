@@ -10,6 +10,7 @@
 
 #include "00-car.h"
 #include "08-loading1.h"
+#include "18-graphics2.h"
 #include "23-piping.h"
 #include "28-world3.h"
 #include "30-opponent.h"
@@ -235,8 +236,6 @@ int gCount_environmental_sound_sources;
 // GLOBAL: CARMA2_CHEAT 0x007a57e0
 undefined4 gDAT_0079e140;
 
-extern int gFaded_palette;
-
 // GLOBAL: CARMA2_HW 0x0079e1a0
 // GLOBAL: CARMA2_SW 0x00794700
 // GLOBAL: CARMA2_CHEAT 0x007a5840
@@ -267,21 +266,21 @@ void C2_HOOK_FASTCALL UsePathFileToDetermineIfFullInstallation(void) {
 
     if (PDCheckDriveExists(path_file)) {
         fp = PFfopen(path_file, "rt");
-        if (fp == NULL) {
-            return;
+        if (fp != NULL) {
+            line1[0] = '\0';
+            line2[0] = '\0';
+            line3[0] = '\0';
+            GetALineWithNoPossibleService(fp, line1);
+            GetALineWithNoPossibleService(fp, line2);
+            GetALineWithNoPossibleService(fp, line3);
+            PFfclose(fp);
+            if (strcmp(line3, "Full") == 0) {
+                gCD_fully_installed = 1;
+            }
         }
-        line1[0] = '\0';
-        line2[0] = '\0';
-        line3[0] = '\0';
-        GetALineWithNoPossibleService(fp, line1);
-        GetALineWithNoPossibleService(fp, line2);
-        GetALineWithNoPossibleService(fp, line3);
-        PFfclose(fp);
-        if (strcmp(line3, "Full") != 0) {
-            return;
-        }
+    } else {
+        gCD_fully_installed = 1;
     }
-    gCD_fully_installed = 1;
 }
 
 // FUNCTION: CARMA2_HW 0x00455080
@@ -338,7 +337,7 @@ void C2_HOOK_FASTCALL InitSound(void) {
         gMusic_available = gMusic_outlet != NULL;
         DRS3SetOutletVolume(gMusic_outlet, gProgram_state.music_volume);
     }
-    if (gSound_detail_level != gOld_sound_detail_level) {
+    if (gOld_sound_detail_level != gSound_detail_level) {
         if (gCar_outlet != NULL) {
             S3ReleaseOutlet(gCar_outlet);
             gCar_outlet = NULL;
@@ -447,10 +446,39 @@ int C2_HOOK_FASTCALL DRS3StartSound2(tS3_outlet *pOutlet, tS3_sound_id pSound, i
 
 // FUNCTION: CARMA2_HW 0x004557a0
 // FUNCTION: CARMA2_SW 0x00455530
+// FUNCTION: CARMA2_CHEAT 0x00455ce0
 int C2_HOOK_FASTCALL DRS3ChangeVolume(int pChannel_id, int pVolume) {
 
     if (gSound_enabled) {
         return S3SetChannelVolume(pChannel_id, pVolume);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeLRVolume
+
+// FUNCTION: CARMA2_HW 0x004557e0
+// FUNCTION: CARMA2_SW 0x00455570
+// FUNCTION: CARMA2_CHEAT 0x00455d20
+int C2_HOOK_FASTCALL DRS3ChangePitch(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3SetChannelPitch(pTag, pNew_pitch);
+    } else {
+        return 0;
+    }
+}
+
+// DRS3ChangeSpeed
+
+// FUNCTION: CARMA2_HW 0x00455820
+// FUNCTION: CARMA2_SW 0x004555b0
+// FUNCTION: CARMA2_CHEAT 0x00455d60
+int C2_HOOK_FASTCALL DRS3ChangePitchSpeed(tS3_sound_tag pTag, int pNew_pitch) {
+
+    if (gSound_enabled) {
+        return S3UpdateFrequencySampleChannel(pTag, pNew_pitch);
     } else {
         return 0;
     }
@@ -784,7 +812,9 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
         return;
     }
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
-    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    gCamera_left.v[0] = gCamera_to_world.m[0][0] * -1.0f;
+    gCamera_left.v[1] = gCamera_to_world.m[0][1] * -1.0f;
+    gCamera_left.v[2] = gCamera_to_world.m[0][2] * -1.0f;
     dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
     dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
     dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];
@@ -926,7 +956,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
         gINT_00595c20 = pSound;
     }
     if (!gCD_is_disabled && gMusic_available && !gINT_00684554 && !gINT_00684568 && S3IsCDAEnabled()) {
+#ifdef REC2_V101A
+        dr_dprintf("CD: Starting track id %d", pSound);
+#else
         dr_dprintf("CDINFO: DRS3StartCDA(): Requested track id %d", pSound);
+#endif
         gCDA_started_playing = 1;
         S3StopOutletSound(gMusic_outlet);
         if (gSound_enabled) {
@@ -949,9 +983,11 @@ int C2_HOOK_FASTCALL DRS3StartCDA(int pSound) {
             gLast_tune = pSound;
             gINT_00684554 = DRS3StartSoundNoPiping(gMusic_outlet, pSound);
             gINT_00684568 = gINT_00684554;
+#ifdef REC2_V102A
             if (!gINT_00684554) {
                 dr_dprintf("CDINFO: DRS3StartCDA(): Chosen actual CD track %d", pSound);
             }
+#endif
             gUNK_0068455c = 0;
         }
     }
@@ -975,7 +1011,9 @@ void C2_HOOK_FASTCALL StartMusicTrack(int pMusic_track) {
     StopMusic();
     if (!gINT_00595c44 || gProgram_state.music_volume >= 128) {
         gNext_track_finished_check = PDGetTotalTime() + 10000;
+#ifdef REC2_V102A
         dr_dprintf("CDINFO: StartMusicTrack(): New gNext_track_finished_check %d", (int)gNext_track_finished_check);
+#endif
         gINT_00684568 = DRS3StartCDA(pMusic_track);
     }
 }
@@ -1071,14 +1109,14 @@ void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpe
     }
 }
 
-inline tEnvironment_sound_source* C2_HOOK_FASTCALL TryToSetEnvironmentalSound(void* pSrc_object) {
+inline void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, int pArg2, void* pSrc_object, tEnvironment_sound_generator_info* pEnv_info, int pVolume) {
     int i;
     int free_index;
     tEnvironment_sound_source* source;
 
     free_index = -1;
     for (i = 0, source = gEnvironment_sound_sources; i < (int)REC2_ASIZE(gEnvironment_sound_sources); i++, source++) {
-        if (source->field_0x10 == 1 && source->field_0x14 == pSrc_object) {
+        if (source->field_0x10 == pArg2 && source->field_0x14 == pSrc_object) {
             break;
         }
         if (source->field_0x10 == 0) {
@@ -1094,7 +1132,14 @@ inline tEnvironment_sound_source* C2_HOOK_FASTCALL TryToSetEnvironmentalSound(vo
             source = NULL;
         }
     }
-    return source;
+    if (source != NULL) {
+        source->position = *pPos;
+        source->field_0x18 = pArg2;
+        S3UpdateSoundSource(gXXX_outlet,
+            (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)],
+            source->source, -1.0f, -1, -1, pVolume,
+            IRandomPosNeg(pEnv_info->soundfx.max_deviation) + S3_FIXED_INT(1), -1);
+    }
 }
 
 // FUNCTION: CARMA2_HW 0x00456c60
@@ -1103,7 +1148,6 @@ inline tEnvironment_sound_source* C2_HOOK_FASTCALL TryToSetEnvironmentalSound(vo
 void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sound_generator_info* pEnv_info, int pVolume, br_vector3* pPos) {
     tU32 the_time;
     int start_sound;
-    tEnvironment_sound_source* source;
     int pitch;
     int sound_id;
 
@@ -1127,15 +1171,7 @@ void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sou
         }
         break;
     case kSoundFxPeriodicity_Continuous:
-        source = TryToSetEnvironmentalSound(pSrc_object);
-        if (source != NULL) {
-            source->position = *pPos;
-            source->field_0x18 = 1;
-            S3UpdateSoundSource(gXXX_outlet,
-                (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)],
-                source->source, -1.0f, -1, -1, pVolume,
-                IRandomPosNeg(pEnv_info->soundfx.max_deviation) + 0x10000, -1);
-        }
+        TryToSetEnvironmentalSound(pPos, 1, pSrc_object, pEnv_info, pVolume);
         gDAT_0079e140 = 1;
         break;
     default:
@@ -1148,7 +1184,12 @@ void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sou
     }
 }
 
-// DoEnvSound
+// STUB: CARMA2_HW 0x00456af0
+// STUB: CARMA2_SW 0x00456880
+// STUB: CARMA2_CHEAT 0x00456f70
+void C2_HOOK_FASTCALL DoEnvSound(tSpecial_volume* pVolume, br_vector3* pP, tSpecial_volume_soundfx_type pType, tSpecial_volume_soundfx_data* pSound_data, float pSound_dist, br_vector3* pSound_dir) {
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x00457260
 // FUNCTION: CARMA2_SW 0x00456ff0
