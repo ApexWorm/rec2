@@ -50,6 +50,7 @@ br_tv_template_entry geometryLightingTemplateEntries[] = {
 
 // FUNCTION: CARMA2_HW 0x00540e30
 // FUNCTION: CARMA2_SW 0x0053c4d0
+// FUNCTION: CARMA2_CHEAT 0x00546a20
 br_geometry_lighting* C2_HOOK_STDCALL GeometryLightingAllocate(br_soft_renderer_facility* type, const char* id) {
     br_geometry_lighting_soft* self;
 
