@@ -1148,8 +1148,6 @@ inline void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, 
 void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sound_generator_info* pEnv_info, int pVolume, br_vector3* pPos) {
     tU32 the_time;
     int start_sound;
-    int pitch;
-    int sound_id;
 
     the_time = GetTotalTime();
     start_sound = 0;
@@ -1178,9 +1176,14 @@ void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tEnvironment_sou
         break;
     }
     if (start_sound) {
-        pitch = IRandomPosNeg(pEnv_info->soundfx.max_deviation) + S3_FIXED_INT(1);
-        sound_id = (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)];
-        DRS3StartSound3D(gXXX_outlet, sound_id, pPos, &gZero_v__car, 1, pVolume, pitch, S3_FIXED_INT(1));
+        DRS3StartSound3D(gXXX_outlet,
+            (tU16)pEnv_info->soundfx.sound_alternatives[IRandomBetween(0, pEnv_info->soundfx.count_sound_alternatives - 1)],
+            pPos,
+            &gZero_v__car,
+            1,
+            pVolume,
+            IRandomPosNeg(pEnv_info->soundfx.max_deviation) + S3_FIXED_INT(1),
+            S3_FIXED_INT(1));
     }
 }
 
