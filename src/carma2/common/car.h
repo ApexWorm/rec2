@@ -28,7 +28,7 @@ extern br_vector3 gAverage_grid_position;
 
 extern int gTesting_car_for_sensible_place;
 extern tWorld_callbacks gWorld_callbacks;
-extern tPhysics_callbacks gCar_physics_callbacks;
+extern const tPhysics_callbacks gCar_physics_callbacks;
 extern int gFace_count;
 extern tFace_ref gFace_list__car[300];
 extern int gCamera_mode;

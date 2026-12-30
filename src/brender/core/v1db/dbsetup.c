@@ -306,7 +306,9 @@ void C2_HOOK_CDECL BrZsbBegin(br_uint_8 colour_type, br_uint_8 depth_type, void*
     v1db.heap.size = size;
 }
 
+// FUNCTION: CARMA2_HW 0x00525d70
 // FUNCTION: CARMA2_SW 0x00521410
+// FUNCTION: CARMA2_CHEAT 0x0052b960
 void C2_HOOK_CDECL BrZbEnd(void) {
 
     v1db.zx_active &= ~BR_ZX_ZB_ACTIVE_MASK;
@@ -327,6 +329,7 @@ void C2_HOOK_CDECL BrZsEnd(void) {
 }
 
 // FUNCTION: CARMA2_HW 0x00525eb0
+// FUNCTION: CARMA2_SW 0x00521550
 // FUNCTION: CARMA2_CHEAT 0x0052baa0
 void C2_HOOK_CDECL BrZsbEnd(void) {
 

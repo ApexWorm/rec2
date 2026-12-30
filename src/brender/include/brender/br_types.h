@@ -700,7 +700,7 @@ typedef struct br_material br_material;
 typedef void C2_HOOK_CDECL br_model_custom_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, int);
 typedef int C2_HOOK_CDECL br_fmt_report_cbfn(char*);
 typedef struct br_matrix4 br_matrix4;
-typedef void br_renderbounds_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, br_matrix4*, br_int_32*);
+typedef void C2_HOOK_CDECL br_renderbounds_cbfn(br_actor*, br_model*, br_material*, void*, br_uint_8, br_matrix4*, br_int_32*);
 typedef struct br_primitive br_primitive;
 typedef struct br_order_table br_order_table;
 typedef void br_primitive_cbfn(br_primitive*, br_actor*, br_model*, br_material*, br_order_table*, br_scalar*);
@@ -1287,7 +1287,7 @@ typedef struct br_face {
     br_uint_8 flags;
     br_uint_8 _pad0;
     br_uint_32 _pad1;
-    br_fvector3 n;
+    br_vector3 n;
     br_scalar d;
 } br_face;
 
