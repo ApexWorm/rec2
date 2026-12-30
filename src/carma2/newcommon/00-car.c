@@ -2777,7 +2777,7 @@ void C2_HOOK_FASTCALL CalcForce(tCar_spec* c, br_scalar dt) {
                 }
                 ts = BrVector3Length(&b) / ts2 / gGravity_multiplier;
             }
-            if (ts < c->collision_info->M || (c->keys.brake && normnum > 2)) {
+            if (ts < c->collision_info->M || (c->keys.brake && normnum >= 3)) {
                 if (slide_dist == 100.0f) {
                     slide_dist = 0.0f;
                 }
