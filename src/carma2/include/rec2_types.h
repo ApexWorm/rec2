@@ -5885,8 +5885,6 @@ typedef struct {
 typedef struct {
     tNet_message_chunk_header header;
     undefined field_0x2[2];
-<<<<<<< HEAD
-=======
     int number_of_players;
     int this_index;
     int batch_number;
@@ -5902,7 +5900,6 @@ typedef struct {
 typedef struct {
     tNet_message_chunk_header header;
     undefined field_0x2[2];
->>>>>>> origin/master
     tU32 seed;
     tU16 index;
     char shrapnel_id[2];
