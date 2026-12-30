@@ -15,6 +15,7 @@
 // Global variables
 
 // GLOBAL: CARMA2_HW 0x0066fd70
+// GLOBAL: CARMA2_SW 0x0066a500
 // GLOBAL: CARMA2_CHEAT 0x00677620
 br_allocator BrStdlibAllocator = { "malloc", BrStdlibAllocate, BrStdlibFree, BrStdlibInquire, BrStdlibAlign };
 
