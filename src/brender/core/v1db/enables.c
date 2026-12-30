@@ -138,6 +138,7 @@ br_boolean C2_HOOK_STDCALL setupView(br_matrix34* view_to_this, br_matrix34* thi
 }
 
 // FUNCTION: CARMA2_HW 0x005250e0
+// FUNCTION: CARMA2_SW 0x00520780
 // FUNCTION: CARMA2_CHEAT 0x0052acd0
 void C2_HOOK_STDCALL BrSetupLights(br_actor* world, br_matrix34* world_to_view, br_int_32 w2vt) {
     br_matrix34 this_to_view;
@@ -280,6 +281,7 @@ void C2_HOOK_STDCALL BrSetupLights(br_actor* world, br_matrix34* world_to_view, 
 }
 
 // FUNCTION: CARMA2_HW 0x00525450
+// FUNCTION: CARMA2_SW 0x00520af0
 // FUNCTION: CARMA2_CHEAT 0x0052b040
 void C2_HOOK_STDCALL BrSetupClipPlanes(br_actor* world, br_matrix34* world_to_view, br_int_32 w2vt, br_matrix4* view_to_screen) {
     br_matrix34 this_to_view;

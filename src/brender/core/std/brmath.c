@@ -11,11 +11,15 @@
 #include "c2_math.h"
 
 // FUNCTION: CARMA2_HW 0x0053f4a0
+// FUNCTION: CARMA2_SW 0x0053ab40
+// FUNCTION: CARMA2_CHEAT 0x00545090
 float C2_HOOK_CDECL BrFloatFloor(float f) {
     return floorf(f);
 }
 
 // FUNCTION: CARMA2_HW 0x0053f4c0
+// FUNCTION: CARMA2_SW 0x0053ab60
+// FUNCTION: CARMA2_CHEAT 0x005450b0
 float C2_HOOK_CDECL BrFloatCeil(float f) {
     return ceilf(f);
 }
@@ -33,12 +37,16 @@ float C2_HOOK_CDECL BrFloatSqrt(float f) {
 }
 
 // FUNCTION: CARMA2_HW 0x0053f4f0
+// FUNCTION: CARMA2_SW 0x0053ab90
+// FUNCTION: CARMA2_CHEAT 0x005450e0
 float C2_HOOK_CDECL BrFloatPow(float a, float b) {
 
     return (float)pow(a, b);
 }
 
 // FUNCTION: CARMA2_HW 0x0053f500
+// FUNCTION: CARMA2_SW 0x0053aba0
+// FUNCTION: CARMA2_CHEAT 0x005450f0
 float C2_HOOK_CDECL BrFloatAtan2(float x, float y) {
 
     return atan2f(x, y);
