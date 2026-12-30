@@ -2800,17 +2800,6 @@ void C2_HOOK_FASTCALL CalcForce(tCar_spec* c, br_scalar dt) {
     c->curvature -= c->field_0x1260;
 }
 
-// STUB: CARMA2_HW 0x00418850
-// STUB: CARMA2_SW 0x00418880
-// STUB: CARMA2_CHEAT 0x00418ab0
-void C2_HOOK_FASTCALL CalcForce(tCar_spec* pCar, br_scalar pDt) {
-    NOT_IMPLEMENTED();
-}
-
-#ifdef REC2_MATCHING
-#pragma auto_inline(on)
-#endif
-
 inline void C2_HOOK_FASTCALL DoRevs(tCar_spec* pCar, br_scalar pDt) {
     br_scalar wheel_spin_force;
     br_scalar ts;
