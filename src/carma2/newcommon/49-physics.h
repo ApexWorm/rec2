@@ -13,7 +13,11 @@
 #include "rec2_types.h"
 
 extern int gINT_00692dc8;
-
+extern int gPrepared_objects;
+extern int gCount_friction_forces;
+extern tPhysics_joint_force gFriction_forces[50];
+extern int gPHIL_collision_group;
+extern int gInter_group_hit_count;
 extern tPhysicsError_cbfn* gPhysics_error_cb;
 extern void* gPhysics_buffer1_ptr;
 extern void* gPhysics_buffer2_ptr;
@@ -177,23 +181,23 @@ extern void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float p
 
 extern void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info);
 
-// CombineBounds
+// static inline void C2_HOOK_FASTCALL CombineBounds(br_bounds* pDest, const br_bounds* pBounds)
 
-// GetWorldBoundingBoxForObjects
+extern void C2_HOOK_FASTCALL GetWorldBoundingBoxForObjects(tPhysics_object* pObject, br_bounds* pBounds);
 
-// GetWorldBoundingBoxForObject
+extern void C2_HOOK_FASTCALL GetWorldBoundingBoxForObject(tPhysics_object* pObject, br_bounds* pBounds);
 
-// MatricesAreIdentical
+extern int C2_HOOK_FASTCALL MatricesAreIdentical(br_matrix34* pMat1, br_matrix34* pMat2);
 
-// InternalPrepareObject
+extern void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** pList);
 
-// PrepareForCollisions
+extern void C2_HOOK_FASTCALL PrepareForCollisions(tPhysics_object* pObject);
 
-// CheckPointVelocities
+extern int CheckPointVelocities(tPhysics_object* pObject, br_scalar pMax_velocity_squared);
 
-extern void C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject);
+extern int C2_HOOK_FASTCALL WriteNewPositions(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetListDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
@@ -201,7 +205,7 @@ extern void C2_HOOK_FASTCALL SetGroupDoingNothingFlag(tPhysics_object* pObject, 
 
 extern void C2_HOOK_FASTCALL SetHierarchyDoingNothingFlag(tPhysics_object* pObject, int pFlag);
 
-// CheckDoingNothingFlag
+extern void CheckDoingNothingFlag(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetGroup(tPhysics_object* pObject, int pGroup);
 
@@ -241,11 +245,11 @@ extern int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_o
 
 // DoRigidJoints
 
-// DoInterGroupCollisions
+extern int C2_HOOK_FASTCALL DoInterGroupCollisions(tPhysics_object** pObject_list, tPhysics_object* pObject, tPhysics_joint_force* pForces, tPhysics_joint_force* pOld_forces, int pCount_old_forces, tWorld_callbacks* pCallbacks);
 
 extern int C2_HOOK_FASTCALL ReduceEffectOfForces(tPhysics_joint_force* pForces, br_scalar* pImpulses, int pCount, const int* pIndices, int pIndex_count, br_scalar pThreshold);
 
-// DoCollisions
+extern void C2_HOOK_FASTCALL DoCollisions(tPhysics_object** pObject_list, tWorld_callbacks* pCallbacks);
 
 // AddDoubleTorqueToMatrix
 
@@ -273,17 +277,17 @@ extern void C2_HOOK_FASTCALL RestoreListOmega(tPhysics_object* pObject);
 
 // MakeVelocitiesVector
 
-// NewAddFrictionObjectObject
+extern void C2_HOOK_FASTCALL NewAddFrictionObjectObject(tPhysics_joint_force* pForce);
 
-// NewAddFriction
+extern void C2_HOOK_FASTCALL NewAddFriction(tPhysics_joint_force* pForce, tWorld_callbacks* pCallbacks);
 
 // ApplyForces
 
 // DoJointFriction
 
-// ListDoJointFriction
+extern void C2_HOOK_FASTCALL ListDoJointFriction(tPhysics_object* pObject_list);
 
-// PostAddFriction
+extern void PostAddFriction(tWorld_callbacks* pCallbacks);
 
 // RotateObjectSecondOrder
 
@@ -293,7 +297,7 @@ extern void C2_HOOK_FASTCALL RotateObjectFirstOrder(tPhysics_object* pObject, br
 
 extern void C2_HOOK_FASTCALL TranslateObject(tPhysics_object* pObject, br_scalar pDelta_time);
 
-extern void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, tWorld_callbacks *pCallbacks);
+extern void C2_HOOK_FASTCALL GetFacesNearObject(tPhysics_object *pObject, const tWorld_callbacks *pCallbacks);
 
 extern void C2_HOOK_FASTCALL ResetObjectAndChildren(tPhysics_object* pObject);
 
@@ -301,11 +305,11 @@ extern void C2_HOOK_FASTCALL ResetObjectList(tPhysics_object* pObjects);
 
 // RepositionObjectGroup
 
-// SimpleRotate
+extern void C2_HOOK_FASTCALL SimpleRotate(tPhysics_object* pObject, br_scalar pDt);
 
-// InterpolateSingleObject
+extern void C2_HOOK_FASTCALL InterpolateSingleObject(tPhysics_object* pObject, br_scalar pDt);
 
-// InterpolateObjects
+extern void C2_HOOK_FASTCALL InterpolateObjects(tPhysics_object* pList, br_scalar pDt);
 
 extern void C2_HOOK_FASTCALL ApplyGravitySingleObject(tPhysics_object* pObject);
 
@@ -313,7 +317,7 @@ extern void C2_HOOK_FASTCALL ApplyGravity(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL SetGravityDeltaV(tPhysics_object* pObject, br_vector3* pImpulse);
 
-// TrialPositionChildren
+extern void C2_HOOK_FASTCALL TrialPositionChildren(tPhysics_object* pObject);
 
 extern void C2_HOOK_FASTCALL InternalPositionChildren(tPhysics_object* pParent, tPhysics_object* pRoot);
 
@@ -323,7 +327,7 @@ extern void C2_HOOK_FASTCALL ApplyTorque(tPhysics_object* pObject, const br_vect
 
 extern void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, const br_vector3 *pTorque);
 
-// OrderObjectListOnX
+extern void OrderObjectListOnX(tPhysics_object** pObject_list);
 
 // SwapPair
 
@@ -415,7 +419,7 @@ extern int C2_HOOK_FASTCALL PhysicsObjectRecurseChildren(tPhysics_object* pObjec
 
 extern void C2_HOOK_FASTCALL InitPhysicsWorkspace(tU8* pBuffer, int pSize);
 
-extern int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, tWorld_callbacks* pWorld_callbacks);
+extern int C2_HOOK_FASTCALL FindFacesInBox(tBounds* pBounds, tFace_ref* pFace_list, int pMax_face, const tWorld_callbacks* pWorld_callbacks);
 
 extern float C2_HOOK_FASTCALL GetFrictionFromFace(const tFace_ref* pFace);
 
@@ -433,9 +437,9 @@ extern void C2_HOOK_FASTCALL InitPhysics(void);
 
 // PointOutOfSightNotAR (moved to 51-smash for inlining purposes)
 
-// CalcCollObjIDFromCarSpec
+// CalcCollObjIDFromCarSpec (moved to 51-smash for inlining purposes)
 
-// CalcCollObjID
+// CalcCollObjID (moved to 51-smash for inlining purposes)
 
 // GetCarSpecFromCollObjID (moved to 51-smash for inlining purposes)
 
