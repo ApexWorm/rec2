@@ -1763,9 +1763,7 @@ tPhysics_object* C2_HOOK_FASTCALL SetUpTorqueHingePartners(br_vector3* pAngular,
     for (i = 0; i < 3; i++) {
         pAngular->v[i] -= rotated.v[i] / pObject->I.v[i];
     }
-    for (i = 0; i < 3; i++) {
-        pPartner_angular->v[i] /= partner->I.v[i];
-    }
+    Vector3Div(pPartner_angular, pPartner_angular, &partner->I);
     return partner;
 }
 
@@ -1852,9 +1850,7 @@ tPhysics_object* C2_HOOK_FASTCALL SetUpHingePartners(br_vector3* pAngular, br_ve
     for (i = 0; i < 3; i++) {
         pAngular->v[i] -= rotated.v[i] / pObject->I.v[i];
     }
-    for (i = 0; i < 3; i++) {
-        pPartner_angular->v[i] /= partner->I.v[i];
-    }
+    Vector3Div(pPartner_angular, pPartner_angular, &partner->I);
     return partner;
 }
 
