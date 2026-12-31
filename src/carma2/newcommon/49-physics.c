@@ -862,7 +862,6 @@ void C2_HOOK_FASTCALL TranslateAndRotatePartialObject(tPhysics_object* pObject, 
 #pragma auto_inline(off)
 #endif
 
-<<<<<<< HEAD
 // FUNCTION: CARMA2_HW 0x004b8ee0
 // FUNCTION: CARMA2_SW 0x004b5600
 // FUNCTION: CARMA2_CHEAT 0x004bea10
