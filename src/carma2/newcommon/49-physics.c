@@ -765,25 +765,12 @@ int C2_HOOK_FASTCALL GetJointForces(tPhysics_object* pObject, tPhysics_joint_for
 void C2_HOOK_FASTCALL GetUniversalRotationAngle(br_matrix34* pMat_1, br_matrix34* pMat_2, br_vector3* pV1, br_vector3* pV2, br_vector3* pV3, undefined4 pArg6, br_vector3* pOut, br_vector3* pAxis) {
     br_vector3 tv;
     br_vector3 tv2;
-    br_scalar length;
     br_scalar dot;
 
     BrMatrix34ApplyV(&tv, pV1, pMat_1);
     BrMatrix34TApplyV(&tv2, &tv, pMat_2);
     BrVector3Add(pAxis, &tv2, pV2);
-    length = BrVector3Length(pAxis);
-    if (length > 2.3841858e-7f) {
-#if defined(_MSC_VER) && _MSC_VER >= 1400
-#pragma warning(push)
-#pragma warning(disable : 4244) // '=' : conversion from 'double ' to 'float ', possible loss of data
-#endif
-        BrVector3Scale(pAxis, pAxis, 1.0 / length);
-#if defined(_MSC_VER) && _MSC_VER >= 1400
-#pragma warning(pop)
-#endif
-    } else {
-        BrVector3Set(pAxis, 1.0f, 0.0f, 0.0f);
-    }
+    BrVector3Normalise(pAxis, pAxis);
     BrMatrix34ApplyV(&tv, pV3, pMat_1);
     BrMatrix34TApplyV(pOut, &tv, pMat_2);
     dot = 2.0f * BrVector3Dot(pOut, pAxis);
