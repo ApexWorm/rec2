@@ -1298,7 +1298,7 @@ void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float pDelta_t
 // FUNCTION: CARMA2_CHEAT 0x004bf280
 void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info) {
 
-    pCollision_info->field_0x218 = 0;
+    pCollision_info->field_0x218 = NULL;
     MoveJointedObject(pCollision_info, 0.0f);
     gINT_00692dc8 = 1;
 }
@@ -1396,12 +1396,12 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
     pObject->field_0x1de = 0;
     pObject->collision_flag = 0;
     pObject->field_0x1dc = 0;
-    pObject->field_0x1e4 = 0;
+    pObject->field_0x1e4 = NULL;
     pObject->flags &= ~0x0200;
     pObject->flags &= ~0x1000;
     pObject->field_0x21c = 1.0f;
     pObject->field183_0x1d8 = pObject;
-    pObject->field_0x218 = 0;
+    pObject->field_0x218 = NULL;
     pObject->field_0x1e0 = pObject->disable_move_rotate;
     BrMatrix34TApplyV(&pObject->velocity_car_space, &pObject->v, &pObject->transform_matrix);
     BrVector3Copy(&pObject->field_0x1b4, &pObject->v);
@@ -1723,7 +1723,7 @@ void C2_HOOK_FASTCALL MakeObjectDoSomething(tPhysics_object* pObject, tPhysics_o
         pObject->box_face_ref = gFace_num__car - 2;
         pObject->disable_move_rotate = 0;
         if (pObject->child != NULL || pObject->physics_joint1 != NULL || pObject->physics_joint2 != NULL) {
-            if (pObject->field_0x218 == 0) {
+            if (pObject->field_0x218 == NULL) {
                 MoveJointedObject(pObject, 0.0f);
             }
             MakeObjectListDoSomething(pObject->child);
