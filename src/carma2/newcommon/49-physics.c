@@ -1298,7 +1298,7 @@ void C2_HOOK_FASTCALL MoveJointedObject(tPhysics_object* pObject, float pDelta_t
 // FUNCTION: CARMA2_CHEAT 0x004bf280
 void C2_HOOK_FASTCALL TellPhysicsJointsHaveChanged(tPhysics_object* pCollision_info) {
 
-    pCollision_info->field_0x218 = 0;
+    pCollision_info->field_0x218 = NULL;
     MoveJointedObject(pCollision_info, 0.0f);
     gINT_00692dc8 = 1;
 }
@@ -1396,12 +1396,12 @@ void C2_HOOK_FASTCALL InternalPrepareObject(tPhysics_object* pObject) {
     pObject->field_0x1de = 0;
     pObject->collision_flag = 0;
     pObject->field_0x1dc = 0;
-    pObject->field_0x1e4 = 0;
+    pObject->field_0x1e4 = NULL;
     pObject->flags &= ~0x0200;
     pObject->flags &= ~0x1000;
     pObject->field_0x21c = 1.0f;
     pObject->field183_0x1d8 = pObject;
-    pObject->field_0x218 = 0;
+    pObject->field_0x218 = NULL;
     pObject->field_0x1e0 = pObject->disable_move_rotate;
     BrMatrix34TApplyV(&pObject->velocity_car_space, &pObject->v, &pObject->transform_matrix);
     BrVector3Copy(&pObject->field_0x1b4, &pObject->v);
@@ -1662,15 +1662,75 @@ void C2_HOOK_FASTCALL MakeObjectListDoSomething(tPhysics_object* pObject) {
     }
 }
 
-// CheckForObjectTouchingAnotherObject
+// FUNCTION: CARMA2_HW 0x004b9f90
+// FUNCTION: CARMA2_SW 0x004b66b0
+// FUNCTION: CARMA2_CHEAT 0x004bfac0
+int C2_HOOK_FASTCALL CheckForObjectTouchingAnotherObject(tPhysics_object* pObject, tPhysics_object* pOther, tPhysics_object* pList) {
 
-// CheckForObjectListTouchingAnotherObject
+    if (pObject->field_0xf4.min.v[0] - pOther->field_0xf4.max.v[0] > 0.01
+            || pObject->field_0xf4.min.v[1] - pOther->field_0xf4.max.v[1] > 0.01
+            || pObject->field_0xf4.min.v[2] - pOther->field_0xf4.max.v[2] > 0.01
+            || pOther->field_0xf4.min.v[0] - pObject->field_0xf4.max.v[0] > 0.01
+            || pOther->field_0xf4.min.v[1] - pObject->field_0xf4.max.v[1] > 0.01
+            || pOther->field_0xf4.min.v[2] - pObject->field_0xf4.max.v[2] > 0.01) {
+        return 0;
+    } else {
+        MakeObjectDoSomething(pOther, pList);
+        return 1;
+    }
+}
 
-// CheckForObjectHierachyTouchingAnotherObject
+void C2_HOOK_FASTCALL CheckForObjectListTouchingAnotherObject(tPhysics_object* pObject, tPhysics_object* pOther, tPhysics_object* pList) {
 
-// CheckForObjectHierachyTouchingObjectList
+    while (pObject != NULL && !CheckForObjectTouchingAnotherObject(pObject, pOther, pList)) {
+        pObject = pObject->next;
+    }
+}
 
-// MakeObjectDoSomething
+void C2_HOOK_FASTCALL CheckForObjectHierachyTouchingAnotherObject(tPhysics_object* pObject, tPhysics_object* pOther, tPhysics_object* pList) {
+
+    CheckForObjectTouchingAnotherObject(pObject, pOther, pList);
+    if (pObject->child != NULL && pOther->disable_move_rotate) {
+        CheckForObjectListTouchingAnotherObject(pObject->child, pOther, pList);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004ba190
+// FUNCTION: CARMA2_SW 0x004b68b0
+// FUNCTION: CARMA2_CHEAT 0x004bfcc0
+void C2_HOOK_FASTCALL CheckForObjectHierachyTouchingObjectList(tPhysics_object* pObject, tPhysics_object* pList, tPhysics_object* pList_original) {
+    tPhysics_object* list;
+
+    for (list = pList; list != NULL; list = list->next) {
+        if (list->disable_move_rotate) {
+            CheckForObjectHierachyTouchingAnotherObject(pObject, list, pList_original);
+            if (list->child != NULL) {
+                CheckForObjectHierachyTouchingObjectList(pObject, list->child, pList_original);
+            }
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x004be0e0
+// FUNCTION: CARMA2_SW 0x004ba800
+// FUNCTION: CARMA2_CHEAT 0x004c3c10
+void C2_HOOK_FASTCALL MakeObjectDoSomething(tPhysics_object* pObject, tPhysics_object* pList) {
+
+    if (pObject->disable_move_rotate) {
+        while (pObject->parent != NULL && pObject->physics_joint1 != NULL && pObject->physics_joint1->type != eJoint_none) {
+            pObject = pObject->parent;
+        }
+        pObject->box_face_ref = gFace_num__car - 2;
+        pObject->disable_move_rotate = 0;
+        if (pObject->child != NULL || pObject->physics_joint1 != NULL || pObject->physics_joint2 != NULL) {
+            if (pObject->field_0x218 == NULL) {
+                MoveJointedObject(pObject, 0.0f);
+            }
+            MakeObjectListDoSomething(pObject->child);
+        }
+        CheckForObjectHierachyTouchingObjectList(pObject, pList, pList);
+    }
+}
 
 // GetReducedList
 
