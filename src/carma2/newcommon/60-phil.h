@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_60_PHIL_H
@@ -15,10 +15,13 @@
 #define NET_OBJECT_HIERARCHY_DEFAULT_SIZE 72
 
 extern int gPHIL_disabled;
+extern br_scalar gPHIL_enter_water_drag;
+extern br_scalar gPHIL_leave_water_drag;
 extern tPhysics_object* gPHIL_list_collision_infos;
 extern tU32 gPHIL_last_physics_tick;
 extern int gPHIL_count_list_collision_infos;
 extern int gPHIL_object_added;
+extern const tPhysics_callbacks* gPHIL_callbacks;
 extern tPHIL_queued_objects gPhil_queued_objects;
 extern int gPHIL_count_queued_objects_for_removal;
 extern int gPHIL_count_queued_objects;
@@ -95,29 +98,29 @@ extern int C2_HOOK_CDECL PHILSetObjectProperty(tPhysics_object* pCollision_info,
 
 extern float C2_HOOK_FASTCALL PHILGetObjectProperty(tPhysics_object* pObject, int pProperty);
 
-// FlushQueuedAddsAndRemoves
+extern void C2_HOOK_FASTCALL FlushQueuedAddsAndRemoves(void);
 
-// ChangedObjectsCallbacks
+extern void C2_HOOK_FASTCALL ChangedObjectsCallbacks(tPhysics_object* pObjects, const tPhysics_callbacks* pCallbacks, tU32 pPeriod);
 
-// ProcessDrag2
+extern void C2_HOOK_FASTCALL ProcessDrag2(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pDrag, int pFlags, tSpecial_volume* pVolume);
 
-// ProcessDrag
+extern void C2_HOOK_FASTCALL ProcessDrag(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pDrag);
 
 extern void C2_HOOK_FASTCALL MarkObjectAndChildrenAsPassive(tPhysics_object* pObject);
 
-// SetStandardGravity
+extern void C2_HOOK_FASTCALL SetStandardGravity(br_vector3* pV, br_scalar pGravity);
 
-// ProcessGravity
+extern void C2_HOOK_FASTCALL ProcessGravity(tPHIL_queued_header* pObject_info, tPhysics_object* pObject, br_scalar pGravity);
 
-// LevelOutOnSurface
+extern void C2_HOOK_FASTCALL LevelOutOnSurface(tPhysics_object* pObject);
 
-// PHILMungeObjects
+extern void C2_HOOK_FASTCALL PHILMungeObjects(tPhysics_object* pObjects);
 
-// PHILActivatePassive
+extern void C2_HOOK_FASTCALL PHILActivatePassive(tPhysics_object* pObject, void* pContext);
 
-// PHILInterpolateObjects
+extern void C2_HOOK_FASTCALL PHILInterpolateObjects(tPhysics_object* pObjects, tU32 pTime);
 
-// PHILDoPhysics
+extern void C2_HOOK_FASTCALL PHILDoPhysics(const tPhysics_callbacks* pCallbacks, tU32 pLast_tick_time, tU32 pFrame_period);
 
 extern void C2_HOOK_FASTCALL PHILApplyPHILObject(tPhysics_object* pObject, const br_matrix34* pMatrix);
 

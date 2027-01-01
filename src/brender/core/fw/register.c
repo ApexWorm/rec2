@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "register.h"
@@ -132,7 +132,7 @@ int C2_HOOK_STDCALL BrRegistryFindMany(br_registry* reg, const char* pattern, vo
     e = (br_registry_entry*)reg->list.head;
     while ((e->node.next != NULL) && (n < max)) {
         if (BrNamePatternMatch(pattern, e->item[1]) != 0) {
-            items[n] = e->item;
+            *items++ = e->item;
             n++;
         }
         e = (br_registry_entry*)e->node.next;

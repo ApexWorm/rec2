@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_68_TIMER_H
@@ -68,6 +68,14 @@ static inline void Timers_Pop(int pType) {
     }
     gTimers_stack_size -= 1;
 }
+
+/* A macro, not an inline function: MainGameLoop is at MSVC's inline limit and stops inlining MungeRaceFinished otherwise */
+#define Timers_Force(pType)                                                                                                                        \
+    do {                                                                                                                                           \
+        gTimers[gTimers_max_index].durations[gTimers[gTimers_max_index].index] += PDGetMicroseconds() - gTimers[gTimers_max_index].start_time; \
+        gTimers_max_index = (pType);                                                                                                               \
+        gTimers[gTimers_max_index].start_time = PDGetMicroseconds();                                                                               \
+    } while (0)
 
 extern void C2_HOOK_FASTCALL Timers_Init(void);
 
