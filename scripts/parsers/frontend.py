@@ -8,7 +8,6 @@
 
 import argparse
 import dataclasses
-import io
 import pathlib
 import typing
 
