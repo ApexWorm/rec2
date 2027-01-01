@@ -848,6 +848,35 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
         for (i = 0; i < pObject->physics_joint1->count_limits && pCount < pMax_count; i++) {
             limit = &pObject->physics_joint1->limits[i];
             switch (limit->type) {
+            case eJoint_limit_universal:
+                GetUniversalRotationAngle(&pObject->actor->t.t.mat, &parent->actor->t.t.mat,
+                    &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
+                    &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
+                    &current_axis, &cross);
+                current_dot = BrVector3Dot(&current_axis, &pObject->physics_joint1->limits[i + 1].parent);
+                if (current_dot < pObject->physics_joint1->limits[i].value + 0.001) {
+                    force = &pForces[pCount];
+                    GetUniversalRotationAngle(&pObject->transform_matrix, &parent->transform_matrix,
+                        &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
+                        &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
+                        &trial_axis, &force->direction_b);
+                    trial_dot = BrVector3Dot(&trial_axis, &pObject->physics_joint1->limits[i + 1].parent);
+                    if (trial_dot > pObject->physics_joint1->limits[i].value) {
+                        BrVector3Cross(&cross, &current_axis, &trial_axis);
+                        if (BrVector3Dot(&cross, &force->direction_b) < 0.0f) {
+                            BrVector3Negate(&force->direction_b, &force->direction_b);
+                        }
+                        BrMatrix34ApplyV(&cross, &force->direction_b, &parent->transform_matrix);
+                        BrMatrix34TApplyV(&force->direction_a, &cross, &pObject->transform_matrix);
+                        pCount++;
+                        force->field_0x0 = current_dot - trial_dot;
+                        force->type = 11;
+                        force->object_a = pObject;
+                        force->object_b = parent;
+                    }
+                }
+                i++;
+                break;
             case eJoint_limit_plane:
                 BrMatrix34ApplyV(&tv, &pObject->physics_joint1->limits[i].child, &pObject->actor->t.t.mat);
                 BrMatrix34TApplyV(&current, &tv, &parent->actor->t.t.mat);
@@ -880,37 +909,8 @@ int C2_HOOK_FASTCALL GetJointLimits(tPhysics_object* pObject, tPhysics_joint_for
                     }
                 }
                 break;
-            case eJoint_limit_universal:
-                GetUniversalRotationAngle(&pObject->actor->t.t.mat, &parent->actor->t.t.mat,
-                    &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
-                    &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
-                    &current_axis, &cross);
-                current_dot = BrVector3Dot(&current_axis, &pObject->physics_joint1->limits[i + 1].parent);
-                if (current_dot < pObject->physics_joint1->limits[i].value + 0.001) {
-                    force = &pForces[pCount];
-                    GetUniversalRotationAngle(&pObject->transform_matrix, &parent->transform_matrix,
-                        &pObject->physics_joint1->limits[i].child, &pObject->physics_joint1->limits[i].parent,
-                        &pObject->physics_joint1->limits[i + 1].child, &pObject->physics_joint1->limits[i + 1].parent,
-                        &trial_axis, &force->direction_b);
-                    trial_dot = BrVector3Dot(&trial_axis, &pObject->physics_joint1->limits[i + 1].parent);
-                    if (trial_dot > pObject->physics_joint1->limits[i].value) {
-                        BrVector3Cross(&cross, &current_axis, &trial_axis);
-                        if (BrVector3Dot(&cross, &force->direction_b) < 0.0f) {
-                            BrVector3Negate(&force->direction_b, &force->direction_b);
-                        }
-                        BrMatrix34ApplyV(&cross, &force->direction_b, &parent->transform_matrix);
-                        BrMatrix34TApplyV(&force->direction_a, &cross, &pObject->transform_matrix);
-                        pCount++;
-                        force->field_0x0 = current_dot - trial_dot;
-                        force->type = 11;
-                        force->object_a = pObject;
-                        force->object_b = parent;
-                    }
-                }
-                i++;
-                break;
             default:
-                PhysicsError(8, "");
+                PhysicsError(ePhysicsError_InvalidJointLimitType, "");
             }
         }
     }
