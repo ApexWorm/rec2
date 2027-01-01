@@ -557,9 +557,11 @@ static void OnErrorCallback(char* text) {
     gIsFatalError = 1;
     sprintf(gFatalErrorMessage, "%s\n%s", msg, text);
     gExit_code = 700;
+#ifdef REC2_HW
     if (gBack_screen != NULL && gBack_screen->pixels != NULL) {
         PossibleUnlock(1);
     }
+#endif
     if (gBr_initialized) {
         DRBrEnd();
     }
@@ -701,6 +703,12 @@ void C2_HOOK_FASTCALL PDExtractDirectory(char *pDest, const char *pPath) {
 }
 
 void PDPageInProcessMemory(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToHiresMode(void) {
+}
+
+void C2_HOOK_FASTCALL PDSwitchToLoresMode(void) {
 }
 
 void PDFileDelete(const char *pPath, int pIgnore_read_only) {
