@@ -1470,7 +1470,7 @@ void C2_HOOK_FASTCALL PrepareObject(tPhysics_object* pObject, tPhysics_object** 
     InternalPrepareObject(pObject);
     gPrepared_objects = 1;
     CheckObjectsPostionInList(pObject, pList);
-    if (gReduced_object_not_moving != 0) {
+    if (gReduced_object_not_moving) {
         MakeObjectDoSomething(pObject, *pList);
     }
     if (gReduced_object_list != NULL) {
