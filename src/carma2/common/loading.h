@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_LOADING_H
@@ -33,7 +33,6 @@ extern char gCurrent_load_name[256];
 
 extern char gDefaultCar[32];
 extern char gBasic_car_name[32];
-extern int gGoreLevel;
 extern int gAnimalsOn;
 extern int gFlameThrowerOn;
 extern int gExplosives_on;

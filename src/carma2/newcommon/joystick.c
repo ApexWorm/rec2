@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "joystick.h"
@@ -84,6 +84,14 @@ int C2_HOOK_FASTCALL ReadUntilCharacter(FILE* pF, char* pBuffer, int pBuffer_siz
     } else {
         return 0;
     }
+}
+
+// STUB: CARMA2_HW 0x0045b3b0
+// STUB: CARMA2_SW 0x0045ae30
+// STUB: CARMA2_CHEAT 0x0045b830
+void C2_HOOK_FASTCALL MungeJoystickHeadups(void) {
+
+    NOT_IMPLEMENTED();
 }
 
 // FUNCTION: CARMA2_HW 0x0045b920
@@ -491,13 +499,6 @@ void C2_HOOK_FASTCALL SetJoystickDPadEnabled(int pEnabled) {
     if (info != NULL) {
         info->field_0xe0 = pEnabled;
     }
-}
-
-// STUB: CARMA2_HW 0x0045c6b0
-// STUB: CARMA2_SW 0x0045c0f0
-// STUB: CARMA2_CHEAT 0x0045cb30
-int C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2) {
-    NOT_IMPLEMENTED();
 }
 
 // FUNCTION: CARMA2_HW 0x0045c780

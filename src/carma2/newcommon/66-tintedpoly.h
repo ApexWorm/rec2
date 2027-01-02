@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_66_TINTEDPOLY_H
@@ -14,8 +14,6 @@
 
 extern tTintedPoly gTintedPolys[10];
 extern br_actor* gTintedPolyCamera;
-extern const char* gForm_non_humanoid_names[1];
-extern int gGhost_pedestrians;
 
 extern void C2_HOOK_FASTCALL InitTintedPolyStuff(void);
 

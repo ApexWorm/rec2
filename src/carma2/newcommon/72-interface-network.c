@@ -3,19 +3,21 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "72-interface-network.h"
 
 #include "72-interface.h"
+#include "72-interface-main.h"
+#include "72-interface-network_options.h"
+#include "72-interface-options.h"
 
 
 // GLOBAL: CARMA2_HW 0x005b39b8
 // GLOBAL: CARMA2_SW 0x005ae8e8
 // GLOBAL: CARMA2_CHEAT 0x005ba238
 tFrontend_spec gFrontend_NETWORK = {
-#if 0 // FIXME: enable this
     "Network",
     0,
     31,
@@ -62,7 +64,4 @@ tFrontend_spec gFrontend_NETWORK = {
         { 0x99,     NetworkStartJoin,       NULL,                               0, 17, 18, 0, 0, 0, 0, 1, 1, },
         { 0x404,    temp,                   NULL,                               0, 17, 18, 0, 0, 0, 0, 0, 1, },
     }
-#else
-    0
-#endif
 };

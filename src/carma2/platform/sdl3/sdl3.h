@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_SDL3_H
@@ -82,7 +82,7 @@ extern void PDEnterDebugger(const char *pStr);
 
 extern int PDFileUnlock(const char *pThe_path);
 
-extern void PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
+extern int PDEnumPath(const char* path, tEnumPathCallback pCallback, void* data);
 
 extern int PDmkdir(const char *path);
 

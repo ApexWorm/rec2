@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_LOADTIF_H
@@ -23,7 +23,7 @@ extern int C2_HOOK_FASTCALL WriteFileLink(const char* pLink_dest, const char* pL
 
 extern int C2_HOOK_FASTCALL ReadFileLink(char* pDest, const char* pPath);
 
-extern int C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath);
+extern br_uint_32 C2_HOOK_FASTCALL PDGetLastModificationTime(const char* pPath);
 
 extern int C2_HOOK_FASTCALL PDFileExists(const char *pPath);
 

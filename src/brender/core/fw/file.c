@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "file.h"
@@ -134,6 +134,7 @@ int C2_HOOK_CDECL BrFileGetLine(char* buf, br_size_t buf_len, void* f) {
 
 // FUNCTION: CARMA2_HW 0x0052cea0
 // FUNCTION: CARMA2_SW 0x00527a30
+// FUNCTION: CARMA2_CHEAT 0x00532a90
 void C2_HOOK_CDECL BrFilePutLine(char* buf, void* f) {
     fw.fsys->putline(buf, ((br_file*)f)->raw_file);
 }

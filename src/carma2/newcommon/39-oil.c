@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "39-oil.h"
@@ -33,10 +33,12 @@ tOil_spill_info gOily_spills[32] = { 0 };
 
 // GLOBAL: CARMA2_HW 0x00691710
 // GLOBAL: CARMA2_SW 0x0068b768
+// GLOBAL: CARMA2_CHEAT 0x00698fb0
 int gNext_oil_pixie = 0;
 
 // GLOBAL: CARMA2_HW 0x00691714
 // GLOBAL: CARMA2_SW 0x0068b76c
+// GLOBAL: CARMA2_CHEAT 0x00698fbc
 int gBig_bang = 0;
 
 // GLOBAL: CARMA2_HW 0x0074a68c
@@ -110,6 +112,7 @@ void C2_HOOK_FASTCALL InitOilSpills(void) {
 
 // FUNCTION: CARMA2_HW 0x004a6c50
 // FUNCTION: CARMA2_SW 0x004a2dc0
+// FUNCTION: CARMA2_CHEAT 0x004a7f60
 void C2_HOOK_FASTCALL ResetOilSpills(void) {
     int i;
 
@@ -222,10 +225,17 @@ void C2_HOOK_FASTCALL SetInitialOilStuff(tOil_spill_info* pOil, br_model* pModel
     BrModelUpdate(pModel, BR_MODU_ALL);
 }
 
-// ProcessOilSpills
+// STUB: CARMA2_HW 0x004a6e50
+// STUB: CARMA2_SW 0x004a2fc0
+// STUB: CARMA2_CHEAT 0x004a8160
+void C2_HOOK_FASTCALL ProcessOilSpills(tU32 pFrame_period) {
+
+    NOT_IMPLEMENTED();
+}
 
 // FUNCTION: CARMA2_HW 0x004a74e0
 // FUNCTION: CARMA2_SW 0x004a3650
+// FUNCTION: CARMA2_CHEAT 0x004a87f0
 int C2_HOOK_FASTCALL GetOilSpillCount(void) {
     return (int)REC2_ASIZE(gOily_spills);
 }

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_JOYSTICK_H
@@ -24,6 +24,8 @@ extern tButtonJoystickInfo gJoystick_preferences_backup;
 extern int C2_HOOK_FASTCALL FindJoystickPreferences(FILE* pF, const char* pJoystick_name);
 
 extern int C2_HOOK_FASTCALL ReadJoystickPreferences(FILE* pF, tButtonJoystickInfo* pInfo);
+
+extern void C2_HOOK_FASTCALL MungeJoystickHeadups(void);
 
 extern void C2_HOOK_FASTCALL EnableJoysticks(void);
 
@@ -48,7 +50,7 @@ extern int C2_HOOK_FASTCALL ToggleJoystickThrottle(void);
 
 extern void C2_HOOK_FASTCALL SetJoystickDPadEnabled(int pEnabled);
 
-extern int C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2);
+extern void C2_HOOK_FASTCALL PlayExclusiveFFBEffect(const char* pEffect_name, int pArg2);
 
 extern int C2_HOOK_FASTCALL CycleJoystickFFBGain(void);
 

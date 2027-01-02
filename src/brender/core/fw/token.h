@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_TOKEN_H
@@ -27,6 +27,6 @@ br_token C2_HOOK_CDECL BrTokenFind(const char* pattern);
 
 br_int_32 C2_HOOK_CDECL BrTokenFindMany(const char* pattern, br_token* tokens, br_int_32 max_tokens);
 
-br_token C2_HOOK_CDECL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes);
+br_token C2_HOOK_STDCALL BrTokenFindType(br_token* ptype, const char* base, br_token* types, br_int_32 ntypes);
 
 #endif // REC2_TOKEN_H

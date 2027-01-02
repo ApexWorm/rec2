@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "pedestrn.h"
@@ -2201,7 +2201,7 @@ void C2_HOOK_FASTCALL MungeNapalm(void) {
     int i;
 
     the_time = GetTotalTime();
-    ARStartPipingSession(ePipe_chunk_burning_ped);
+    ARStartPipingSession(ePipe_chunk_napalm_bolt);
     for (i = 0; i < REC2_ASIZE(gNapalm_bolts); i++) {
         tNapalm_bolt* bolt;
         int bolt_hit_target;

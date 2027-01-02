@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "controls.h"
@@ -2339,7 +2339,7 @@ void C2_HOOK_FASTCALL BrakeInstantly(void) {
     if (gProgram_state.current_car.number_of_wheels_on_ground != 0 && speed_squared > .0001f) {
         PratcamEvent(41);
         for (i = 0; i < 5; i++) {
-            DRS3StartSound(gCar_outlet, eSoundId_TyreScreeching + i);
+            DRS3StartSound(gCar_outlet, eSoundId_TyreScreeching1 + i);
         }
     }
     if (speed_squared > .1f) {

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_64_MOVIE_H
@@ -28,7 +28,7 @@ extern char gQuick_time_banner_texture_name[256];
 
 // SwapPixelmapBytePairs
 
-// WriteBannerFrame
+extern void C2_HOOK_FASTCALL WriteBannerFrame(void);
 
 // Allocate555BackScreen
 
@@ -42,9 +42,9 @@ extern char gQuick_time_banner_texture_name[256];
 
 // MovieStartNewMovie
 
-// MovieStopRecordingAndSave
+extern int C2_HOOK_FASTCALL MovieStopRecordingAndSave(void);
 
-// FreeOffQTshite
+extern void C2_HOOK_FASTCALL FreeOffQTshite(void);
 
 extern void C2_HOOK_CDECL InitQuickTimeStuff(void);
 
