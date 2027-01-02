@@ -4629,11 +4629,11 @@ int C2_HOOK_FASTCALL WrecksUpdateFunc(tFrontend_spec* pFrontend) {
                 } else if (!gPrev_frontend_mouse_down) {
                     DRS3StartSound(gEffects_outlet, eSoundId_LeftButton);
 
-                    if (gFrontend_wrecks_current == KeepInRange(selected_car + 2, gFrontend_wrecks_car_count) && gFrontend_wrecks_car_count >= 2) {
+                    if (gFrontend_wrecks_current == KeepInRange(selected_car + 2, gFrontend_wrecks_car_count) && gFrontend_wrecks_car_count > 3) {
                         gFrontend_wrecks_pending_hscroll += 60;
                     } else if (gFrontend_wrecks_current == KeepInRange(selected_car + 1, gFrontend_wrecks_car_count)) {
                         gFrontend_wrecks_pending_hscroll += 30;
-                    } else if (gFrontend_wrecks_current == KeepInRange(selected_car - 2, gFrontend_wrecks_car_count) && gFrontend_wrecks_car_count >= 2) {
+                    } else if (gFrontend_wrecks_current == KeepInRange(selected_car - 2, gFrontend_wrecks_car_count) && gFrontend_wrecks_car_count > 3) {
                         gFrontend_wrecks_pending_hscroll -= 60;
                     } else if (gFrontend_wrecks_current == KeepInRange(selected_car - 1, gFrontend_wrecks_car_count)) {
                         gFrontend_wrecks_pending_hscroll -= 30;
@@ -4678,7 +4678,7 @@ int C2_HOOK_FASTCALL WrecksUpdateFunc(tFrontend_spec* pFrontend) {
         car_index = KeepInRange(index_first_car + i, gFrontend_wrecks_car_count);
         mat = &gWreck_gallery_car_infos[car_index].actor->t.t.mat;
         BrMatrix34RotateY(mat, BrDegreeToAngle(rotate_angle));
-        BrMatrix34PostRotateX(mat, BrDegreeToAngle(340));
+        BrMatrix34PostRotateX(mat, BR_ANGLE_DEG(-20));
         if (car_index == gFrontend_wrecks_current) {
             BrMatrix34PreTranslate(mat, 0.0f, 0.0f, (br_scalar)-(gFrontend_wreck_bought_car_dz + 1.5));
         } else {
