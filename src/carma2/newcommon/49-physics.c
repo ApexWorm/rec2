@@ -3106,18 +3106,18 @@ int C2_HOOK_FASTCALL RQDcmpV(br_scalar* pMatrix, int pDim, br_scalar* pQ) {
 void C2_HOOK_FASTCALL MakeMatrixFromIndices(br_scalar* pMatrix, br_scalar* pOrthogonal, const br_scalar* pOriginal, br_scalar* pResult, const br_scalar* pRhs, const tU8* pIndices, int pSize, tForce_group** pGroups, int pCount_groups) {
     int total;
     int g;
-    int count;
+    int dimension;
     int i;
     int j;
     int k;
 
     total = 0;
     for (g = 0; g < pCount_groups; g++) {
-        count = pGroups[g]->count;
-        for (i = 0; i < count; i++) {
-            for (j = 0; j < count; j++) {
-                pMatrix[(total + i) * 100 + total + j] = pGroups[g]->matrix[i * count + j];
-                pOrthogonal[(total + i) * 100 + total + j] = pGroups[g]->orthogonal[i * count + j];
+        dimension = pGroups[g]->dimension;
+        for (i = 0; i < dimension; i++) {
+            for (j = 0; j < dimension; j++) {
+                pMatrix[(total + i) * 100 + total + j] = pGroups[g]->matrix[i * dimension + j];
+                pOrthogonal[(total + i) * 100 + total + j] = pGroups[g]->orthogonal[i * dimension + j];
             }
             for (k = 0; k < total; k++) {
                 pMatrix[k * 100 + total + i] = 0.0f;
@@ -3126,7 +3126,7 @@ void C2_HOOK_FASTCALL MakeMatrixFromIndices(br_scalar* pMatrix, br_scalar* pOrth
                 pOrthogonal[(total + i) * 100 + k] = 0.0f;
             }
         }
-        total += count;
+        total += dimension;
     }
     if (pSize - total == 1) {
         RQSingleExpand(pMatrix, pOriginal, total, pOrthogonal, pIndices);

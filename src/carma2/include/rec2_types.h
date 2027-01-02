@@ -4892,7 +4892,7 @@ typedef struct {
 
 /* FIXME: name and layout are guesses. */
 typedef struct tForce_group {
-    int count;
+    int dimension; // orthogonal and matrix are arrays with size dimension x dimension
     tPhysics_joint_force* forces;
     undefined field_0x8[12];
     br_scalar* orthogonal;
