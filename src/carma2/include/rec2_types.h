@@ -4766,7 +4766,7 @@ typedef struct tPhysics_object {
     br_vector3 rotate_omega;
     br_vector3 field_0x1cc;
     tPhysics_object* field183_0x1d8;
-    undefined field_0x1dc;
+    tS8 field_0x1dc;
     undefined collision_flag;
     undefined field_0x1de;
     undefined field_0x1df;
