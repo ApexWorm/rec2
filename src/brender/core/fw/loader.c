@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "loader.h"
@@ -220,9 +220,7 @@ br_image* C2_HOOK_STDCALL ImageLoad(const char* name) {
 
 			img->imports[n] = import_img;
 
-			at = (void**)(arena_base + id->address_table);
-
-			for (lt = (br_uint_32*)(arena_base + id->lookup_table); *lt != 0; lt++, at++) {
+			for (lt = (br_uint_32*)(arena_base + id->lookup_table), at = (void**)(arena_base + id->address_table); *lt != 0; lt++, at++) {
 				if (*lt & 0x80000000) {
                     *at = BrImageLookupOrdinal(import_img, *lt & 0x7fffffff);
                 }

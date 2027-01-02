@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "55-volume.h"
@@ -29,6 +29,7 @@ tSpecial_volume gDefault_default_water_spec_vol;
 
 // GLOBAL: CARMA2_HW 0x00761f44
 // GLOBAL: CARMA2_SW 0x007584a4
+// GLOBAL: CARMA2_CHEAT 0x007695e4
 tSpecial_volume* gDefault_water_spec_vol_real;
 
 // GLOBAL: CARMA2_HW 0x00660268
@@ -49,6 +50,8 @@ const char* gSpecial_effects_boundary_choices[4] = {
 };
 
 // FUNCTION: CARMA2_HW 0x004ff110
+// FUNCTION: CARMA2_SW 0x004fa9f0
+// FUNCTION: CARMA2_CHEAT 0x00504db0
 tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
     return gDefault_water_spec_vol_real;
 }
@@ -57,11 +60,96 @@ tSpecial_volume* C2_HOOK_FASTCALL GetDefaultSpecialVolumeForWater(void) {
 #pragma auto_inline(off)
 #endif
 
-// STUB: CARMA2_HW 0x004ff120
-// STUB: CARMA2_SW 0x004faa00
-// STUB: CARMA2_CHEAT 0x00504dc0
-tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_volume* pLast_vol, int pArg3) {
-    NOT_IMPLEMENTED();
+// FUNCTION: CARMA2_HW 0x004ff120
+// FUNCTION: CARMA2_SW 0x004faa00
+// FUNCTION: CARMA2_CHEAT 0x00504dc0
+tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_volume* pLast_vol, int pDo_sound) {
+    int i;
+    int j;
+    tSpecial_volume* v;
+    tSpecial_volume* result;
+    tSpecial_volume* sound_volume;
+    tSpecial_volume* containing_volume;
+    float sound_dist;
+    float dist;
+    float fartest_dist;
+    int bnds_axis;
+    int fartest_bnds_axis;
+    int axis;
+    br_vector3 sound_dir;
+    br_vector3 pnt_norm;
+
+    result = NULL;
+    for (i = 0, v = gProgram_state.special_volumes; i < gProgram_state.special_volume_count && (result == NULL || pDo_sound); i++, v++) {
+        containing_volume = NULL;
+        sound_volume = NULL;
+        sound_dist = 1e7f;
+        switch (v->boundary_type) {
+        case eFx_boundary_box:
+            if (pP->v[0] > v->boundary.box.bounds.min.v[0]
+                    && pP->v[0] < v->boundary.box.bounds.max.v[0]
+                    && pP->v[2] > v->boundary.box.bounds.min.v[2]
+                    && pP->v[2] < v->boundary.box.bounds.max.v[2]
+                    && pP->v[1] > v->boundary.box.bounds.min.v[1]
+                    && pP->v[1] < v->boundary.box.bounds.max.v[1]) {
+                BrMatrix34ApplyP(&pnt_norm, pP, &v->boundary.box.inv_mat);
+                fartest_dist = 0.0f;
+                for (j = 0; j < 3; j++) {
+                    if (pnt_norm.v[j] < -1.0f) {
+                        dist = -1.0f - pnt_norm.v[j];
+                        bnds_axis = j + 3;
+                    } else if (pnt_norm.v[j] > 1.0f) {
+                        dist = pnt_norm.v[j] - 1.0f;
+                        bnds_axis = j;
+                    } else {
+                        dist = 0.0f;
+                    }
+                    if (dist > fartest_dist) {
+                        fartest_dist = dist;
+                        fartest_bnds_axis = bnds_axis;
+                    }
+                }
+                if (fartest_dist == 0.0f || v->soundfx_type == kSoundFx_None) {
+                    if (fartest_dist == 0.0f) {
+                        containing_volume = v;
+                    }
+                } else {
+                    axis = fartest_bnds_axis % 3;
+                    if ((fartest_dist /= v->boundary.box.axis_length.v[axis]) < 1e7f) {
+                        sound_dir.v[0] = v->boundary.box.mat.m[axis][0] * (float)(fartest_bnds_axis >= 3 ? -1 : 1);
+                        sound_volume = v;
+                        sound_dir.v[1] = v->boundary.box.mat.m[axis][1] * (float)(fartest_bnds_axis >= 3 ? -1 : 1);
+                        sound_dist = fartest_dist;
+                        sound_dir.v[2] = v->boundary.box.mat.m[axis][2] * (float)(fartest_bnds_axis >= 3 ? -1 : 1);
+                    }
+                }
+            }
+            break;
+        case eFx_boundary_plane:
+            dist = DistanceFromFaceND(pP, (br_vector3*)v->boundary.plane.v, v->boundary.plane.v[3]);
+            if (dist < 0.0f) {
+                containing_volume = v;
+            } else if (dist < 1e7f && v->soundfx_type != kSoundFx_None) {
+                sound_dist = dist;
+                BrVector3Copy(&sound_dir, (br_vector3*)v->boundary.plane.v);
+                sound_volume = v;
+            }
+            break;
+        default:
+            break;
+        }
+        if (containing_volume != NULL) {
+            sound_dist = 0.0f;
+            sound_volume = containing_volume;
+            if (result == NULL) {
+                result = containing_volume;
+            }
+        }
+        if (pDo_sound && sound_volume != NULL && sound_dist < 10.0f) {
+            DoEnvSound(sound_volume, pP, sound_volume->soundfx_type, &sound_volume->soundfx_data, sound_dist, &sound_dir);
+        }
+    }
+    return result;
 }
 
 #ifdef REC2_MATCHING
@@ -70,6 +158,7 @@ tSpecial_volume* C2_HOOK_FASTCALL FindSpecialVolume(br_vector3* pP, tSpecial_vol
 
 // FUNCTION: CARMA2_HW 0x004ff410
 // FUNCTION: CARMA2_SW 0x004facf0
+// FUNCTION: CARMA2_CHEAT 0x005050b0
 void C2_HOOK_FASTCALL MungeSpecialVolume(tPhysics_object* pObject) {
     tSpecial_volume* new_special_volume;
     tCar_spec* car;
@@ -134,6 +223,7 @@ void C2_HOOK_FASTCALL ResetCarSpecialVolume(tPhysics_object* pObject) {
 
 // STUB: CARMA2_HW 0x004ff5d0
 // STUB: CARMA2_SW 0x004faeb0
+// STUB: CARMA2_CHEAT 0x00505270
 void C2_HOOK_FASTCALL TestAutoSpecialVolume(tPhysics_object* pObject) {
     NOT_IMPLEMENTED();
 }

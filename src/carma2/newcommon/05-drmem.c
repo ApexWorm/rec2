@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "05-drmem.h"
@@ -425,6 +425,7 @@ br_size_t C2_HOOK_CDECL DRStdlibInquire(br_uint_8 type) {
 
 // FUNCTION: CARMA2_HW 0x0044c9d0
 // FUNCTION: CARMA2_SW 0x0044c780
+// FUNCTION: CARMA2_CHEAT 0x0044cf20
 br_uint_32 C2_HOOK_CDECL Claim4ByteAlignment(br_uint_8 type) {
     return 4;
 }

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "matrix34.h"
@@ -559,6 +559,7 @@ void C2_HOOK_CDECL BrMatrix34TApply(br_vector4* A, const br_vector4* B, const br
 
 // FUNCTION: CARMA2_HW 0x00533620
 // FUNCTION: CARMA2_SW 0x0052ecc0
+// FUNCTION: CARMA2_CHEAT 0x00539210
 void C2_HOOK_CDECL BrMatrix34TApplyP(br_vector3* A, const br_vector3* B, const br_matrix34* C) {
 
     // translation elements are presumed zero or irrelevant
@@ -658,6 +659,7 @@ void C2_HOOK_CDECL BrMatrix34PostRotateZ(br_matrix34* mat, br_angle rz) {
 
 // FUNCTION: CARMA2_HW 0x00533d40
 // FUNCTION: CARMA2_SW 0x0052f3e0
+// FUNCTION: CARMA2_CHEAT 0x00539930
 void C2_HOOK_CDECL BrMatrix34PreRotate(br_matrix34* mat, br_angle r, const br_vector3* axis) {
 
     BrMatrix34Rotate(&mattmp2, r, axis);
@@ -717,6 +719,7 @@ void C2_HOOK_CDECL BrMatrix34PostScale(br_matrix34* mat, br_scalar sx, br_scalar
 
 // FUNCTION: CARMA2_HW 0x00533fd0
 // FUNCTION: CARMA2_SW 0x0052f670
+// FUNCTION: CARMA2_CHEAT 0x00539bc0
 void C2_HOOK_CDECL BrMatrix34PreShearX(br_matrix34* mat, br_scalar sy, br_scalar sz) {
 
     BrMatrix34ShearX(&mattmp2, sy, sz);

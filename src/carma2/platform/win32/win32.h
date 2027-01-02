@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef C2_WIN32_WIN32_H
@@ -47,10 +47,10 @@ extern int gKeyboardBufferLength;
 extern unsigned char gKeyboardBuffer[20];
 
 extern int gPerformanceCounterInitialized;
-extern LARGE_INTEGER gPerformanceCounterStart;
-extern LARGE_INTEGER gPerformanceCounterFrequency_s;
-extern LARGE_INTEGER gPerformanceCounterFrequency_ms;
-extern LARGE_INTEGER gPerformanceCounterFrequency_us;
+extern ULARGE_INTEGER gPerformanceCounterStart;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_s;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_ms;
+extern ULARGE_INTEGER gPerformanceCounterFrequency_us;
 
 extern tU32 gTime_app_activated;
 

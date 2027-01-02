@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "72-interface-quit.h"
@@ -12,6 +12,7 @@
 #include "72-interface-main.h"
 
 // GLOBAL: CARMA2_HW 0x00649df0
+// GLOBAL: CARMA2_SW 0x00644d20
 // GLOBAL: CARMA2_CHEAT 0x00650670
 tFrontend_spec gFrontend_QUIT = {
     "Quit",

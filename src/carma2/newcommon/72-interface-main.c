@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "72-interface-main.h"
@@ -23,7 +23,7 @@ tFrontend_spec gFrontend_MAIN = {
     26,
     MainMenuInfunc,
     MainMenuOutfunc,
-    NULL /* FIXME: FRONTEND_MainMenuHandler */,
+    FRONTEND_MainMenuHandler,
     &gFrontend_OPTIONS,
     0,
     0,

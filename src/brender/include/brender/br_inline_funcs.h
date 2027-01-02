@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef BR_INLINE_FUNCS_H
@@ -150,11 +150,11 @@
         }                                                        \
     } while (0)
 
-#define BrVector3NormaliseQuick(v1, v2)                                  \
-    do {                                                                 \
-        br_scalar _scale;                                                \
-        _scale = 1.0 / (BR_LENGTH3((v2)->v[0], (v2)->v[1], (v2)->v[2])); \
-        BrVector3Scale(v1, v2, _scale);                                  \
+#define BrVector3NormaliseQuick(v1, v2)                                               \
+    do {                                                                              \
+        br_scalar _scale;                                                             \
+        _scale = (br_scalar)(1.0 / (BR_LENGTH3((v2)->v[0], (v2)->v[1], (v2)->v[2]))); \
+        BrVector3Scale(v1, v2, _scale);                                               \
     } while (0)
 
 #define BrVector4Copy(v1, v2)    \

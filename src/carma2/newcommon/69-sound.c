@@ -3,18 +3,21 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "69-sound.h"
 
 #include "00-car.h"
 #include "08-loading1.h"
+#include "18-graphics2.h"
 #include "23-piping.h"
 #include "28-world3.h"
 #include "30-opponent.h"
+#include "37-brucetrk.h"
 #include "41-utility.h"
 #include "52-errors.h"
+#include "55-volume.h"
 #include "70-packfile.h"
 #include "globvars.h"
 #include "platform.h"
@@ -142,32 +145,32 @@ tS3_outlet* gEffects_outlet = NULL;
 // GLOBAL: CARMA2_HW 0x00684600
 // GLOBAL: CARMA2_SW 0x0067ed40
 // GLOBAL: CARMA2_CHEAT 0x0068bea8
-tS3_outlet* gCar_outlet;
+tS3_outlet* gCar_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x00684604
 // GLOBAL: CARMA2_SW 0x0067ed44
 // GLOBAL: CARMA2_CHEAT 0x0068beac
-tS3_outlet* gEngine_outlet;
+tS3_outlet* gEngine_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x00684608
 // GLOBAL: CARMA2_SW 0x0067ed48
 // GLOBAL: CARMA2_CHEAT 0x0068beb0
-tS3_outlet* gDriver_outlet;
+tS3_outlet* gDriver_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x0068460c
 // GLOBAL: CARMA2_SW 0x0067ed4c
 // GLOBAL: CARMA2_CHEAT 0x0068beb4
-tS3_outlet* gPedestrians_outlet;
+tS3_outlet* gPedestrians_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x00684610
 // GLOBAL: CARMA2_SW 0x0067ed50
 // GLOBAL: CARMA2_CHEAT 0x0068beb8
-tS3_outlet* gMusic_outlet;
+tS3_outlet* gMusic_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x00684614
 // GLOBAL: CARMA2_SW 0x0067ed54
 // GLOBAL: CARMA2_CHEAT 0x0068bebc
-tS3_outlet* gXXX_outlet;
+tS3_outlet* gXXX_outlet = NULL;
 
 // GLOBAL: CARMA2_HW 0x0079e160
 // GLOBAL: CARMA2_SW 0x007946c0
@@ -228,6 +231,16 @@ tU32 gNext_sound_generator_munging;
 // GLOBAL: CARMA2_CHEAT 0x007a582c
 int gCount_environmental_sound_sources;
 
+// GLOBAL: CARMA2_HW 0x0079e140
+// GLOBAL: CARMA2_SW 0x007946a0
+// GLOBAL: CARMA2_CHEAT 0x007a57e0
+undefined4 gDAT_0079e140;
+
+// GLOBAL: CARMA2_HW 0x0079e1a0
+// GLOBAL: CARMA2_SW 0x00794700
+// GLOBAL: CARMA2_CHEAT 0x007a5840
+tEnvironment_sound_generator_info gEnvironmental_sound_sources_buffer[2][20];
+
 // FUNCTION: CARMA2_HW 0x00500060
 // FUNCTION: CARMA2_SW 0x004fb940
 // FUNCTION: CARMA2_CHEAT 0x00505d10
@@ -253,21 +266,21 @@ void C2_HOOK_FASTCALL UsePathFileToDetermineIfFullInstallation(void) {
 
     if (PDCheckDriveExists(path_file)) {
         fp = PFfopen(path_file, "rt");
-        if (fp == NULL) {
-            return;
+        if (fp != NULL) {
+            line1[0] = '\0';
+            line2[0] = '\0';
+            line3[0] = '\0';
+            GetALineWithNoPossibleService(fp, line1);
+            GetALineWithNoPossibleService(fp, line2);
+            GetALineWithNoPossibleService(fp, line3);
+            PFfclose(fp);
+            if (strcmp(line3, "Full") == 0) {
+                gCD_fully_installed = 1;
+            }
         }
-        line1[0] = '\0';
-        line2[0] = '\0';
-        line3[0] = '\0';
-        GetALineWithNoPossibleService(fp, line1);
-        GetALineWithNoPossibleService(fp, line2);
-        GetALineWithNoPossibleService(fp, line3);
-        PFfclose(fp);
-        if (strcmp(line3, "Full") != 0) {
-            return;
-        }
+    } else {
+        gCD_fully_installed = 1;
     }
-    gCD_fully_installed = 1;
 }
 
 // FUNCTION: CARMA2_HW 0x00455080
@@ -324,7 +337,7 @@ void C2_HOOK_FASTCALL InitSound(void) {
         gMusic_available = gMusic_outlet != NULL;
         DRS3SetOutletVolume(gMusic_outlet, gProgram_state.music_volume);
     }
-    if (gSound_detail_level != gOld_sound_detail_level) {
+    if (gOld_sound_detail_level != gSound_detail_level) {
         if (gCar_outlet != NULL) {
             S3ReleaseOutlet(gCar_outlet);
             gCar_outlet = NULL;
@@ -687,7 +700,7 @@ void C2_HOOK_FASTCALL InitSoundSources(void) {
 
         for (i = 0; i < (int)REC2_ASIZE(gEnvironment_sound_sources); i++) {
 
-            gEnvironment_sound_sources[i].field_0x10 = NULL;
+            gEnvironment_sound_sources[i].field_0x10 = 0;
             if (gEnvironment_sound_sources[i].source == NULL) {
                 gEnvironment_sound_sources[i].source = S3CreateSoundSourceBR(&gEnvironment_sound_sources[i].position, &gZero_v__car, gXXX_outlet);
                 if (gEnvironment_sound_sources[i].source != NULL) {
@@ -799,7 +812,9 @@ void C2_HOOK_FASTCALL MungeEngineNoise(void) {
         return;
     }
     BrVector3Copy(&gCamera_position, (br_vector3*)gCamera_to_world.m[3]);
-    BrVector3Scale(&gCamera_left, (br_vector3*)gCamera_to_world.m[0], -1.0f);
+    gCamera_left.v[0] = gCamera_to_world.m[0][0] * -1.0f;
+    gCamera_left.v[1] = gCamera_to_world.m[0][1] * -1.0f;
+    gCamera_left.v[2] = gCamera_to_world.m[0][2] * -1.0f;
     dx = gCamera_to_world.m[3][0] - gOld_camera_position.v[0];
     dy = gCamera_to_world.m[3][1] - gOld_camera_position.v[1];
     dz = gCamera_to_world.m[3][2] - gOld_camera_position.v[2];
@@ -1079,7 +1094,7 @@ void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpe
             break;
 #endif
         }
-        pSpec->max_deviation = BR_FIXED_INT(GetAnInt(pF)) / 100;
+        pSpec->max_deviation = S3_FIXED_INT(GetAnInt(pF)) / 100;
         pSpec->count_sound_alternatives = GetAnInt(pF);
 
         C2_HOOK_BUG_ON(REC2_ASIZE(pSpec->sound_alternatives) != 5);
@@ -1094,17 +1109,228 @@ void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpe
     }
 }
 
-// TryToSetEnvironmentalSound
+inline void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, int pArg2, void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume) {
+    int i;
+    int free_index;
+    tEnvironment_sound_source* source;
 
-// DoAnEnvironmentalSound
+    free_index = -1;
+    for (i = 0, source = gEnvironment_sound_sources; i < (int)REC2_ASIZE(gEnvironment_sound_sources); i++, source++) {
+        if (source->field_0x10 == pArg2 && source->field_0x14 == pSrc_object) {
+            break;
+        }
+        if (source->field_0x10 == 0) {
+            free_index = i;
+        }
+    }
+    if (i == REC2_ASIZE(gEnvironment_sound_sources)) {
+        if (free_index >= 0) {
+            source = &gEnvironment_sound_sources[free_index];
+            source->field_0x10 = pArg2;
+            source->field_0x14 = pSrc_object;
+        } else {
+            source = NULL;
+        }
+    }
+    if (source != NULL) {
+        source->position = *pPos;
+        source->field_0x18 = 1;
+        S3UpdateSoundSource(gXXX_outlet,
+            (tU16)pEnv_info->sound_alternatives[IRandomBetween(0, pEnv_info->count_sound_alternatives - 1)],
+            source->source, -1.0f, -1, -1, pVolume,
+            IRandomPosNeg(pEnv_info->max_deviation) + S3_FIXED_INT(1), -1);
+    }
+}
 
-// DoEnvSound
+// FUNCTION: CARMA2_HW 0x00456c60
+// FUNCTION: CARMA2_SW 0x004569f0
+// FUNCTION: CARMA2_CHEAT 0x004570e0
+void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume, br_vector3* pPos) {
+    tU32 the_time;
+    int start_sound;
 
-// FoundSoundSource
+    the_time = GetTotalTime();
+    start_sound = 0;
+    switch (pEnv_info->periodicity) {
+    case kSoundFxPeriodicity_Random:
+        if (the_time >= pEnv_info->field_0xc) {
+            start_sound = 1;
+            pEnv_info->field_0xc = IRandomBetween(pEnv_info->random.min_gap, pEnv_info->random.max_gap) + the_time;
+        }
+        break;
+    case kSoundFxPeriodicity_Periodic:
+        if (the_time >= pEnv_info->field_0xc) {
+            start_sound = 1;
+            if (the_time - pEnv_info->field_0xc > (tU32)pEnv_info->period) {
+                pEnv_info->field_0xc = the_time + pEnv_info->period;
+            } else {
+                pEnv_info->field_0xc += pEnv_info->period;
+            }
+        }
+        break;
+    case kSoundFxPeriodicity_Continuous:
+        TryToSetEnvironmentalSound(pPos, 1, pSrc_object, pEnv_info, pVolume);
+        gDAT_0079e140 = 1;
+        break;
+    default:
+        break;
+    }
+    if (start_sound) {
+        DRS3StartSound3D(gXXX_outlet,
+            (tU16)pEnv_info->sound_alternatives[IRandomBetween(0, pEnv_info->count_sound_alternatives - 1)],
+            pPos,
+            &gZero_v__car,
+            1,
+            pVolume,
+            IRandomPosNeg(pEnv_info->max_deviation) + S3_FIXED_INT(1),
+            S3_FIXED_INT(1));
+    }
+}
 
-// MungeSoundGenerators
+// FUNCTION: CARMA2_HW 0x00456af0
+// FUNCTION: CARMA2_SW 0x00456880
+// FUNCTION: CARMA2_CHEAT 0x00456f70
+void C2_HOOK_FASTCALL DoEnvSound(tSpecial_volume* pVolume, br_vector3* pP, tSpecial_volume_soundfx_type pType, tSpecial_volume_soundfx_data* pSound_data, float pSound_dist, br_vector3* pSound_dir) {
+    br_vector3 pos;
+    br_vector3 dir;
 
-// MungeEnvironmentalSound
+    if (gAmbient_sound && pType != kSoundFx_None) {
+        if (pType == kSoundFx_Saturated) {
+            if (pSound_dist != 0.0f) {
+                BrVector3Normalise(&dir, pSound_dir);
+                BrVector3Scale(&dir, &dir, -pSound_dist);
+                BrVector3Add(&pos, pP, &dir);
+            } else {
+                BrVector3Copy(&pos, pP);
+            }
+        } else {
+            pos.v[0] = SRandomPosNeg(10.0f) + pP->v[0];
+            pos.v[1] = SRandomPosNeg(10.0f) + pP->v[1];
+            pos.v[2] = SRandomPosNeg(10.0f) + pP->v[2];
+        }
+        DoAnEnvironmentalSound(pVolume, pSound_data, (int)((float)((10.0f - pSound_dist) * 255.0f) / 10.0f), &pos);
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x00457260
+// FUNCTION: CARMA2_SW 0x00456ff0
+// FUNCTION: CARMA2_CHEAT 0x004576e0
+intptr_t C2_HOOK_FASTCALL FoundSoundSource(br_actor* pActor, void* pContext) {
+    tEnvironment_sound_generator_vector* vector;
+    tEnvironment_sound_generator_info* info;
+
+    vector = pContext;
+    if (vector->count < 20) {
+        info = &vector->sources[vector->count];
+        vector->count++;
+        info->actor = pActor;
+        info->generator = &gProgram_state.track_sound_generators[10 * (pActor->model->identifier[1] - '0') + pActor->model->identifier[2] - '0'];
+        if (info->generator->type == kSoundGeneratorType_noncar && pActor->identifier[3] == '!') {
+            info->soundfx = info->generator->fx2_noncar;
+        } else {
+            info->soundfx = info->generator->fx;
+        }
+        BrVector3Copy(&info->pos, &pActor->t.t.translate.t);
+    }
+    return 0;
+}
+
+// FUNCTION: CARMA2_HW 0x00456ea0
+// FUNCTION: CARMA2_SW 0x00456c30
+// FUNCTION: CARMA2_CHEAT 0x00457320
+void C2_HOOK_FASTCALL MungeSoundGenerators(void) {
+    int i;
+    int j;
+    int src_count;
+    tU32 the_time;
+    tEnvironment_sound_generator_vector found_sources;
+    tTrackSoundGenerator* generator;
+    tEnvironment_sound_generator_info* src;
+    tEnvironment_sound_generator_info* src_prev;
+    tNon_car_spec* non_car;
+    br_actor* actor;
+    void* src_obj;
+    float distance;
+
+    the_time = GetTotalTime();
+    if (gAmbient_sound) {
+        if (the_time - gNext_sound_generator_munging >= 200) {
+            gNext_sound_generator_munging += 200;
+            found_sources.count = 0;
+            found_sources.sources = gEnvironmental_sound_sources_buffer[gEnvironmental_sound_sources_buffer_index ^ 1];
+            ProcessNearbyActors(&gProgram_state.track_spec, (br_vector3*)gCamera_to_world.m[3], 10.0f, 1, ')', 0, 0x1003, FoundSoundSource, &found_sources);
+            generator = gProgram_state.track_sound_generators;
+            for (i = 0; i < gProgram_state.count_track_sound_generators; i++, generator++) {
+                if (generator->type == kSoundGeneratorType_point && (float)sqrt(Vector3DistanceSquared(&generator->point, (br_vector3*)gCamera_to_world.m[3])) < 100.0f) {
+                    src = &found_sources.sources[found_sources.count];
+                    found_sources.count++;
+                    src->generator = generator;
+                    src->soundfx = generator->fx;
+                    src->pos = generator->point;
+                    src->actor = NULL;
+                }
+            }
+            for (i = 0; i < gNum_active_non_cars; i++) {
+                non_car = gActive_non_car_list[i];
+                actor = non_car->collision_info->actor;
+                if (actor != NULL && actor->model != NULL
+                        && actor->model->identifier != NULL && actor->model->identifier[0] == ')'
+                        && Vector3DistanceSquared(&actor->t.t.translate.t, (br_vector3*)gCamera_to_world.m[3]) < 100.0f) {
+                    src_count = found_sources.count;
+                    FoundSoundSource(actor, &found_sources);
+                    if (found_sources.count > src_count && !Vector3IsZero(&non_car->collision_info->v)) {
+                        found_sources.sources[src_count].soundfx = found_sources.sources[src_count].generator->fx1_noncar;
+                    }
+                }
+            }
+            src = found_sources.sources;
+            for (i = 0; i < found_sources.count; i++, src++) {
+                src_prev = gEnvironmental_sound_sources_buffer[gEnvironmental_sound_sources_buffer_index];
+                for (j = 0; j < gCount_environmental_sound_sources; j++, src_prev++) {
+                    if (src_prev->generator == src->generator && src_prev->actor == src->actor) {
+                        src->soundfx.field_0xc = src_prev->soundfx.field_0xc;
+                        break;
+                    }
+                }
+            }
+            gEnvironmental_sound_sources_buffer_index ^= 1;
+            gCount_environmental_sound_sources = found_sources.count;
+        }
+        src = gEnvironmental_sound_sources_buffer[gEnvironmental_sound_sources_buffer_index];
+        for (i = 0; i < gCount_environmental_sound_sources; i++, src++) {
+            distance = (float)sqrt(Vector3DistanceSquared(&src->pos, (br_vector3*)gCamera_to_world.m[3]));
+            if (src->actor != NULL) {
+                src_obj = src->actor;
+            } else {
+                src_obj = src->generator;
+            }
+            DoAnEnvironmentalSound(src_obj, &src->soundfx, (int)(((10.0f - distance) * 255.0f) / 10.0f), &src->pos);
+        }
+    }
+}
+
+// FUNCTION: CARMA2_HW 0x00456e20
+// FUNCTION: CARMA2_SW 0x00456bb0
+// FUNCTION: CARMA2_CHEAT 0x004572a0
+void C2_HOOK_FASTCALL MungeEnvironmentalSound(void) {
+    int i;
+
+    if (gAmbient_sound) {
+        for (i = 0; i < (int)REC2_ASIZE(gEnvironment_sound_sources); i++) {
+            gEnvironment_sound_sources[i].field_0x18 = 0;
+        }
+        if (!gFaded_palette) {
+            FindSpecialVolume((br_vector3*)gCamera_to_world.m[3], NULL, 1);
+            MungeSoundGenerators();
+        }
+        for (i = 0; i < (int)REC2_ASIZE(gEnvironment_sound_sources); i++) {
+            if (gEnvironment_sound_sources[i].field_0x18 == 0 && gEnvironment_sound_sources[i].field_0x10 != 0) {
+                S3UpdateSoundSource(gXXX_outlet, -1, gEnvironment_sound_sources[i].source, -1.0f, -1, -1, 0, -1, -1);
+                gEnvironment_sound_sources[i].field_0x10 = 0;
+            }
+        }
+    }
+}
 
 void C2_HOOK_FASTCALL BuggerModelName(tTrack_spec* pTrack_spec, const char* pName, int pIndex) {
     br_model* model;

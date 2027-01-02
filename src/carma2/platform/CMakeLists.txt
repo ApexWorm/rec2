@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
-# Copyright 2022-2026 rec2 developers
+# Copyright 2022-2027 rec2 developers
 
 foreach(edition ${REC2_EDITIONS})
     add_library(c2_platform${edition} STATIC
@@ -47,9 +47,13 @@ foreach(edition ${REC2_EDITIONS})
                 DirectX::dinput
                 DirectX::dxguid
                 winmm
-                ws2_32
                 IForce2::IForce2
         )
+        if(REC2_MATCHING)
+            target_link_libraries(c2_platform${edition} PRIVATE wsock32)
+        else()
+            target_link_libraries(c2_platform${edition} PRIVATE ws2_32)
+        endif()
         if(SOUND_ENABLED)
             target_link_libraries(c2_platform${edition} PRIVATE dsound)
             target_compile_definitions(c2_platform${edition} PRIVATE DSOUND_ENABLED)

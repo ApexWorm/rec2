@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "sdl3_net.h"
@@ -231,6 +231,11 @@ tU32 PDNetExtractGameID(const tNet_game_details* pDetails) {
 tU32 PDNetExtractPlayerID(void) {
     dr_dprintf("PDNetExtractPlayerID()");
     return AddressID(gPtr_local_address);
+}
+
+int PDNetInitClient(void) {
+    dr_dprintf("PDNetInitClient()");
+    return 0;
 }
 
 void PDNetSetPlayerSystemInfo(tNet_game_player_info* pPlayer, void* pSender_address) {

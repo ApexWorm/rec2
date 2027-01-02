@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "win32_sound.h"
@@ -576,7 +576,11 @@ int C2_HOOK_FASTCALL FUN_00569f85(tS3_channel* pChannel) {
 // FUNCTION: CARMA2_CHEAT 0x0056fe51
 int C2_HOOK_FASTCALL PDS3IsCDAPlaying(void) {
 
+#ifdef REC2_CHEAT
+    if (gPDS3_cda_media_present) {
+#else
     if (gS3_CDA_enabled && gPDS3_cda_media_present) {
+#endif
         return gPDS3_cda_is_playing;
     }
     return 0;

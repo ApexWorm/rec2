@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "fontptrs.h"
@@ -14,6 +14,8 @@
 
 
 // GLOBAL: CARMA2_HW 0x0066d7b8
+// GLOBAL: CARMA2_SW 0x00667f48
+// GLOBAL: CARMA2_CHEAT 0x00675068
 br_font* BrFontFixed3x5 = &br_font3x5f;
 
 // GLOBAL: CARMA2_HW 0x0066d7bc
