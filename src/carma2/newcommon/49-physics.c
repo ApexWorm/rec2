@@ -1682,16 +1682,16 @@ void C2_HOOK_FASTCALL GroupTogether(tPhysics_object* pObject_1, tPhysics_object*
                 gPHIL_collision_group++;
             }
         } else if (pObject_1->field_0x1dc == 0) {
-            if (pObject_2->field_0x1dc == 0) {
+            if (pObject_2->field_0x1dc != 0) {
+                SetGroup(pObject_1, pObject_2->field_0x1dc);
+                pObject_1->field183_0x1d8 = pObject_2->field183_0x1d8;
+                pObject_2->field183_0x1d8 = pObject_1;
+            } else {
                 SetGroup(pObject_1, gPHIL_collision_group);
                 SetGroup(pObject_2, gPHIL_collision_group);
                 pObject_1->field183_0x1d8 = pObject_2;
                 pObject_2->field183_0x1d8 = pObject_1;
                 gPHIL_collision_group++;
-            } else {
-                SetGroup(pObject_1, pObject_2->field_0x1dc);
-                pObject_1->field183_0x1d8 = pObject_2->field183_0x1d8;
-                pObject_2->field183_0x1d8 = pObject_1;
             }
         } else if (pObject_2->field_0x1dc == 0) {
             SetGroup(pObject_2, pObject_1->field_0x1dc);
