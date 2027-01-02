@@ -15,6 +15,8 @@
 extern int gINT_00692dc8;
 extern int gJoint_limit_10_hit;
 extern int gPrepared_objects;
+extern tPhysics_object** gReduced_object_list;
+extern int gReduced_object_not_moving;
 extern int gCount_friction_forces;
 extern tPhysics_joint_force gFriction_forces[50];
 extern int gPHIL_collision_group;
@@ -238,7 +240,7 @@ extern int C2_HOOK_FASTCALL FlagsAreGo(tPhysics_object* pCollision_1, tPhysics_o
 
 // CollideObjectWithReducedObjectList
 
-// AddObjectToReducedList
+extern void C2_HOOK_FASTCALL AddObjectToReducedList(tPhysics_object* pObject, tPhysics_object** pList);
 
 // ReducedFindObjectCollisions
 
@@ -330,9 +332,9 @@ extern void C2_HOOK_FASTCALL ApplyDiminishingTorque(tPhysics_object* pObject, co
 
 extern void OrderObjectListOnX(tPhysics_object** pObject_list);
 
-// SwapPair
+extern void C2_HOOK_FASTCALL SwapPair(tPhysics_object* pObject_1, tPhysics_object* pObject_2);
 
-// CheckObjectsPostionInList
+extern void C2_HOOK_FASTCALL CheckObjectsPostionInList(tPhysics_object* pObject, tPhysics_object** pList);
 
 // TestForWrongAnswer
 
