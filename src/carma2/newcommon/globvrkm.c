@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "globvrkm.h"
@@ -48,6 +48,7 @@ tU32 gCar_to_view_id;
 
 // GLOBAL: CARMA2_HW 0x0068b914
 // GLOBAL: CARMA2_SW 0x00685e5c
+// GLOBAL: CARMA2_CHEAT 0x006931b8
 int gCamera_reset;
 
 // GLOBAL: CARMA2_HW 0x0068b90c

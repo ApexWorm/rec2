@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_72_INTERFACE_H
@@ -309,13 +309,13 @@ extern int C2_HOOK_FASTCALL KeepInRange(int pIndex, int pRange);
 
 extern int C2_HOOK_FASTCALL WrecksOutFunc(tFrontend_spec* pFrontend);
 
-// WrecksUpdateFunc
+extern int C2_HOOK_FASTCALL WrecksUpdateFunc(tFrontend_spec* pFrontend);
 
-// GotItAlready
+extern int C2_HOOK_FASTCALL GotItAlready(tCar_spec* pCar);
 
-// GetCarSelectedByMouse
+extern int C2_HOOK_FASTCALL GetCarSelectedByMouse(int pX, int pY);
 
-extern int C2_HOOK_CDECL WreckPick(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg);
+extern int C2_HOOK_CDECL WreckPick(br_actor* pActor, br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg);
 
 extern intptr_t C2_HOOK_CDECL HeirarchyPick(br_actor* a, void* ref);
 

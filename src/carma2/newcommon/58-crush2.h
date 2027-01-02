@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_58_CRUSH2_H
@@ -34,11 +34,11 @@ extern int C2_HOOK_FASTCALL SetKnackeredFlag(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL DamageUnit2(tCar_spec *pCar, tDamage_type pDamage_type, int pMagnitude);
 
-// RecordLastDamage
+extern void C2_HOOK_FASTCALL RecordLastDamage(tCar_spec* pCar);
 
 extern void C2_HOOK_FASTCALL DoDamage(tCar_spec* pCar, tDamage_type pDamage_type, float pMagnitude, float pNastiness);
 
-extern void C2_HOOK_FASTCALL CalcModifiedLocation(tCar_spec* pCar);
+// CalcModifiedLocation
 
 extern void C2_HOOK_FASTCALL DoPratcamHit(br_vector3* pVelocity);
 

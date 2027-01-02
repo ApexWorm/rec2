@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "27-powerup.h"
@@ -2618,9 +2618,9 @@ void C2_HOOK_FASTCALL PositionMine(tShit_mine* pMine, tCar_spec* pCar) {
 inline void C2_HOOK_FASTCALL MineSound(tShit_mine* pMine) {
 
     if (pMine->flags & 0x40) {
-        DRS3StartSound3D(gCar_outlet, eSOundId_MortarLaunch_Sonic, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
+        DRS3StartSound3D(gCar_outlet, eSoundId_MortarLaunch_Sonic, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
     } else {
-        DRS3StartSound3D(gCar_outlet, eSOundId_MineShit_Mine, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
+        DRS3StartSound3D(gCar_outlet, eSoundId_MineShit_Mine, &pMine->collision_info->actor->t.t.translate.t, &gZero_v__car, 1, 255, S3_FIXED_INT(1), S3_FIXED_INT(1));
     }
     if (pMine->field_0x30 != NULL && pMine->field_0x30->driver == eDriver_local_human) {
         PlayExclusiveFFBEffect("Mine_Shit", 0);

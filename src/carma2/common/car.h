@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_CAR_H
@@ -28,7 +28,7 @@ extern br_vector3 gAverage_grid_position;
 
 extern int gTesting_car_for_sensible_place;
 extern tWorld_callbacks gWorld_callbacks;
-extern tPhysics_callbacks gCar_physics_callbacks;
+extern const tPhysics_callbacks gCar_physics_callbacks;
 extern int gFace_count;
 extern tFace_ref gFace_list__car[300];
 extern int gCamera_mode;
