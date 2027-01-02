@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "globvars.h"
@@ -397,6 +397,11 @@ br_model* gBlend_model;
 // GLOBAL: CARMA2_HW 0x0074cf94
 // GLOBAL: CARMA2_CHEAT 0x00754634
 br_model* gBlend_model2;
+
+// GLOBAL: CARMA2_HW 0x0074cf98
+// GLOBAL: CARMA2_SW 0x007434ec
+// GLOBAL: CARMA2_CHEAT 0x00754638
+int gJoystick_self_centre;
 
 // GLOBAL: CARMA2_HW 0x0074caac
 // GLOBAL: CARMA2_CHEAT 0x0075414c

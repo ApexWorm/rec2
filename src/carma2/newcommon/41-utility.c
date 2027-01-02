@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "41-utility.h"
@@ -37,6 +37,12 @@
 // GLOBAL: CARMA2_SW 0x006a5448
 // GLOBAL: CARMA2_CHEAT 0x006b3588
 tU32 last_service;
+
+/* FIXME: name and file unknown */
+// GLOBAL: CARMA2_HW 0x00661678
+// GLOBAL: CARMA2_SW 0x0065bfd0
+// GLOBAL: CARMA2_CHEAT 0x00668eb0
+br_vector3 gBR_VECTOR3_00661678 = { { 0.0f, 1.0f, 0.0f } };
 
 // GLOBAL: CARMA2_HW 0x006b5f40
 // GLOBAL: CARMA2_SW 0x006acc20
@@ -1167,6 +1173,9 @@ int C2_HOOK_FASTCALL PDCheckDriveExists(const char* pThe_path) {
     return PDCheckDriveExists2(pThe_path, NULL, 0);
 }
 
+// FUNCTION: CARMA2_HW 0x00515b00
+// FUNCTION: CARMA2_SW 0x00510f70
+// FUNCTION: CARMA2_CHEAT 0x0051b4f0
 br_actor* C2_HOOK_FASTCALL CloneActor(br_actor* pActor) {
     br_actor *clone;
     br_actor *child;
@@ -1372,6 +1381,7 @@ void C2_HOOK_FASTCALL DRModelUpdateAndKevificateMaterials(br_model* pModel, br_u
 }
 
 // FUNCTION: CARMA2_HW 0x00516010
+// FUNCTION: CARMA2_SW 0x00511480
 // FUNCTION: CARMA2_CHEAT 0x0051ba30
 int C2_HOOK_FASTCALL DRModelUpdateDeluxTurbo(br_actor* pActor, br_model* pModel, br_uint_16 pFlags) {
 

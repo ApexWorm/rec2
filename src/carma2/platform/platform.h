@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef C2_PLATFORM_H
@@ -186,6 +186,9 @@ extern tButtonJoystickInfo* C2_HOOK_FASTCALL PDGetCurrentJoystickData(void);
 extern int C2_HOOK_FASTCALL PDIsJoystickAvailable(int pIndex);
 extern const char* C2_HOOK_FASTCALL GetCurrentJoystickName(void);
 extern void C2_HOOK_FASTCALL PDSetJoystickFFBGain(int pGain);
+/* FIXME: names of the next two unknown (Windows-only force feedback helpers called by CalcForce) */
+extern int C2_HOOK_FASTCALL PDSetJoystickFrictionFFB(int pGain);
+extern int C2_HOOK_FASTCALL PDSetJoystickForceFFB(int pForce);
 extern int C2_HOOK_FASTCALL PDEnableJoysticks(void);
 extern int C2_HOOK_FASTCALL PDDisableJoysticks(void);
 

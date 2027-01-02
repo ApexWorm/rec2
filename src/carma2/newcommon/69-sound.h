@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_69_SOUND_H
@@ -101,15 +101,15 @@ extern int C2_HOOK_FASTCALL GetSoundDetailLevel(void);
 
 extern void C2_HOOK_FASTCALL ReadSoundSpec(FILE* pF, tSpecial_volume_soundfx_data* pSpec);
 
-// TryToSetEnvironmentalSound
+extern void C2_HOOK_FASTCALL TryToSetEnvironmentalSound(const br_vector3* pPos, int pArg2, void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume);
 
-// DoAnEnvironmentalSound
+extern void C2_HOOK_FASTCALL DoAnEnvironmentalSound(void* pSrc_object, tSpecial_volume_soundfx_data* pEnv_info, int pVolume, br_vector3* pPos);
 
-// DoEnvSound
+extern void C2_HOOK_FASTCALL DoEnvSound(tSpecial_volume* pVolume, br_vector3* pP, tSpecial_volume_soundfx_type pType, tSpecial_volume_soundfx_data* pSound_data, float pSound_dist, br_vector3* pSound_dir);
 
-// FoundSoundSource
+extern intptr_t C2_HOOK_FASTCALL FoundSoundSource(br_actor* pActor, void* pContext);
 
-// MungeSoundGenerators
+extern void C2_HOOK_FASTCALL MungeSoundGenerators(void);
 
 extern void C2_HOOK_FASTCALL MungeEnvironmentalSound(void);
 

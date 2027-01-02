@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_18_GRAPHICS2_H
@@ -24,6 +24,7 @@ extern int gCursor_tinted_bottom;
 extern int gCursor_tinted_right;
 extern int gCursor_tinted_center;
 extern int gCursor_line_width;
+extern int gFaded_palette;
 
 extern tTransient_bm gTransient_bitmaps[50];
 extern int gMouse_started;

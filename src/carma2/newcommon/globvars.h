@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_GLOBVARS_H
@@ -101,6 +101,7 @@ extern br_material* gLine_material;
 
 extern br_model* gBlend_model;
 extern br_model* gBlend_model2;
+extern int gJoystick_self_centre;
 extern br_actor* gBlend_actor;
 extern tBRender_smoke gBR_smoke_structs[35];
 
