@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "brstdmem.h"
@@ -15,6 +15,7 @@
 // Global variables
 
 // GLOBAL: CARMA2_HW 0x0066fd70
+// GLOBAL: CARMA2_SW 0x0066a500
 // GLOBAL: CARMA2_CHEAT 0x00677620
 br_allocator BrStdlibAllocator = { "malloc", BrStdlibAllocate, BrStdlibFree, BrStdlibInquire, BrStdlibAlign };
 

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef REC2_LEXER_H
@@ -45,7 +45,7 @@ void C2_HOOK_CDECL BrLexerPosition(br_lexer* l, char* buf, br_size_t buf_size);
 
 br_fixed_ls C2_HOOK_CDECL BrParseFixed(br_lexer* l);
 
-br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l);
+extern br_float C2_HOOK_CDECL BrParseFloat(br_lexer* l);
 
 br_int_32 C2_HOOK_CDECL BrParseInteger(br_lexer* l);
 
