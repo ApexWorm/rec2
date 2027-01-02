@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_18_GRAPHICS2_H
@@ -15,12 +15,16 @@
 
 extern int gPHIL_doing_physics;
 
+extern int gFancy_line_center_palette_indexes[5];
+extern int gFancy_line_side_palette_indexes[5];
+
 extern int gCursor_tinted_top;
 extern int gCursor_tinted_left;
 extern int gCursor_tinted_bottom;
 extern int gCursor_tinted_right;
 extern int gCursor_tinted_center;
 extern int gCursor_line_width;
+extern int gFaded_palette;
 
 extern tTransient_bm gTransient_bitmaps[50];
 extern int gMouse_started;
@@ -42,6 +46,7 @@ extern void C2_HOOK_FASTCALL DRPixelmapShadedHRectFill(br_pixelmap* pMap, int pX
 extern void C2_HOOK_FASTCALL DRPixelmapShadedVRectFill(br_pixelmap* pMap, int pX, int pY, int pWidth, int pHeight, br_colour pColour);
 
 extern br_pixelmap* gBlend75_table;
+extern br_pixelmap* gBlend_palettes[4];
 extern int gCurrent_cursor_index;
 extern tMouse_coord gMouse_last_pos;
 extern int gNext_transient;

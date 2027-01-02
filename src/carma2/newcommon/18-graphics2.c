@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "18-graphics2.h"
@@ -33,7 +33,7 @@ int gFancy_line_center_palette_indexes[5] = { 1, 2, 3, 2, 1 };
 
 // GLOBAL: CARMA2_HW 0x006569b0
 // GLOBAL: CARMA2_SW 0x006517c0
-int gFancy_line_side_palette_indexes[5] = { 1, 2, 3, 2, 1 };
+int gFancy_line_side_palette_indexes[5] = { 0, 1, 2, 1, 0 };
 
 // GLOBAL: CARMA2_HW 0x0058fdc8
 // GLOBAL: CARMA2_SW 0x0058adc8
@@ -216,10 +216,15 @@ int gCurrent_cursor_index;
 // GLOBAL: CARMA2_CHEAT 0x007a6350
 int gMouse_last_x_coord;
 
+#ifdef REC2_SW
+// GLOBAL: CARMA2_SW 0x00795220
+br_pixelmap* gCursors[8] = { 0 };
+#endif
+
 // GLOBAL: CARMA2_HW 0x0079ecb4
 // GLOBAL: CARMA2_SW 0x00795240
 // GLOBAL: CARMA2_CHEAT 0x007a6354
-int gMouse_last_y_coord;
+int gMouse_last_y_coord = 0;
 
 // GLOBAL: CARMA2_HW 0x0067be94
 // GLOBAL: CARMA2_SW 0x00676604

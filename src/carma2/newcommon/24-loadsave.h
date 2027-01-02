@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_24_LOADSAVE_H
@@ -32,6 +32,6 @@ extern int C2_HOOK_FASTCALL DoLoadGame2(tSave_game* pSave_game);
 
 extern int C2_HOOK_FASTCALL DoLoadGame(int pIndex);
 
-// DoLoadMostRecentGame
+extern void C2_HOOK_FASTCALL DoLoadMostRecentGame(void);
 
 #endif // GUARD_24_LOADSAVE_H

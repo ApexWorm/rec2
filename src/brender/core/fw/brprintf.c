@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "brprintf.h"
@@ -51,6 +51,7 @@ br_int_32 C2_HOOK_CDECL BrSprintfN(char* buf, br_size_t buf_size, char* fmt, ...
 
 // FUNCTION: CARMA2_HW 0x0052d000
 // FUNCTION: CARMA2_SW 0x005286a0
+// FUNCTION: CARMA2_CHEAT 0x00532bf0
 int C2_HOOK_CDECL BrLogPrintf(char* fmt, ...) {
     int n;
     va_list args;

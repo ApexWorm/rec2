@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_16_GRAPHICS1_H
@@ -27,6 +27,7 @@ extern br_model* gShadow_model;
 extern br_actor* gShadow_actor;
 extern int gScreen_wobble_x;
 extern int gScreen_wobble_y;
+extern int gAR_fudge_headups;
 extern int gFrontend_wrecks_car_count;
 extern br_material* gMaterial_below;
 extern int gHud_actor_storage_size;
@@ -37,7 +38,7 @@ extern int gNumber_of_lollipops;
 extern br_scalar gYon_squared;
 extern int gHud_tinted4;
 
-// MungeClipPlane
+extern void C2_HOOK_FASTCALL MungeClipPlane(const br_vector3* pLight, const tCar_spec* pCar, const br_vector3* p1, const br_vector3* p2, const br_vector3* pOffset);
 
 // TryThisEdge
 

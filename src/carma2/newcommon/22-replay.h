@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_22_REPLAY_H
@@ -49,15 +49,15 @@ extern void C2_HOOK_FASTCALL DoActionReplayHeadups(void);
 
 // PostProcess
 
-// DoActionReplay
+extern void C2_HOOK_FASTCALL DoActionReplay(tU32 pFrame_period);
 
 // MoveToEndOfReplay
 
 // MoveToStartOfReplay
 
-// PollActionReplayControls
+extern void C2_HOOK_FASTCALL PollActionReplayControls(tU32* pFrame_period, tU32* pAverage_frame_period);
 
-// CheckReplayTurnOn
+extern void C2_HOOK_FASTCALL CheckReplayTurnOn(void);
 
 // InitializeActionReplayPix
 
@@ -71,7 +71,7 @@ extern void C2_HOOK_FASTCALL TurnOffActionReplay(void);
 
 extern void C2_HOOK_FASTCALL AfterActionReplay(void);
 
-// ToggleReplay
+extern void C2_HOOK_FASTCALL ToggleReplay(tU32* pFrame_period, tU32* pFrame_period_2);
 
 // DisplayMovieStatusPanel
 

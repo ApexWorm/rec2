@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "c2_hooks.h"
@@ -15,7 +15,7 @@
 #include "globvars.h"
 #include "08-loading1.h"
 #include "40-main.h"
-#include "61-pedestrn.h"
+#include "61-pedestrn-phys.h"
 #include "platform.h"
 
 #include "rec2_macros.h"

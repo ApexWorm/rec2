@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "prepmatl.h"
@@ -66,14 +66,14 @@ void C2_HOOK_CDECL BrMaterialUpdate(br_material* mat, br_uint_16 flags) {
         tvp++;
 
         tvp->t = BRT_BLEND_B;
-        tvp->v.b = mat->opacity != 255;
+        tvp->v.b = mat->opacity < 255;
         tvp++;
 
         tvp->t = BRT_SMOOTH_B;
         tvp->v.b = !!(mat->flags & BR_MATF_SMOOTH);
         tvp++;
 
-        tvp->t = BRT_BLEND_SUMMED;
+        tvp->t = BRT_ZTRANSPARENCY_B;
         tvp->v.b = !!(mat->flags & BR_MATF_DIM_BLENDING);
         tvp++;
 

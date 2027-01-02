@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef GUARD_19_FONT_H
@@ -43,6 +43,10 @@ extern void C2_HOOK_FASTCALL CreatePolyFont(int pFont, const char* pName, float 
 extern br_pixelmap* C2_HOOK_FASTCALL GetThisFuckingPixelmap(const char* path, const char* glyph_name, int loadFromDisk);
 
 extern void C2_HOOK_FASTCALL KillThePixies(void);
+
+#ifdef REC2_SW
+extern void C2_HOOK_FASTCALL ColourPixelmap(br_pixelmap* pMap, tU8 pColour);
+#endif
 
 extern void C2_HOOK_FASTCALL CheckAvailabilityOfThisFont(int pFont);
 

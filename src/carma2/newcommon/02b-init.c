@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "02-init.h"
@@ -29,20 +29,6 @@ int gDemo;
 // GLOBAL: CARMA2_SW 0x007438b4
 // GLOBAL: CARMA2_CHEAT 0x007549f4
 float gCamera_angle;
-
-// FUNCTION: CARMA2_HW 0x004815d0
-// FUNCTION: CARMA2_CHEAT 0x00481960
-void C2_HOOK_FASTCALL CheckTimedDemo(void) {
-    FILE* f;
-    tPath_name path;
-
-    PathCat(path, gApplication_path, "DEMO.TXT");
-    f = PFfopen(path, "rt");
-    gDemo = f != NULL;
-    if (gDemo) {
-        PFfclose(f);
-    }
-}
 
 // FUNCTION: CARMA2_HW 0x0047e560
 // FUNCTION: CARMA2_SW 0x0047e6f0

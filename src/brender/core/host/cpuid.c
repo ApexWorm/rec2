@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #include "cpuid.h"
@@ -20,6 +20,7 @@
 
 // GLOBAL: CARMA2_HW 0x0054053f
 // GLOBAL: CARMA2_SW 0x0053bbdf
+// GLOBAL: CARMA2_CHEAT 0x0054612f
 const br_token cpu_types[] = {
     BRT_INTEL_386,
     BRT_INTEL_386,

@@ -3,12 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  *
- * Copyright 2022-2026 rec2 developers
+ * Copyright 2022-2027 rec2 developers
  */
 
 #ifndef __CONDITIONALMACROS__
 #define __CONDITIONALMACROS__
 
-#define FOUR_CHAR_CODE(A,B,C,D)     (long)(((A) << 0) | ((B) << 8) | ((C) << 16) | ((D) << 24))
+#define FOUR_CHAR_CODE(A,B,C,D)     (long)(((A) << 24) | ((B) << 16) | ((C) << 8) | ((D) << 0))
 
 #endif /* __CONDITIONALMACROS__ */

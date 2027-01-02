@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 #
-# Copyright 2022-2026 rec2 developers
+# Copyright 2022-2027 rec2 developers
 
 foreach(edition ${REC2_EDITIONS})
     add_library(c2_newcommon${edition} STATIC
@@ -55,7 +55,6 @@ foreach(edition ${REC2_EDITIONS})
         44-mainmenu.c
         45-cutscene.c
         46-win95sys.c
-        47-win95net.c
         48-radhelp.c
         49-physics.c
         51-smash.c
@@ -80,6 +79,7 @@ foreach(edition ${REC2_EDITIONS})
         69-sound.c
         70-packfile.c
         72-interface.c
+        72-interface-loadgame.c
         72-interface-main.c
         72-interface-netsync.c
         72-interface-network.c
