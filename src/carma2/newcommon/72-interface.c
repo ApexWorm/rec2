@@ -4766,7 +4766,7 @@ inline int C2_HOOK_FASTCALL GetCarSelectedByMouse(int pX, int pY) {
 // FUNCTION: CARMA2_HW 0x0046f4f0
 // FUNCTION: CARMA2_SW 0x0046eba0
 // FUNCTION: CARMA2_CHEAT 0x0046f880
-int C2_HOOK_CDECL WreckPick(br_actor* pActor, br_model* pModel, br_material* pMaterial, br_vector3* pRay_pos, br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
+int C2_HOOK_CDECL WreckPick(br_actor* pActor, br_model* pModel, br_material* pMaterial, const br_vector3* pRay_pos, const br_vector3* pRay_dir, br_scalar pT_near, br_scalar pT_far, void* pArg) {
     int i;
 
     C2_HOOK_STATIC_ASSERT_STRUCT_OFFSET(tWreck_gallery_car_info, actor, 0x10);
